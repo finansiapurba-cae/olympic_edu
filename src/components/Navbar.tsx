@@ -11,6 +11,7 @@ export default function Navbar({
   onPindah,
   guru = false,
   onProfil,
+  onMasuk,
 }: {
   nama: string;
   onNama: (v: string) => void;
@@ -22,6 +23,8 @@ export default function Navbar({
   guru?: boolean;
   /** HP: ketuk avatar untuk membuka halaman profil */
   onProfil?: () => void;
+  /** mode coba gratis: ganti kolom nama dengan tombol masuk */
+  onMasuk?: () => void;
 }) {
   const { t, bahasa, setBahasa } = useBahasa();
   const inisial = (nama || akun?.username || "?").split(/\s+/).map((s) => s[0]).join("").slice(0, 2).toUpperCase();
@@ -98,6 +101,10 @@ export default function Navbar({
                 {t.akunKeluar}
               </button>
             </div>
+          ) : onMasuk ? (
+            <button type="button" onClick={onMasuk} className="rounded-lg bg-white px-4 py-2 text-sm font-extrabold text-utama hover:bg-[#E0F2FE]">
+              {t.akunMasuk}
+            </button>
           ) : (
           <label className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
             <span className="text-sm font-medium text-white/75">{t.namaPeserta}</span>

@@ -11,6 +11,7 @@ import Profil from "./pages/Profil";
 import Jalur, { type SesiJalur } from "./pages/Jalur";
 import Pelajaran from "./pages/Pelajaran";
 import MenuBawah, { type TujuanMenu } from "./components/MenuBawah";
+import Langganan from "./components/Langganan";
 import { AKUN_AKTIF, AkunError, ambilProgresAkun, cekGuru, keluar, kirimJawaban, muatSesi, simpanProgresAkun, type Sesi } from "./lib/akun";
 import { periksaBadge, type Badge } from "./lib/badge";
 import { PenyediaBahasa, useBahasa } from "./i18n";
@@ -30,11 +31,31 @@ export default function App() {
 
 const banyakKerja = (p: Progres) => p.totalDijawab + p.totalDilewati;
 
+// Mode coba gratis: tanpa akun, hanya Topik 1 di setiap kelas yang terbuka.
+const KUNCI_COBA = "kms-coba";
+const AKUN_COBA = "coba";
+const bacaCoba = () => {
+  try {
+    return localStorage.getItem(KUNCI_COBA) === "1";
+  } catch {
+    return false;
+  }
+};
+const tulisCoba = (ya: boolean) => {
+  try {
+    if (ya) localStorage.setItem(KUNCI_COBA, "1");
+    else localStorage.removeItem(KUNCI_COBA);
+  } catch {
+    /* mode privat */
+  }
+};
+
 /** Bila fitur akun aktif, murid harus masuk (atau daftar) dulu sebelum berlatih. */
 function Gerbang() {
   const { t } = useBahasa();
   const [sesi, setSesi] = useState<Sesi | null>(muatSesi);
   const [awal, setAwal] = useState<Progres | null>(null);
+  const [coba, setCoba] = useState(bacaCoba);
 
   // Ambil progres dari server: yang lebih banyak isinya (server atau perangkat ini) dipakai.
   const muatDariServer = useCallback(async (s: Sesi, lokal: Progres) => {
@@ -62,16 +83,34 @@ function Gerbang() {
   }, [sesi, awal, muatDariServer]);
 
   if (!AKUN_AKTIF) return <Aplikasi />;
+  if (!sesi && coba)
+    return (
+      <Aplikasi
+        key={AKUN_COBA}
+        coba
+        onKeluar={() => {
+          tulisCoba(false);
+          setCoba(false);
+        }}
+      />
+    );
   if (!sesi)
     return (
       <Masuk
+        onCoba={() => {
+          tulisCoba(true);
+          setCoba(true);
+        }}
         onMasuk={(s) => {
           sudahCek.current = true;
+          tulisCoba(false);
+          setCoba(false);
           setSesi(s);
           setAwal(null);
-          // Akun baru memakai progres yang sudah ada di perangkat ini (jika ada).
+          // Akun baru memakai progres yang sudah ada di perangkat ini, termasuk dari mode coba (jika ada).
           const lokal = muatProgres(s.id);
-          muatDariServer(s, banyakKerja(lokal) ? lokal : muatProgres());
+          const dariCoba = muatProgres(AKUN_COBA);
+          muatDariServer(s, banyakKerja(lokal) ? lokal : banyakKerja(dariCoba) ? dariCoba : muatProgres());
         }}
       />
     );
@@ -116,9 +155,17 @@ function Gerbang() {
   );
 }
 
-function Aplikasi({ sesi, awal, onSesi, onKeluar }: { sesi?: Sesi; awal?: Progres; onSesi?: (s: Sesi) => void; onKeluar?: () => void } = {}) {
+function Aplikasi({
+  sesi,
+  awal,
+  onSesi,
+  onKeluar,
+  coba = false,
+}: { sesi?: Sesi; awal?: Progres; onSesi?: (s: Sesi) => void; onKeluar?: () => void; coba?: boolean } = {}) {
   const { t } = useBahasa();
-  const [progres, setProgres] = useState<Progres>(() => awal ?? muatProgres());
+  const kunciSimpan = sesi?.id ?? (coba ? AKUN_COBA : undefined);
+  const [progres, setProgres] = useState<Progres>(() => awal ?? muatProgres(kunciSimpan));
+  const [langganan, setLangganan] = useState(false);
   const [gagalSimpan, setGagalSimpan] = useState(false);
   const [masukan, setMasukan] = useState<{ soalId?: string } | null>(null);
   const [halaman, setHalaman] = useState<Halaman>("belajar");
@@ -153,8 +200,8 @@ function Aplikasi({ sesi, awal, onSesi, onKeluar }: { sesi?: Sesi; awal?: Progre
       setBadgeBaru((b) => [...b, ...baru]);
       return;
     }
-    simpanProgres(progres, sesi?.id);
-  }, [progres, sesi?.id]);
+    simpanProgres(progres, kunciSimpan);
+  }, [progres, kunciSimpan]);
 
   // Progres akun dikirim ke server 1,5 detik setelah perubahan terakhir, dan saat tab ditutup/disembunyikan.
   const sesiRef = useRef(sesi);
@@ -205,10 +252,12 @@ function Aplikasi({ sesi, awal, onSesi, onKeluar }: { sesi?: Sesi; awal?: Progre
   }, [badgeBaru]);
 
   const pindah = (h: Halaman) => {
+    // Mode coba: latihan bebas dan paket soal hanya untuk pelanggan.
+    if (coba && (h === "beranda" || h === "latihan" || h === "profil")) return setLangganan(true);
     setHalaman(h);
     window.scrollTo({ top: 0 });
   };
-  const pilihMenu = (tujuan: TujuanMenu) => pindah(tujuan);
+  const pilihMenu = (tujuan: TujuanMenu) => (tujuan === "masuk" ? onKeluar?.() : pindah(tujuan));
   const keluarAkun = () => {
     kirimKeServer();
     onKeluar?.();
@@ -246,7 +295,7 @@ function Aplikasi({ sesi, awal, onSesi, onKeluar }: { sesi?: Sesi; awal?: Progre
     <div className="min-h-screen bg-gradient-to-b from-[#EEF4FF] via-halaman to-[#E6F4FF] font-sans text-tinta">
       {/* HP dengan akun: menu ada di bawah (MenuBawah), jadi bilah atas hanya untuk layar lebar.
           Tanpa akun, bilah atas tetap tampil kecuali saat mengerjakan soal (layar soal punya bilahnya sendiri). */}
-      <div className={sesi || sedangLatihan ? "hidden sm:block" : ""}>
+      <div className={sesi || coba || sedangLatihan ? "hidden sm:block" : ""}>
         <Navbar
           nama={progres.nama}
           onNama={(nama) => ubah((p) => ({ ...p, nama }))}
@@ -255,11 +304,12 @@ function Aplikasi({ sesi, awal, onSesi, onKeluar }: { sesi?: Sesi; awal?: Progre
           onPindah={pindah}
           guru={guru}
           onProfil={() => pindah("profil")}
+          onMasuk={coba ? onKeluar : undefined}
         />
       </div>
       {sesi && halaman !== "beranda" && halaman !== "belajar" && !sedangLatihan && <div className="sm:hidden" style={{ height: "env(safe-area-inset-top, 0px)" }} aria-hidden="true" />}
       {gagalSimpan && <p className="bg-[#FEF3C7] px-4 py-2 text-center text-sm font-semibold text-[#92400E]">{t.akunGagalSimpan}</p>}
-      {halaman === "belajar" && <Jalur progres={progres} kelasAwal={sesi?.kelas ?? pengaturan.kelas} ubah={ubah} onMulai={mulaiJalur} />}
+      {halaman === "belajar" && <Jalur progres={progres} kelasAwal={sesi?.kelas ?? pengaturan.kelas} ubah={ubah} onMulai={mulaiJalur} batasUnit={coba ? 1 : undefined} onLangganan={() => setLangganan(true)} />}
       {halaman === "pelajaran" && sesiJalur && (
         <Pelajaran key={kunciSesi} sesi={sesiJalur} progres={progres} ubah={ubah} onKeluar={() => pindah("belajar")} onMulai={mulaiJalur} onJawab={catatUntukGuru("jalur")} />
       )}
@@ -289,11 +339,21 @@ function Aplikasi({ sesi, awal, onSesi, onKeluar }: { sesi?: Sesi; awal?: Progre
       {halaman === "guru" && guru && sesi && <Guru sesi={sesi} onSesi={(s) => onSesi?.(s)} />}
       {halaman === "statistik" && <Statistik progres={progres} onReset={() => setProgres(progresBaru(progres.nama))} keBeranda={() => pindah("beranda")} />}
 
-      {!sedangLatihan && <MenuBawah aktif={halaman as TujuanMenu} guru={guru} onPilih={pilihMenu} />}
+      {!sedangLatihan && <MenuBawah aktif={halaman as TujuanMenu} guru={guru} coba={coba} onPilih={pilihMenu} />}
 
       {halaman !== "pelajaran" && <footer className={`px-4 pt-4 text-center text-xs text-redup ${sedangLatihan ? "pb-10" : "pb-28 sm:pb-10"}`}>
         <span className="font-semibold text-tinta">Olympic Edu</span> · olympicedu.netlify.app · {SHEET_URL ? t.footerKirim : t.footer}
       </footer>}
+
+      {langganan && (
+        <Langganan
+          onTutup={() => setLangganan(false)}
+          onMasuk={() => {
+            setLangganan(false);
+            onKeluar?.();
+          }}
+        />
+      )}
 
       {masukan && sesi && <Masukan sesi={sesi} soalId={masukan.soalId} halaman={halaman} onTutup={() => setMasukan(null)} />}
 

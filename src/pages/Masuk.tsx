@@ -71,7 +71,7 @@ function Galat({ pesan }: { pesan: string }) {
   );
 }
 
-export default function Masuk({ onMasuk }: { onMasuk: (s: Sesi) => void }) {
+export default function Masuk({ onMasuk, onCoba }: { onMasuk: (s: Sesi) => void; onCoba?: () => void }) {
   const { t } = useBahasa();
   const [username, setUsername] = useState("");
   const [sandi, setSandi] = useState("");
@@ -119,6 +119,22 @@ export default function Masuk({ onMasuk }: { onMasuk: (s: Sesi) => void }) {
           {proses ? t.akunMenunggu : t.akunMasuk}
         </Tombol>
       </form>
+
+      {onCoba && (
+        <button
+          type="button"
+          onClick={onCoba}
+          className="mt-4 flex w-full items-center gap-3 rounded-2xl border-2 border-[#F2B53A] bg-[#FFF7E0] p-4 text-left shadow-[0_4px_0_#F2B53A] transition-transform active:translate-y-[3px] active:shadow-none"
+        >
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#F2B53A] text-xl" aria-hidden="true">
+            🐝
+          </span>
+          <span className="min-w-0">
+            <span className="block text-base font-extrabold text-[#92400E]">{t.cobaGratis}</span>
+            <span className="block text-sm text-[#92400E]/80">{t.cobaIsi}</span>
+          </span>
+        </button>
+      )}
 
       <div className="mt-6 flex items-start gap-3 rounded-2xl bg-[#EFF6FF] p-4 text-sm text-tinta">
         <Ikon nama="pesan" className="mt-0.5 h-[22px] w-[22px] shrink-0 text-[#1E40AF]" />

@@ -41,11 +41,16 @@ export default function Jalur({
   kelasAwal,
   ubah,
   onMulai,
+  batasUnit,
+  onLangganan,
 }: {
   progres: Progres;
   kelasAwal: Kelas;
   ubah: (fn: (p: Progres) => Progres) => void;
   onMulai: (s: SesiJalur) => void;
+  /** mode coba gratis: hanya topik sampai nomor ini yang terbuka */
+  batasUnit?: number;
+  onLangganan?: () => void;
 }) {
   const { t, bahasa } = useBahasa();
   const j = jalurDari(progres);
@@ -151,15 +156,33 @@ export default function Jalur({
 
       {!units && <p className="py-20 text-center font-semibold text-redup">{t.jalurMemuat}</p>}
 
-      {units?.map((u) => (
+      {units?.map((u) => {
+        const premium = !!batasUnit && u.nomor > batasUnit;
+        return (
         <section key={u.id} className="px-4 pt-5" aria-label={namaUnit(u)}>
-          <div className="rounded-[18px] bg-[#2563EB] px-4 py-3 text-white shadow-[0_5px_0_#1E40AF]">
-            <p className="text-xs font-extrabold tracking-[0.06em] text-[#BFDBFE]">{t.jalurBagian(u.bagian, u.nomor)}</p>
+          {premium && u.nomor === batasUnit! + 1 && (
+            <div className="mb-6 rounded-2xl border-2 border-[#F2B53A] bg-[#FFF7E0] p-4 text-center">
+              <p className="text-sm font-semibold leading-relaxed text-[#92400E]">{t.cobaBanner(units.length - batasUnit!)}</p>
+              <TombolTebal className="mt-3 !h-12 !text-[15px]" onClick={onLangganan}>
+                {t.jalurBerlangganan}
+              </TombolTebal>
+            </div>
+          )}
+          <div className={`rounded-[18px] px-4 py-3 text-white ${premium ? "bg-[#94A3B8] shadow-[0_5px_0_#64748B]" : "bg-[#2563EB] shadow-[0_5px_0_#1E40AF]"}`}>
+            <p className={`flex items-center gap-1.5 text-xs font-extrabold tracking-[0.06em] ${premium ? "text-[#F1F5F9]" : "text-[#BFDBFE]"}`}>
+              {premium && (
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true">
+                  <rect x="5" y="11" width="14" height="10" rx="2" />
+                  <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                </svg>
+              )}
+              {t.jalurBagian(u.bagian, u.nomor)}
+            </p>
             <h2 className="mt-0.5 text-lg font-extrabold leading-snug">{namaUnit(u)}</h2>
           </div>
           <ol className="relative mt-14 flex flex-col items-center gap-5">
             {u.simpul.map((s, i) => {
-              const st = statusSimpul(units, j, s.id);
+              const st = premium ? "terkunci" : statusSimpul(units, j, s.id);
               const geser = GESER[i % GESER.length];
               const terbuka = pilih === s.id;
               const banyakPelajaran = u.simpul.filter((x) => x.jenis === "pelajaran").length;
@@ -180,7 +203,9 @@ export default function Jalur({
                       warna={st === "terkunci" ? "abu" : s.jenis === "peti" || st === "selesai" ? "madu" : "biru"}
                       judul={labelSimpul(s, banyakPelajaran)}
                       isi={
-                        st === "terkunci"
+                        premium
+                          ? t.jalurPremium
+                          : st === "terkunci"
                           ? t.jalurTerkunci
                           : s.jenis === "peti"
                             ? st === "selesai"
@@ -191,7 +216,9 @@ export default function Jalur({
                               : t.jalurNSoal(s.soal.length)
                       }
                       tombol={
-                        st === "terkunci" || (s.jenis === "peti" && st === "selesai")
+                        premium
+                          ? t.jalurBerlangganan
+                          : st === "terkunci" || (s.jenis === "peti" && st === "selesai")
                           ? undefined
                           : s.jenis === "peti"
                             ? t.jalurBukaPeti
@@ -199,7 +226,7 @@ export default function Jalur({
                               ? t.jalurUlangi(MADU.ulangi)
                               : t.jalurMulaiMadu(s.jenis === "ujian" ? MADU.ujian : MADU.pelajaran)
                       }
-                      onTombol={() => mulai(u, s)}
+                      onTombol={() => (premium ? onLangganan?.() : mulai(u, s))}
                     />
                   )}
                 </li>
@@ -207,9 +234,10 @@ export default function Jalur({
             })}
           </ol>
         </section>
-      ))}
+        );
+      })}
 
-      {units && !kiniId && <p className="mx-4 mt-8 rounded-2xl bg-[#FFF7E0] p-4 text-center font-semibold text-[#92400E]">{t.jalurTamat}</p>}
+      {units && !kiniId && !batasUnit && <p className="mx-4 mt-8 rounded-2xl bg-[#FFF7E0] p-4 text-center font-semibold text-[#92400E]">{t.jalurTamat}</p>}
 
       {hatiHabis && (
         <Dialog judul={j.hati <= 0 ? t.hatiHabis : t.hatiLatihJudul} onTutup={() => setHatiHabis(false)}>
