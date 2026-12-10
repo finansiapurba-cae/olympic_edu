@@ -194,7 +194,9 @@ export const PENUTUP = {
  * 1) semua templat dengan jumlah n-nya, 2) lalu "ekstra" variasi tambahan dari templat lama (banyakLama pertama),
  * yang boleh kurang bila variasi angkanya habis.
  */
-export function buildKelas(kelas, templates, seed, { banyakLama = templates.length, ekstra = 0, hindari = new Set() } = {}) {
+export function buildKelas(kelas, templates, seed, { banyakLama = templates.length, ekstra = 0, hindari = new Set(), mapel } = {}) {
+  // Soal bahasa Inggris boleh berteks sama (mis. "Dengarkan, lalu pilih gambarnya") asalkan suara/gambar/jawabannya beda.
+  const kunciUnik = mapel ? (q) => JSON.stringify([q.pertanyaan, q.suara, q.visual, q.jawaban]) : (q) => q.pertanyaan;
   const r = makeRng(seed);
   const out = [];
   const seen = new Set();
@@ -211,7 +213,7 @@ export function buildKelas(kelas, templates, seed, { banyakLama = templates.leng
         qs[L] = t.gen(r, CTX[L]);
       }
       const q = qs.id;
-      if (!q || seen.has(q.pertanyaan)) continue;
+      if (!q || seen.has(kunciUnik(q))) continue;
       // Soal yang sama persis dengan soal paket tidak dipakai.
       if (hindari.has(rapikanRumus(q.pertanyaan).replace(/\s+/g, " ").toLowerCase())) continue;
       for (const L of LANGS) {
@@ -220,7 +222,7 @@ export function buildKelas(kelas, templates, seed, { banyakLama = templates.leng
       }
       const items = pilihOpsi(q);
       if (!items) continue;
-      seen.add(q.pertanyaan);
+      seen.add(kunciUnik(q));
       const urutan = r.shuffle(["jawaban", ...items]);
       const huruf = ["A", "B", "C", "D"];
       const kunci = huruf[urutan.indexOf("jawaban")];
@@ -241,6 +243,9 @@ export function buildKelas(kelas, templates, seed, { banyakLama = templates.leng
         tingkat: q.tingkat ?? t.tingkat,
         kunci,
         visual: q.visual,
+        ...(mapel ? { mapel } : {}),
+        ...(q.suara ? { suara: q.suara } : {}),
+        ...(q.suaraAkhir ? { suaraAkhir: true } : {}),
         teks,
       });
       // Label gambar yang bergantung pada bahasa disimpan per bahasa.
@@ -249,7 +254,8 @@ export function buildKelas(kelas, templates, seed, { banyakLama = templates.leng
     }
     if (wajib && made < target) throw new Error(`Kelas ${kelas}, templat "${t.topik[0]}": hanya ${made} soal dibuat`);
   }
-  return out.map((q, i) => ({ id: `K${kelas}-${String(i + 1).padStart(3, "0")}`, ...q }));
+  const awalan = mapel === "eng" ? "E" : "K";
+  return out.map((q, i) => ({ id: `${awalan}${kelas}-${String(i + 1).padStart(3, "0")}`, ...q }));
 }
 
 /** Emoji untuk gambar bantu (kunci = nama benda dalam bahasa Indonesia). */

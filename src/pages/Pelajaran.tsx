@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import MathText from "../components/MathText";
 import Visualisasi from "../components/Visualisasi";
+import TombolSuara from "../components/Suara";
 import PemutarVideo from "../components/PemutarVideo";
 import Lebah, { IkonApi, IkonHati } from "../components/Lebah";
 import { punyaVideo } from "../data/video";
@@ -170,6 +171,8 @@ export default function Pelajaran({
   const teks = soal.teks[bahasa];
   const visual = teks.visual ?? soal.visual;
   const pendek = HURUF.every((h) => teks.pilihan[h].replace(/\$[^$]*\$/g, "xxxxx").length <= 14);
+  // Pilihan berupa gambar emoji (soal mendengarkan) ditampilkan besar.
+  const emoji = HURUF.every((h) => /^\p{Extended_Pictographic}/u.test(teks.pilihan[h]) && teks.pilihan[h].length <= 8);
   const persen = Math.round((beres / Math.max(1, total)) * 100);
   const ulangan = dicoba.includes(soal.id) && !diperiksa;
 
@@ -209,6 +212,7 @@ export default function Pelajaran({
         <h1 className="mt-3 text-[21px] font-extrabold leading-snug text-tinta sm:text-2xl">
           <MathText text={teks.pertanyaan} />
         </h1>
+        {soal.suara && (!soal.suaraAkhir || diperiksa) && <TombolSuara key={`${soal.id}-${diperiksa}`} teks={soal.suara} tampilTeks={diperiksa} />}
         {visual && <Visualisasi spes={visual} tampil={diperiksa} />}
 
         <div className={`mt-5 grid gap-3 ${pendek ? "grid-cols-2" : "grid-cols-1"}`} role="radiogroup" aria-label={t.pilihanJawaban}>
@@ -230,7 +234,7 @@ export default function Pelajaran({
                 aria-checked={dipilih}
                 disabled={diperiksa}
                 onClick={() => setPilihan(h)}
-                className={`flex min-h-[64px] items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left font-bold transition-transform active:translate-y-[3px] disabled:active:translate-y-0 ${pendek ? "justify-center text-center text-xl" : "text-base"} ${gaya}`}
+                className={`flex min-h-[64px] items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left font-bold transition-transform active:translate-y-[3px] disabled:active:translate-y-0 ${emoji ? "justify-center py-4 text-5xl leading-none" : pendek ? "justify-center text-center text-xl" : "text-base"} ${gaya}`}
               >
                 {!pendek && <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 border-current text-xs font-extrabold opacity-70">{h}</span>}
                 <MathText text={teks.pilihan[h]} className="min-w-0" />

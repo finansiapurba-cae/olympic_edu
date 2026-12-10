@@ -958,6 +958,468 @@
    ]
   }
  },
+ "inggris": {
+  "1": {
+   "total": 91,
+   "tingkat": {
+    "mudah": 76,
+    "sedang": 15
+   },
+   "kategori": {
+    "English": 91
+   },
+   "topik": [
+    {
+     "nama": {
+      "id": "Sapaan (Greetings)",
+      "en": "Greetings",
+      "zh": "打招呼 (Greetings)"
+     },
+     "jumlah": 11
+    },
+    {
+     "nama": {
+      "id": "Warna (Colours)",
+      "en": "Colours",
+      "zh": "顏色 (Colours)"
+     },
+     "jumlah": 13
+    },
+    {
+     "nama": {
+      "id": "Angka 1–10 (Numbers)",
+      "en": "Numbers 1–10",
+      "zh": "數字 1–10 (Numbers)"
+     },
+     "jumlah": 13
+    },
+    {
+     "nama": {
+      "id": "Hewan (Animals)",
+      "en": "Animals",
+      "zh": "動物 (Animals)"
+     },
+     "jumlah": 12
+    },
+    {
+     "nama": {
+      "id": "Buah (Fruits)",
+      "en": "Fruits",
+      "zh": "水果 (Fruits)"
+     },
+     "jumlah": 12
+    },
+    {
+     "nama": {
+      "id": "Keluarga (Family)",
+      "en": "Family",
+      "zh": "家人 (Family)"
+     },
+     "jumlah": 10
+    },
+    {
+     "nama": {
+      "id": "Anggota tubuh (Body parts)",
+      "en": "Body parts",
+      "zh": "身體部位 (Body parts)"
+     },
+     "jumlah": 10
+    },
+    {
+     "nama": {
+      "id": "Benda di kelas (Classroom things)",
+      "en": "Classroom things",
+      "zh": "教室用品 (Classroom things)"
+     },
+     "jumlah": 10
+    }
+   ]
+  },
+  "2": {
+   "total": 101,
+   "tingkat": {
+    "mudah": 59,
+    "sedang": 35,
+    "sulit": 7
+   },
+   "kategori": {
+    "English": 101
+   },
+   "topik": [
+    {
+     "nama": {
+      "id": "Angka 11–20 (Numbers)",
+      "en": "Numbers 11–20",
+      "zh": "數字 11–20 (Numbers)"
+     },
+     "jumlah": 15
+    },
+    {
+     "nama": {
+      "id": "Nama hari (Days of the week)",
+      "en": "Days of the week",
+      "zh": "星期 (Days of the week)"
+     },
+     "jumlah": 12
+    },
+    {
+     "nama": {
+      "id": "Bentuk (Shapes)",
+      "en": "Shapes",
+      "zh": "形狀 (Shapes)"
+     },
+     "jumlah": 10
+    },
+    {
+     "nama": {
+      "id": "Makanan dan minuman (Food and drinks)",
+      "en": "Food and drinks",
+      "zh": "食物和飲料 (Food and drinks)"
+     },
+     "jumlah": 13
+    },
+    {
+     "nama": {
+      "id": "Pakaian (Clothes)",
+      "en": "Clothes",
+      "zh": "衣服 (Clothes)"
+     },
+     "jumlah": 13
+    },
+    {
+     "nama": {
+      "id": "Perasaan (Feelings)",
+      "en": "Feelings",
+      "zh": "心情 (Feelings)"
+     },
+     "jumlah": 11
+    },
+    {
+     "nama": {
+      "id": "Lawan kata (Opposites)",
+      "en": "Opposites",
+      "zh": "反義詞 (Opposites)"
+     },
+     "jumlah": 13
+    },
+    {
+     "nama": {
+      "id": "Bentuk jamak (Plurals)",
+      "en": "Plurals",
+      "zh": "複數 (Plurals)"
+     },
+     "jumlah": 14
+    }
+   ]
+  },
+  "3": {
+   "total": 97,
+   "tingkat": {
+    "mudah": 59,
+    "sedang": 31,
+    "sulit": 7
+   },
+   "kategori": {
+    "English": 97
+   },
+   "topik": [
+    {
+     "nama": {
+      "id": "Angka sampai 100 (Numbers to 100)",
+      "en": "Numbers to 100",
+      "zh": "數字到 100 (Numbers to 100)"
+     },
+     "jumlah": 13
+    },
+    {
+     "nama": {
+      "id": "Nama bulan (Months)",
+      "en": "Months of the year",
+      "zh": "月份 (Months)"
+     },
+     "jumlah": 14
+    },
+    {
+     "nama": {
+      "id": "Ruangan di rumah (Rooms)",
+      "en": "Rooms in a house",
+      "zh": "家裡的房間 (Rooms)"
+     },
+     "jumlah": 12
+    },
+    {
+     "nama": {
+      "id": "Pekerjaan (Jobs)",
+      "en": "Jobs",
+      "zh": "職業 (Jobs)"
+     },
+     "jumlah": 12
+    },
+    {
+     "nama": {
+      "id": "Kegiatan sehari-hari (Daily activities)",
+      "en": "Daily activities",
+      "zh": "日常活動 (Daily activities)"
+     },
+     "jumlah": 11
+    },
+    {
+     "nama": {
+      "id": "am / is / are",
+      "en": "am / is / are",
+      "zh": "am / is / are"
+     },
+     "jumlah": 12
+    },
+    {
+     "nama": {
+      "id": "have / has",
+      "en": "have / has",
+      "zh": "have / has"
+     },
+     "jumlah": 13
+    },
+    {
+     "nama": {
+      "id": "Kata depan (Prepositions)",
+      "en": "Prepositions",
+      "zh": "介系詞 (Prepositions)"
+     },
+     "jumlah": 10
+    }
+   ]
+  },
+  "4": {
+   "total": 92,
+   "tingkat": {
+    "mudah": 57,
+    "sedang": 35
+   },
+   "kategori": {
+    "English": 92
+   },
+   "topik": [
+    {
+     "nama": {
+      "id": "Membaca jam (Telling the time)",
+      "en": "Telling the time",
+      "zh": "看時鐘 (Telling the time)"
+     },
+     "jumlah": 11
+    },
+    {
+     "nama": {
+      "id": "Cuaca (Weather)",
+      "en": "Weather",
+      "zh": "天氣 (Weather)"
+     },
+     "jumlah": 12
+    },
+    {
+     "nama": {
+      "id": "Tempat di kota (Places in town)",
+      "en": "Places in town",
+      "zh": "城市裡的地方 (Places in town)"
+     },
+     "jumlah": 12
+    },
+    {
+     "nama": {
+      "id": "Bilangan urutan (Ordinal numbers)",
+      "en": "Ordinal numbers",
+      "zh": "序數 (Ordinal numbers)"
+     },
+     "jumlah": 11
+    },
+    {
+     "nama": {
+      "id": "can / can't",
+      "en": "can / can't",
+      "zh": "can / can't"
+     },
+     "jumlah": 10
+    },
+    {
+     "nama": {
+      "id": "a / an",
+      "en": "a / an",
+      "zh": "a / an"
+     },
+     "jumlah": 12
+    },
+    {
+     "nama": {
+      "id": "Sedang terjadi (Present continuous)",
+      "en": "Present continuous",
+      "zh": "現在進行式 (Present continuous)"
+     },
+     "jumlah": 12
+    },
+    {
+     "nama": {
+      "id": "Hobi dan olahraga (Hobbies and sports)",
+      "en": "Hobbies and sports",
+      "zh": "嗜好和運動 (Hobbies and sports)"
+     },
+     "jumlah": 12
+    }
+   ]
+  },
+  "5": {
+   "total": 95,
+   "tingkat": {
+    "sedang": 74,
+    "sulit": 14,
+    "mudah": 7
+   },
+   "kategori": {
+    "English": 95
+   },
+   "topik": [
+    {
+     "nama": {
+      "id": "Kebiasaan (Simple present)",
+      "en": "Simple present",
+      "zh": "簡單現在式 (Simple present)"
+     },
+     "jumlah": 12
+    },
+    {
+     "nama": {
+      "id": "Lampau beraturan (Simple past: -ed)",
+      "en": "Simple past: regular verbs",
+      "zh": "過去式：規則動詞 (Simple past)"
+     },
+     "jumlah": 10
+    },
+    {
+     "nama": {
+      "id": "Lampau tak beraturan (Simple past: irregular)",
+      "en": "Simple past: irregular verbs",
+      "zh": "過去式：不規則動詞 (Simple past)"
+     },
+     "jumlah": 14
+    },
+    {
+     "nama": {
+      "id": "Perbandingan (Comparatives)",
+      "en": "Comparatives",
+      "zh": "比較級 (Comparatives)"
+     },
+     "jumlah": 12
+    },
+    {
+     "nama": {
+      "id": "Kata tanya (Question words)",
+      "en": "Question words",
+      "zh": "疑問詞 (Question words)"
+     },
+     "jumlah": 9
+    },
+    {
+     "nama": {
+      "id": "Transportasi (Transportation)",
+      "en": "Transportation",
+      "zh": "交通工具 (Transportation)"
+     },
+     "jumlah": 12
+    },
+    {
+     "nama": {
+      "id": "Kata ganti (Pronouns)",
+      "en": "Pronouns: my, your, his, her",
+      "zh": "代名詞 (Pronouns)"
+     },
+     "jumlah": 14
+    },
+    {
+     "nama": {
+      "id": "Membaca teks pendek (Reading)",
+      "en": "Reading: short texts",
+      "zh": "閱讀短文 (Reading)"
+     },
+     "jumlah": 12
+    }
+   ]
+  },
+  "6": {
+   "total": 99,
+   "tingkat": {
+    "sedang": 59,
+    "sulit": 27,
+    "mudah": 13
+   },
+   "kategori": {
+    "English": 99
+   },
+   "topik": [
+    {
+     "nama": {
+      "id": "Paling (Superlatives)",
+      "en": "Superlatives",
+      "zh": "最高級 (Superlatives)"
+     },
+     "jumlah": 14
+    },
+    {
+     "nama": {
+      "id": "Masa depan (will / going to)",
+      "en": "Future: will / going to",
+      "zh": "未來式 (will / going to)"
+     },
+     "jumlah": 13
+    },
+    {
+     "nama": {
+      "id": "Keluhan kesehatan (Health problems)",
+      "en": "Health problems",
+      "zh": "身體不舒服 (Health problems)"
+     },
+     "jumlah": 12
+    },
+    {
+     "nama": {
+      "id": "Arah dan letak (Directions)",
+      "en": "Directions and places",
+      "zh": "方向和位置 (Directions)"
+     },
+     "jumlah": 14
+    },
+    {
+     "nama": {
+      "id": "Sinonim dan antonim (Synonyms)",
+      "en": "Synonyms and antonyms",
+      "zh": "同義詞和反義詞 (Synonyms)"
+     },
+     "jumlah": 12
+    },
+    {
+     "nama": {
+      "id": "was / were, did",
+      "en": "Past: was / were, did",
+      "zh": "過去式：was / were、did"
+     },
+     "jumlah": 12
+    },
+    {
+     "nama": {
+      "id": "Membaca cerita (Reading)",
+      "en": "Reading: stories",
+      "zh": "閱讀故事 (Reading)"
+     },
+     "jumlah": 12
+    },
+    {
+     "nama": {
+      "id": "much / many",
+      "en": "much / many",
+      "zh": "much / many"
+     },
+     "jumlah": 10
+    }
+   ]
+  }
+ },
  "paket": [
   {
    "id": "osd-2025-1",

@@ -47,7 +47,7 @@ export function susunJalur(kelas: Kelas, bank: Soal[]): Unit[] {
   const topik = [...perTopik.entries()].sort(([, a], [, b]) => rerata(a.soal) - rerata(b.soal) || a.urutan - b.urutan);
 
   return topik.map(([nama, g], i) => {
-    const id = `K${kelas}-${slug(nama)}`;
+    const id = `${g.soal[0].mapel === "eng" ? "E" : "K"}${kelas}-${slug(nama)}`;
     const urut = [...g.soal].sort((a, b) => URUT_TINGKAT[a.tingkat] - URUT_TINGKAT[b.tingkat]);
     const banyak = Math.max(2, Math.round(urut.length / SOAL_PER_PELAJARAN));
     const pelajaran: Simpul[] = [];

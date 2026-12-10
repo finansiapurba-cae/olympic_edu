@@ -1612,6 +1612,92 @@ function Gelinding({ s, tampil }: P) {
   );
 }
 
+/* ---------- bahasa Inggris ---------- */
+
+/** Emoji besar: satu benda, atau beberapa untuk dihitung/diurutkan. */
+function Gambar({ s }: P) {
+  const e: string[] = s.e;
+  const ukuran = e.length === 1 ? "text-7xl" : e.length <= 4 ? "text-5xl" : "text-4xl";
+  return (
+    <div className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-2 leading-none ${ukuran}`} role="img" aria-label={e.join(" ")}>
+      {e.map((x, i) => (
+        <span key={i} className="flex flex-col items-center">
+          {x}
+          {s.label?.[i] && <span className="mt-1 text-xs font-extrabold text-redup">{s.label[i]}</span>}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+const BENTUK: Record<string, ReactNode> = {
+  circle: <circle cx="60" cy="50" r="38" />,
+  square: <rect x="22" y="12" width="76" height="76" rx="3" />,
+  rectangle: <rect x="8" y="24" width="104" height="54" rx="3" />,
+  triangle: <polygon points="60,10 106,88 14,88" />,
+  oval: <ellipse cx="60" cy="50" rx="50" ry="32" />,
+  star: <polygon points="60,8 71,38 104,38 78,58 88,90 60,71 32,90 42,58 16,38 49,38" />,
+  pentagon: <polygon points="60,8 102,38 86,88 34,88 18,38" />,
+  hexagon: <polygon points="36,10 84,10 108,50 84,90 36,90 12,50" />,
+  diamond: <polygon points="60,6 100,50 60,94 20,50" />,
+};
+function Bentuk({ s }: P) {
+  return (
+    <svg viewBox="0 0 120 100" className="mx-auto h-32 w-36" role="img" aria-label="shape">
+      <g fill={s.warna ?? "#93C5FD"} stroke={BIRU} strokeWidth="4" strokeLinejoin="round">{BENTUK[s.b]}</g>
+    </svg>
+  );
+}
+
+/** Letak benda a terhadap benda b (dan c untuk "between"). */
+function Posisi({ s }: P) {
+  const besar = "text-7xl leading-none", kecil = "text-4xl leading-none";
+  const A = <span className={kecil}>{s.a}</span>, B = <span className={besar}>{s.b}</span>;
+  let isi: ReactNode;
+  if (s.p === "on") isi = <div className="flex flex-col items-center">{A}{B}</div>;
+  else if (s.p === "under") isi = <div className="flex flex-col items-center">{B}{A}</div>;
+  else if (s.p === "next to") isi = <div className="flex items-end gap-1">{B}{A}</div>;
+  else if (s.p === "between") isi = <div className="flex items-end gap-2">{B}{A}<span className={besar}>{s.c}</span></div>;
+  else if (s.p === "in")
+    isi = (
+      <div className="relative">
+        {B}
+        <span className="absolute inset-0 grid place-items-center pt-3"><span className="rounded-full bg-white/70 p-1 text-3xl leading-none">{s.a}</span></span>
+      </div>
+    );
+  else if (s.p === "behind")
+    isi = (
+      <div className="relative pl-8">
+        <span className="absolute left-0 top-0 text-4xl leading-none opacity-80">{s.a}</span>
+        <span className="relative">{B}</span>
+      </div>
+    );
+  else
+    isi = (
+      <div className="relative pr-2">
+        {B}
+        <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 text-5xl leading-none drop-shadow">{s.a}</span>
+      </div>
+    );
+  return (
+    <div className="flex min-h-[120px] items-center justify-center" role="img" aria-label={`${s.a} ${s.p} ${s.b}`}>
+      {isi}
+    </div>
+  );
+}
+
+/** Teks bacaan berbahasa Inggris. */
+function Bacaan({ s }: P) {
+  return (
+    <div lang="en" className="rounded-xl bg-white p-4 text-[15px] leading-relaxed text-tinta ring-1 ring-garis">
+      {s.judul && <p className="mb-1.5 font-extrabold">{s.judul}</p>}
+      {s.baris.map((b: string, i: number) => (
+        <p key={i} className={i ? "mt-1.5" : ""}>{b}</p>
+      ))}
+    </div>
+  );
+}
+
 const RENDER: Record<string, (p: P) => ReactNode> = {
   hitung: Hitung, kelompok: Kelompok, susunan: Susunan, garis: Garis, pola: Pola, model: Model, banding: Banding, bagian: Bagian,
   jam: Jam, kalender: Kalender, pp: PersegiPanjang, lingkaran: Lingkaran, balok: Balok, tabung: Tabung, prisma: Prisma,
@@ -1620,6 +1706,7 @@ const RENDER: Record<string, (p: P) => ReactNode> = {
   persen: Persen, rata: Rata, data: Data, perjalanan: Perjalanan, koordinat: Koordinat, titik: Titik, pasangan: Pasangan,
   satuan: Satuan, areaKali: AreaKali, slot: Slot, pangkat: Pangkat, akar: Akar, pie: Pie, akuarium: Akuarium, logika: Logika,
   bersarang: Bersarang, mesin: Mesin, roda: Roda, persegiDiAtas: PersegiDiAtas, pythagoras: Pythagoras, gelinding: Gelinding,
+  gambar: Gambar, bentuk: Bentuk, posisi: Posisi, bacaan: Bacaan,
 };
 // Jenis yang menampilkan s.hasil sendiri (atau memakai s.hasil untuk hal lain).
 const HASIL_SENDIRI = new Set(["hitung", "kelompok", "susunan", "model", "banding", "bagian", "grid", "daftar", "bersarang", "slot", "persen", "perjalanan", "rata", "gelinding", "pecahan"]);

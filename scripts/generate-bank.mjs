@@ -87,6 +87,42 @@ for (let k = 1; k <= 6; k++) {
   fs.writeFileSync(path.join(OUT, `kelas-${k}.json`), JSON.stringify(qs));
   all.push(...qs);
 }
+// Mata pelajaran Bahasa Inggris (scripts/inggris/kelasN.mjs): id soal E1-001 dst.
+meta.inggris = {};
+for (let k = 1; k <= 6; k++) {
+  const file = `./inggris/kelas${k}.mjs`;
+  if (!fs.existsSync(path.resolve("scripts", file))) continue;
+  const { default: tpl } = await import(file);
+  const qs = buildKelas(k, tpl, 77000 + k * 104729, { mapel: "eng" });
+  for (const L of LANGS) {
+    const seen = new Set();
+    for (const q of qs) {
+      const x = q.teks[L];
+      const tag = `${q.id}/${L}`;
+      const kunciSoal = JSON.stringify([x.pertanyaan, q.suara, x.visual ?? q.visual, x.pilihan[q.kunci]]);
+      if (seen.has(kunciSoal)) errors.push(`${tag}: soal ganda`);
+      seen.add(kunciSoal);
+      const opts = Object.values(x.pilihan);
+      if (opts.length !== 4 || new Set(opts).size !== 4) errors.push(`${tag}: pilihan tidak 4 atau ada yang sama: ${opts.join(" | ")}`);
+      [x.pertanyaan, ...opts, ...x.pembahasan].forEach((s) => cekTeks(tag, s));
+      if (/\$/.test(x.pertanyaan + opts.join("") + x.pembahasan.join(""))) errors.push(`${tag}: ada tanda $`);
+      if (L !== "id" && /\b(dan|yang|adalah|berapa|jadi|artinya|kata)\b/i.test(x.pertanyaan + x.pembahasan.join(" "))) errors.push(`${tag}: masih ada kata bahasa Indonesia: "${x.pertanyaan}"`);
+      if (L === "zh" && !/[一-鿿]/.test(x.pertanyaan)) errors.push(`${tag}: pertanyaan tanpa huruf Mandarin`);
+      if (/undefined/.test(JSON.stringify(x))) errors.push(`${tag}: ada "undefined"`);
+    }
+  }
+  for (const q of qs) {
+    if (q.visual) cekVisual(q.id, q.visual);
+    for (const L of LANGS) if (q.teks[L].visual) cekVisual(`${q.id}/${L}`, q.teks[L].visual);
+  }
+  const topik = {};
+  qs.forEach((q) => ((topik[q.topik.id] ??= { nama: q.topik, jumlah: 0 }).jumlah++));
+  const hitung = (f) => qs.reduce((m, q) => ((m[f(q)] = (m[f(q)] ?? 0) + 1), m), {});
+  meta.inggris[k] = { total: qs.length, tingkat: hitung((q) => q.tingkat), kategori: hitung((q) => q.kategori), topik: Object.values(topik) };
+  fs.writeFileSync(path.join(OUT, `inggris-${k}.json`), JSON.stringify(qs));
+  console.log(`Inggris kelas ${k}: ${qs.length} soal`, Object.values(topik).map((t) => `${t.nama.en} ${t.jumlah}`).join(", "));
+}
+
 // Paket soal olimpiade: kunci jawaban ditulis manual, jadi diperiksa ketat.
 const HURUF = ["A", "B", "C", "D"];
 const KATEGORI_PAKET = ["indonesia", "internasional", "standar"];

@@ -1,4 +1,4 @@
-import type { Kelas, MetaBank, Paket, Soal } from "../../types";
+import type { Kelas, Mapel, MetaBank, Paket, Soal } from "../../types";
 import metaJson from "./meta.json";
 
 export const meta = metaJson as MetaBank;
@@ -15,16 +15,30 @@ const loaders: Record<Kelas, () => Promise<{ default: unknown }>> = {
   6: () => import("./kelas-6.json"),
 };
 
-const cache = new Map<Kelas, Soal[]>();
+// Bank soal bahasa Inggris (scripts/inggris/kelasN.mjs).
+const loadersInggris: Record<Kelas, () => Promise<{ default: unknown }>> = {
+  1: () => import("./inggris-1.json"),
+  2: () => import("./inggris-2.json"),
+  3: () => import("./inggris-3.json"),
+  4: () => import("./inggris-4.json"),
+  5: () => import("./inggris-5.json"),
+  6: () => import("./inggris-6.json"),
+};
 
-export async function muatSoal(kelas: Kelas): Promise<Soal[]> {
-  const ada = cache.get(kelas);
+const cache = new Map<string, Soal[]>();
+
+export async function muatSoal(kelas: Kelas, mapel: Mapel = "mtk"): Promise<Soal[]> {
+  const kunci = `${mapel}-${kelas}`;
+  const ada = cache.get(kunci);
   if (ada) return ada;
-  const mod = await loaders[kelas]();
+  const mod = await (mapel === "eng" ? loadersInggris : loaders)[kelas]();
   const soal = mod.default as Soal[];
-  cache.set(kelas, soal);
+  cache.set(kunci, soal);
   return soal;
 }
+
+/** Mata pelajaran sebuah soal dari id-nya (E1-001 = bahasa Inggris). */
+export const mapelDariId = (id: string): Mapel => (/^E\d-/.test(id) ? "eng" : "mtk");
 
 export const KATEGORI_OSN = "OSN/KSN";
 

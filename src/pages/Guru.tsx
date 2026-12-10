@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import MathText from "../components/MathText";
 import Ikon from "../components/Ikon";
-import { meta, muatPaket, muatSoal } from "../data/bank";
+import { mapelDariId, meta, muatPaket, muatSoal } from "../data/bank";
 import { useBahasa } from "../i18n";
 import { ambilDataGuru, type BarisJawaban, type BarisMasukan, type BarisProgres, type Sesi } from "../lib/akun";
 import type { Huruf, Kelas, Soal } from "../types";
@@ -82,16 +82,19 @@ export default function Guru({ sesi, onSesi }: { sesi: Sesi; onSesi: (s: Sesi) =
   // Muat teks soal yang muncul di catatan jawaban (per kelas dan per paket).
   useEffect(() => {
     if (!data) return;
-    const kelasPerlu = new Set<Kelas>(), paketPerlu = new Set<string>();
+    const kelasPerlu = new Set<string>(), paketPerlu = new Set<string>();
     for (const j of data.jawaban) {
       if (soalMap.has(j.soal_id)) continue;
       if (j.paket) paketPerlu.add(j.paket);
-      else if (j.soal_kelas >= 1 && j.soal_kelas <= 6) kelasPerlu.add(j.soal_kelas as Kelas);
+      else if (j.soal_kelas >= 1 && j.soal_kelas <= 6) kelasPerlu.add(`${mapelDariId(j.soal_id)}-${j.soal_kelas}`);
     }
     if (!kelasPerlu.size && !paketPerlu.size) return;
     (async () => {
       const baru = new Map(soalMap);
-      for (const k of kelasPerlu) for (const s of await muatSoal(k)) baru.set(s.id, s);
+      for (const km of kelasPerlu) {
+        const [m, k] = km.split("-");
+        for (const s of await muatSoal(Number(k) as Kelas, m as "mtk" | "eng")) baru.set(s.id, s);
+      }
       for (const p of paketPerlu) for (const s of (await muatPaket(p))?.soal ?? []) baru.set(s.id, s);
       setSoalMap(baru);
     })();

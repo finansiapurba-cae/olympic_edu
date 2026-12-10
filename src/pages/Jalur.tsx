@@ -19,7 +19,7 @@ import {
   type Simpul,
   type Unit,
 } from "../lib/jalur";
-import type { Kelas, Progres, Soal } from "../types";
+import type { Kelas, Mapel, Progres, Soal } from "../types";
 
 export interface SesiJalur {
   jenis: "pelajaran" | "ujian" | "hati";
@@ -55,6 +55,7 @@ export default function Jalur({
   const { t, bahasa } = useBahasa();
   const j = jalurDari(progres);
   const [kelas, setKelas] = useState<Kelas>(j.kelas ?? kelasAwal);
+  const [mapel, setMapel] = useState<Mapel>(j.mapel ?? "mtk");
   const [units, setUnits] = useState<Unit[] | null>(null);
   const [pilih, setPilih] = useState<string | null>(null);
   const [hatiHabis, setHatiHabis] = useState(false);
@@ -64,11 +65,11 @@ export default function Jalur({
   useEffect(() => {
     let batal = false;
     setUnits(null);
-    muatSoal(kelas).then((bank) => !batal && setUnits(susunJalur(kelas, bank)));
+    muatSoal(kelas, mapel).then((bank) => !batal && setUnits(susunJalur(kelas, bank)));
     return () => {
       batal = true;
     };
-  }, [kelas]);
+  }, [kelas, mapel]);
 
   // Gulir ke pelajaran yang sedang dikerjakan saat jalur pertama kali tampil.
   useEffect(() => {
@@ -82,6 +83,14 @@ export default function Jalur({
     setPilih(null);
     sudahGulir.current = false;
     ubah((p) => ubahJalur(p, (x) => ({ ...x, kelas: k })));
+  };
+
+  const gantiMapel = (m: Mapel) => {
+    if (m === mapel) return;
+    setMapel(m);
+    setPilih(null);
+    sudahGulir.current = false;
+    ubah((p) => ubahJalur(p, (x) => ({ ...x, mapel: m })));
   };
 
   const hari = hariTampil(j);
@@ -151,6 +160,21 @@ export default function Jalur({
             {j.hati}
             <span className="sr-only">{t.jalurHati}</span>
           </button>
+        </div>
+        <div className="mt-2.5 grid grid-cols-2 gap-1 rounded-xl bg-[#F1F5F9] p-1" role="tablist" aria-label={t.mapelLabel}>
+          {(["mtk", "eng"] as Mapel[]).map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="tab"
+              aria-selected={mapel === m}
+              onClick={() => gantiMapel(m)}
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-sm font-extrabold transition-colors ${mapel === m ? "bg-white text-[#2563EB] shadow-[0_2px_0_#E2E8F0]" : "text-redup hover:text-tinta"}`}
+            >
+              <span aria-hidden="true">{m === "mtk" ? "🔢" : "🔤"}</span>
+              {m === "mtk" ? t.mapelMtk : t.mapelEng}
+            </button>
+          ))}
         </div>
       </div>
 

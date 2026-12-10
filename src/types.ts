@@ -5,6 +5,8 @@ export type Huruf = "A" | "B" | "C" | "D";
 export type ModeSesi = "latihan" | "simulasi" | "ulang" | "osn" | "paket" | "jalur";
 
 export type Bahasa = "id" | "en" | "zh";
+/** Mata pelajaran: matematika (bawaan) atau bahasa Inggris. */
+export type Mapel = "mtk" | "eng";
 export type Teks3 = Record<Bahasa, string>;
 
 export interface TeksSoal {
@@ -34,6 +36,12 @@ export interface Soal {
   koreksi?: Teks3;
   /** gambar bantu soal */
   visual?: SpesVisual;
+  /** "eng" untuk soal bahasa Inggris (id E1-001 dst.); kosong = matematika */
+  mapel?: "eng";
+  /** teks Inggris yang bisa diperdengarkan (text-to-speech) */
+  suara?: string;
+  /** suara baru boleh diputar setelah jawaban diperiksa (agar tidak membocorkan jawaban) */
+  suaraAkhir?: boolean;
 }
 
 export type KategoriPaket = "indonesia" | "internasional" | "standar";
@@ -63,6 +71,8 @@ export interface MetaKelas {
 export interface MetaBank {
   dibuat: string;
   kelas: Record<string, MetaKelas>;
+  /** bank soal bahasa Inggris per kelas */
+  inggris: Record<string, MetaKelas>;
   paket: MetaPaket[];
 }
 
@@ -135,4 +145,6 @@ export interface StatusJalur {
   /** tanggal terakhir belajar, YYYY-MM-DD waktu setempat */
   hariTerakhir: string;
   kelas?: Kelas;
+  /** mata pelajaran yang terakhir dibuka di jalur */
+  mapel?: Mapel;
 }
