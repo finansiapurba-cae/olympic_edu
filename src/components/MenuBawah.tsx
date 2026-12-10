@@ -1,14 +1,14 @@
 import Ikon, { type NamaIkon } from "./Ikon";
 import { useBahasa } from "../i18n";
 
-export type TujuanMenu = "beranda" | "paket" | "statistik" | "guru" | "profil";
+export type TujuanMenu = "belajar" | "beranda" | "statistik" | "guru" | "profil";
 
 /** Menu bawah ala aplikasi Android, hanya di layar HP. */
 export default function MenuBawah({ aktif, guru, onPilih }: { aktif: TujuanMenu | null; guru: boolean; onPilih: (t: TujuanMenu) => void }) {
   const { t } = useBahasa();
   const isi: [TujuanMenu, NamaIkon, string][] = [
-    ["beranda", "rumah", t.menuLatihan],
-    ["paket", "paket", t.menuPaket],
+    ["belajar", "rumah", t.menuBelajar],
+    ["beranda", "paket", t.menuLatihan],
     ["statistik", "statistik", t.menuStatistik],
     ...(guru ? ([["guru", "guru", t.menuGuru]] as [TujuanMenu, NamaIkon, string][]) : []),
     ["profil", "profil", t.menuProfil],

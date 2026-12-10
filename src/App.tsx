@@ -8,15 +8,17 @@ import Masuk, { LengkapiProfil } from "./pages/Masuk";
 import Masukan from "./components/Masukan";
 import Guru from "./pages/Guru";
 import Profil from "./pages/Profil";
+import Jalur, { type SesiJalur } from "./pages/Jalur";
+import Pelajaran from "./pages/Pelajaran";
 import MenuBawah, { type TujuanMenu } from "./components/MenuBawah";
 import { AKUN_AKTIF, AkunError, ambilProgresAkun, cekGuru, keluar, kirimJawaban, muatSesi, simpanProgresAkun, type Sesi } from "./lib/akun";
 import { periksaBadge, type Badge } from "./lib/badge";
 import { PenyediaBahasa, useBahasa } from "./i18n";
 import { muatProgres, progresBaru, simpanProgres } from "./lib/progres";
 import { SHEET_URL } from "./lib/kirimHasil";
-import type { PengaturanSesi, Progres } from "./types";
+import type { Huruf, PengaturanSesi, Progres, Soal } from "./types";
 
-type Halaman = "beranda" | "latihan" | "statistik" | "guru" | "profil";
+type Halaman = "belajar" | "pelajaran" | "beranda" | "latihan" | "statistik" | "guru" | "profil";
 
 export default function App() {
   return (
@@ -119,7 +121,8 @@ function Aplikasi({ sesi, awal, onSesi, onKeluar }: { sesi?: Sesi; awal?: Progre
   const [progres, setProgres] = useState<Progres>(() => awal ?? muatProgres());
   const [gagalSimpan, setGagalSimpan] = useState(false);
   const [masukan, setMasukan] = useState<{ soalId?: string } | null>(null);
-  const [halaman, setHalaman] = useState<Halaman>("beranda");
+  const [halaman, setHalaman] = useState<Halaman>("belajar");
+  const [sesiJalur, setSesiJalur] = useState<SesiJalur | null>(null);
   // Menu Guru hanya muncul untuk akun yang terdaftar di tabel "guru" di Supabase.
   const [guru, setGuru] = useState(false);
   const idSesi = sesi?.id;
@@ -205,17 +208,34 @@ function Aplikasi({ sesi, awal, onSesi, onKeluar }: { sesi?: Sesi; awal?: Progre
     setHalaman(h);
     window.scrollTo({ top: 0 });
   };
-  // Menu bawah (HP): "Paket" membuka beranda lalu menggulir ke bagian paket soal.
-  const pilihMenu = (tujuan: TujuanMenu) => {
-    if (tujuan !== "paket") return pindah(tujuan);
-    setHalaman("beranda");
-    setTimeout(() => document.getElementById("paket-olimpiade")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
-  };
+  const pilihMenu = (tujuan: TujuanMenu) => pindah(tujuan);
   const keluarAkun = () => {
     kirimKeServer();
     onKeluar?.();
   };
-  const sedangLatihan = halaman === "latihan";
+  const sedangLatihan = halaman === "latihan" || halaman === "pelajaran";
+  // Setiap jawaban murid yang masuk dengan akun dicatat untuk dashboard guru.
+  const catatUntukGuru = (mode: string) =>
+    sesi
+      ? (soal: Soal, pilihan: Huruf, benar: boolean) =>
+                  kirimJawaban(sesi, {
+                    soal_id: soal.id,
+                    soal_kelas: soal.kelas,
+                    paket: soal.paket ?? null,
+                    topik: soal.topik.id,
+                    tingkat: soal.tingkat,
+                    mode,
+                    pilihan,
+                    kunci: soal.kunci,
+                    benar,
+                    waktu: new Date().toISOString(),
+                  })
+      : undefined;
+  const mulaiJalur = (s: SesiJalur) => {
+    setSesiJalur(s);
+    setKunciSesi((k) => k + 1);
+    pindah("pelajaran");
+  };
   const mulai = (s: PengaturanSesi) => {
     setPengaturan(s);
     setKunciSesi((k) => k + 1);
@@ -231,14 +251,18 @@ function Aplikasi({ sesi, awal, onSesi, onKeluar }: { sesi?: Sesi; awal?: Progre
           nama={progres.nama}
           onNama={(nama) => ubah((p) => ({ ...p, nama }))}
           akun={sesi ? { username: sesi.username, onKeluar: keluarAkun, onMasukan: () => setMasukan({}) } : undefined}
-          halaman={halaman === "profil" ? "beranda" : halaman}
+          halaman={halaman === "profil" ? "belajar" : halaman === "pelajaran" ? "latihan" : halaman}
           onPindah={pindah}
           guru={guru}
           onProfil={() => pindah("profil")}
         />
       </div>
-      {sesi && halaman !== "beranda" && !sedangLatihan && <div className="sm:hidden" style={{ height: "env(safe-area-inset-top, 0px)" }} aria-hidden="true" />}
+      {sesi && halaman !== "beranda" && halaman !== "belajar" && !sedangLatihan && <div className="sm:hidden" style={{ height: "env(safe-area-inset-top, 0px)" }} aria-hidden="true" />}
       {gagalSimpan && <p className="bg-[#FEF3C7] px-4 py-2 text-center text-sm font-semibold text-[#92400E]">{t.akunGagalSimpan}</p>}
+      {halaman === "belajar" && <Jalur progres={progres} kelasAwal={sesi?.kelas ?? pengaturan.kelas} ubah={ubah} onMulai={mulaiJalur} />}
+      {halaman === "pelajaran" && sesiJalur && (
+        <Pelajaran key={kunciSesi} sesi={sesiJalur} progres={progres} ubah={ubah} onKeluar={() => pindah("belajar")} onMulai={mulaiJalur} onJawab={catatUntukGuru("jalur")} />
+      )}
       {halaman === "beranda" && <Beranda progres={progres} awal={pengaturan} onMulai={mulai} onMasukan={sesi ? () => setMasukan({}) : undefined} />}
       {halaman === "profil" && (
         <Profil
@@ -259,23 +283,7 @@ function Aplikasi({ sesi, awal, onSesi, onKeluar }: { sesi?: Sesi; awal?: Progre
           keBeranda={() => pindah("beranda")}
           keStatistik={() => pindah("statistik")}
           onLaporkan={sesi ? (soalId) => setMasukan({ soalId }) : undefined}
-          onJawab={
-            sesi
-              ? (soal, pilihan, benar) =>
-                  kirimJawaban(sesi, {
-                    soal_id: soal.id,
-                    soal_kelas: soal.kelas,
-                    paket: soal.paket ?? null,
-                    topik: soal.topik.id,
-                    tingkat: soal.tingkat,
-                    mode: pengaturan.mode,
-                    pilihan,
-                    kunci: soal.kunci,
-                    benar,
-                    waktu: new Date().toISOString(),
-                  })
-              : undefined
-          }
+          onJawab={catatUntukGuru(pengaturan.mode)}
         />
       )}
       {halaman === "guru" && guru && sesi && <Guru sesi={sesi} onSesi={(s) => onSesi?.(s)} />}
@@ -283,9 +291,9 @@ function Aplikasi({ sesi, awal, onSesi, onKeluar }: { sesi?: Sesi; awal?: Progre
 
       {!sedangLatihan && <MenuBawah aktif={halaman as TujuanMenu} guru={guru} onPilih={pilihMenu} />}
 
-      <footer className={`px-4 pt-4 text-center text-xs text-redup ${sedangLatihan ? "pb-10" : "pb-28 sm:pb-10"}`}>
+      {halaman !== "pelajaran" && <footer className={`px-4 pt-4 text-center text-xs text-redup ${sedangLatihan ? "pb-10" : "pb-28 sm:pb-10"}`}>
         <span className="font-semibold text-tinta">Olympic Edu</span> · olympicedu.netlify.app · {SHEET_URL ? t.footerKirim : t.footer}
-      </footer>
+      </footer>}
 
       {masukan && sesi && <Masukan sesi={sesi} soalId={masukan.soalId} halaman={halaman} onTutup={() => setMasukan(null)} />}
 

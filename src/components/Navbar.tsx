@@ -1,7 +1,7 @@
 import { BAHASA, useBahasa } from "../i18n";
 import Ikon from "./Ikon";
 
-type Halaman = "beranda" | "statistik" | "guru";
+type Halaman = "belajar" | "beranda" | "statistik" | "guru";
 
 export default function Navbar({
   nama,
@@ -40,7 +40,7 @@ export default function Navbar({
   return (
     <header className="bg-gradient-to-r from-[#1E3A8A] via-[#2563EB] to-[#0EA5E9] text-white" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
-        <button type="button" onClick={() => onPindah("beranda")} className="flex items-center gap-3 text-left">
+        <button type="button" onClick={() => onPindah("belajar")} className="flex items-center gap-3 text-left">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-navy-700 to-utama text-2xl font-extrabold leading-none text-sigma ring-1 ring-white/15" aria-hidden="true">
             Σ
           </span>
@@ -56,6 +56,7 @@ export default function Navbar({
           </button>
         )}
         <nav className={`${akun ? "hidden sm:flex" : "flex"} items-center gap-1`} aria-label="Menu">
+          {link("belajar", t.menuBelajar)}
           {link("beranda", t.menuLatihan)}
           {link("statistik", t.menuStatistik)}
           {guru && link("guru", t.menuGuru)}

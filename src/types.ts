@@ -2,7 +2,7 @@ export type Kelas = 1 | 2 | 3 | 4 | 5 | 6;
 export type Tingkat = "mudah" | "sedang" | "sulit";
 export type PilihanTingkat = Tingkat | "campuran";
 export type Huruf = "A" | "B" | "C" | "D";
-export type ModeSesi = "latihan" | "simulasi" | "ulang" | "osn" | "paket";
+export type ModeSesi = "latihan" | "simulasi" | "ulang" | "osn" | "paket" | "jalur";
 
 export type Bahasa = "id" | "en" | "zh";
 export type Teks3 = Record<Bahasa, string>;
@@ -118,4 +118,21 @@ export interface Progres {
   badge: Record<string, string>;
   perKelas: Record<string, Hitungan>;
   perTingkat: Record<Tingkat, Hitungan>;
+  /** jalur belajar ala Duolingo (tidak ada di progres lama) */
+  jalur?: StatusJalur;
+}
+
+export interface StatusJalur {
+  /** id simpul jalur -> berapa kali diselesaikan */
+  selesai: Record<string, number>;
+  madu: number;
+  hati: number;
+  /** waktu (ms) hati terakhir dihitung, untuk mengisi hati seiring waktu */
+  hatiSejak: number;
+  /** hari belajar beruntun */
+  hari: number;
+  hariTerbaik: number;
+  /** tanggal terakhir belajar, YYYY-MM-DD waktu setempat */
+  hariTerakhir: string;
+  kelas?: Kelas;
 }
