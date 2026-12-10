@@ -475,7 +475,7 @@ function Jam({ s, tampil }: P) {
                 )}
                 <circle cx="60" cy="60" r="4" fill={GARIS} />
               </svg>
-              <span className="rounded-md bg-navy px-2 py-0.5 font-mono text-sm font-bold text-white">{sembunyi ? "??" : fmt(h, m)}</span>
+              <span className="rounded-md bg-navy px-2 py-0.5 font-mono text-sm font-bold text-white">{sembunyi || (s.bacaJam && !tampil) ? "??" : fmt(h, m)}</span>
               {s.sudut && tampil && <span className="mt-1 text-sm font-extrabold text-jingga-tua">{besar}°</span>}
             </div>
           </div>

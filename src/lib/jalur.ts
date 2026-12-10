@@ -1,8 +1,8 @@
 import type { Kelas, Progres, Soal, StatusJalur, Teks3, Tingkat } from "../types";
 import { acak } from "./util";
 
-// Jalur belajar ala Duolingo: soal satu kelas dikelompokkan per topik menjadi beberapa "Topik" (unit),
-// tiap topik berisi pelajaran pendek, satu peti madu, dan ujian topik. Simpul terbuka berurutan.
+// Jalur belajar ala Duolingo: setiap topik di bank soal menjadi satu unit di jalur. Topik diurutkan dari yang
+// paling mudah; tiap topik berisi beberapa pelajaran pendek, satu peti madu, dan ujian topik. Simpul terbuka berurutan.
 
 export const MAKS_HATI = 5;
 /** satu hati terisi sendiri setiap 1 jam */
@@ -11,8 +11,8 @@ export const SOAL_UJIAN = 8;
 /** ujian gagal bila salah sebanyak ini */
 export const BATAS_SALAH_UJIAN = 3;
 export const MADU = { pelajaran: 10, sempurna: 5, ulangi: 5, ujian: 20, peti: 20 };
-const MIN_SOAL_TOPIK = 9;
-const UNIT_PER_BAGIAN = 3;
+const SOAL_PER_PELAJARAN = 5;
+const UNIT_PER_BAGIAN = 4;
 
 export type JenisSimpul = "pelajaran" | "peti" | "ujian";
 export interface Simpul {
@@ -32,38 +32,24 @@ export interface Unit {
 }
 
 const URUT_TINGKAT: Record<Tingkat, number> = { mudah: 0, sedang: 1, sulit: 2 };
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export function susunJalur(kelas: Kelas, bank: Soal[]): Unit[] {
-  // Topik sesuai urutan kemunculan di bank soal.
-  const perTopik = new Map<string, { nama: Teks3; soal: Soal[] }>();
+  // Satu topik = satu unit, urut sesuai kemunculan di bank soal.
+  const perTopik = new Map<string, { nama: Teks3; soal: Soal[]; urutan: number }>();
   for (const s of bank) {
     const k = s.topik.id;
-    if (!perTopik.has(k)) perTopik.set(k, { nama: s.topik, soal: [] });
+    if (!perTopik.has(k)) perTopik.set(k, { nama: s.topik, soal: [], urutan: perTopik.size });
     perTopik.get(k)!.soal.push(s);
   }
-  // Gabungkan topik berurutan sampai cukup soal untuk satu unit.
-  const kelompok: { topik: Teks3[]; soal: Soal[] }[] = [];
-  let kini: { topik: Teks3[]; soal: Soal[] } = { topik: [], soal: [] };
-  for (const { nama, soal } of perTopik.values()) {
-    kini.topik.push(nama);
-    kini.soal.push(...soal);
-    if (kini.soal.length >= MIN_SOAL_TOPIK) {
-      kelompok.push(kini);
-      kini = { topik: [], soal: [] };
-    }
-  }
-  if (kini.soal.length) {
-    const akhir = kelompok[kelompok.length - 1];
-    if (akhir && kini.soal.length < 6) {
-      akhir.topik.push(...kini.topik);
-      akhir.soal.push(...kini.soal);
-    } else kelompok.push(kini);
-  }
+  // Topik yang rata-rata soalnya lebih mudah muncul lebih dulu.
+  const rerata = (xs: Soal[]) => xs.reduce((n, s) => n + URUT_TINGKAT[s.tingkat], 0) / xs.length;
+  const topik = [...perTopik.entries()].sort(([, a], [, b]) => rerata(a.soal) - rerata(b.soal) || a.urutan - b.urutan);
 
-  return kelompok.map((g, i) => {
-    const id = `K${kelas}-u${i + 1}`;
+  return topik.map(([nama, g], i) => {
+    const id = `K${kelas}-${slug(nama)}`;
     const urut = [...g.soal].sort((a, b) => URUT_TINGKAT[a.tingkat] - URUT_TINGKAT[b.tingkat]);
-    const banyak = Math.max(2, Math.round(urut.length / 5));
+    const banyak = Math.max(2, Math.round(urut.length / SOAL_PER_PELAJARAN));
     const pelajaran: Simpul[] = [];
     for (let p = 0; p < banyak; p++) {
       const dari = Math.round((p * urut.length) / banyak);
@@ -71,9 +57,9 @@ export function susunJalur(kelas: Kelas, bank: Soal[]): Unit[] {
       pelajaran.push({ id: `${id}-p${p + 1}`, jenis: "pelajaran", soal: urut.slice(dari, ke), nomor: p + 1 });
     }
     const simpul: Simpul[] = [...pelajaran];
-    simpul.splice(Math.min(2, simpul.length), 0, { id: `${id}-peti`, jenis: "peti", soal: [], nomor: 0 });
+    simpul.splice(2, 0, { id: `${id}-peti`, jenis: "peti", soal: [], nomor: 0 });
     simpul.push({ id: `${id}-ujian`, jenis: "ujian", soal: g.soal, nomor: 0 });
-    return { id, nomor: i + 1, bagian: Math.floor(i / UNIT_PER_BAGIAN) + 1, topik: g.topik, soal: g.soal, simpul };
+    return { id, nomor: i + 1, bagian: Math.floor(i / UNIT_PER_BAGIAN) + 1, topik: [g.nama], soal: g.soal, simpul };
   });
 }
 

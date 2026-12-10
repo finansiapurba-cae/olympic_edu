@@ -189,14 +189,20 @@ export const PENUTUP = {
   zh: (ans, h) => `所以答案是 ${ans}（選項 ${h}）。`,
 };
 
-export function buildKelas(kelas, templates, seed) {
+/**
+ * Membuat soal satu kelas. Urutan pembuatan dijaga agar id soal lama (K4-001 dst.) tidak berubah:
+ * 1) semua templat dengan jumlah n-nya, 2) lalu "ekstra" variasi tambahan dari templat lama (banyakLama pertama),
+ * yang boleh kurang bila variasi angkanya habis.
+ */
+export function buildKelas(kelas, templates, seed, { banyakLama = templates.length, ekstra = 0, hindari = new Set() } = {}) {
   const r = makeRng(seed);
   const out = [];
   const seen = new Set();
-  for (const t of templates) {
+  const putaran = [...templates.map((t) => ({ t, n: t.n, wajib: true })), ...templates.slice(0, banyakLama).map((t) => ({ t, n: ekstra, wajib: false }))];
+  for (const { t, n: target, wajib } of putaran) {
     let made = 0;
     let tries = 0;
-    while (made < t.n && tries < 400) {
+    while (made < target && tries < 400) {
       tries++;
       const awal = r.getState();
       const qs = {};
@@ -206,6 +212,8 @@ export function buildKelas(kelas, templates, seed) {
       }
       const q = qs.id;
       if (!q || seen.has(q.pertanyaan)) continue;
+      // Soal yang sama persis dengan soal paket tidak dipakai.
+      if (hindari.has(rapikanRumus(q.pertanyaan).replace(/\s+/g, " ").toLowerCase())) continue;
       for (const L of LANGS) {
         if (!qs[L] || typeof qs[L].jawaban !== typeof q.jawaban || (typeof q.jawaban === "number" && qs[L].jawaban !== q.jawaban) || (qs[L].salah ?? []).length !== (q.salah ?? []).length)
           throw new Error(`Kelas ${kelas}, ${t.topik[0]}: hasil bahasa ${L} tidak cocok dengan bahasa id`);
@@ -239,7 +247,7 @@ export function buildKelas(kelas, templates, seed) {
       for (const L of LANGS) if (JSON.stringify(qs[L].visual) !== JSON.stringify(q.visual)) teks[L].visual = qs[L].visual;
       made++;
     }
-    if (made < t.n) throw new Error(`Kelas ${kelas}, templat "${t.topik[0]}": hanya ${made} soal dibuat`);
+    if (wajib && made < target) throw new Error(`Kelas ${kelas}, templat "${t.topik[0]}": hanya ${made} soal dibuat`);
   }
   return out.map((q, i) => ({ id: `K${kelas}-${String(i + 1).padStart(3, "0")}`, ...q }));
 }

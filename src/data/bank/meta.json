@@ -1,20 +1,20 @@
 {
- "dibuat": "2026-10-29",
+ "dibuat": "2026-12-10",
  "kelas": {
   "1": {
-   "total": 66,
+   "total": 196,
    "tingkat": {
-    "mudah": 27,
-    "sedang": 27,
-    "sulit": 12
+    "mudah": 113,
+    "sedang": 59,
+    "sulit": 24
    },
    "kategori": {
-    "KMNR": 18,
-    "SEAMO": 12,
-    "KOSSMI": 9,
-    "OSN/KSN": 12,
-    "OMNAS": 6,
-    "KSM": 9
+    "KMNR": 100,
+    "SEAMO": 24,
+    "KOSSMI": 18,
+    "OSN/KSN": 24,
+    "OMNAS": 12,
+    "KSM": 18
    },
    "topik": [
     {
@@ -23,7 +23,7 @@
       "en": "Addition",
       "zh": "加法"
      },
-     "jumlah": 6
+     "jumlah": 16
     },
     {
      "nama": {
@@ -31,7 +31,7 @@
       "en": "Subtraction",
       "zh": "減法"
      },
-     "jumlah": 6
+     "jumlah": 16
     },
     {
      "nama": {
@@ -39,7 +39,7 @@
       "en": "Number patterns",
       "zh": "數字規律"
      },
-     "jumlah": 6
+     "jumlah": 16
     },
     {
      "nama": {
@@ -47,7 +47,7 @@
       "en": "Numbers",
       "zh": "數的認識"
      },
-     "jumlah": 6
+     "jumlah": 16
     },
     {
      "nama": {
@@ -55,7 +55,7 @@
       "en": "Comparing numbers",
       "zh": "比較大小"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -63,7 +63,7 @@
       "en": "Place value",
       "zh": "位值"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -71,7 +71,7 @@
       "en": "Number sentences",
       "zh": "填空算式"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -79,7 +79,7 @@
       "en": "Days of the week",
       "zh": "星期"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -87,7 +87,7 @@
       "en": "Word problems",
       "zh": "應用題"
      },
-     "jumlah": 6
+     "jumlah": 16
     },
     {
      "nama": {
@@ -95,7 +95,7 @@
       "en": "Order and position",
       "zh": "排隊問題"
      },
-     "jumlah": 6
+     "jumlah": 16
     },
     {
      "nama": {
@@ -103,7 +103,7 @@
       "en": "Telling time",
       "zh": "時間"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -111,7 +111,7 @@
       "en": "Money",
       "zh": "錢"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -119,7 +119,7 @@
       "en": "Odd and even numbers",
       "zh": "奇數與偶數"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -127,7 +127,7 @@
       "en": "Grouping",
       "zh": "分組"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -135,7 +135,7 @@
       "en": "Making numbers",
       "zh": "組數"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -143,24 +143,24 @@
       "en": "Halves",
       "zh": "一半"
      },
-     "jumlah": 3
+     "jumlah": 10
     }
    ]
   },
   "2": {
-   "total": 60,
+   "total": 191,
    "tingkat": {
-    "mudah": 12,
-    "sedang": 27,
-    "sulit": 21
+    "mudah": 90,
+    "sedang": 60,
+    "sulit": 41
    },
    "kategori": {
-    "KMNR": 15,
-    "SEAMO": 9,
-    "OSN/KSN": 12,
-    "KSM": 9,
-    "OMNAS": 9,
-    "KOSSMI": 6
+    "KMNR": 102,
+    "SEAMO": 18,
+    "OSN/KSN": 23,
+    "KSM": 18,
+    "OMNAS": 18,
+    "KOSSMI": 12
    },
    "topik": [
     {
@@ -169,7 +169,7 @@
       "en": "Multiplication",
       "zh": "乘法"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -177,7 +177,7 @@
       "en": "Division",
       "zh": "除法"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -185,7 +185,7 @@
       "en": "Place value",
       "zh": "位值"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -193,7 +193,7 @@
       "en": "Number patterns",
       "zh": "數字規律"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -201,7 +201,7 @@
       "en": "Money",
       "zh": "錢"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -209,7 +209,7 @@
       "en": "Time",
       "zh": "時間"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -217,7 +217,7 @@
       "en": "Units of length",
       "zh": "長度單位"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -225,7 +225,7 @@
       "en": "Word problems",
       "zh": "應用題"
      },
-     "jumlah": 9
+     "jumlah": 22
     },
     {
      "nama": {
@@ -233,7 +233,7 @@
       "en": "Making numbers",
       "zh": "組數"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -241,7 +241,7 @@
       "en": "Adding consecutive numbers",
       "zh": "連續數相加"
      },
-     "jumlah": 3
+     "jumlah": 9
     },
     {
      "nama": {
@@ -249,7 +249,7 @@
       "en": "Simple fractions",
       "zh": "簡單分數"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -257,7 +257,7 @@
       "en": "Ages",
       "zh": "年齡問題"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -265,7 +265,7 @@
       "en": "Number sentences",
       "zh": "填空算式"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -273,7 +273,7 @@
       "en": "Posts and gaps",
       "zh": "植樹問題"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -281,7 +281,7 @@
       "en": "Rounding",
       "zh": "四捨五入"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -289,7 +289,7 @@
       "en": "Calendar",
       "zh": "日曆"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -297,7 +297,7 @@
       "en": "Perimeter",
       "zh": "周長"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -305,24 +305,24 @@
       "en": "Arithmetic",
       "zh": "四則運算"
      },
-     "jumlah": 3
+     "jumlah": 10
     }
    ]
   },
   "3": {
-   "total": 60,
+   "total": 191,
    "tingkat": {
-    "mudah": 18,
-    "sedang": 24,
-    "sulit": 18
+    "mudah": 108,
+    "sedang": 51,
+    "sulit": 32
    },
    "kategori": {
-    "KMNR": 12,
-    "SEAMO": 12,
-    "OSN/KSN": 15,
-    "KOSSMI": 6,
-    "KSM": 9,
-    "OMNAS": 6
+    "KMNR": 100,
+    "SEAMO": 23,
+    "OSN/KSN": 26,
+    "KOSSMI": 12,
+    "KSM": 18,
+    "OMNAS": 12
    },
    "topik": [
     {
@@ -331,7 +331,7 @@
       "en": "Area",
       "zh": "面積"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -339,7 +339,7 @@
       "en": "Perimeter",
       "zh": "周長"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -347,7 +347,7 @@
       "en": "Fractions",
       "zh": "分數"
      },
-     "jumlah": 6
+     "jumlah": 16
     },
     {
      "nama": {
@@ -355,7 +355,7 @@
       "en": "Comparing fractions",
       "zh": "比較分數"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -363,7 +363,7 @@
       "en": "Units of weight",
       "zh": "重量單位"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -371,7 +371,7 @@
       "en": "Number patterns",
       "zh": "數字規律"
      },
-     "jumlah": 3
+     "jumlah": 9
     },
     {
      "nama": {
@@ -379,7 +379,7 @@
       "en": "Multiples",
       "zh": "倍數"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -387,7 +387,7 @@
       "en": "Division with remainders",
       "zh": "有餘數的除法"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -395,7 +395,7 @@
       "en": "Money",
       "zh": "錢"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -403,7 +403,7 @@
       "en": "Time",
       "zh": "時間"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -411,7 +411,7 @@
       "en": "Handshakes",
       "zh": "握手問題"
      },
-     "jumlah": 3
+     "jumlah": 9
     },
     {
      "nama": {
@@ -419,7 +419,7 @@
       "en": "Ages",
       "zh": "年齡問題"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -427,7 +427,7 @@
       "en": "Counting shapes",
       "zh": "數圖形"
      },
-     "jumlah": 3
+     "jumlah": 7
     },
     {
      "nama": {
@@ -435,7 +435,7 @@
       "en": "Calendar",
       "zh": "日曆"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -443,7 +443,7 @@
       "en": "Last digit",
       "zh": "個位數字"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -451,7 +451,7 @@
       "en": "Counting digits",
       "zh": "數字個數"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -459,7 +459,7 @@
       "en": "Word problems",
       "zh": "應用題"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -467,7 +467,7 @@
       "en": "Consecutive numbers",
       "zh": "連續整數"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -475,24 +475,24 @@
       "en": "Multiplication",
       "zh": "乘法"
      },
-     "jumlah": 3
+     "jumlah": 10
     }
    ]
   },
   "4": {
-   "total": 60,
+   "total": 191,
    "tingkat": {
-    "sedang": 22,
-    "sulit": 21,
-    "mudah": 17
+    "sedang": 45,
+    "sulit": 42,
+    "mudah": 104
    },
    "kategori": {
-    "KMNR": 15,
-    "OSN/KSN": 21,
-    "SEAMO": 9,
-    "KSM": 6,
-    "KOSSMI": 6,
-    "OMNAS": 3
+    "KMNR": 102,
+    "OSN/KSN": 41,
+    "SEAMO": 18,
+    "KSM": 12,
+    "KOSSMI": 12,
+    "OMNAS": 6
    },
    "topik": [
     {
@@ -501,7 +501,7 @@
       "en": "LCM",
       "zh": "最小公倍數"
      },
-     "jumlah": 6
+     "jumlah": 16
     },
     {
      "nama": {
@@ -509,7 +509,7 @@
       "en": "GCF",
       "zh": "最大公因數"
      },
-     "jumlah": 6
+     "jumlah": 16
     },
     {
      "nama": {
@@ -517,7 +517,7 @@
       "en": "Factors",
       "zh": "因數"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -525,7 +525,7 @@
       "en": "Prime numbers",
       "zh": "質數"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -533,7 +533,7 @@
       "en": "Roman numerals",
       "zh": "羅馬數字"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -541,7 +541,7 @@
       "en": "Angles",
       "zh": "角度"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -549,7 +549,7 @@
       "en": "Equivalent fractions",
       "zh": "等值分數"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -557,7 +557,7 @@
       "en": "Adding fractions",
       "zh": "分數加法"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -565,7 +565,7 @@
       "en": "Decimals",
       "zh": "小數"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -573,7 +573,7 @@
       "en": "Composite area",
       "zh": "組合圖形面積"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -581,7 +581,7 @@
       "en": "Rounding",
       "zh": "四捨五入"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -589,7 +589,7 @@
       "en": "Perimeter and area",
       "zh": "周長與面積"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -597,7 +597,7 @@
       "en": "Number patterns",
       "zh": "數字規律"
      },
-     "jumlah": 3
+     "jumlah": 9
     },
     {
      "nama": {
@@ -605,7 +605,7 @@
       "en": "Order of operations",
       "zh": "四則混合運算"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -613,7 +613,7 @@
       "en": "Multiples",
       "zh": "倍數"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -621,7 +621,7 @@
       "en": "Units of length",
       "zh": "長度單位"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -629,7 +629,7 @@
       "en": "Money",
       "zh": "錢"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -637,24 +637,24 @@
       "en": "Last digit",
       "zh": "個位數字"
      },
-     "jumlah": 3
+     "jumlah": 10
     }
    ]
   },
   "5": {
-   "total": 60,
+   "total": 188,
    "tingkat": {
-    "mudah": 15,
-    "sedang": 24,
-    "sulit": 21
+    "mudah": 98,
+    "sedang": 48,
+    "sulit": 42
    },
    "kategori": {
-    "KMNR": 15,
-    "SEAMO": 9,
-    "OSN/KSN": 15,
-    "KSM": 9,
-    "KOSSMI": 3,
-    "OMNAS": 9
+    "KMNR": 98,
+    "SEAMO": 18,
+    "OSN/KSN": 30,
+    "KSM": 18,
+    "KOSSMI": 6,
+    "OMNAS": 18
    },
    "topik": [
     {
@@ -663,7 +663,7 @@
       "en": "Volume of a cube",
       "zh": "正方體體積"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -671,7 +671,7 @@
       "en": "Volume of a cuboid",
       "zh": "長方體體積"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -679,7 +679,7 @@
       "en": "Speed",
       "zh": "速率"
      },
-     "jumlah": 6
+     "jumlah": 16
     },
     {
      "nama": {
@@ -687,7 +687,7 @@
       "en": "Percentages",
       "zh": "百分率"
      },
-     "jumlah": 6
+     "jumlah": 16
     },
     {
      "nama": {
@@ -695,7 +695,7 @@
       "en": "Discounts",
       "zh": "折扣"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -703,7 +703,7 @@
       "en": "Ratios",
       "zh": "比"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -711,7 +711,7 @@
       "en": "Averages",
       "zh": "平均數"
      },
-     "jumlah": 6
+     "jumlah": 16
     },
     {
      "nama": {
@@ -719,7 +719,7 @@
       "en": "Integers",
       "zh": "整數"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -727,7 +727,7 @@
       "en": "Cube roots",
       "zh": "立方根"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -735,7 +735,7 @@
       "en": "Number patterns",
       "zh": "數字規律"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -743,7 +743,7 @@
       "en": "Map scale",
       "zh": "比例尺"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -751,7 +751,7 @@
       "en": "Flow rate",
       "zh": "流量"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -759,7 +759,7 @@
       "en": "Multiplying fractions",
       "zh": "分數乘法"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -767,7 +767,7 @@
       "en": "Dividing fractions",
       "zh": "分數除法"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -775,7 +775,7 @@
       "en": "3D shapes",
       "zh": "立體圖形"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -783,7 +783,7 @@
       "en": "Working together",
       "zh": "工程問題"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -791,24 +791,24 @@
       "en": "Ages",
       "zh": "年齡問題"
      },
-     "jumlah": 3
+     "jumlah": 10
     }
    ]
   },
   "6": {
-   "total": 63,
+   "total": 196,
    "tingkat": {
-    "sedang": 30,
-    "mudah": 15,
-    "sulit": 18
+    "sedang": 60,
+    "mudah": 100,
+    "sulit": 36
    },
    "kategori": {
-    "SEAMO": 12,
-    "KMNR": 15,
-    "OSN/KSN": 18,
-    "KSM": 6,
-    "KOSSMI": 6,
-    "OMNAS": 6
+    "SEAMO": 23,
+    "KMNR": 101,
+    "OSN/KSN": 36,
+    "KSM": 12,
+    "KOSSMI": 12,
+    "OMNAS": 12
    },
    "topik": [
     {
@@ -817,7 +817,7 @@
       "en": "Area of a circle",
       "zh": "圓面積"
      },
-     "jumlah": 3
+     "jumlah": 8
     },
     {
      "nama": {
@@ -825,7 +825,7 @@
       "en": "Circumference",
       "zh": "圓周長"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -833,7 +833,7 @@
       "en": "Volume of a cylinder",
       "zh": "圓柱體積"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -841,7 +841,7 @@
       "en": "Integers",
       "zh": "整數"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -849,7 +849,7 @@
       "en": "Statistics",
       "zh": "統計"
      },
-     "jumlah": 6
+     "jumlah": 16
     },
     {
      "nama": {
@@ -857,7 +857,7 @@
       "en": "LCM",
       "zh": "最小公倍數"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -865,7 +865,7 @@
       "en": "GCF",
       "zh": "最大公因數"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -873,7 +873,7 @@
       "en": "Probability",
       "zh": "機率"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -881,7 +881,7 @@
       "en": "Counting",
       "zh": "計數原理"
      },
-     "jumlah": 6
+     "jumlah": 16
     },
     {
      "nama": {
@@ -889,7 +889,7 @@
       "en": "Coordinates",
       "zh": "坐標"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -897,7 +897,7 @@
       "en": "Sequences",
       "zh": "數列"
      },
-     "jumlah": 6
+     "jumlah": 16
     },
     {
      "nama": {
@@ -905,7 +905,7 @@
       "en": "Powers",
       "zh": "次方"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -913,7 +913,7 @@
       "en": "Last digit",
       "zh": "個位數字"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -921,7 +921,7 @@
       "en": "Inverse proportion",
       "zh": "反比"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -929,7 +929,7 @@
       "en": "Geometry",
       "zh": "幾何"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -937,7 +937,7 @@
       "en": "Square roots",
       "zh": "平方根"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -945,7 +945,7 @@
       "en": "Savings interest",
       "zh": "存款利息"
      },
-     "jumlah": 3
+     "jumlah": 10
     },
     {
      "nama": {
@@ -953,7 +953,7 @@
       "en": "Combined average",
       "zh": "合併平均數"
      },
-     "jumlah": 3
+     "jumlah": 10
     }
    ]
   }

@@ -47,9 +47,12 @@ function cekTeks(id, s) {
 }
 
 const all = [];
+const teksPaket = new Set([...PAKET_2025, ...PAKET_LATIHAN].flatMap((p) => p.soal.map((s) => s.teks.id[0].replace(/\s+/g, " ").toLowerCase())));
 for (let k = 1; k <= 6; k++) {
-  const { default: templates } = await import(`./soal/kelas${k}.mjs`);
-  const qs = buildKelas(k, templates, 20260 + k * 7919);
+  const { default: lama } = await import(`./soal/kelas${k}.mjs`);
+  // Soal tambahan untuk jalur belajar (satu topik = satu unit): templat baru per topik + variasi ekstra templat lama.
+  const { default: baru } = await import(`./soal/tambah-kelas${k}.mjs`);
+  const qs = buildKelas(k, [...lama, ...baru], 20260 + k * 7919, { banyakLama: lama.length, ekstra: 3, hindari: teksPaket });
   for (const L of LANGS) {
     const seen = new Set();
     for (const q of qs) {
