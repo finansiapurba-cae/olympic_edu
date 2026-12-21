@@ -139,3 +139,16 @@
   .exam .tools { gap: 8px }
   .mandarin { padding-bottom: 24px }
 }
+.mandarin .cover.locked img, .mandarin .cover.locked .cover-art { filter: grayscale(.7); opacity: .6 }
+.trial-lock .primary { min-width: 180px }
+/* On phones the bottom menu (MenuBawah, hidden from 640px) is fixed; keep page buttons above it. */
+@media(max-width:639px) {
+  .mandarin .page-nav {
+    position: sticky;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + var(--menu-bawah, 76px));
+    z-index: 10;
+    margin-inline: -6px;
+    padding: 10px 6px;
+    background: linear-gradient(to bottom, transparent, #fff 14px);
+  }
+}

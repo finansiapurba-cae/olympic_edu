@@ -34,6 +34,12 @@ export interface SesiJalur {
 }
 
 const KELAS: Kelas[] = [1, 2, 3, 4, 5, 6];
+const MAPEL: Mapel[] = ["mtk", "eng", "zh"];
+const IKON_MAPEL: Record<Mapel, [string, string]> = {
+  mtk: ["±", "text-orange-600"],
+  eng: ["Aa", "text-blue-600"],
+  zh: ["文", "text-rose-700"],
+};
 export default function Jalur({
   progres,
   kelasAwal,
@@ -55,7 +61,7 @@ export default function Jalur({
   const { t, bahasa } = useBahasa();
   const j = jalurDari(progres);
   const [kelas, setKelas] = useState<Kelas>(j.kelas ?? kelasAwal);
-  const [mapel, setMapel] = useState<Mapel>(j.mapel === "zh" ? "zh" : "mtk");
+  const [mapel, setMapel] = useState<Mapel>(j.mapel ?? "mtk");
   const [mode, setMode] = useState<ModeMandarin | "map">("map");
   const [units, setUnits] = useState<Unit[] | null>(null);
   const [hatiHabis, setHatiHabis] = useState(false);
@@ -152,8 +158,8 @@ export default function Jalur({
             <span className="sr-only">{t.jalurHati}</span>
           </button>
         </div>
-        <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#F1F5F9] p-1" role="group" aria-label={t.mapelLabel}>
-          {(["mtk", "zh"] as Mapel[]).map((m) => (
+        <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#F1F5F9] p-1" role="group" aria-label={t.mapelLabel}>
+          {MAPEL.map((m) => (
             <button
               key={m}
               type="button"
@@ -161,8 +167,8 @@ export default function Jalur({
               onClick={() => gantiMapel(m)}
               className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-sm font-extrabold transition-colors ${mapel === m ? "bg-white text-[#2563EB] shadow-[0_2px_0_#E2E8F0]" : "text-redup hover:text-tinta"}`}
             >
-              <span aria-hidden="true" className={m === "mtk" ? "text-orange-600" : "text-rose-700"}>{m === "mtk" ? "±" : "文"}</span>
-              {m === "mtk" ? t.mapelMtk : t.mapelZh}
+              <span aria-hidden="true" className={IKON_MAPEL[m][1]}>{IKON_MAPEL[m][0]}</span>
+              {t.mapelTab[m]}
             </button>
           ))}
         </div>
@@ -180,6 +186,7 @@ export default function Jalur({
       {mode !== "map" && mapel === "zh" && (
         <Suspense fallback={<p className="py-10 text-center">{t.jalurMemuat}</p>}>
           <KelasMandarin key={mode} mode={mode} storageKey={storageKey} completed={progres.mandarin ?? {}}
+            trial={!!batasUnit} onLangganan={onLangganan}
             finish={(id) => ubah((p) => ({...p, mandarin: {...p.mandarin, [id]: 1}}))} />
         </Suspense>
       )}

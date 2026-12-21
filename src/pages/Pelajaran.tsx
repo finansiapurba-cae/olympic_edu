@@ -175,6 +175,9 @@ export default function Pelajaran({
 
   const teks = soal.teks[bahasa];
   const visual = teks.visual ?? soal.visual;
+  // Soal tanpa kalimat (suaraAkhir kosong) menguji tulisan/bunyi kata itu sendiri: di antarmuka
+  // 中文 pertanyaannya memuat pinyin jawaban, jadi pinyin di pilihan baru boleh tampil setelah diperiksa.
+  const pinyinBoleh = soal.mapel === "zh" && (!!soal.suaraAkhir || diperiksa);
   const pendek = HURUF.every((h) => teks.pilihan[h].replace(/\$[^$]*\$/g, "xxxxx").length <= 14);
   // Pilihan berupa gambar emoji (soal mendengarkan) ditampilkan besar.
   const emoji = HURUF.every((h) => /^\p{Extended_Pictographic}/u.test(teks.pilihan[h]) && teks.pilihan[h].length <= 8);
@@ -222,7 +225,7 @@ export default function Pelajaran({
             </>
           ) : <MathText text={teks.pertanyaan} />}
         </h1>
-        {soal.mapel === "zh" && <PinyinSwitch active={hints} toggle={()=>setHints(!hints)} />}
+        {pinyinBoleh && <PinyinSwitch active={hints} toggle={()=>setHints(!hints)} />}
         {soal.suara && (!soal.suaraAkhir || diperiksa) && <TombolSuara key={`${soal.id}-${diperiksa}`} teks={soal.suara} chinese={soal.mapel === "zh"} tampilTeks={diperiksa && soal.mapel !== "zh"} />}
         {visual && <Visualisasi spes={visual} tampil={diperiksa} />}
 
@@ -249,7 +252,7 @@ export default function Pelajaran({
               >
                 {!pendek && <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 border-current text-xs font-extrabold opacity-70">{h}</span>}
                 <span className="min-w-0">
-                  {soal.mapel === "zh" ? <Pinyin text={teks.pilihan[h]} show={hints} /> : <MathText text={teks.pilihan[h]} />}
+                  {soal.mapel === "zh" ? <Pinyin text={teks.pilihan[h]} show={hints && pinyinBoleh} /> : <MathText text={teks.pilihan[h]} />}
                 </span>
               </button>
             );

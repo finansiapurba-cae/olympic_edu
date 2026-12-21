@@ -177,7 +177,7 @@ export default function Tocfl({storageKey}:{storageKey:string}) {
             <strong>{picked<0 ? tr("Kosong","Unanswered","未作答") : picked===q.answer ? "✓" : "✗ "+letters[picked]} · {tr("Jawaban","Answer","答案")} {letters[q.answer]}</strong>
             <p><Pinyin text={q.clue} show={hints} /></p>
           </div>}
-          <div className="tools mt-5">
+          <div className="tools page-nav mt-5">
             <button className="soft" disabled={i===0} onClick={()=>jump(i-1)}>← {tr("Sebelumnya","Previous","上一題")}</button>
             {i<49 && <button className="primary" onClick={()=>jump(i+1)}>{tr("Lanjut","Next","下一題")} →</button>}
           </div>

@@ -12,6 +12,9 @@ type Props = {
   storageKey: string;
   completed: Record<string, number>;
   finish: (id: string) => void;
+  /** free trial: only the first story and first video are open; TOCFL is locked */
+  trial?: boolean;
+  onLangganan?: () => void;
 };
 
 function useText() {
@@ -27,10 +30,19 @@ const films: {title:Triple; words:string[]; meanings:Triple[]}[] = [
 
 const moviePath = (i:number) => import.meta.env.BASE_URL + "video/mandarin-" + i;
 
-export default function KelasMandarin({mode,storageKey,completed,finish}: Props) {
+export default function KelasMandarin({mode,storageKey,completed,finish,trial,onLangganan}: Props) {
   const tr = useText();
   const [index, setIndex] = useState<number | null>(null);
-  if (mode === "tocfl") return <Tocfl storageKey={storageKey} />;
+  const subscribe = tr("BERLANGGANAN","SUBSCRIBE","訂閱");
+  if (mode === "tocfl") return trial ? (
+    <section className="mandarin exam trial-lock">
+      <h1>🔒 TOCFL · Band A</h1>
+      <p>{tr("Latihan TOCFL terbuka untuk pelanggan. Selama coba gratis, kamu bisa mencoba Topik 1, satu cerita, dan satu video.",
+        "TOCFL practice is for subscribers. During the free trial you can try Topic 1, one story and one video.",
+        "TOCFL 練習僅供訂閱者使用。免費試用期間可以體驗主題 1、一個故事和一部影片。")}</p>
+      {onLangganan && <button className="primary mt-4" onClick={onLangganan}>{subscribe}</button>}
+    </section>
+  ) : <Tocfl storageKey={storageKey} />;
   const video = mode === "video";
   const title = video ? tr("Video interaktif","Interactive videos","互動影片") : tr("Perpustakaan cerita","Story library","故事書房");
   const back = () => setIndex(null);
@@ -42,20 +54,24 @@ export default function KelasMandarin({mode,storageKey,completed,finish}: Props)
       </div>
       {index === null ? (
         <div className={video ? "shelf movies" : "shelf"}>
-          {(video ? films : stories).map((entry: {title:Triple},i) => (
-            <button className="cover" key={i} onClick={() => setIndex(i)}>
+          {(video ? films : stories).map((entry: {title:Triple},i) => {
+            const locked = !!trial && i > 0;
+            return (
+            <button className={locked ? "cover locked" : "cover"} key={i} onClick={() => locked ? onLangganan?.() : setIndex(i)}
+              aria-label={locked ? tr(...entry.title) + " · " + subscribe : undefined}>
               {video ? <img src={moviePath(i)+".jpg"} alt="" /> : <Art index={i} />}
               <span className="book-info">
-                <small>{video ? "▶ 18s · 3 " + tr("soal","questions","題") : tr(...stories[i].genre) + " · " + stories[i].level}
+                <small>{locked && "🔒 "}{video ? "▶ 18s · 3 " + tr("soal","questions","題") : tr(...stories[i].genre) + " · " + stories[i].level}
                   {completed[mode+i] && " ✓"}
                 </small>
                 <strong>{tr(...entry.title)}</strong>
                 <span lang="zh-Hant">{video ? films[i].words.join(" · ") : entry.title[2]}</span>
               </span>
             </button>
-          ))}
+            );
+          })}
         </div>
-      ) : video ? <Movie index={index} onFinish={() => finish(mode+index)} /> :
+      ) : trial && index > 0 ? null : video ? <Movie index={index} onFinish={() => finish(mode+index)} /> :
         <Reader index={index} onFinish={() => finish(mode+index)} />}
     </section>
   );
@@ -103,7 +119,7 @@ function Reader({index,onFinish}:{index:number;onFinish:()=>void}) {
             <Choices pinyin={pinyin} options={question[1]} picked={picked} choose={setPicked} answer={question[2]} />
           </>
         ) : <h2>🌸 {tr("Cerita selesai!","Story complete!","讀完了！")}</h2>}
-        <div className="tools mt-auto pt-5">
+        <div className="tools page-nav mt-auto pt-5">
           <button className="soft" disabled={page===0} onClick={()=>turn(page-1)}>← {tr("Sebelumnya","Previous","上一頁")}</button>
           <button className="primary" disabled={!!question && !correct} onClick={()=>turn(done?0:page+1)}>
             {done ? tr("Baca lagi","Read again","重讀") : tr("Lanjut","Next","下一頁")} →
