@@ -137,3 +137,28 @@ body {
 }
 .oe-logo svg { width: 1.65em }
 .oe-logo b { font-weight: inherit; color: #145be6 }
+
+.reading {
+  display: block;
+  font-family: "Nunito Variable", sans-serif;
+  color: #694575;
+  font-weight: 750;
+  font-size: 15px;
+  line-height: 1.45;
+  margin-top: .28rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.reading-switch {
+  margin: 10px 0;
+  padding: 7px 15px;
+  border-radius: 13px;
+  border: 2px solid #ebcbd6;
+  background: #fff7fa;
+  color: #a62550;
+  font-size: 15px;
+  font-weight: 850;
+}
+.reading-switch[aria-pressed=true] { background: #ae294f; color: white; border-color: #ae294f }
+[aria-pressed=true].soft .reading { color: white }
+.word .reading { font-size: 18px; color: #702541 }

@@ -104,6 +104,7 @@ export interface Hitungan {
 }
 
 export interface Progres {
+  mandarin?: Record<string, number>;
   versi: 1;
   nama: string;
   totalDijawab: number;

@@ -1,0 +1,62 @@
+import { writeFileSync, readFileSync } from "node:fs";
+import { Converter } from "opencc-js";
+import { pinyin } from "pinyin-pro";
+import { createServer } from "vite";
+
+// Convert a copy only for dictionary lookup. All learner-facing text stays Traditional.
+const convert = Converter({ from: "tw", to: "cn" });
+const table = new Map();
+const add = (text) => {
+  if (!text || !/\p{Script=Han}/u.test(text) || table.has(text)) return;
+  // Phrase-specific readings for polyphonic characters in these lessons.
+  const value = pinyin(convert(text), { nonZh: "consecutive" })
+    .replaceAll("hái shū","huán shū").replaceAll("yào hái de","yào huán de")
+    .replaceAll("yǐ qián hái。","yǐ qián huán。").replaceAll("qù hái ","qù huán ")
+    .replaceAll("kuài yuè gē","kuài lè gē").replaceAll("dài zhuó yǎn","dài zhe yǎn")
+    .replaceAll("dǎo lā jī","dào lè sè").replaceAll("jiá qǐ","jiā qǐ")
+    .replace(/dé (xiào le|duǒ le|zhí duò|zuì kuài|néng chī)/g,"de $1")
+    .replaceAll("xiè xiè","xiè xie")
+    .replace(/\bshuí/g, "shéi").replace(/ +([，。？！：、「」])/g, "$1").replace(/「 +/g, "「");
+  if (/\p{Script=Han}/u.test(value)) throw Error("Missing reading for " + text);
+  table.set(text, value);
+};
+
+const server = await createServer({
+  server: { middlewareMode: true, hmr: false, watch: null },
+  optimizeDeps: { noDiscovery: true, include: [] },
+  appType: "custom",
+});
+try {
+  const { vocabulary } = await server.ssrLoadModule("/src/data/bank/kosakata.ts");
+  const { stories } = await server.ssrLoadModule("/src/data/stories.ts");
+  const { listening, reading } = await server.ssrLoadModule("/src/data/tocfl.ts");
+  for (const grade of Object.values(vocabulary)) {
+    for (const [, , name, words] of grade) {
+      add(name);
+      for (const [word, pronunciation, , , sentence] of words) {
+        table.set(word, pronunciation);
+        add(sentence);
+        add(sentence.replace("＿", word));
+      }
+    }
+  }
+  for (const story of stories) {
+    add(story.title[2]);
+    for (const [question, options] of story.quiz) {
+      add(question);
+      options.forEach(add);
+    }
+  }
+  for (const q of [...listening, ...reading]) {
+    [q.audio, q.text, q.clue, ...q.choices].forEach(add);
+  }
+  ["早安","午安","晚安","一條魚","兩條魚","三條魚","左邊","右邊","中間"].forEach(add);
+  const file = "src/data/pinyin.json";
+  const json = JSON.stringify(Object.fromEntries(table), null, 2) + "\n";
+  if (process.argv.includes("--check")) {
+    if (readFileSync(file, "utf8").replaceAll("\r\n", "\n") !== json) throw Error("Run npm run pinyin to refresh " + file);
+  } else writeFileSync(file, json);
+  console.log(table.size, "pinyin entries");
+} finally {
+  await server.close();
+}

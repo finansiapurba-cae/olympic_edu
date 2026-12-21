@@ -17,6 +17,22 @@ Olympic Edu is a learning app for grades 1–6. Students choose **Math** or **Tr
 
 The math path includes 1,153 questions. The separate math practice area offers timed sessions, review of missed questions, and 139 questions in eight sets. Traditional Chinese has 180 vocabulary cards and 360 exercises across 36 topics. Mandarin audio uses the browser's speech synthesis and depends on device voices. All exercises can be answered without audio.
 
+## Explore Traditional Chinese
+
+Select **Traditional Chinese** in Learn. The map follows your grade. The other activities are shared across grades and available in the free trial.
+
+- **Stories** has four original illustrated stories, including a funny school lunch, a spooky library, a love letter, and a treasure hunt. Turn on pinyin or translation, replay a line at two speeds, then answer two questions.
+- **Videos** has three animated mini-lessons about greetings, counting fish, and location words. Each video stops for three questions. Replay any scene to hear the word again before answering.
+- **TOCFL** has an original, unofficial Band A practice paper. Complete listening and reading separately. An attempt stays in this browser under the current account or guest profile. The clock continues while you are away. Retaking a section replaces that section’s last result. Pinyin or transcript help marks an attempt as assisted.
+
+| Story library | Interactive video | Practice test |
+| --- | --- | --- |
+| ![Story covers](docs/stories.jpg) | ![Video checkpoint](docs/clip.jpg) | ![Listening question](docs/listening.jpg) |
+
+The practice paper uses the [published Band A listening sample](https://tocfl.edu.tw/tocfl/assets/files/mock/ls_mock3_test_BandA_en_t.pdf) and [reading sample](https://tocfl.edu.tw/tocfl/assets/files/mock/rd_mock3_test_BandA_en_t.pdf) for section timing and length. Listening has 50 questions in 50 minutes. Reading has 50 questions in 60 minutes. The question types follow the [listening guide](https://tocfl.edu.tw/tocfl/index.php/test/listening/list/4) and [reading guide](https://tocfl.edu.tw/tocfl/index.php/test/reading/list/4).
+
+Olympic Edu uses pictograms, device speech, manual navigation, and optional replays. Scores count correct answers. There is no official certification, scaled score, or adaptive testing. Visit the [official TOCFL practice site](https://tocfl.edu.tw/tocfl/index.php/exam/test/page/1) for exam materials.
+
 ## Run locally
 
 Use Node.js 20 or later and npm. The app uses React, TypeScript, Vite, Tailwind CSS, and KaTeX.
@@ -39,6 +55,7 @@ Run `npm run dev` and open the URL printed by Vite, usually [localhost:5173](htt
 
 | Command | What it does |
 | --- | --- |
+| `npm run pinyin` | Rebuilds the offline tone-marked reading table after Chinese content changes |
 | `npm test` | Checks course IDs, answer choices, lesson order, tests, and progress across grades |
 | `npm run build` | Type-checks the app and builds the static site in `dist/` |
 | `npm run preview` | Serves the latest production build locally |
@@ -46,6 +63,8 @@ Run `npm run dev` and open the URL printed by Vite, usually [localhost:5173](htt
 | `npm run gen` | Regenerates and validates the math, question set, and legacy English JSON files |
 
 Netlify uses `npm run build` and publishes `dist/`. Set environment variables before building. Use only a browser-safe publishable key for `VITE_SUPABASE_KEY`.
+
+Pinyin is optional on flashcards, story pages, video questions, lesson choices, and practice tests. Recognition prompts and video captions include pronunciation as part of the lesson. The build uses authored word and story readings, plus an offline table generated with OpenCC and pinyin-pro. Review generated readings in context, especially when a character has several pronunciations. The table only stores pronunciation. The app displays Traditional Chinese throughout.
 
 ## Accounts and progress
 
@@ -64,7 +83,7 @@ Edit [kosakata.ts](src/data/bank/kosakata.ts). Each grade contains topic names i
 ["謝謝", "xiè xie", "terima kasih", "thank you", "收到禮物，我說：「＿你！」"]
 ```
 
-[mandarin.ts](src/data/bank/mandarin.ts) builds a recognition question and a sentence question for each word when the grade loads. The sentence audio plays after the answer is checked. Append new topics at the end of a grade to keep existing question IDs stable. Run `npm test` after editing content and update the expected counts if you expand the course.
+[mandarin.ts](src/data/bank/mandarin.ts) builds a recognition question and a sentence question for each word when the grade loads. The sentence audio plays after the answer is checked. Append new topics at the end of a grade to keep existing question IDs stable. Run `npm run pinyin` and `npm test` after editing content and update the expected counts if you expand the course.
 
 ### Math and competition sets
 
@@ -87,6 +106,8 @@ Wrap math in dollar signs for KaTeX. An optional final argument holds a correcti
 | [i18n.tsx](src/i18n.tsx) | Interface translations and language preference |
 | [Jalur.tsx](src/pages/Jalur.tsx) and [Peta.tsx](src/components/Peta.tsx) | Subject selection, lesson map, and garden |
 | [Pelajaran.tsx](src/pages/Pelajaran.tsx) and [KartuKata.tsx](src/components/KartuKata.tsx) | Guided lessons, tests, feedback, and Chinese flashcards |
+| [KelasMandarin.tsx](src/components/KelasMandarin.tsx) and [stories.ts](src/data/stories.ts) | Interactive video checkpoints and illustrated readers |
+| [Tocfl.tsx](src/components/Tocfl.tsx) and [tocfl.ts](src/data/tocfl.ts) | Timed practice, original questions, and answer review |
 | [jalur.ts](src/lib/jalur.ts) and [progres.ts](src/lib/progres.ts) | Unlocks, hearts, streaks, rewards, and answer history |
 | [Beranda.tsx](src/pages/Beranda.tsx) and [Latihan.tsx](src/pages/Latihan.tsx) | Math practice, timed challenges, and question sets |
 | [Statistik.tsx](src/pages/Statistik.tsx) and [Guru.tsx](src/pages/Guru.tsx) | Student statistics and teacher reports |

@@ -31,16 +31,17 @@ export function ucapkan(teks: string, pelan = false, chinese = false, onError?: 
 }
 
 /** Tombol dengarkan + dengarkan pelan. Diputar otomatis sekali saat muncul. */
-export default function TombolSuara({ teks, tampilTeks, chinese = false }: { teks: string; tampilTeks?: boolean; chinese?: boolean }) {
+export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPlay = true, fallback }: { teks: string; tampilTeks?: boolean; chinese?: boolean; autoPlay?: boolean; fallback?: string }) {
   const { t } = useBahasa();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
+    if (!autoPlay) return;
     const id = setTimeout(() => ucapkan(teks, false, chinese, () => setFailed(true)), 250);
     return () => clearTimeout(id);
-  }, [teks, chinese]);
+  }, [teks, chinese, autoPlay]);
   useEffect(() => () => bisa ? window.speechSynthesis.cancel() : undefined, []);
 
-  if (chinese && (!bisa || failed)) return <p role="status" className="mt-3 text-sm text-redup">{t.tanpaSuara}</p>;
+  if (chinese && (!bisa || failed)) return <p role="status" className="mt-3 text-sm text-redup">{fallback ?? t.tanpaSuara}</p>;
   if (!bisa)
     return (
       <p className="mt-4 rounded-2xl bg-[#FFF7E0] px-4 py-3 text-sm font-semibold text-[#92400E]">

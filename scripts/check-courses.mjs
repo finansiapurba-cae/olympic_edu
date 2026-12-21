@@ -13,6 +13,24 @@ try {
   const { progresBaru, catatJawaban } = await vite.ssrLoadModule("/src/lib/progres.ts");
   const { mandarin } = await vite.ssrLoadModule("/src/data/bank/mandarin.ts");
   const { vocabulary } = await vite.ssrLoadModule("/src/data/bank/kosakata.ts");
+  const { reading, listening } = await vite.ssrLoadModule("/src/data/tocfl.ts");
+  const { stories } = await vite.ssrLoadModule("/src/data/stories.ts");
+  for (const section of [listening,reading]) {
+    assert.equal(section.length,50);
+    for (const q of section) {
+      assert(q.choices[q.answer] && q.clue);
+      assert.equal(q.choices.length,q.part===8 ? 6 : [4,9].includes(q.part) ? 4 : 3);
+      assert.equal(new Set(q.choices).size, q.choices.length);
+      if (section === listening) assert(q.audio);
+      else assert(q.text || q.image);
+      if (q.spokenOptions) assert(q.choices.every((choice)=>q.audio.includes(choice)));
+    }
+  }
+  for (const story of stories) {
+    assert(story.lines.every((line)=>line.length===4 && line.every(Boolean)));
+    for (const [question,options,answer] of story.quiz) assert(question && options[answer]);
+  }
+  console.log("Checked 100 Band A practice questions and four illustrated stories.");
   const ids = new Set();
   const nodes = new Set();
   for (let grade = 1; grade <= 6; grade++) {

@@ -1,3 +1,4 @@
+import { Pinyin, PinyinSwitch } from "../components/Pinyin";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Bunga from "../components/Bunga";
 import MathText from "../components/MathText";
@@ -38,6 +39,7 @@ export default function Pelajaran({
   const total = sesi.soal.length;
   const [antrean, setAntrean] = useState<Soal[]>(sesi.soal);
   const [idx, setIdx] = useState(0);
+  const [hints, setHints] = useState(false);
   const [pilihan, setPilihan] = useState<Huruf | null>(null);
   const [diperiksa, setDiperiksa] = useState(false);
   const [beres, setBeres] = useState(0); // soal yang sudah dijawab benar (pelajaran) atau dijawab (ujian/hati)
@@ -214,6 +216,12 @@ export default function Pelajaran({
         <h1 className="mt-3 whitespace-pre-line text-[21px] font-extrabold leading-snug text-tinta sm:text-2xl">
           <MathText text={teks.pertanyaan} />
         </h1>
+        {soal.mapel === "zh" && (
+          <>
+            {hints && <Pinyin text={teks.pertanyaan.split("\n")[1]} />}
+            <PinyinSwitch active={hints} toggle={()=>setHints(!hints)} />
+          </>
+        )}
         {soal.suara && (!soal.suaraAkhir || diperiksa) && <TombolSuara key={`${soal.id}-${diperiksa}`} teks={soal.suara} chinese={soal.mapel === "zh"} tampilTeks={diperiksa && soal.mapel !== "zh"} />}
         {visual && <Visualisasi spes={visual} tampil={diperiksa} />}
 
@@ -239,7 +247,10 @@ export default function Pelajaran({
                 className={`flex min-h-[64px] items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left font-bold transition-transform active:translate-y-[3px] disabled:active:translate-y-0 ${emoji ? "justify-center py-4 text-5xl leading-none" : pendek ? "justify-center text-center text-xl" : "text-base"} ${gaya}`}
               >
                 {!pendek && <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 border-current text-xs font-extrabold opacity-70">{h}</span>}
-                <MathText text={teks.pilihan[h]} className="min-w-0" />
+                <span className="min-w-0">
+                  <MathText text={teks.pilihan[h]} />
+                  {soal.mapel === "zh" && (hints || diperiksa) && <Pinyin text={teks.pilihan[h]} />}
+                </span>
               </button>
             );
           })}
@@ -249,6 +260,7 @@ export default function Pelajaran({
           <div className="mt-5 rounded-2xl bg-rose-50 p-4 font-bold text-rose-900">
             <p>{teks.pembahasan[0]}</p>
             <p lang="zh-Hant" className="mt-2 text-lg">{teks.pembahasan[1]}</p>
+            <Pinyin text={teks.pembahasan[1]} />
           </div>
         )}
         {diperiksa && soal.mapel !== "zh" && bukaPembahasan && (

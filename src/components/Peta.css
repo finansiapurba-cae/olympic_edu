@@ -235,3 +235,16 @@
   .lesson-result > div { padding: 14px }
   .lesson-result > div:last-child { margin-top: 12px }
 }
+
+.chinese-tabs {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  max-width: 610px;
+  margin: 18px auto;
+  padding: 4px;
+  border-radius: 16px;
+  background: #fff9fa;
+  box-shadow: 0 3px 0 #e4c6cc;
+}
+.chinese-tabs button { padding: 10px 2px; font-size: clamp(13px,3vw,16px); font-weight: 850; border-radius: 12px; color: #7e3c50 }
+.chinese-tabs button[aria-pressed=true] { background: var(--accent); color: white }

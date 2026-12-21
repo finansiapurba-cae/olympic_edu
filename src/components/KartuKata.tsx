@@ -1,3 +1,4 @@
+import { Pinyin, PinyinSwitch } from "./Pinyin";
 import { useRef, useState } from "react";
 import type { Soal } from "../types";
 import { useBahasa } from "../i18n";
@@ -9,6 +10,7 @@ export default function KartuKata({ words }: { words: Soal[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
+  const [hints, setHints] = useState(true);
   const [flipped, setFlipped] = useState(false);
   const word = words[index];
   const text = word.teks[bahasa];
@@ -33,13 +35,15 @@ export default function KartuKata({ words }: { words: Soal[] }) {
               <span>{word.topik[bahasa]} · {t.kartu} {index + 1}/{words.length}</span>
               <button type="button" className="rounded-full bg-slate-100 p-3" aria-label={t.tutupAkun} onClick={() => dialog.current?.close()}><Ikon nama="silang" /></button>
             </div>
+            <PinyinSwitch active={hints} toggle={()=>setHints(!hints)} />
             <button type="button" className="word" onClick={() => setFlipped((v) => !v)} aria-pressed={flipped}>
               {flipped ? (
                 <span>
-                  <strong className="text-lg">{text.pembahasan[0]}</strong>
+                  <strong className="text-lg">{hints ? text.pembahasan[0] : text.pembahasan[0].split(" · ").filter((_,i)=>i!==1).join(" · ")}</strong>
                   <span lang="zh-Hant" className="mt-4 block text-xl">{text.pembahasan[1]}</span>
+                  {hints && <Pinyin text={text.pembahasan[1]} />}
                 </span>
-              ) : <strong lang="zh-Hant" className="text-5xl">{text.pilihan[word.kunci]}</strong>}
+              ) : <><strong lang="zh-Hant" className="text-5xl">{text.pilihan[word.kunci]}</strong>{hints && <Pinyin text={text.pilihan[word.kunci]} />}</>}
               <span className="mt-5 text-sm font-bold">↻ {t.balik}</span>
             </button>
             <div className="flex items-center justify-between gap-3">

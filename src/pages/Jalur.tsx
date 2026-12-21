@@ -1,4 +1,5 @@
-import { useEffect, useState, type ButtonHTMLAttributes } from "react";
+import type { ModeMandarin } from "../components/KelasMandarin";
+import { lazy, Suspense, useEffect, useState, type ButtonHTMLAttributes } from "react";
 import Dialog from "../components/Dialog";
 import Peta from "../components/Peta";
 import { IkonApi, IkonHati, IkonMadu } from "../components/Lebah";
@@ -19,6 +20,8 @@ import {
 } from "../lib/jalur";
 import type { Kelas, Mapel, Progres, Soal } from "../types";
 
+const KelasMandarin = lazy(() => import("../components/KelasMandarin"));
+
 export interface SesiJalur {
   jenis: "pelajaran" | "ujian" | "hati";
   kelas: Kelas;
@@ -34,6 +37,7 @@ const KELAS: Kelas[] = [1, 2, 3, 4, 5, 6];
 export default function Jalur({
   progres,
   kelasAwal,
+  storageKey,
   ubah,
   onMulai,
   batasUnit,
@@ -41,6 +45,7 @@ export default function Jalur({
 }: {
   progres: Progres;
   kelasAwal: Kelas;
+  storageKey: string;
   ubah: (fn: (p: Progres) => Progres) => void;
   onMulai: (s: SesiJalur) => void;
   /** mode coba gratis: hanya topik sampai nomor ini yang terbuka */
@@ -51,6 +56,7 @@ export default function Jalur({
   const j = jalurDari(progres);
   const [kelas, setKelas] = useState<Kelas>(j.kelas ?? kelasAwal);
   const [mapel, setMapel] = useState<Mapel>(j.mapel === "zh" ? "zh" : "mtk");
+  const [mode, setMode] = useState<ModeMandarin | "map">("map");
   const [units, setUnits] = useState<Unit[] | null>(null);
   const [hatiHabis, setHatiHabis] = useState(false);
   useEffect(() => {
@@ -70,6 +76,7 @@ export default function Jalur({
   const gantiMapel = (m: Mapel) => {
     if (m === mapel) return;
     setMapel(m);
+    setMode("map");
     ubah((p) => ubahJalur(p, (x) => ({ ...x, mapel: m })));
   };
 
@@ -161,9 +168,24 @@ export default function Jalur({
         </div>
       </div>
 
-      {!units && <p className="py-20 text-center font-semibold text-redup">{t.jalurMemuat}</p>}
+      {mapel === "zh" && (
+        <div className="chinese-tabs" role="group" aria-label={t.mapelZh}>
+          {(["map","stories","video","tocfl"] as const).map((id,i) => (
+            <button key={id} aria-pressed={mode===id} onClick={() => setMode(id)}>
+              {t.mandarinTabs[i]}
+            </button>
+          ))}
+        </div>
+      )}
+      {mode !== "map" && mapel === "zh" && (
+        <Suspense fallback={<p className="py-10 text-center">{t.jalurMemuat}</p>}>
+          <KelasMandarin key={mode} mode={mode} storageKey={storageKey} completed={progres.mandarin ?? {}}
+            finish={(id) => ubah((p) => ({...p, mandarin: {...p.mandarin, [id]: 1}}))} />
+        </Suspense>
+      )}
+      {mode === "map" && !units && <p className="py-20 text-center font-semibold text-redup">{t.jalurMemuat}</p>}
 
-      {units && units.length > 0 && (
+      {mode === "map" && units && units.length > 0 && (
         <>
           <Peta key={mapel + kelas} units={units} j={j} batasUnit={batasUnit} onMulai={mulai} onLangganan={onLangganan} />
           {batasUnit && units.length > batasUnit && (

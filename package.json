@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "test": "node scripts/check-courses.mjs",
+    "test": "node scripts/check-courses.mjs && node scripts/generate-pinyin.mjs --check",
+    "pinyin": "node scripts/generate-pinyin.mjs",
     "gen": "node scripts/generate-bank.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -26,6 +27,8 @@
     "@types/react-dom": "18.3.1",
     "@vitejs/plugin-react": "4.3.3",
     "autoprefixer": "10.4.20",
+    "opencc-js": "^1.4.2",
+    "pinyin-pro": "^3.29.5",
     "postcss": "8.4.47",
     "tailwindcss": "3.4.17",
     "typescript": "5.6.3",
