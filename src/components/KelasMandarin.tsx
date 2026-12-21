@@ -88,19 +88,17 @@ function Reader({index,onFinish}:{index:number;onFinish:()=>void}) {
         <small>{tr(...story.title)} · {Math.min(page+1,story.lines.length+2)}/{story.lines.length+2}</small>
         {line ? (
           <>
-            <h2 lang="zh-Hant">{line[0]}</h2>
-            {pinyin && <p className="phonetic">{line[1]}</p>}
+            <h2><Pinyin text={line[0]} reading={line[1]} show={pinyin} /></h2>
             {meaning && <p>{tr(line[2],line[3],line[3])}</p>}
             <div className="tools">
-              <button className="soft" aria-pressed={pinyin} onClick={()=>setPinyin(!pinyin)}>Pinyin</button>
+              <PinyinSwitch active={pinyin} toggle={()=>setPinyin(!pinyin)} />
               <button className="soft" aria-pressed={meaning} onClick={()=>setMeaning(!meaning)}>{tr("Terjemahan","Translation","英文翻譯")}</button>
             </div>
             <TombolSuara key={page} teks={line[0]} chinese />
           </>
         ) : question ? (
           <>
-            <h2 lang="zh-Hant">{question[0]}</h2>
-            {pinyin && <Pinyin text={question[0]} />}
+            <h2><Pinyin text={question[0]} show={pinyin} /></h2>
             <PinyinSwitch active={pinyin} toggle={()=>setPinyin(!pinyin)} />
             <Choices pinyin={pinyin} options={question[1]} picked={picked} choose={setPicked} answer={question[2]} />
           </>
@@ -123,7 +121,7 @@ function Choices({options,picked,answer,choose,pinyin}:{pinyin:boolean;options:s
     <>
       <div className="tools mt-3">
         {options.map((text) => (
-          <button key={text} className="soft" lang="zh-Hant" aria-pressed={picked===text} onClick={() => choose(text)}>{text}{pinyin && <Pinyin text={text} />}</button>
+          <button key={text} className="soft" lang="zh-Hant" aria-pressed={picked===text} onClick={() => choose(text)}><Pinyin text={text} show={pinyin} /></button>
         ))}
       </div>
       <p role="status" className={correct ? "text-emerald-700" : "text-rose-700"}>
@@ -168,7 +166,7 @@ function Movie({index,onFinish}:{index:number;onFinish:()=>void}) {
         onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
         onTimeUpdate={(e)=>{if (!quiz && !done && e.currentTarget.currentTime >= scene*6+5.6) stop()}}
         onEnded={stop} onError={()=>setError(true)} aria-label={tr(...film.title)} />
-        {quiz && !done && <span aria-hidden="true">?</span>}
+        <span>{quiz || done ? "?" : <Pinyin text={film.words[scene]} show={pinyin} />}</span>
       </div>
       <div className="page-text">
         <small>{tr(...film.title)} · {Math.min(3,scene+1)}/3</small>
@@ -189,6 +187,7 @@ function Movie({index,onFinish}:{index:number;onFinish:()=>void}) {
           </>
         ) : <>
           <h2>{tr(...film.meanings[scene])}</h2>
+          <PinyinSwitch active={pinyin} toggle={()=>setPinyin(!pinyin)} />
           <button className="primary" onClick={()=>{
             const v=player.current;
             if(playing) v?.pause();

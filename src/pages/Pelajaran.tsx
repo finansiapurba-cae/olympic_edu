@@ -214,14 +214,14 @@ export default function Pelajaran({
           <span className="font-semibold tracking-normal text-redup">· {soal.topik[bahasa]}</span>
         </p>
         <h1 className="mt-3 whitespace-pre-line text-[21px] font-extrabold leading-snug text-tinta sm:text-2xl">
-          <MathText text={teks.pertanyaan} />
+          {soal.mapel === "zh" && soal.suaraAkhir ? (
+            <>
+              {teks.pertanyaan.split("\n")[0]}<br />
+              <Pinyin text={teks.pertanyaan.split("\n")[1]} show={hints} />
+            </>
+          ) : <MathText text={teks.pertanyaan} />}
         </h1>
-        {soal.mapel === "zh" && (
-          <>
-            {hints && <Pinyin text={teks.pertanyaan.split("\n")[1]} />}
-            <PinyinSwitch active={hints} toggle={()=>setHints(!hints)} />
-          </>
-        )}
+        {soal.mapel === "zh" && <PinyinSwitch active={hints} toggle={()=>setHints(!hints)} />}
         {soal.suara && (!soal.suaraAkhir || diperiksa) && <TombolSuara key={`${soal.id}-${diperiksa}`} teks={soal.suara} chinese={soal.mapel === "zh"} tampilTeks={diperiksa && soal.mapel !== "zh"} />}
         {visual && <Visualisasi spes={visual} tampil={diperiksa} />}
 
@@ -248,8 +248,7 @@ export default function Pelajaran({
               >
                 {!pendek && <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 border-current text-xs font-extrabold opacity-70">{h}</span>}
                 <span className="min-w-0">
-                  <MathText text={teks.pilihan[h]} />
-                  {soal.mapel === "zh" && (hints || diperiksa) && <Pinyin text={teks.pilihan[h]} />}
+                  {soal.mapel === "zh" ? <Pinyin text={teks.pilihan[h]} show={hints} /> : <MathText text={teks.pilihan[h]} />}
                 </span>
               </button>
             );
@@ -258,9 +257,11 @@ export default function Pelajaran({
 
         {diperiksa && soal.mapel === "zh" && (
           <div className="mt-5 rounded-2xl bg-rose-50 p-4 font-bold text-rose-900">
-            <p>{teks.pembahasan[0]}</p>
-            <p lang="zh-Hant" className="mt-2 text-lg">{teks.pembahasan[1]}</p>
-            <Pinyin text={teks.pembahasan[1]} />
+            <p>
+              <Pinyin text={teks.pilihan[soal.kunci]} show={hints} />
+              {bahasa !== "zh" && " · " + teks.pembahasan[0].split(" · ")[2]}
+            </p>
+            <p className="mt-2 text-lg"><Pinyin text={teks.pembahasan[1]} show={hints} /></p>
           </div>
         )}
         {diperiksa && soal.mapel !== "zh" && bukaPembahasan && (
@@ -302,7 +303,7 @@ export default function Pelajaran({
                   <>
                     <p className="text-xl font-extrabold text-[#BE123C]">{t.pljSalah}</p>
                     <p className="text-sm font-semibold text-[#9F1239]">
-                      {t.pljJawaban} <MathText text={teks.pilihan[soal.kunci]} className="font-extrabold" />
+                      {t.pljJawaban} {soal.mapel === "zh" ? <Pinyin text={teks.pilihan[soal.kunci]} show={hints} /> : <MathText text={teks.pilihan[soal.kunci]} className="font-extrabold" />}
                     </p>
                     {sesi.jenis === "pelajaran" && <p className="mt-0.5 text-xs text-[#9F1239]">{t.pljMunculLagi}</p>}
                   </>

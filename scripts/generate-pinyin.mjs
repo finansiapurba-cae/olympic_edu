@@ -11,7 +11,8 @@ const add = (text) => {
   // Phrase-specific readings for polyphonic characters in these lessons.
   const value = pinyin(convert(text), { nonZh: "consecutive" })
     .replaceAll("hái shū","huán shū").replaceAll("yào hái de","yào huán de")
-    .replaceAll("yǐ qián hái。","yǐ qián huán。").replaceAll("qù hái ","qù huán ")
+    .replaceAll("yuè yí rì","yuè yī rì")
+    .replaceAll("yǐ qián hái","yǐ qián huán").replaceAll("qù hái ","qù huán ")
     .replaceAll("kuài yuè gē","kuài lè gē").replaceAll("dài zhuó yǎn","dài zhe yǎn")
     .replaceAll("dǎo lā jī","dào lè sè").replaceAll("jiá qǐ","jiā qǐ")
     .replace(/dé (xiào le|duǒ le|zhí duò|zuì kuài|néng chī)/g,"de $1")
@@ -51,6 +52,13 @@ try {
     [q.audio, q.text, q.clue, ...q.choices].forEach(add);
   }
   ["早安","午安","晚安","一條魚","兩條魚","三條魚","左邊","右邊","中間"].forEach(add);
+  for (const [text, reading] of [...table, ...stories.flatMap((story) => story.lines)]) {
+    const characters = text.match(/\p{Script=Han}/gu);
+    const syllables = reading.match(/\p{Script=Latin}+/gu);
+    if (!characters?.length || characters.length !== syllables?.length) {
+      throw Error("Unaligned reading for " + text);
+    }
+  }
   const file = "src/data/pinyin.json";
   const json = JSON.stringify(Object.fromEntries(table), null, 2) + "\n";
   if (process.argv.includes("--check")) {

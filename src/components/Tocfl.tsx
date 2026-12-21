@@ -161,21 +161,21 @@ export default function Tocfl({storageKey}:{storageKey:string}) {
               setHints(!hints);
             }} />
           </div>
-          {hints && <Pinyin text={q.text || q.audio} />}
-          {(q.text || showText || a.submitted) && <p lang="zh-Hant" className="prompt">{q.text || q.audio}</p>}
+          {(q.text || (q.audio && (hints || showText || a.submitted))) && (
+            <p className="prompt"><Pinyin text={q.text || q.audio || ""} show={hints} /></p>
+          )}
           <div className="options">
             {q.choices.map((answer,n)=>(
               <button key={n} disabled={a.submitted} aria-pressed={n===picked}
                 className={a.submitted && n===q.answer ? "right" : a.submitted && n===picked ? "wrong" : ""}
                 onClick={()=>update({answers:a.answers.map((x,k)=>k===i?n:x)})}>
-                <b>{letters[n]}{q.spokenOptions && " · "+(n+1)}</b> <span lang="zh-Hant">{q.spokenOptions && !showText && !a.submitted ? "" : answer}{hints && !q.spokenOptions && <Pinyin text={answer} />}</span>
+                <b>{letters[n]}{q.spokenOptions && " · "+(n+1)}</b> {(!q.spokenOptions || showText || a.submitted || hints) && <Pinyin text={answer} show={hints} />}
               </button>
             ))}
           </div>
           {a.submitted && <div className="review" role="status">
             <strong>{picked<0 ? tr("Kosong","Unanswered","未作答") : picked===q.answer ? "✓" : "✗ "+letters[picked]} · {tr("Jawaban","Answer","答案")} {letters[q.answer]}</strong>
-            <p lang="zh-Hant">{q.clue}</p>
-            {hints && <Pinyin text={q.clue} />}
+            <p><Pinyin text={q.clue} show={hints} /></p>
           </div>}
           <div className="tools mt-5">
             <button className="soft" disabled={i===0} onClick={()=>jump(i-1)}>← {tr("Sebelumnya","Previous","上一題")}</button>

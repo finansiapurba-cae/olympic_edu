@@ -12,14 +12,14 @@ Olympic Edu is a learning app for grades 1–6. Students choose **Math** or **Tr
 
 1. Choose a language on the welcome screen and select **Try free without an account**. The first topic of each subject is free in every grade.
 2. Pick a subject and grade. The map opens at your next step. Select a flowerpot to see another topic.
-3. For Chinese, open **Word cards** to hear each word. Flip a card for pinyin and an example sentence. In the lessons, match words to pronunciations and complete sentences.
+3. For Chinese, open **Word cards** to hear each word. Tap **Pinyin** to show or hide pronunciation above each character. Flip a card for an example sentence. In the lessons, match words to their meanings or pronunciations and complete sentences.
 4. Finish lessons to collect honey, open a chest, and unlock the topic test. Passing the test makes the flower bloom. You can replay a lesson without losing completed steps.
 
 The math path includes 1,153 questions. The separate math practice area offers timed sessions, review of missed questions, and 139 questions in eight sets. Traditional Chinese has 180 vocabulary cards and 360 exercises across 36 topics. Mandarin audio uses the browser's speech synthesis and depends on device voices. All exercises can be answered without audio.
 
 ## Explore Traditional Chinese
 
-Select **Traditional Chinese** in Learn. The map follows your grade. The other activities are shared across grades and available in the free trial.
+Select **Traditional Chinese** in Learn. See [the same passage with pinyin on](docs/pinyin.jpg) and [with pinyin off](docs/characters.jpg). The map follows your grade. The other activities are shared across grades and available in the free trial.
 
 - **Stories** has four original illustrated stories, including a funny school lunch, a spooky library, a love letter, and a treasure hunt. Turn on pinyin or translation, replay a line at two speeds, then answer two questions.
 - **Videos** has three animated mini-lessons about greetings, counting fish, and location words. Each video stops for three questions. Replay any scene to hear the word again before answering.
@@ -64,7 +64,7 @@ Run `npm run dev` and open the URL printed by Vite, usually [localhost:5173](htt
 
 Netlify uses `npm run build` and publishes `dist/`. Set environment variables before building. Use only a browser-safe publishable key for `VITE_SUPABASE_KEY`.
 
-Pinyin is optional on flashcards, story pages, video questions, lesson choices, and practice tests. Recognition prompts and video captions include pronunciation as part of the lesson. The build uses authored word and story readings, plus an offline table generated with OpenCC and pinyin-pro. Review generated readings in context, especially when a character has several pronunciations. The table only stores pronunciation. The app displays Traditional Chinese throughout.
+Use the **Pinyin** switch on flashcards, stories, videos, lessons, and practice tests. Each tone-marked syllable sits above its own character, even when a line wraps on a phone. In the Chinese interface, pronunciation questions give the sound to match in the prompt. The build uses authored word and story readings, plus an offline table generated with OpenCC and pinyin-pro. Review generated readings in context, especially when a character has several pronunciations. The table only stores pronunciation. The app displays Traditional Chinese throughout.
 
 ## Accounts and progress
 

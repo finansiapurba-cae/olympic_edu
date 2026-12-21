@@ -53,23 +53,24 @@
 .reader .cover-art { max-width: 460px }
 .page-text { padding: clamp(16px,3vw,36px); display:flex; flex-direction:column; align-items:flex-start; min-width: 0 }
 .page-text p { font-size: 18px; margin-bottom: 12px }
-.page-text .phonetic { color: #a52b55 }
 .page-text .tools + p { margin: 16px 0 0 }
 .cinema { grid-template-columns: 5fr 3fr }
-.movie-frame { position: relative; overflow: hidden; border-radius: 17px }
+.movie-frame { container-type: inline-size; width: 100%; position: relative; overflow: hidden; border-radius: 17px }
 .movie-frame > span {
   position: absolute;
-  left: 34%;
+  left: 30%;
   top: 1%;
-  width: 32%;
+  width: 40%;
   height: 30%;
   display: grid;
   place-items: center;
   background: white;
   color: var(--accent);
-  font-size: clamp(23px, 5vw, 48px);
+  font-size: 6.8cqw;
   border-radius: 15%;
 }
+.movie-frame .annotated { line-height: 1.9 }
+.movie-frame rt { font-size: 3.5cqw }
 .cinema video { border-radius: 17px; width:100%; aspect-ratio: 16/9; background:#f8fbff }
 .cinema .page-text { padding: 20px }
 .cinema .page-text .soft { font-size: 16px; padding-inline: 11px }

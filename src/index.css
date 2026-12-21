@@ -138,27 +138,56 @@ body {
 .oe-logo svg { width: 1.65em }
 .oe-logo b { font-weight: inherit; color: #145be6 }
 
-.reading {
-  display: block;
-  font-family: "Nunito Variable", sans-serif;
-  color: #694575;
-  font-weight: 750;
-  font-size: 15px;
-  line-height: 1.45;
-  margin-top: .28rem;
+.annotated {
   white-space: pre-line;
-  overflow-wrap: anywhere;
+  line-height: 2.22;
+  letter-spacing: normal;
 }
+.annotated ruby {
+  ruby-position: over;
+  ruby-align: center;
+  margin-inline: .09em;
+  ruby-overhang: none;
+}
+.annotated rt {
+  font-family: "Nunito Variable", sans-serif;
+  font-size: clamp(13px, .61em, 21px);
+  font-weight: 750;
+  color: #804062;
+  text-align: center;
+  line-height: 1.24;
+  padding-inline: .08em;
+}
+.word strong .annotated { line-height: 1.65 }
+.soft[aria-pressed=true] rt { color: white }
 .reading-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   margin: 10px 0;
-  padding: 7px 15px;
+  padding: 6px 11px;
   border-radius: 13px;
-  border: 2px solid #ebcbd6;
-  background: #fff7fa;
-  color: #a62550;
+  border: 1px solid #d8e2ee;
+  background: #fff;
+  color: #394e69;
   font-size: 15px;
   font-weight: 850;
 }
-.reading-switch[aria-pressed=true] { background: #ae294f; color: white; border-color: #ae294f }
-[aria-pressed=true].soft .reading { color: white }
-.word .reading { font-size: 18px; color: #702541 }
+.reading-switch > span {
+  background: #8395ac;
+  border-radius: 999px;
+  padding: 3px;
+  width: 34px;
+}
+.reading-switch > span::before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: white;
+  transition: transform .15s;
+}
+.reading-switch[aria-pressed=true] { background: #fff3f6; border-color: #ffd0d9; color: #992345 }
+.reading-switch[aria-pressed=true] > span { background: #bc3456 }
+.reading-switch[aria-pressed=true] > span::before { transform: translateX(14px) }

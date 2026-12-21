@@ -39,11 +39,13 @@ export default function KartuKata({ words }: { words: Soal[] }) {
             <button type="button" className="word" onClick={() => setFlipped((v) => !v)} aria-pressed={flipped}>
               {flipped ? (
                 <span>
-                  <strong className="text-lg">{hints ? text.pembahasan[0] : text.pembahasan[0].split(" · ").filter((_,i)=>i!==1).join(" · ")}</strong>
-                  <span lang="zh-Hant" className="mt-4 block text-xl">{text.pembahasan[1]}</span>
-                  {hints && <Pinyin text={text.pembahasan[1]} />}
+                  <strong className="text-lg">
+                    <Pinyin show={hints} text={text.pilihan[word.kunci]} />
+                    {bahasa !== "zh" && " · " + text.pembahasan[0].split(" · ")[2]}
+                  </strong>
+                  <span className="mt-4 block text-xl"><Pinyin show={hints} text={text.pembahasan[1]} /></span>
                 </span>
-              ) : <><strong lang="zh-Hant" className="text-5xl">{text.pilihan[word.kunci]}</strong>{hints && <Pinyin text={text.pilihan[word.kunci]} />}</>}
+              ) : <strong className="text-5xl"><Pinyin show={hints} text={text.pilihan[word.kunci]} /></strong>}
               <span className="mt-5 text-sm font-bold">↻ {t.balik}</span>
             </button>
             <div className="flex items-center justify-between gap-3">
