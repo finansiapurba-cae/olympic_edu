@@ -1,47 +1,62 @@
 # Olympic Edu
 
-Olympic Edu is a learning app for grades 1–6. Students choose **Math** or **Traditional Chinese**, follow a map of short lessons, and grow a flower for each topic they complete. The interface is available in Indonesian, English, and Traditional Chinese.
+Olympic Edu is a learning app for grades 1–6. Students choose **Math**, **English**, or **Traditional Chinese**, follow a map of short lessons, and grow a flower for each topic they complete. The interface is available in Indonesian, English, and Traditional Chinese.
 
 [Open Olympic Edu](https://olympicedu.netlify.app/) · [Run locally](#run-locally) · [Add learning content](#add-learning-content)
 
-| Math meadow | Traditional Chinese garden |
-| --- | --- |
-| ![Math lesson path through a sunny meadow](docs/math.webp) | ![Traditional Chinese lesson path through a garden with cherry blossoms](docs/chinese.webp) |
+| Math meadow | English skyline | Traditional Chinese garden |
+| --- | --- | --- |
+| ![Math lesson path through a sunny meadow](docs/bibi-map.jpg) | ![Hot air balloons over the English lesson path](docs/english.jpg) | ![Traditional Chinese lesson path through a garden with cherry blossoms](docs/garden.jpg) |
 
 ## Try a lesson
 
-1. Choose a language on the welcome screen and select **Try free without an account**. The first topic of each subject is free in every grade.
+1. Choose a language on the welcome screen and select **Try free without an account**. The first topic of each subject is free in every grade. The trial also includes the first story with speaking practice, the first video, and Mini TOCFL. Subscribers can open the rest of the library and both full exam sections.
 2. Pick a subject and grade. The map opens at your next step. Select a flowerpot to see another topic.
 3. For Chinese, open **Word cards** to hear each word. Tap **Pinyin** to show or hide pronunciation above each character. Flip a card for an example sentence. In the lessons, match words to their meanings or pronunciations and complete sentences.
 4. Finish lessons to collect honey, open a chest, and unlock the topic test. Passing the test makes the flower bloom. You can replay a lesson without losing completed steps.
 
 The math path includes 1,153 questions. The separate math practice area offers timed sessions, review of missed questions, and 139 questions in eight sets. Traditional Chinese has 180 vocabulary cards and 360 exercises across 36 topics. Mandarin audio uses the browser's speech synthesis and depends on device voices. All exercises can be answered without audio.
 
+## Take a short challenge
+
+Below the lesson start button, choose an activity.
+
+- **Daily Garden** mixes six questions from unlocked topics. New learners start with two from each subject. The garden then mixes earlier mistakes, older successes, and previews. Missed items return after one day. Successful recalls move them to three days, then seven. Finish the set to water a flower. Each grade has its own collection, and taking a day off keeps your flowers intact.
+- **Find Bibi’s Mistake** on the Math map has three cases per grade. Tap the incorrect step, choose a repair, and read why it works.
+- **Character Garden** on the Chinese map has 12 Traditional characters. Pick a component, see the character bloom, and hear it in a sentence. These are visual building blocks for practice.
+
+| Daily review | Fix a step | Grow a character |
+| --- | --- | --- |
+| ![Six-question warm-up](docs/daily.jpg) | ![Bibi’s incorrect step and three possible repairs](docs/mistake.jpg) | ![Two trees grow into 林](docs/bloom.jpg) |
+
 ## Learn and race with Bibi
 
-Open an unlocked topic on either map. Tap the bee or **Ask Bibi** for a hint, a worked example, or a short quiz. During regular lessons Bibi gives clues before you answer and can explain the solution after you check. Topic tests and TOCFL sessions have no bot.
+Open an unlocked topic on any map. Tap the bee or **Ask Bibi** for a hint, a worked example, or a short quiz. During regular lessons Bibi gives clues before you answer and can explain the solution after you check. Topic tests and TOCFL sessions have no bot.
 
 - In Math, try `87 - 29`, `17 ÷ 5`, or `What are fractions?`. The calculator accepts one operation on two whole numbers up to 9,999. Division shows the remainder.
+- In English, enter a phrase from the current topic, try a quiz, or play back a model answer.
 - In Traditional Chinese, try `早安`, `zao an`, or `good morning` in the Greetings topic. Bibi looks up words from unlocked topics in the selected grade. Toggle pinyin, tap the speaker, or choose **Let’s chat** for a short greeting exchange.
 - Choose **Race Bibi** for five questions from that topic. Pick Easy, Steady, or Fast. Bibi chooses its answer and time in advance. Each correct answer scores two points. When both answers are correct, the faster player gets one extra point. You can keep thinking after Bibi finishes. Review any round or start a rematch.
 
 Bibi uses local rules and course material. It handles the activities above and has no general AI service or API key. The app keeps the conversation in memory only while the chat is open. Bot practice and races leave hearts, scores, teacher reports, and lesson progress unchanged.
 
-| Topic map | Ask Bibi | Race Bibi |
-| --- | --- | --- |
-| ![Bibi on the Math map](docs/bibi-map.jpg) | ![Word lookup with optional pinyin](docs/bibi-chat.jpg) | ![Five-round Math race](docs/bibi-race.jpg) |
+| Ask Bibi | Race Bibi |
+| --- | --- |
+| ![Word lookup with optional pinyin](docs/bibi-chat.jpg) | ![Five-round Math race](docs/bibi-race.jpg) |
 
 ## Explore Traditional Chinese
 
-Select **Traditional Chinese** in Learn. See [the same passage with pinyin on](docs/pinyin.jpg) and [with pinyin off](docs/characters.jpg). The map follows your grade. The other activities are shared across grades and available in the free trial.
+Select **Chinese** in Learn. See [the same passage with pinyin on](docs/pinyin.jpg) and [with pinyin off](docs/characters.jpg). The map follows your grade. Stories, videos, and practice exams are shared across grades.
 
 - **Stories** has four original illustrated stories, including a funny school lunch, a spooky library, a love letter, and a treasure hunt. Turn on pinyin or translation, replay a line at two speeds, then answer two questions.
+- **Speaking practice** is available on each story line. Listen at normal or slow speed, record up to 15 seconds, then play it back to compare tones. The app does not upload or grade your voice. Recordings stay in memory until you delete them, change lines, hide the tab, or leave the story. Recording requires microphone permission and a compatible browser on HTTPS or localhost. Reading still works without a microphone.
 - **Videos** has three animated mini-lessons about greetings, counting fish, and location words. Each video stops for three questions. Replay any scene to hear the word again before answering.
+- **Mini TOCFL** has five listening and five reading questions that are separate from the full paper. Its eight-minute timer pauses when you leave. Review the answers, earn up to three stars, or try again.
 - **TOCFL** has an original, unofficial Band A practice paper. Complete listening and reading separately. An attempt stays in this browser under the current account or guest profile. The clock continues while you are away. Retaking a section replaces that section’s last result. Pinyin or transcript help marks an attempt as assisted.
 
-| Story library | Interactive video | Practice test |
+| Speaking practice | Interactive video | Mini TOCFL |
 | --- | --- | --- |
-| ![Story covers](docs/stories.jpg) | ![Video checkpoint](docs/clip.jpg) | ![Listening question](docs/listening.jpg) |
+| ![Record and compare a story line](docs/speaking.jpg) | ![Video checkpoint](docs/clip.jpg) | ![Mini TOCFL and full sections](docs/mini.jpg) |
 
 The practice paper uses the [published Band A listening sample](https://tocfl.edu.tw/tocfl/assets/files/mock/ls_mock3_test_BandA_en_t.pdf) and [reading sample](https://tocfl.edu.tw/tocfl/assets/files/mock/rd_mock3_test_BandA_en_t.pdf) for section timing and length. Listening has 50 questions in 50 minutes. Reading has 50 questions in 60 minutes. The question types follow the [listening guide](https://tocfl.edu.tw/tocfl/index.php/test/listening/list/4) and [reading guide](https://tocfl.edu.tw/tocfl/index.php/test/reading/list/4).
 
@@ -74,18 +89,18 @@ Run `npm run dev` and open the URL printed by Vite, usually [localhost:5173](htt
 | `npm run build` | Type-checks the app and builds the static site in `dist/` |
 | `npm run preview` | Serves the latest production build locally |
 | `npm run build:single` | Bundles app code and course data into `dist-single/index.html`. Videos in `public/video/` still need their files |
-| `npm run gen` | Regenerates and validates the math, question set, and legacy English JSON files |
+| `npm run gen` | Regenerates and validates the math, question set, and English JSON files |
 
 Netlify uses `npm run build` and publishes `dist/`. Set environment variables before building. Use only a browser-safe publishable key for `VITE_SUPABASE_KEY`.
 
-Use the **Pinyin** switch on flashcards, stories, videos, lessons, and practice tests. Each tone-marked syllable sits above its own character, even when a line wraps on a phone. In the Chinese interface, pronunciation questions give the sound to match in the prompt. The build uses authored word and story readings, plus an offline table generated with OpenCC and pinyin-pro. Review generated readings in context, especially when a character has several pronunciations. The table only stores pronunciation. The app displays Traditional Chinese throughout.
+Use the **Pinyin** switch on flashcards, stories, videos, lessons, and practice tests. Each tone-marked syllable sits above its own character, even when a line wraps on a phone. On pronunciation questions and in scored races, answer readings become available after you submit an answer. The build uses authored word and story readings, plus an offline table generated with OpenCC and pinyin-pro. Review generated readings in context, especially when a character has several pronunciations. The table only stores pronunciation. The app displays Traditional Chinese throughout.
 
 ## Accounts and progress
 
 - Guest progress stays in the current browser. When account mode is enabled, an administrator creates student accounts. Signed-in progress also syncs to Supabase.
 - Teachers can review answers, inspect common mistakes, read feedback, and export Excel reports. See the [account setup guide](supabase/PANDUAN.md) and [database schema](supabase/setup.sql).
 - If `VITE_SHEET_URL` is configured, completed sessions can also send summaries to a teacher's Google Sheet. See the [Google Sheets setup guide](google-sheet/PANDUAN.md).
-- English remains an interface language. Historical English questions and progress are retained so teachers can still read older records. The subject selector offers Math and Traditional Chinese.
+- **Reset progress** clears the active learner’s saved progress, including garden activities and all three TOCFL attempts on this device. Other learners’ records are kept.
 
 ## Add learning content
 
@@ -120,6 +135,9 @@ Wrap math in dollar signs for KaTeX. An optional final argument holds a correcti
 | [i18n.tsx](src/i18n.tsx) | Interface translations and language preference |
 | [Jalur.tsx](src/pages/Jalur.tsx) and [Peta.tsx](src/components/Peta.tsx) | Subject selection, lesson map, and garden |
 | [Pelajaran.tsx](src/pages/Pelajaran.tsx) and [KartuKata.tsx](src/components/KartuKata.tsx) | Guided lessons, tests, feedback, and Chinese flashcards |
+| [Activities.tsx](src/components/Activities.tsx) and [garden.ts](src/lib/garden.ts) | Daily practice and spaced review |
+| [Discover.tsx](src/components/Discover.tsx), [mistakes.ts](src/data/mistakes.ts) and [characters.ts](src/data/characters.ts) | Math puzzles and character recipes |
+| [Speaking.tsx](src/components/Speaking.tsx) | Local recording and playback |
 | [KelasMandarin.tsx](src/components/KelasMandarin.tsx) and [stories.ts](src/data/stories.ts) | Interactive video checkpoints and illustrated readers |
 | [BibiChat.tsx](src/components/BibiChat.tsx), [BibiRace.tsx](src/components/BibiRace.tsx) and [bibi.ts](src/lib/bibi.ts) | Tutor prompts, vocabulary lookup, arithmetic, and opponent scoring |
 | [Tocfl.tsx](src/components/Tocfl.tsx) and [tocfl.ts](src/data/tocfl.ts) | Timed practice, original questions, and answer review |
@@ -130,4 +148,5 @@ Wrap math in dollar signs for KaTeX. An optional final argument holds a correcti
 ## Contributors
 
 - [finansiapurba-cae](https://github.com/finansiapurba-cae) owns and maintains Olympic Edu.
-- OpenAI Codex assisted with the illustrated learning maps, Traditional Chinese course, Bibi tutor and races, browser testing, and English documentation. See the [illustration notes](docs/illustrations.md) for asset details.
+- Claude reviewed the app, contributed fixes for English access, trial restrictions, pinyin and mobile navigation, and helped design the five activities.
+- OpenAI Codex assisted with the illustrated learning maps, Traditional Chinese course, Bibi tutor and races, the five activities, browser testing, and English documentation. See the [illustration notes](docs/illustrations.md) for asset details.

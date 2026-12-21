@@ -1,3 +1,4 @@
+import Activities from "../components/Activities";
 import type { ModeMandarin } from "../components/KelasMandarin";
 import { lazy, Suspense, useEffect, useState, type ButtonHTMLAttributes } from "react";
 import Dialog from "../components/Dialog";
@@ -194,7 +195,9 @@ export default function Jalur({
 
       {mode === "map" && units && units.length > 0 && (
         <>
-          <Peta key={mapel + kelas} units={units} j={j} batasUnit={batasUnit} onMulai={mulai} onLangganan={onLangganan} />
+          <Peta key={mapel + kelas} units={units} j={j} batasUnit={batasUnit} onMulai={mulai} onLangganan={onLangganan}>
+            <Activities subject={mapel} grade={kelas} progress={progres} update={ubah} limit={batasUnit} />
+          </Peta>
           {batasUnit && units.length > batasUnit && (
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3 rounded-2xl bg-[#FFF7E0] p-4 text-center text-sm font-bold text-[#854209]">
               <p>{t.cobaBanner(units.length - batasUnit)}</p>

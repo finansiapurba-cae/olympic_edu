@@ -1,42 +1,20 @@
 import { Pinyin, PinyinSwitch } from "./Pinyin";
 import { useEffect, useRef, useState } from "react";
-import { listening, reading } from "../data/tocfl";
 import { useBahasa } from "../i18n";
 import TombolSuara from "./Suara";
 
-type Section = "listening" | "reading";
-type Attempt = {
-  end: number;
-  index: number;
-  answers: number[];
-  assisted: boolean;
-  submitted: boolean;
-};
-type RecordBook = Partial<Record<Section,Attempt>>;
+import { papers, readBook, score, sections, type Section, type Attempt, type RecordBook } from "../lib/papers";
+import { practiceKey } from "../lib/practice";
 
 function load(key: string): RecordBook {
-  try {
-    const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
-    const book: RecordBook = {};
-    for (const section of ["listening","reading"] as const) {
-      const entry = saved[section];
-      if (entry && Number.isFinite(entry.end) && Array.isArray(entry.answers) &&
-          entry.answers.length === 50 && Number.isInteger(entry.index) && entry.index >= 0 && entry.index < 50) {
-        book[section] = entry.end <= Date.now() ? {...entry, submitted:true} : entry;
-      }
-    }
-    return book;
-  } catch { return {}; }
+  try { return readBook(JSON.parse(localStorage.getItem(key) ?? "{}"), Date.now()); }
+  catch { return {}; }
 }
 
-function score(attempt: Attempt, section: Section) {
-  return (section==="listening" ? listening : reading).filter((q,i)=>q.answer===attempt.answers[i]).length;
-}
-
-export default function Tocfl({storageKey}:{storageKey:string}) {
+export default function Tocfl({storageKey,trial,onLangganan}:{storageKey:string; trial?:boolean; onLangganan?:()=>void}) {
   const { bahasa, t } = useBahasa();
   const tr = (id:string,en:string,zh:string) => ({id,en,zh})[bahasa];
-  const key = "oe-band-a-v1:" + storageKey;
+  const key = practiceKey(storageKey);
   const paper = useRef<HTMLDivElement>(null);
   const [book, setBook] = useState(() => load(key));
   const [section, setSection] = useState<Section | null>(null);
@@ -45,8 +23,14 @@ export default function Tocfl({storageKey}:{storageKey:string}) {
   const [hints,setHints] = useState(false);
   const [showText,setShowText] = useState(false);
   const [saveError,setSaveError] = useState(false);
-  const label = (s:Section) => s==="listening" ? tr("Menyimak","Listening","聽力") : tr("Membaca","Reading","閱讀");
-  const minutes = (s:Section) => s==="listening" ? 50 : 60;
+  const label = (s:Section) => s==="mini" ? "Mini TOCFL" : s==="listening" ? tr("Menyimak","Listening","聽力") : tr("Membaca","Reading","閱讀");
+  const minutes = (s:Section) => s==="mini" ? 8 : s==="listening" ? 50 : 60;
+  const reminder = tr("Waktu ujian lengkap tetap berjalan saat kamu keluar.", "The full exam timer keeps running when you leave.", "離開後完整測驗仍會計時。");
+  const stars = (a: Attempt) => {
+    const points = score(a,"mini");
+    const earned = points>=9 ? 3 : points>=6 ? 2 : points ? 1 : 0;
+    return <span className="mini-stars" aria-hidden="true">{"★".repeat(earned)}{"☆".repeat(3-earned)}</span>;
+  };
   const result = tr("Tinjau jawaban","Review answers","查看答案");
   const start = tr("Mulai","Start","開始");
   const titles = [
@@ -77,12 +61,30 @@ export default function Tocfl({storageKey}:{storageKey:string}) {
       }
     }
   },[book,now,section]);
+  useEffect(()=>{
+    if (section && window.innerWidth < 640) paper.current?.scrollIntoView({block:"start"});
+  },[section]);
+  // Only count visible practice time. The full papers keep their wall-clock deadline.
+  useEffect(() => {
+    if (section !== "mini" || book.mini?.submitted) return;
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      setBook(prev => {
+        const a = prev.mini;
+        if (!a || a.submitted) return prev;
+        const remaining = Math.max(0,(a.remaining ?? 0) - 1);
+        return {...prev, mini: {...a, remaining, submitted: remaining===0}};
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [section, book.mini?.submitted]);
   const open = (s:Section, fresh=false) => {
+    if (trial && s !== "mini") return onLangganan?.();
     setConfirm(false);
     setHints(false);
     setShowText(false);
     if (!book[s] || fresh) {
-      const a:Attempt = {end:Date.now()+minutes(s)*60000,index:0,answers:Array(50).fill(-1),assisted:false,submitted:false};
+      const a:Attempt = {layout:2,remaining:s==="mini" ? minutes(s)*60 : undefined,end:Date.now()+minutes(s)*60000,index:0,answers:Array(papers[s].length).fill(-1),assisted:false,submitted:false};
       setBook({...book,[s]:a});
       setNow(Date.now());
     }
@@ -92,25 +94,29 @@ export default function Tocfl({storageKey}:{storageKey:string}) {
   if (!section) return (
     <section className="mandarin exam">
       <h1>TOCFL · Band A</h1>
-      <p>{tr("Simulasi mandiri dengan soal orisinal. Skor latihan tidak resmi. Waktu tetap berjalan jika kamu keluar. Bantuan pinyin atau teks akan ditandai pada hasil.",
-        "Original, unofficial practice. Your timer keeps running when you leave. Using pinyin or a transcript marks the attempt as assisted.",
-        "自編模擬題，成績僅供練習。離開後仍會計時。開啟拼音或文字稿將標記為輔助練習。")}</p>
+      <p>{tr("Simulasi mandiri dengan soal orisinal. Skor latihan tidak resmi. Bantuan pinyin atau teks akan ditandai pada hasil.",
+        "Original, unofficial practice. Using pinyin or a transcript marks the attempt as assisted.",
+        "自編模擬題，成績僅供練習。開啟拼音或文字稿將標記為輔助練習。")}</p>
+      <p>{reminder}</p>
       {warning}
       <div className="exam-list">
-        {(["listening","reading"] as const).map(s=>{
-          const a=book[s];
+        {sections.map(s=>{
+          const locked = trial && s !== "mini";
+          const a=locked ? undefined : book[s];
+          const count = papers[s].length;
           return <article key={s}>
-            <h2>{label(s)}</h2>
-            <p>{t.jalurNSoal(50)} · {minutes(s)} {tr("menit","min","分鐘")}</p>
-            {a && <strong>{a.submitted ? score(a,s)+" / 50" : a.answers.filter(x=>x>=0).length+" / 50 "+tr("dijawab","answered","已作答")}</strong>}
+            <h2>{locked && "🔒 "}{label(s)}</h2>
+            {s==="mini" && <p>{tr("5 menyimak + 5 membaca · Jeda otomatis saat keluar", "5 listening + 5 reading · Pauses when you leave", "聽力和閱讀各五題，離開時自動暫停")}</p>}
+            <p>{t.jalurNSoal(count)} · {minutes(s)} {tr("menit","min","分鐘")}</p>
+            {a && <strong>{a.submitted ? <>{score(a,s)} / {count} {s==="mini" && stars(a)}</> : a.answers.filter(x=>x>=0).length+" / "+count+" "+tr("dijawab","answered","已作答")}</strong>}
             <div className="tools mt-4">
-              <button className="primary" onClick={()=>open(s)}>{a?.submitted ? result : a ? tr("Lanjutkan","Resume","繼續") : start} →</button>
+              <button className="primary" onClick={()=>open(s)}>{locked ? t.jalurBerlangganan : a?.submitted ? result : a ? tr("Lanjutkan","Resume","繼續") : start} →</button>
               {a?.submitted && <button className="soft" onClick={()=>open(s,true)}>{tr("Ulangi","Retake","重考")}</button>}
             </div>
           </article>;
         })}
       </div>
-      {book.reading?.submitted && book.listening?.submitted && (
+      {!trial && book.reading?.submitted && book.listening?.submitted && (
         <h2>{tr("Skor latihan","Practice score","練習分數")} · {score(book.reading,"reading")+score(book.listening,"listening")} / 100</h2>
       )}
       <a href="https://tocfl.edu.tw/tocfl/index.php/exam/test/page/1" target="_blank" rel="noreferrer" className="text-blue-700 underline">
@@ -120,13 +126,17 @@ export default function Tocfl({storageKey}:{storageKey:string}) {
   );
 
   const a=book[section]!;
-  const items=section==="listening" ? listening : reading;
+  const items=papers[section];
   const i=a.index, q=items[i], picked=a.answers[i];
-  const left=Math.max(0, Math.ceil((a.end-now)/1000));
+  const left=section==="mini" ? a.remaining ?? 0 : Math.max(0, Math.ceil((a.end-now)/1000));
   const answered=a.answers.filter(x=>x>=0).length;
   const update=(patch:Partial<Attempt>)=>{
-    if (!a.submitted && Date.now()>=a.end) return setNow(Date.now());
-    setBook({...book,[section]:{...a,...patch}});
+    if (section!=="mini" && !a.submitted && Date.now()>=a.end) return setNow(Date.now());
+    setBook(prev => {
+      const current = prev[section]!;
+      if (current.submitted && !a.submitted) return prev;
+      return {...prev,[section]:{...current,...patch}};
+    });
   };
   const jump=(index:number)=>{
     setShowText(false);
@@ -138,15 +148,16 @@ export default function Tocfl({storageKey}:{storageKey:string}) {
   return (
     <section className="mandarin exam">
       <div ref={paper} className="library-heading">
-        <button className="soft" onClick={()=>setSection(null)}>← TOCFL</button>
-        <strong>{label(section)} · {a.submitted ? score(a,section)+"/50" : answered+"/50 "+tr("dijawab","answered","已作答")}</strong>
+        <button className="soft" onClick={()=>{ if (a.submitted || section==="mini" || window.confirm(reminder)) setSection(null); }}>← TOCFL</button>
+        <strong>{label(section)} · {a.submitted ? <>{score(a,section)}/{items.length} {section==="mini" && stars(a)}</> : answered+"/"+items.length+" "+tr("dijawab","answered","已作答")}</strong>
         {!a.submitted && <strong className="tabular-nums">{Math.floor(left/60)}:{String(left%60).padStart(2,"0")}</strong>}
       </div>
       {warning}
+      {!a.submitted && section !== "mini" && <p className="text-sm">{reminder}</p>}
       {a.assisted && <small>{tr("Dengan bantuan teks","Assisted practice","輔助練習")}</small>}
       <div className="paper">
         <article>
-          <small>{i+1} / 50 · {titles[q.part-1]}</small>
+          <small>{i+1} / {items.length} · {titles[q.part-1]}</small>
           {q.image && <div className="picture">{q.image}</div>}
           {q.audio && <div className="tools">
             <TombolSuara key={i} chinese teks={q.audio} autoPlay={!a.submitted}
@@ -179,7 +190,7 @@ export default function Tocfl({storageKey}:{storageKey:string}) {
           </div>}
           <div className="tools page-nav mt-5">
             <button className="soft" disabled={i===0} onClick={()=>jump(i-1)}>← {tr("Sebelumnya","Previous","上一題")}</button>
-            {i<49 && <button className="primary" onClick={()=>jump(i+1)}>{tr("Lanjut","Next","下一題")} →</button>}
+            {i<items.length-1 && <button className="primary" onClick={()=>jump(i+1)}>{tr("Lanjut","Next","下一題")} →</button>}
           </div>
         </article>
         <aside>
@@ -191,7 +202,7 @@ export default function Tocfl({storageKey}:{storageKey:string}) {
           </div>
           {!a.submitted && (confirm ? (
             <div className="tools mt-4">
-              <p>{50-answered} {tr("kosong. Selesai?","unanswered. Finish?","題未作答。確定交卷？")}</p>
+              <p>{items.length-answered} {tr("kosong. Selesai?","unanswered. Finish?","題未作答。確定交卷？")}</p>
               <button className="primary" onClick={()=>{update({submitted:true,index:0});setConfirm(false);setShowText(false);paper.current?.scrollIntoView({block:"start"})}}>{tr("Ya, selesai","Yes, submit","確認交卷")}</button>
               <button className="soft" onClick={()=>setConfirm(false)}>{tr("Batal","Cancel","取消")}</button>
             </div>

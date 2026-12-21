@@ -101,13 +101,14 @@ export default function BibiRace({ pool }: { pool: Soal[] }) {
             </div>
           </fieldset>
           <p>{tr("Waktu hanya untuk Bibi. Kamu bebas berpikir tanpa kehilangan hati.", "Only Bibi has a timer. Take as long as you need. Your hearts are safe.", "只有 Bibi 要計時。你可以慢慢想，也不會扣愛心。")}</p>
-          {chinese && <PinyinSwitch active={pinyin} toggle={() => setPinyin(!pinyin)} />}
+          {chinese && <p>{tr("Pinyin muncul setelah menjawab.","Pinyin is available after you answer.","作答後可查看拼音。")}</p>}
         </div>
       ) : finished ? (
         <div className="race-lobby">
           <h3 role="status">{you > bibi ? tr("🏆 Kamu menang!", "🏆 You won!", "🏆 你贏了！")
             : you === bibi ? tr("🤝 Seri!", "🤝 It’s a tie!", "🤝 平手！") : tr("Bibi menang kali ini!", "Bibi won this time!", "這次 Bibi 贏了！")}</h3>
           <p>{results.filter(r => r.you).length} / {rounds.length} {tr("benar", "correct", "題答對")} · {tr("Ketuk untuk meninjau", "Tap a round to review", "點選題目複習")}</p>
+          {chinese && <PinyinSwitch active={pinyin} toggle={() => setPinyin(!pinyin)} />}
           {results.map((r,n) => <details key={n}>
             <summary>{r.you ? "✅" : "📝"} {tr("Soal","Round","題目")} {n+1} · +{r.you} / Bibi +{r.bibi}</summary>
             <BibiQuestion q={rounds[n].q} pick={r.pick} choose={() => {}} pinyin={pinyin} />
@@ -120,12 +121,12 @@ export default function BibiRace({ pool }: { pool: Soal[] }) {
       ) : <>
         <div className="bee-row">
           <strong>{tr("Soal","Round","題目")} {i + 1} / {rounds.length}</strong>
-          {chinese && <PinyinSwitch active={pinyin} toggle={() => setPinyin(!pinyin)} />}
+          {chinese && result && <PinyinSwitch active={pinyin} toggle={() => setPinyin(!pinyin)} />}
         </div>
         {result ? <div role="status" className="bee-tally">
           {tr("Kamu","You","你")} {result.pick} +{result.you} · Bibi {current.bot} +{result.bibi}
         </div> : <Clock key={i} start={start} duration={current.ms} />}
-        <BibiQuestion q={current.q} pick={result?.pick} choose={answer} pinyin={pinyin} />
+        <BibiQuestion q={current.q} pick={result?.pick} choose={answer} pinyin={!!result && pinyin} />
         {result && <div className="bee-reveal">
           <strong>{result.you ? tr("Benar!", "You got it!", "答對了！") : tr("Ayo lihat caranya", "Let’s work it out", "一起看看解法")}</strong>
           <Explanation q={current.q} pinyin={pinyin} />

@@ -9,23 +9,35 @@ export type Item = {
   answer: number;
   clue: string;
   spokenOptions?: boolean;
+  /** How many places choices moved left relative to the original paper. */
+  shift?: number;
 };
 
 type Row = [string, string, number, string];
+// Freeze the answer layout for each paper. Part 8 uses a shared bank.
 function rows(part: number, data: Row[], image?: string): Item[] {
+  let seed = part * 412 + (image?.length ?? 0);
+  const count = data[0][1].split("|").length;
+  const slots = data.map((_, i) => (i + seed) % count);
+  for (let i = slots.length - 1; i > 0; i--) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const j = Math.floor((seed / 4294967296) * (i + 1));
+    [slots[i], slots[j]] = [slots[j], slots[i]];
+  }
   return data.map(([prompt, options, key, clue], i) => {
     const choices = options.split("|");
-    // Rotate the source choices reproducibly between questions.
-    const offset = (part * 13 + i * 7 + prompt.length) % choices.length;
+    const previous = (part * 13 + i * 7 + prompt.length) % count;
+    const answer = slots[i];
+    const offset = (key + count - answer) % count;
+    const shift = (offset - previous + count) % count;
     choices.push(...choices.splice(0, offset));
-    const answer = (key + choices.length - offset) % choices.length;
     if (part === 1) {
       const audio = "哪一句話最適合這張圖？" + choices.map((x,i) => "選項" + "一二三"[i] + "。" + x).join("。");
-      return { part, image: prompt, audio, choices, answer, clue, spokenOptions: true };
+      return { part, shift, image: prompt, audio, choices, answer, clue, spokenOptions: true };
     }
-    if (part <= 4) return { part, audio: prompt, choices, answer, clue };
-    if (part === 6) return { part, image: prompt, choices, answer, clue };
-    return { part, text: prompt, image, choices, answer, clue };
+    if (part <= 4) return { part, shift, audio: prompt, choices, answer, clue };
+    if (part === 6) return { part, shift, image: prompt, choices, answer, clue };
+    return { part, shift, text: prompt, image, choices, answer, clue };
   });
 }
 
@@ -156,4 +168,22 @@ export const reading: Item[] = [
     ["休館時要去哪裡還書？","服務臺|門口的還書箱|學校|郵局",1,"公告最後一句寫著還書箱的位置。"],
     ["小林原本七月二日要還書，哪一天開館後去還比較合適？","七月一日|七月三日|七月四日|七月八日",2,"四日已開館，而且還在五日以前。"],
   ]).map((item)=>({...item,text:notice+"\n\n"+item.text})),
+];
+
+// Original mini paper. Keep its prompts independent from both fifty-item papers.
+export const mini: Item[] = [
+  ...rows(2, [
+    ["外面很冷，出門要戴什麼？戴手套吧。","🧤|🧢|🧦",0,"手套可以讓手暖和。"],
+    ["你的寵物會飛嗎？會，牠是一隻小鳥。","🐈|🐦|🐇",1,"小鳥有翅膀，會飛。"],
+    ["你想喝果汁嗎？不用了，我想喝牛奶。","🥛|🧃|🍵",0,"想喝的是牛奶。"],
+    ["我們在哪裡見？在火車站，等一下坐火車去花蓮。","✈️|🚢|🚆",2,"他們要坐火車。"],
+    ["你想學什麼樂器？我想學彈吉他。","🎹|🎸|🥁",1,"想彈的是吉他。"],
+  ]),
+  ...rows(5, [
+    ["桌上有兩碗白飯。","🍚|🍚🍚|🍜🍜",1,"兩碗，都是白飯。"],
+    ["弟弟的書包是紅色的。","🟡|🔵|🔴",2,"找紅色的圓。"],
+    ["小美每天晚上十點睡覺。","🕘|🕙|🕚",1,"短針指向十，長針指向十二。"],
+    ["明天會下雪，記得穿外套。","🌧️|☀️|🌨️",2,"明天有雪。"],
+    ["今天是妹妹的生日，我們買了一個蛋糕。","🎂|🍞|🍦",0,"找有蠟燭的生日蛋糕。"],
+  ]),
 ];

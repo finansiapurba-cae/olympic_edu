@@ -1,0 +1,115 @@
+import { useEffect, useRef, useState } from "react";
+import { useBahasa } from "../i18n";
+import { translate } from "../lib/bibi";
+import TombolSuara from "./Suara";
+
+const limit = 15;
+
+// Mount one recorder per story line. Audio never enters progress, storage or requests.
+export default function Speaking({line}: {line:string}) {
+  const tr = translate(useBahasa().bahasa);
+  const [phase,setPhase] = useState<"idle"|"asking"|"live"|"processing"|"failed">("idle");
+  const [url,setUrl] = useState("");
+  const [seconds,setSeconds] = useState(limit);
+  const player = useRef<HTMLAudioElement>(null);
+  const capture = useRef<MediaRecorder>();
+  const timer = useRef<number>();
+  const request = useRef(0);
+  const supported = !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined";
+  const busy = phase==="asking" || phase==="live" || phase==="processing";
+
+  function stop() {
+    window.clearInterval(timer.current);
+    const recorder = capture.current;
+    if (!recorder) return;
+    capture.current = undefined;
+    try { if (recorder.state!=="inactive") recorder.stop(); }
+    finally { recorder.stream.getTracks().forEach(track=>track.stop()); }
+  }
+  useEffect(()=>{
+    const leave = () => {
+      request.current++;
+      stop();
+      setPhase("idle");
+      setUrl("");
+    };
+    const hide = () => { if(document.hidden) leave(); };
+    document.addEventListener("visibilitychange",hide);
+    window.addEventListener("pagehide",leave);
+    return ()=>{
+      request.current++;
+      stop();
+      document.removeEventListener("visibilitychange",hide);
+      window.removeEventListener("pagehide",leave);
+    };
+  },[]);
+  useEffect(()=>()=>{if(url) URL.revokeObjectURL(url);},[url]);
+
+  async function record() {
+    const id = ++request.current;
+    window.speechSynthesis?.cancel();
+    player.current?.pause();
+    setPhase("asking");
+    setUrl("");
+    let stream: MediaStream | undefined;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      if (request.current !== id) {
+        stream.getTracks().forEach(track=>track.stop());
+        return;
+      }
+      const recorder = new MediaRecorder(stream);
+      capture.current = recorder;
+      const chunks:Blob[] = [];
+      recorder.ondataavailable = e=>{if(e.data.size) chunks.push(e.data);};
+      recorder.onstop = ()=>{
+        if (id!==request.current) return;
+        stop();
+        if (!chunks.length) return setPhase("failed");
+        setUrl(URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType || chunks[0].type})));
+        setPhase("idle");
+      };
+      recorder.onerror = ()=>{
+        if(id!==request.current) return;
+        request.current++;
+        stop();
+        setPhase("failed");
+      };
+      recorder.start();
+      setPhase("live");
+      let left=limit;
+      setSeconds(left);
+      timer.current = window.setInterval(()=>{
+        setSeconds(--left);
+        if (!left) {setPhase("processing");stop();}
+      },1000);
+    } catch {
+      stream?.getTracks().forEach(track=>track.stop());
+      if (request.current===id) {stop();setPhase("failed");}
+    }
+  }
+
+  return <section className="speaking">
+    <strong>{tr("Latihan berbicara","Speaking practice","口說練習")}</strong>
+    <p>{tr("Dengar, tirukan, lalu bandingkan nada. Rekaman tetap di sini dan dihapus saat pindah halaman.",
+      "Listen, repeat and compare tones. Your clip stays on this device and disappears when you leave the line.",
+      "聆聽、跟讀，再比較聲調。錄音只留在本機，離開這一句就會刪除。")}</p>
+    <div className="tools">
+      <fieldset disabled={busy} onClick={()=>player.current?.pause()}>
+        <TombolSuara teks={line} chinese autoPlay={!busy && !url && phase!=="failed" && !document.hidden} />
+      </fieldset>
+      {supported && (phase==="live" ? <button className="record live" onClick={()=>{setPhase("processing");stop();}}>
+        ■ {tr("Berhenti","Stop","停止")} · {seconds}s
+      </button> : <button className="record" disabled={busy} onClick={record}>
+        {busy ? "…" : url ? "↻ "+tr("Ulangi","Record again","重錄") : "● "+tr("Rekam","Record","錄音")+" · 15s"}
+      </button>)}
+    </div>
+    {(!supported || phase==="failed") && <p role="status">{tr("Mikrofon tidak tersedia. Tetap bisa membaca dengan lantang.",
+      "Microphone unavailable. You can still read aloud and continue.", "無法使用麥克風。可以直接朗讀並繼續。")}</p>}
+    {url && <div className="my-voice">
+      <audio controls controlsList="nodownload" ref={player} src={url} onPlay={()=>window.speechSynthesis?.cancel()}
+        aria-label={tr("Suaraku","My recording","我的錄音")}/>
+      <button className="soft" onClick={()=>setUrl("")}>{tr("Hapus","Delete","刪除")}</button>
+    </div>}
+  </section>;
+}

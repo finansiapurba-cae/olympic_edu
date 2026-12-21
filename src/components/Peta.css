@@ -182,10 +182,17 @@
   .map-heading p { font-size: 10px }
   .map-heading button { width: 35px; height: 35px; border-radius: 12px }
   .adventure h1, .adventure h2 { font-size: 22px }
-  .landscape { height: clamp(240px, 34vh, 310px) }
-  .step-info { flex-direction: column; text-align: center; gap: 12px; padding: 14px 15px 19px }
+  .landscape { height: clamp(204px, 29vh, 286px) }
+  .step-info { display:grid; grid-template-columns:1fr auto; gap:9px; padding:14px 14px 16px; min-height:0 }
+  .step-info h2 { font-size:17px }
+  .step-info .cards-link { font-size:14px }
+  .step-info .start-step { grid-column:1/-1 }
+  .map-heading { padding-block:10px }
+  .world .chinese-tabs { margin-block:12px }
+  .world .adventure { margin-top:14px }
+  .world .bibi-actions { padding:10px 12px 0 }
   .step-info p { font-size: 14px; margin-top: 3px }
-  .start-step { width: 100%; padding: 12px; font-size: 15px }
+  .start-step { width: 100%; padding: 10px; font-size: 15px }
   .garden-jump { font-size: 14px }
   .map-toolbar [aria-pressed] { font-size: 13px; line-height: 1.2 }
 }
@@ -248,3 +255,16 @@
 }
 .chinese-tabs button { padding: 10px 2px; font-size: clamp(13px,3vw,16px); font-weight: 850; border-radius: 12px; color: #7e3c50 }
 .chinese-tabs button[aria-pressed=true] { background: var(--accent); color: white }
+.world.english {
+  --scene: url("../assets/skyline.svg");
+  --accent: #6445ce;
+  --base: #473590;
+  --tint: #f1edff;
+  background: linear-gradient(#e6f1ff,#f4eaff);
+}
+.world.english .map-toolbar [aria-pressed=true] { color:var(--accent) }
+@media (max-width:355px) {
+  .map-toolbar [aria-pressed] span { display:none }
+  .map-toolbar [aria-pressed] { min-height:36px; padding-inline:1px }
+  .chinese .step-info > div { min-width:0 }
+}

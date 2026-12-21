@@ -10,6 +10,7 @@ function options(words: string[], answer: string, seed: number) {
     [choices[i], choices[j]] = [choices[j], choices[i]];
   }
   const index = (seed >>> 16) % 4;
+  choices.length = 3; // Three distractors and the target. Keep historical A–D positions.
   choices.splice(index, 0, answer);
   const [A, B, C, D] = choices;
   return { kunci: "ABCD"[index] as Huruf, pilihan: { A, B, C, D } };

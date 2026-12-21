@@ -16,6 +16,7 @@ const add = (text) => {
     .replaceAll("kuài yuè gē","kuài lè gē").replaceAll("dài zhuó yǎn","dài zhe yǎn")
     .replaceAll("dǎo lā jī","dào lè sè").replaceAll("jiá qǐ","jiā qǐ")
     .replace(/dé (xiào le|duǒ le|zhí duò|zuì kuài|néng chī)/g,"de $1")
+    .replaceAll("zhǒng zhí","zhòng zhí")
     .replaceAll("xiè xiè","xiè xie")
     .replace(/\bshuí/g, "shéi").replace(/ +([，。？！：、「」])/g, "$1").replace(/「 +/g, "「");
   if (/\p{Script=Han}/u.test(value)) throw Error("Missing reading for " + text);
@@ -29,8 +30,13 @@ const server = await createServer({
 });
 try {
   const { vocabulary } = await server.ssrLoadModule("/src/data/bank/kosakata.ts");
+  const { blooms } = await server.ssrLoadModule("/src/data/characters.ts");
+  for (const b of blooms) {
+    [b.seed,...b.options,b.flower,b.sentence].forEach(add);
+  }
+  table.set("嗎", "ma");
   const { stories } = await server.ssrLoadModule("/src/data/stories.ts");
-  const { listening, reading } = await server.ssrLoadModule("/src/data/tocfl.ts");
+  const { listening, reading, mini } = await server.ssrLoadModule("/src/data/tocfl.ts");
   for (const grade of Object.values(vocabulary)) {
     for (const [, , name, words] of grade) {
       add(name);
@@ -48,7 +54,7 @@ try {
       options.forEach(add);
     }
   }
-  for (const q of [...listening, ...reading]) {
+  for (const q of [...listening, ...reading, ...mini]) {
     [q.audio, q.text, q.clue, ...q.choices].forEach(add);
   }
   ["早安","午安","晚安","一條魚","兩條魚","三條魚","左邊","右邊","中間"].forEach(add);

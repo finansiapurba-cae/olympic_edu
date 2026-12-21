@@ -29,6 +29,95 @@ try {
   }
   assert.equal(lookup("cat", greetings), undefined);
   const { reading, listening } = await vite.ssrLoadModule("/src/data/tocfl.ts");
+  const { mini } = await vite.ssrLoadModule("/src/data/tocfl.ts");
+  const { readBook, score } = await vite.ssrLoadModule("/src/lib/papers.ts");
+  const { pickReview, answerHistory, unlocked, water } = await vite.ssrLoadModule("/src/lib/garden.ts");
+  const { mistakes } = await vite.ssrLoadModule("/src/data/mistakes.ts");
+  const { blooms } = await vite.ssrLoadModule("/src/data/characters.ts");
+  const { resetPractice, practiceKey } = await vite.ssrLoadModule("/src/lib/practice.ts");
+  const readings = (await vite.ssrLoadModule("/src/data/pinyin.json")).default;
+  assert.equal(new Set(blooms.map(b=>b.flower)).size,12);
+  for(const b of blooms) {
+    assert.equal(new Set(b.options).size,3);
+    assert(b.options.includes(b.add) && b.sentence.includes(b.flower));
+    for(const word of [b.seed,...b.options,b.flower,b.sentence]) assert(readings[word], word);
+  }
+  const keys = new Set([practiceKey("student"),practiceKey("other")]);
+  globalThis.localStorage = {removeItem:key=>keys.delete(key)};
+  resetPractice("student");
+  assert.deepEqual([...keys],[practiceKey("other")]);
+  delete globalThis.localStorage;
+  const checkSlots = (part) => {
+    for (let i=2;i<part.length;i++) {
+      assert(!(part[i].answer===part[i-1].answer && part[i].answer===part[i-2].answer),"Three identical answer slots");
+    }
+    const counts = part[0].choices.map((_,i)=>part.filter(q=>q.answer===i).length);
+    assert(Math.max(...counts)<=Math.ceil(part.length/counts.length),String(counts));
+  };
+  assert.equal(mini.length,10);
+  for(const half of [mini.slice(0,5),mini.slice(5)]) checkSlots(half);
+  for(const [i,q] of mini.entries()){
+    assert(q.clue && q.choices[q.answer] && (i<5 ? q.audio : q.text));
+    assert(![...listening,...reading].some(full=>(full.audio||full.text)===(q.audio||q.text)));
+  }
+  for(const [name,items] of Object.entries({listening,reading})) {
+    for (const part of new Set(items.map(q=>q.part))) checkSlots(items.filter(q=>q.part===part));
+    const answers = items.map(q => (q.answer+(q.shift??0))%q.choices.length);
+    const old = {[name]:{answers,index:23,end:5000,submitted:false,assisted:true}};
+    const migrated = readBook(old,1000);
+    assert.equal(score(migrated[name],name),50);
+    assert.equal(migrated[name].index,23);
+    assert.equal(migrated[name].submitted,false);
+    assert.deepEqual(readBook(migrated,1000),migrated);
+    assert(readBook(old,5001)[name].submitted);
+  }
+  const day = n=>new Date(Date.UTC(2026,11,30+n)).toISOString().slice(0,10);
+  const p = progresBaru();
+  const record = (n,right)=>{p.review=answerHistory(p,"K1-001",right,day(n)); return p.review["K1-001"].stage;};
+  assert.deepEqual([record(0,false),record(0,true),record(1,true),record(3,true),record(4,true),record(10,true),record(11,true),record(12,false)],[0,0,1,1,2,2,3,0]);
+  for (let g=1;g<=6;g++){
+    const pools = await Promise.all(["mtk","eng","zh"].map(async subject=>{
+      const units = susunJalur(g,await muatSoal(g,subject));
+      assert.deepEqual(unlocked(units,progresBaru()),units[0].soal);
+      return unlocked(units,progresBaru(),1);
+    }));
+    const fresh = pickReview(progresBaru(),day(0),pools);
+    for (const pool of pools) assert.equal(fresh.filter(q=>pool.includes(q)).length,2);
+    for (const right of [false,true]) {
+      let student=progresBaru();
+      for(const q of pools.flat().slice(0,7)) student.review=answerHistory(student,q.id,right,day(0));
+      const cards = pickReview(student,day(1),pools);
+      assert.deepEqual(cards,pickReview(student,day(1),pools));
+      assert.equal(new Set(cards).size,6);
+      assert(cards.filter(q=>student.review[q.id]).length>=(right?2:3));
+      for(const [i,q] of cards.entries()) student=water(student,g,day(1),cards,i,q.kunci);
+      assert.equal(student.daily[g].blooms,1);
+      assert.equal(water(student,g,day(1),cards,5,"A"),student);
+      assert.equal(student.totalDijawab,0);
+    }
+    for(const lang of ["id","en","zh"]) {
+      const cases = mistakes(g,lang);
+      assert.equal(new Set(cases.map(c=>c.index)).size,3);
+      for(const c of cases) {
+        assert.equal(new Set(c.fixes).size,3);
+        assert(c.fixes.includes(c.repaired) && c.repaired!==c.lines[c.index]);
+        assert(c.why && c.question);
+      }
+    }
+    for (const [, , name, words] of vocabulary[g]) {
+      const topic=mandarin(g).filter(q=>q.topik.zh===name);
+      for (const [word,pinyin,,,gap] of words) {
+        assert(topic.some(q=>q.teks.en.pilihan[q.kunci]===word));
+        const i=gap.split("＿")[0].match(/\p{Script=Han}/gu)?.length??0;
+        const syllables=readings[gap.replace("＿",word)].match(/\p{Script=Latin}+/gu);
+        const actual=syllables.slice(i,i+word.length).join(" ");
+        // 一 takes a different tone before some syllables.
+        const normalizeTone=s=>s.replace(/y[ìíī](?= |$)/gu,"yī");
+        assert.equal(normalizeTone(actual),normalizeTone(pinyin),word+" "+actual+" / "+pinyin);
+      }
+    }
+  }
+  console.log("Checked review intervals, daily progress, 18 math cases in three languages, character recipes, mini questions and answer migration.");
   const { stories } = await vite.ssrLoadModule("/src/data/stories.ts");
   for (const section of [listening,reading]) {
     assert.equal(section.length,50);
@@ -126,7 +215,7 @@ try {
       assert.deepEqual(progress.perKelas[prefix + grade], { dijawab: 1, benar: 1 });
     }
   }
-  console.log(`Checked ${ids.size} unique questions and ${nodes.size} steps across six grades, including legacy English records.`);
+  console.log(`Checked ${ids.size} unique questions and ${nodes.size} steps across six grades, including English.`);
 } finally {
   await vite.close();
 }

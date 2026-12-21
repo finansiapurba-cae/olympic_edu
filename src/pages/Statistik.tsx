@@ -146,7 +146,7 @@ export default function Statistik({ progres, onReset, keBeranda }: { progres: Pr
                   <tr key={r.id} className="border-t border-garis">
                     <td className="py-2 pr-3 whitespace-nowrap">{formatTanggal(r.tanggal, locale)}</td>
                     <td className="py-2 pr-3">{r.kelas}</td>
-                    <td className="py-2 pr-3 whitespace-nowrap">{r.mode === "paket" ? (meta.paket.find((x) => x.id === r.paket)?.judul[bahasa] ?? t.modeNama.paket) : t.modeNama[r.mode]}{r.mapel === "zh" && ` · ${t.mapelZh}`}</td>
+                    <td className="py-2 pr-3 whitespace-nowrap">{r.mode === "paket" ? (meta.paket.find((x) => x.id === r.paket)?.judul[bahasa] ?? t.modeNama.paket) : t.modeNama[r.mode]}{r.mapel === "eng" && ` · ${t.mapelEng}`}{r.mapel === "zh" && ` · ${t.mapelZh}`}</td>
                     <td className="py-2 pr-3">{t.tingkat[r.tingkat]}</td>
                     <td className="py-2 pr-3">{r.dijawab}</td>
                     <td className="py-2 pr-3 text-benar">{r.benar}</td>

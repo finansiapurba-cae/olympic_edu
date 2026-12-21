@@ -7,10 +7,10 @@ import Visualisasi from "./Visualisasi";
 import { ucapkan } from "./Suara";
 import Ikon from "./Ikon";
 
-export function Speak({ text }: { text: string }) {
+export function Speak({ text, chinese = true }: { text: string; chinese?: boolean }) {
   const { t } = useBahasa();
   if (!("speechSynthesis" in window)) return null;
-  return <button type="button" className="bee-speak" aria-label={t.suaraDengar} onClick={() => ucapkan(text, false, true)}>
+  return <button type="button" className="bee-speak" aria-label={t.suaraDengar} onClick={() => ucapkan(text, false, chinese)}>
     <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
       <path fill="currentColor" d="M3 8h5l5-5v18l-5-5H3z" />
       <path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" d="M16 8q4 4 0 8M19 5q6 7 0 14" />
@@ -29,6 +29,10 @@ export function Explanation({ q, pinyin }: { q: Soal; pinyin: boolean }) {
       <div><Pinyin show={pinyin} text={text.pembahasan[1]} /> <Speak text={text.pembahasan[1]} /></div>
     </div>;
   }
+  if (q.mapel === "eng") return <div className="bee-word">
+    <strong lang="en">{text.pilihan[q.kunci]} <Speak text={q.suara || text.pilihan[q.kunci]} chinese={false} /></strong>
+    {text.pembahasan.map((step,i) => <p key={i}>{step}</p>)}
+  </div>;
   return <ol className="bee-steps">{text.pembahasan.map((step, i) =>
     <li key={i}><MathText text={step} /></li>)}</ol>;
 }
@@ -49,7 +53,7 @@ export default function BibiQuestion({ q, choose, pinyin, pick }: {
     <div className="bee-question">
       <div className="bee-prompt">
         {chinese && gap ? <>{instruction}<br/><Pinyin text={gap} show={pinyin} /></> : <MathText text={text.pertanyaan} />}
-        {chinese && !q.suaraAkhir && q.suara && <Speak text={q.suara} />}
+        {!q.suaraAkhir && q.suara && <Speak text={q.suara} chinese={chinese} />}
       </div>
       {visual && <Visualisasi spes={visual} tampil={!!pick} />}
       <div role="group" aria-label={t.pilihanJawaban} className="bee-answers">
@@ -59,7 +63,7 @@ export default function BibiQuestion({ q, choose, pinyin, pick }: {
           return <button type="button" disabled={!!pick} className={correct ? "hit" : wrong ? "miss" : ""}
             key={h} onClick={() => choose(h)}>
             <b>{h}</b>
-            {chinese ? <Pinyin text={text.pilihan[h]} show={pinyin} /> : <MathText text={text.pilihan[h]} />}
+            {chinese ? <Pinyin text={text.pilihan[h]} show={pinyin && (!!q.suaraAkhir || !!pick)} /> : <MathText text={text.pilihan[h]} />}
             {(correct || wrong) && <span aria-label={correct ? tr("Benar","Correct","答對") : tr("Salah","Incorrect","答錯")}>
               <Ikon nama={correct ? "centang" : "silang"} className="h-4 w-4" tebal={3} />
             </span>}

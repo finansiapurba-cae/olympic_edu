@@ -104,6 +104,10 @@ export interface Hitungan {
 }
 
 export interface Progres {
+  activities?: number;
+  review?: Record<string, { day: string; stage: number }>;
+  daily?: Partial<Record<Kelas, { day: string; ids: string[]; picks: Huruf[]; blooms: number }>>;
+  discoveries?: Record<string, true>;
   mandarin?: Record<string, number>;
   versi: 1;
   nama: string;

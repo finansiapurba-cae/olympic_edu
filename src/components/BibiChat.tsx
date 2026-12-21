@@ -28,6 +28,7 @@ const topics = Object.values(meta.kelas).flatMap(g => g.topik.map(t => t.nama))
 export default function BibiChat({ pool, words = [], lesson }: BibiContext) {
   const { bahasa } = useBahasa();
   const tr = translate(bahasa);
+  const english = pool[0].mapel === "eng";
   const chinese = pool[0].mapel === "zh";
   const [pinyin, setPinyin] = useState(true);
   const [input, setInput] = useState("");
@@ -40,6 +41,9 @@ export default function BibiChat({ pool, words = [], lesson }: BibiContext) {
   const example = chinese ? current.teks.en.pilihan[current.kunci] : "34 − 12";
   const help = lesson && !lesson.checked
     ? tr("Aku bisa beri petunjuk. Coba jawab dulu, lalu kita bahas bersama.", "I can give a clue. Try the question first, then we can go through the answer.", "我可以給你提示。先試試看，答完再一起看解法。")
+    : english ? tr("Coba kuis, lihat contoh, atau ketik frasa bahasa Inggris dari topik ini.",
+      "Try a quiz, see an example or type an English phrase from this topic.",
+      "試試小測驗、看看例句，或輸入這個主題的英文短語。")
     : chinese ? tr(`Ketik kata yang sudah terbuka, misalnya “${example}”, atau coba kuis.`,
       `Type an unlocked word like “${example}” in Chinese, pinyin, English or Indonesian. Or try a quiz.`,
       `輸入已解鎖的詞，例如「${example}」，也可以用拼音、英文或印尼文。還可以試試小測驗。`)
@@ -53,7 +57,9 @@ export default function BibiChat({ pool, words = [], lesson }: BibiContext) {
   };
   const buttons: Action[] = lesson ? [lesson.checked ? "explain" : "hint", "example"] :
     active ? ["hint"] : chinese ? ["practice", "example", "talk"] : ["practice", "hint", "example"];
-  const tip = (q: Soal) => q.mapel === "zh" ? wordHint(q, bahasa) : problemTip(q, bahasa);
+  const tip = (q: Soal) => q.mapel === "zh" ? wordHint(q, bahasa) : q.mapel === "eng"
+    ? tr("Baca setiap pilihan dengan lantang. Mana yang cocok dengan situasinya?", "Read each choice aloud. Which one fits the situation?", "把選項念出來，哪一個適合這個情境？")
+    : problemTip(q, bahasa);
   const recent = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const box = area.current;
@@ -112,6 +118,10 @@ export default function BibiChat({ pool, words = [], lesson }: BibiContext) {
         return { phrase: ["明天見！", "míng tiān jiàn"], solution: question, text: tr("Sampai besok!", "See you tomorrow!", "明天再聊。") };
       }
       if (question) return {solution:question};
+    } else if (english) {
+      const match = pool.find(q => normalize(q.teks.en.pilihan[q.kunci]) === query);
+      if (match) return {question: match, pick: match.kunci, solution: match};
+      if (/^(hello|hi|hey)$/.test(query)) return {text:"Hello! How are you today?"};
     } else {
       const sum = arithmetic(user, bahasa);
       if (sum) return {text:sum};

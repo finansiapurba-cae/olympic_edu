@@ -15,6 +15,7 @@ import Langganan from "./components/Langganan";
 import { AKUN_AKTIF, AkunError, ambilProgresAkun, cekGuru, keluar, kirimJawaban, muatSesi, simpanProgresAkun, type Sesi } from "./lib/akun";
 import { periksaBadge, type Badge } from "./lib/badge";
 import { PenyediaBahasa, useBahasa } from "./i18n";
+import { resetPractice } from "./lib/practice";
 import { muatProgres, progresBaru, simpanProgres } from "./lib/progres";
 import { SHEET_URL } from "./lib/kirimHasil";
 import type { Huruf, PengaturanSesi, Progres, Soal } from "./types";
@@ -29,7 +30,7 @@ export default function App() {
   );
 }
 
-const banyakKerja = (p: Progres) => p.totalDijawab + p.totalDilewati;
+const banyakKerja = (p: Progres) => p.totalDijawab + p.totalDilewati + (p.activities ?? 0) + Object.keys(p.mandarin ?? {}).length;
 
 // Mode coba gratis: tanpa akun, hanya Topik 1 di setiap kelas yang terbuka.
 const KUNCI_COBA = "kms-coba";
@@ -262,7 +263,7 @@ function Aplikasi({
     kirimKeServer();
     onKeluar?.();
   };
-  const chinese = halaman === "pelajaran" ? sesiJalur?.soal[0]?.mapel === "zh" : halaman === "belajar" && progres.jalur?.mapel === "zh";
+  const subject = halaman === "pelajaran" ? sesiJalur?.soal[0]?.mapel : halaman === "belajar" ? progres.jalur?.mapel : undefined;
   const sedangLatihan = halaman === "latihan" || halaman === "pelajaran";
   // Setiap jawaban murid yang masuk dengan akun dicatat untuk dashboard guru.
   const catatUntukGuru = (mode: string) =>
@@ -293,7 +294,7 @@ function Aplikasi({
   };
 
   return (
-    <div className={`world min-h-screen bg-gradient-to-b from-[#EEF4FF] via-halaman to-[#E6F4FF] font-sans text-tinta ${chinese ? "chinese" : ""}`}>
+    <div className={`world min-h-screen bg-gradient-to-b from-[#EEF4FF] via-halaman to-[#E6F4FF] font-sans text-tinta ${subject === "zh" ? "chinese" : subject === "eng" ? "english" : ""}`}>
       {/* HP dengan akun: menu ada di bawah (MenuBawah), jadi bilah atas hanya untuk layar lebar.
           Tanpa akun, bilah atas tetap tampil kecuali saat mengerjakan soal (layar soal punya bilahnya sendiri). */}
       <div className={sesi || coba || sedangLatihan ? "hidden sm:block" : ""}>
@@ -338,12 +339,12 @@ function Aplikasi({
         />
       )}
       {halaman === "guru" && guru && sesi && <Guru sesi={sesi} onSesi={(s) => onSesi?.(s)} />}
-      {halaman === "statistik" && <Statistik progres={progres} onReset={() => setProgres(progresBaru(progres.nama))} keBeranda={() => pindah("beranda")} />}
+      {halaman === "statistik" && <Statistik progres={progres} onReset={() => { resetPractice(kunciSimpan ?? "local"); setProgres(progresBaru(progres.nama)); }} keBeranda={() => pindah("beranda")} />}
 
       {!sedangLatihan && <MenuBawah aktif={halaman as TujuanMenu} guru={guru} coba={coba} onPilih={pilihMenu} />}
 
       {halaman !== "pelajaran" && <footer className={`px-4 pt-4 text-center text-xs text-redup ${sedangLatihan ? "pb-10" : "pb-28 sm:pb-10"}`}>
-        <span className="font-semibold text-tinta">Olympic Edu</span> · olympicedu.netlify.app · {SHEET_URL ? t.footerKirim : t.footer}
+        <span className="font-semibold text-tinta">Olympic Edu</span> · {SHEET_URL ? t.footerKirim : t.footer}
       </footer>}
 
       {langganan && (

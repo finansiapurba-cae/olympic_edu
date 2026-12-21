@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useBahasa } from "../i18n";
 import { BATAS_SALAH_UJIAN, MADU, SOAL_UJIAN, simpulKini, type Simpul, type Unit } from "../lib/jalur";
@@ -19,7 +20,8 @@ function posisi(jumlah: number) {
   );
 }
 
-export default function Peta({ units, j, batasUnit, onMulai, onLangganan }: {
+export default function Peta({ units, j, batasUnit, onMulai, onLangganan, children }: {
+  children?: ReactNode;
   units: Unit[];
   j: StatusJalur;
   batasUnit?: number;
@@ -135,6 +137,7 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan }: {
           )}
           <button type="button" className="start-step" onClick={mulai}>{tombol}<Ikon nama="maju" tebal={3} /></button>
         </div>
+        {children}
         <button type="button" className="garden-jump" onClick={() => kebun.current?.scrollIntoView({block:"start"})}>
           {t.lihatKebun} <Ikon nama="turun" />
         </button>

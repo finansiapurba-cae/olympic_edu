@@ -1,3 +1,4 @@
+import { answerHistory } from "./garden";
 import type { Kelas, ModeSesi, PengaturanSesi, Progres, RiwayatSesi, Soal, Tingkat } from "../types";
 
 const KUNCI = "kms-progres-v1";
@@ -63,6 +64,7 @@ export function kunciKelompok(s: Pick<PengaturanSesi, "kelas" | "tingkat" | "mod
 export function catatJawaban(p: Progres, soal: Soal, benar: boolean, mode: ModeSesi, kelompok: string): Progres {
   const n: Progres = structuredClone(p);
   n.totalDijawab++;
+  if (/^[KCE]\d-/.test(soal.id)) n.review = answerHistory(p, soal.id, benar);
   // Independent totals for each subject and grade.
   const k = soal.mapel === "zh" ? `C${soal.kelas}` : soal.mapel === "eng" ? `E${soal.kelas}` : String(soal.kelas);
   n.perKelas[k] = n.perKelas[k] ?? { dijawab: 0, benar: 0 };

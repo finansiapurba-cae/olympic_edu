@@ -140,7 +140,8 @@
   .mandarin { padding-bottom: 24px }
 }
 .mandarin .cover.locked img, .mandarin .cover.locked .cover-art { filter: grayscale(.7); opacity: .6 }
-.trial-lock .primary { min-width: 180px }
+.exam .prompt { padding-inline:4px }
+.mandarin .library-heading { scroll-margin-top:12px }
 /* On phones the bottom menu (MenuBawah, hidden from 640px) is fixed; keep page buttons above it. */
 @media(max-width:639px) {
   .mandarin .page-nav {
@@ -149,6 +150,38 @@
     z-index: 10;
     margin-inline: -6px;
     padding: 10px 6px;
-    background: linear-gradient(to bottom, transparent, #fff 14px);
+    width:calc(100% + 12px);
+    justify-content:space-between;
+    background:#fff;
+    box-shadow:0 -4px 12px #18345c0d;
+    border-radius:14px 14px 0 0;
   }
+}
+.exam-list article:first-child {
+  grid-column:1/-1;
+  background:linear-gradient(100deg,#fff6d9 35%,#fffbecbc),var(--scene) right 42% / cover;
+  border:2px solid #ffe7a6;
+}
+.mini-stars { color:#a85400; letter-spacing:3px }
+.speaking {
+  margin:18px 0 0;
+  padding:13px;
+  border-radius:18px;
+  background:#fff5f2;
+  width:100%;
+}
+.speaking strong { color:#95244a }
+.speaking p { font-size:14px; margin:5px 0 10px; color:#56637a }
+.speaking fieldset { min-width:0 }
+.speaking fieldset > div { margin-top:0; gap:6px }
+.speaking fieldset button { width:44px; height:44px; border-radius:12px }
+.record { color:#a11c44; background:white; border:2px solid #f3c4cc; border-radius:12px; padding:9px; font-weight:900 }
+.record.live { background:#b62146; color:white }
+.my-voice { margin-top:14px; display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+.my-voice audio { width:100%; min-width:0 }
+@media (max-width:639px) {
+  .reader .cover-art { aspect-ratio:1; max-width:min(180px,24dvh) }
+  .reader .tools { gap:6px }
+  .speaking { padding:10px }
+  .record { font-size:14px }
 }
