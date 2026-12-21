@@ -1,5 +1,6 @@
 import { Pinyin, PinyinSwitch } from "../components/Pinyin";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Bibi from "../components/Bibi";
 import Bunga from "../components/Bunga";
 import MathText from "../components/MathText";
 import Visualisasi from "../components/Visualisasi";
@@ -277,10 +278,8 @@ export default function Pelajaran({
             </ol>
           </div>
         )}
-        {!diperiksa && (
-          <div className="mt-6 flex justify-end opacity-90">
-            <Lebah ukuran={56} />
-          </div>
+        {sesi.jenis !== "ujian" && (
+          <Bibi key={idx} pool={sesi.soal} lesson={{ question: soal, checked: diperiksa }} />
         )}
       </main>
 

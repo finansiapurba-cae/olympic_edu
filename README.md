@@ -17,6 +17,20 @@ Olympic Edu is a learning app for grades 1–6. Students choose **Math** or **Tr
 
 The math path includes 1,153 questions. The separate math practice area offers timed sessions, review of missed questions, and 139 questions in eight sets. Traditional Chinese has 180 vocabulary cards and 360 exercises across 36 topics. Mandarin audio uses the browser's speech synthesis and depends on device voices. All exercises can be answered without audio.
 
+## Learn and race with Bibi
+
+Open an unlocked topic on either map. Tap the bee or **Ask Bibi** for a hint, a worked example, or a short quiz. During regular lessons Bibi gives clues before you answer and can explain the solution after you check. Topic tests and TOCFL sessions have no bot.
+
+- In Math, try `87 - 29`, `17 ÷ 5`, or `What are fractions?`. The calculator accepts one operation on two whole numbers up to 9,999. Division shows the remainder.
+- In Traditional Chinese, try `早安`, `zao an`, or `good morning` in the Greetings topic. Bibi looks up words from unlocked topics in the selected grade. Toggle pinyin, tap the speaker, or choose **Let’s chat** for a short greeting exchange.
+- Choose **Race Bibi** for five questions from that topic. Pick Easy, Steady, or Fast. Bibi chooses its answer and time in advance. Each correct answer scores two points. When both answers are correct, the faster player gets one extra point. You can keep thinking after Bibi finishes. Review any round or start a rematch.
+
+Bibi uses local rules and course material. It handles the activities above and has no general AI service or API key. The app keeps the conversation in memory only while the chat is open. Bot practice and races leave hearts, scores, teacher reports, and lesson progress unchanged.
+
+| Topic map | Ask Bibi | Race Bibi |
+| --- | --- | --- |
+| ![Bibi on the Math map](docs/bibi-map.jpg) | ![Word lookup with optional pinyin](docs/bibi-chat.jpg) | ![Five-round Math race](docs/bibi-race.jpg) |
+
 ## Explore Traditional Chinese
 
 Select **Traditional Chinese** in Learn. See [the same passage with pinyin on](docs/pinyin.jpg) and [with pinyin off](docs/characters.jpg). The map follows your grade. The other activities are shared across grades and available in the free trial.
@@ -107,6 +121,7 @@ Wrap math in dollar signs for KaTeX. An optional final argument holds a correcti
 | [Jalur.tsx](src/pages/Jalur.tsx) and [Peta.tsx](src/components/Peta.tsx) | Subject selection, lesson map, and garden |
 | [Pelajaran.tsx](src/pages/Pelajaran.tsx) and [KartuKata.tsx](src/components/KartuKata.tsx) | Guided lessons, tests, feedback, and Chinese flashcards |
 | [KelasMandarin.tsx](src/components/KelasMandarin.tsx) and [stories.ts](src/data/stories.ts) | Interactive video checkpoints and illustrated readers |
+| [BibiChat.tsx](src/components/BibiChat.tsx), [BibiRace.tsx](src/components/BibiRace.tsx) and [bibi.ts](src/lib/bibi.ts) | Tutor prompts, vocabulary lookup, arithmetic, and opponent scoring |
 | [Tocfl.tsx](src/components/Tocfl.tsx) and [tocfl.ts](src/data/tocfl.ts) | Timed practice, original questions, and answer review |
 | [jalur.ts](src/lib/jalur.ts) and [progres.ts](src/lib/progres.ts) | Unlocks, hearts, streaks, rewards, and answer history |
 | [Beranda.tsx](src/pages/Beranda.tsx) and [Latihan.tsx](src/pages/Latihan.tsx) | Math practice, timed challenges, and question sets |
@@ -115,4 +130,4 @@ Wrap math in dollar signs for KaTeX. An optional final argument holds a correcti
 ## Contributors
 
 - [finansiapurba-cae](https://github.com/finansiapurba-cae) owns and maintains Olympic Edu.
-- OpenAI Codex assisted with the illustrated learning maps, Traditional Chinese course, browser testing, and English documentation. See the [illustration notes](docs/illustrations.md) for asset details.
+- OpenAI Codex assisted with the illustrated learning maps, Traditional Chinese course, Bibi tutor and races, browser testing, and English documentation. See the [illustration notes](docs/illustrations.md) for asset details.

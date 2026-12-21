@@ -3,6 +3,7 @@ import { useBahasa } from "../i18n";
 import { BATAS_SALAH_UJIAN, MADU, SOAL_UJIAN, simpulKini, type Simpul, type Unit } from "../lib/jalur";
 import type { StatusJalur } from "../types";
 import KartuKata from "./KartuKata";
+import Bibi from "./Bibi";
 import Bunga from "./Bunga";
 import Ikon from "./Ikon";
 import Lebah from "./Lebah";
@@ -39,6 +40,7 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan }: {
   const langkah = unit.simpul;
   const simpul = langkah.find((s) => s.id === pilih) ?? langkah.find((s) => s.id === kini) ?? langkah[0];
   const st = status(unit, simpul);
+  const available = !premium(unit) && nomor <= aktif;
   const titik = posisi(langkah.length);
   const bunga = units.map((u) => u.simpul.filter((s) => j.selesai[s.id]).length);
   const mekar = units.filter((u, i) => bunga[i] === u.simpul.length).length;
@@ -88,8 +90,9 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan }: {
           </div>
           <button type="button" aria-label={t.sesudahTopik} disabled={nomor === units.length - 1} onClick={() => lihat(nomor + 1)}><Ikon nama="kembali" className="h-5 w-5 rotate-180" tebal={3} /></button>
         </div>
+        <div className="map-stage">
         <div className="landscape">
-          <Lebah ukuran={135} className="guide melayang" />
+          {!available && <Lebah ukuran={135} className="guide melayang" />}
           <svg className="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <polyline points={titik.map(([x,y]) => x + "," + y).join(" ")} fill="none" stroke="white" strokeWidth="6" strokeDasharray="5 13" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           </svg>
@@ -119,12 +122,15 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan }: {
             ))}
           </ol>
         </div>
+        {available && <Bibi key={unit.id} pool={unit.soal}
+          words={unit.soal[0].mapel === "zh" ? units.slice(0, aktif + 1).flatMap(u => u.soal.filter(q => !q.suaraAkhir)) : undefined} />}
+        </div>
         <div className="step-info">
           <div aria-live="polite">
             <h2>{label(simpul)}</h2>
             <p>{isi}</p>
           </div>
-          {!premium(unit) && nomor <= aktif && unit.soal[0].mapel === "zh" && (
+          {available && unit.soal[0].mapel === "zh" && (
             <KartuKata key={unit.id} words={unit.soal.filter((s) => !s.suaraAkhir)} />
           )}
           <button type="button" className="start-step" onClick={mulai}>{tombol}<Ikon nama="maju" tebal={3} /></button>

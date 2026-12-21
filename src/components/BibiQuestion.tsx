@@ -1,0 +1,71 @@
+import { useBahasa } from "../i18n";
+import { labels, translate } from "../lib/bibi";
+import type { Huruf, Soal } from "../types";
+import MathText from "./MathText";
+import { Pinyin } from "./Pinyin";
+import Visualisasi from "./Visualisasi";
+import { ucapkan } from "./Suara";
+import Ikon from "./Ikon";
+
+export function Speak({ text }: { text: string }) {
+  const { t } = useBahasa();
+  if (!("speechSynthesis" in window)) return null;
+  return <button type="button" className="bee-speak" aria-label={t.suaraDengar} onClick={() => ucapkan(text, false, true)}>
+    <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+      <path fill="currentColor" d="M3 8h5l5-5v18l-5-5H3z" />
+      <path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" d="M16 8q4 4 0 8M19 5q6 7 0 14" />
+    </svg>
+  </button>;
+}
+
+export function Explanation({ q, pinyin }: { q: Soal; pinyin: boolean }) {
+  const { bahasa } = useBahasa();
+  const text = q.teks[bahasa];
+  if (q.mapel === "zh") {
+    const word = text.pilihan[q.kunci];
+    const meaning = q.teks[bahasa === "id" ? "id" : "en"].pembahasan[0].split(" · ")[2];
+    return <div className="bee-word">
+      <strong><Pinyin show={pinyin} text={word} /> · {meaning} <Speak text={word} /></strong>
+      <div><Pinyin show={pinyin} text={text.pembahasan[1]} /> <Speak text={text.pembahasan[1]} /></div>
+    </div>;
+  }
+  return <ol className="bee-steps">{text.pembahasan.map((step, i) =>
+    <li key={i}><MathText text={step} /></li>)}</ol>;
+}
+
+export default function BibiQuestion({ q, choose, pinyin, pick }: {
+  q: Soal;
+  choose: (h: Huruf) => void;
+  pinyin: boolean;
+  pick?: Huruf;
+}) {
+  const { bahasa, t } = useBahasa();
+  const tr = translate(bahasa);
+  const text = q.teks[bahasa];
+  const [instruction, gap] = text.pertanyaan.split("\n");
+  const visual = text.visual ?? q.visual;
+  const chinese = q.mapel === "zh";
+  return (
+    <div className="bee-question">
+      <div className="bee-prompt">
+        {chinese && gap ? <>{instruction}<br/><Pinyin text={gap} show={pinyin} /></> : <MathText text={text.pertanyaan} />}
+        {chinese && !q.suaraAkhir && q.suara && <Speak text={q.suara} />}
+      </div>
+      {visual && <Visualisasi spes={visual} tampil={!!pick} />}
+      <div role="group" aria-label={t.pilihanJawaban} className="bee-answers">
+        {labels.map(h => {
+          const correct = pick && h === q.kunci;
+          const wrong = pick === h && !correct;
+          return <button type="button" disabled={!!pick} className={correct ? "hit" : wrong ? "miss" : ""}
+            key={h} onClick={() => choose(h)}>
+            <b>{h}</b>
+            {chinese ? <Pinyin text={text.pilihan[h]} show={pinyin} /> : <MathText text={text.pilihan[h]} />}
+            {(correct || wrong) && <span aria-label={correct ? tr("Benar","Correct","答對") : tr("Salah","Incorrect","答錯")}>
+              <Ikon nama={correct ? "centang" : "silang"} className="h-4 w-4" tebal={3} />
+            </span>}
+          </button>;
+        })}
+      </div>
+    </div>
+  );
+}
