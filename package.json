@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "test": "node scripts/check-courses.mjs",
     "gen": "node scripts/generate-bank.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -11,6 +12,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/fredoka": "^5.3.1",
+    "@fontsource-variable/nunito": "^5.3.1",
     "@netlify/blobs": "11.1.4",
     "katex": "0.16.11",
     "react": "18.3.1",

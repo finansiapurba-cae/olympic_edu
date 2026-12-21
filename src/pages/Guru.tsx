@@ -4,7 +4,7 @@ import Ikon from "../components/Ikon";
 import { mapelDariId, meta, muatPaket, muatSoal } from "../data/bank";
 import { useBahasa } from "../i18n";
 import { ambilDataGuru, type BarisJawaban, type BarisMasukan, type BarisProgres, type Sesi } from "../lib/akun";
-import type { Huruf, Kelas, Soal } from "../types";
+import type { Huruf, Kelas, Mapel, Soal } from "../types";
 
 type Periode = "7" | "30" | "semua";
 type Tab = "murid" | "soal" | "masukan";
@@ -93,7 +93,7 @@ export default function Guru({ sesi, onSesi }: { sesi: Sesi; onSesi: (s: Sesi) =
       const baru = new Map(soalMap);
       for (const km of kelasPerlu) {
         const [m, k] = km.split("-");
-        for (const s of await muatSoal(Number(k) as Kelas, m as "mtk" | "eng")) baru.set(s.id, s);
+        for (const s of await muatSoal(Number(k) as Kelas, m as Mapel)) baru.set(s.id, s);
       }
       for (const p of paketPerlu) for (const s of (await muatPaket(p))?.soal ?? []) baru.set(s.id, s);
       setSoalMap(baru);

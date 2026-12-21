@@ -1,0 +1,55 @@
+import { useRef, useState } from "react";
+import type { Soal } from "../types";
+import { useBahasa } from "../i18n";
+import Ikon from "./Ikon";
+import TombolSuara from "./Suara";
+
+export default function KartuKata({ words }: { words: Soal[] }) {
+  const { bahasa, t } = useBahasa();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  const [index, setIndex] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const word = words[index];
+  const text = word.teks[bahasa];
+
+  function select(i: number) {
+    setIndex((i + words.length) % words.length);
+    setFlipped(false);
+  }
+  return (
+    <>
+      <button type="button" className="cards-link" onClick={() => {
+        select(0);
+        setOpen(true);
+        dialog.current?.showModal();
+      }}>
+        <Ikon nama="buku" /> {t.kartuKata}
+      </button>
+      <dialog ref={dialog} className="word-cards" aria-label={t.kartuKata} onClose={() => setOpen(false)}>
+        {open && (
+          <>
+            <div className="flex items-center justify-between font-extrabold">
+              <span>{word.topik[bahasa]} · {t.kartu} {index + 1}/{words.length}</span>
+              <button type="button" className="rounded-full bg-slate-100 p-3" aria-label={t.tutupAkun} onClick={() => dialog.current?.close()}><Ikon nama="silang" /></button>
+            </div>
+            <button type="button" className="word" onClick={() => setFlipped((v) => !v)} aria-pressed={flipped}>
+              {flipped ? (
+                <span>
+                  <strong className="text-lg">{text.pembahasan[0]}</strong>
+                  <span lang="zh-Hant" className="mt-4 block text-xl">{text.pembahasan[1]}</span>
+                </span>
+              ) : <strong lang="zh-Hant" className="text-5xl">{text.pilihan[word.kunci]}</strong>}
+              <span className="mt-5 text-sm font-bold">↻ {t.balik}</span>
+            </button>
+            <div className="flex items-center justify-between gap-3">
+              <button type="button" className="rounded-xl bg-rose-50 p-3" aria-label={t.kartu + " " + ((index + words.length - 1) % words.length + 1)} onClick={() => select(index - 1)}><Ikon nama="kembali" /></button>
+              <TombolSuara chinese key={word.id} teks={word.suara!} />
+              <button type="button" className="rounded-xl bg-rose-50 p-3" aria-label={t.kartu + " " + ((index + 1) % words.length + 1)} onClick={() => select(index + 1)}><Ikon nama="maju" /></button>
+            </div>
+          </>
+        )}
+      </dialog>
+    </>
+  );
+}

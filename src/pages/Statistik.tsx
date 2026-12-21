@@ -83,17 +83,19 @@ export default function Statistik({ progres, onReset, keBeranda }: { progres: Pr
                 </tr>
               </thead>
               <tbody>
-                {[1, 2, 3, 4, 5, 6].map((k) => {
-                  const h = p.perKelas[k] ?? { dijawab: 0, benar: 0 };
+                {[1, 2, 3, 4, 5, 6].flatMap((k) => ["", "C", "E"].map((prefix) => {
+                  const key = prefix + k;
+                  if (prefix && !p.perKelas[key]) return null;
+                  const h = p.perKelas[key] ?? { dijawab: 0, benar: 0 };
                   return (
-                    <tr key={k} className="border-t border-garis">
-                      <td className="py-2 font-semibold">{t.kelasN(k)}</td>
+                    <tr key={key} className="border-t border-garis">
+                      <td className="py-2 font-semibold">{t.kelasN(k)} · {prefix === "C" ? t.mapelZh : prefix === "E" ? t.mapelEng : t.mapelMtk}</td>
                       <td className="py-2">{h.dijawab}</td>
                       <td className="py-2">{h.benar}</td>
                       <td className="py-2">{h.dijawab ? `${akurasi(h.benar, h.dijawab)}%` : "–"}</td>
                     </tr>
                   );
-                })}
+                }))}
               </tbody>
             </table>
           </div>
@@ -144,7 +146,7 @@ export default function Statistik({ progres, onReset, keBeranda }: { progres: Pr
                   <tr key={r.id} className="border-t border-garis">
                     <td className="py-2 pr-3 whitespace-nowrap">{formatTanggal(r.tanggal, locale)}</td>
                     <td className="py-2 pr-3">{r.kelas}</td>
-                    <td className="py-2 pr-3 whitespace-nowrap">{r.mode === "paket" ? (meta.paket.find((x) => x.id === r.paket)?.judul[bahasa] ?? t.modeNama.paket) : t.modeNama[r.mode]}</td>
+                    <td className="py-2 pr-3 whitespace-nowrap">{r.mode === "paket" ? (meta.paket.find((x) => x.id === r.paket)?.judul[bahasa] ?? t.modeNama.paket) : t.modeNama[r.mode]}{r.mapel === "zh" && ` · ${t.mapelZh}`}</td>
                     <td className="py-2 pr-3">{t.tingkat[r.tingkat]}</td>
                     <td className="py-2 pr-3">{r.dijawab}</td>
                     <td className="py-2 pr-3 text-benar">{r.benar}</td>

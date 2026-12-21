@@ -31,6 +31,12 @@ export async function muatSoal(kelas: Kelas, mapel: Mapel = "mtk"): Promise<Soal
   const kunci = `${mapel}-${kelas}`;
   const ada = cache.get(kunci);
   if (ada) return ada;
+  if (mapel === "zh") {
+    const { mandarin } = await import("./mandarin");
+    const soal = mandarin(kelas);
+    cache.set(kunci, soal);
+    return soal;
+  }
   const mod = await (mapel === "eng" ? loadersInggris : loaders)[kelas]();
   const soal = mod.default as Soal[];
   cache.set(kunci, soal);
@@ -38,7 +44,7 @@ export async function muatSoal(kelas: Kelas, mapel: Mapel = "mtk"): Promise<Soal
 }
 
 /** Mata pelajaran sebuah soal dari id-nya (E1-001 = bahasa Inggris). */
-export const mapelDariId = (id: string): Mapel => (/^E\d-/.test(id) ? "eng" : "mtk");
+export const mapelDariId = (id: string): Mapel => /^C\d-/.test(id) ? "zh" : (/^E\d-/.test(id) ? "eng" : "mtk");
 
 export const KATEGORI_OSN = "OSN/KSN";
 

@@ -1,0 +1,237 @@
+.map-toolbar, .map-card, .garden {
+  background: white;
+  box-shadow: 0 4px 0 #cfdff3, 0 9px 24px #46709c0f;
+  border-radius: 26px;
+  color: #173461;
+}
+.map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-direction: row-reverse;
+  padding: 12px 20px;
+  border-radius: 20px;
+  gap: 10px;
+}
+.map-toolbar [role=group] { width: min(51%,465px); grid-template-columns: 2fr 3fr }
+.map-toolbar [aria-pressed] { padding: 8px 4px; font-size: 16px }
+.map-toolbar [aria-pressed] span { font-size: 18px; line-height: 1 }
+.world {
+  --scene: url("../assets/meadow.webp");
+  --accent: #1964ed;
+  --base: #144bb5;
+  --tint: #edf5ff;
+}
+.world.chinese {
+  --scene: url("../assets/garden.webp");
+  --accent: #c73857;
+  --base: #902244;
+  --tint: #fff0f1;
+  background: linear-gradient(#ffe7eb,#fff6e9);
+}
+.world.chinese .map-toolbar [aria-pressed=true] { color: var(--accent) }
+.adventure {
+  margin-top: 23px;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+  gap: 23px;
+}
+.map-card, .garden { overflow: hidden }
+.map-heading, .step-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  gap: 15px;
+}
+.map-heading { text-align: center }
+.map-heading p {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: .095em;
+  margin-bottom: 4px;
+}
+.adventure h1, .adventure h2 {
+  font: 600 25px/1.15 "Fredoka Variable", "Nunito Variable", sans-serif;
+}
+.adventure h1 { font-size: 31px }
+.map-heading button {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  flex: none;
+  border-radius: 15px;
+  background: var(--tint);
+  color: var(--accent);
+  box-shadow: 0 3px 0 #17286022;
+}
+.map-heading button:disabled { filter: grayscale(1); opacity: .5 }
+.map-heading button:enabled:hover { background: var(--accent); color: white }
+.landscape {
+  position: relative;
+  background: var(--scene) center / 100% 100%;
+  height: clamp(300px, 41vh, 420px);
+  isolation: isolate;
+  container-type: inline-size;
+}
+.route { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 2px 0 #144bb52b) }
+.guide { position: absolute; width: 19%; top: 8%; right: 5%; filter: drop-shadow(0 5px 5px #24557e32) }
+.landscape li { position: absolute; transform: translate(-50%,-50%) }
+.landscape button {
+  --tile: #fff;
+  --edge: #aabed7;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(51px, 13cqw, 77px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #647e9e;
+  background: var(--tile);
+  box-shadow: 0 6px 0 var(--edge), 0 10px 12px #18457536, inset 0 -4px 2px #00000009;
+  font: 650 clamp(22px, 5cqw, 34px)/1 "Fredoka Variable", sans-serif;
+  transition: transform .18s;
+}
+.landscape button:hover { transform: translateY(-4px) }
+.landscape button:active { transform: translateY(3px) }
+.landscape button > svg { width: 51%; height: 51% }
+.landscape button span {
+  position: absolute;
+  bottom: -6px;
+  right: -3px;
+  display: grid;
+  place-items: center;
+  width: 39%;
+  border-radius: 100%;
+  aspect-ratio: 1;
+  background: #516c8e;
+  color: white;
+}
+.landscape button span svg { width: 60%; height: 60% }
+.landscape .kini { --tile: var(--accent); --edge: var(--base); color: white }
+.landscape .selesai { --tile: #ffc32a; --edge: #e58517; color: #593307 }
+.landscape [aria-pressed=true]::before {
+  content: "";
+  position: absolute;
+  inset: -8px -8px -13px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.step-info { min-height: 110px; padding-block: 23px 27px }
+.step-info p, .garden-intro p { margin-top: 5px; color: #516888; font-weight: 650; font-size: 15px }
+.start-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 10px;
+  background: var(--accent);
+  box-shadow: 0 5px var(--base);
+  border-radius: 16px;
+  padding: 14px 22px;
+  font-weight: 900;
+  color: white;
+}
+.start-step:hover { filter: brightness(1.08) }
+.start-step:active { transform: translateY(4px); box-shadow: none }
+.garden-jump { display: none }
+.garden { display: flex; flex-direction: column; padding: 22px 14px 12px }
+.garden-intro { padding: 0 9px 14px }
+.garden-intro p { font-size: 14px }
+.bloom-count { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: #11704c; font-weight: 900; font-size: 15px }
+.bloom-count svg { width: 33px }
+.plants { position: relative; flex: 1 1 0; height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: #c9d9ea white; padding-right: 5px }
+.plants button {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border: 2px solid transparent;
+  border-radius: 17px;
+  color: #627590;
+  font-size: 12px;
+  font-weight: 800;
+}
+.plants button:hover { background: #f4f8fe }
+.plants button:focus-visible { outline-offset: -3px }
+.plants button[aria-pressed=true] { background: var(--tint); border-color: var(--accent) }
+.plants button > svg:first-child { width: 47px }
+.plants button > span { flex: 1 }
+.plants strong { color: #203a60; font-size: 15px; font-weight: 850 }
+.growth { flex: 1; height: 7px; border-radius: 5px; overflow: hidden; background: #dce7f1 }
+.growth span { display: block; height: 100%; background: #26ba77 }
+@media (max-width: 980px) {
+  .adventure { grid-template-columns: minmax(0,1fr); margin-top: 18px; gap: 18px }
+  .garden-jump { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 auto 14px; font-weight: 850; color: var(--accent) }
+  .garden { scroll-margin-top: 10px }
+  .plants { flex: none; height: min(50vh, 425px) }
+  .map-toolbar { padding: 10px 14px }
+  .map-toolbar [aria-pressed] { font-size: 14px }
+}
+@media (max-width: 760px) {
+  .map-toolbar { display: grid; padding: 10px 12px; justify-content: stretch }
+  .map-toolbar [role=group] { width: 100% }
+}
+@media (max-width: 600px) {
+  .map-heading { padding: 14px; gap: 7px }
+  .map-heading p { font-size: 10px }
+  .map-heading button { width: 35px; height: 35px; border-radius: 12px }
+  .adventure h1, .adventure h2 { font-size: 22px }
+  .landscape { height: clamp(240px, 34vh, 310px) }
+  .step-info { flex-direction: column; text-align: center; gap: 12px; padding: 14px 15px 19px }
+  .step-info p { font-size: 14px; margin-top: 3px }
+  .start-step { width: 100%; padding: 12px; font-size: 15px }
+  .garden-jump { font-size: 14px }
+  .map-toolbar [aria-pressed] { font-size: 13px; line-height: 1.2 }
+}
+@media (prefers-reduced-motion: reduce) {
+  .melayang { animation: none }
+}
+
+.cards-link { display: flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 900; font-size: 15px }
+.cards-link:hover { text-decoration: underline }
+.word-cards { margin: auto; width: min(410px, 92vw); border-radius: 24px; padding: 22px; color: #19335a }
+.word-cards::backdrop { background: #11274d99 }
+.word-cards .word {
+  width: 100%;
+  min-height: 220px;
+  background: linear-gradient(#ffffffaf, #fff4e966), var(--scene) center / cover;
+  border-radius: 18px;
+  display: grid;
+  place-content: center;
+  color: #812042;
+  padding: 15px;
+  margin: 16px 0;
+}
+.word-cards .mt-4.flex { margin: 0 0 6px }
+.lesson, .lesson-result {
+  background: linear-gradient(90deg, transparent, #fff6 50%, transparent), var(--scene) center / cover fixed;
+}
+.lesson > div:first-child, .lesson main, .lesson-result > div {
+  background: white;
+  box-shadow: 0 8px 24px #31538814;
+}
+.lesson > div:first-child { margin-top: 24px; border-radius: 28px 28px 0 0 }
+.lesson main { border-radius: 0 0 28px 28px; margin-bottom: 26px }
+.lesson > div:first-child, .lesson main { padding-inline: clamp(18px,3vw,36px) }
+.lesson .sticky { margin: auto auto 0; width: min(100%,42rem); border-radius: 22px 22px 0 0; border: none }
+.lesson-result > div { border-radius: 26px; padding: 24px; flex: none }
+.chinese .lesson [role=radio] { font-size: 26px }
+.chinese .lesson h1 { line-height: 1.55 }
+.chinese .step-info { flex-wrap: wrap }
+.chinese .speech-play { background: var(--accent); box-shadow: 0 4px var(--base) }
+.chinese .step-info > div { flex: 1; min-width: 140px }
+@media (max-width: 700px) {
+  .lesson, .lesson-result { padding-inline: 9px }
+  .lesson > div:first-child { margin-top: 10px }
+  .lesson main { flex: none; margin-bottom: 18px }
+
+  .lesson-result { padding-top: calc(env(safe-area-inset-top) + 16px) !important }
+  .lesson-result > div { padding: 14px }
+  .lesson-result > div:last-child { margin-top: 12px }
+}

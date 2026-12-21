@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import Bunga from "../components/Bunga";
 import MathText from "../components/MathText";
 import Visualisasi from "../components/Visualisasi";
 import TombolSuara from "../components/Suara";
@@ -108,6 +109,7 @@ export default function Pelajaran({
         kelas: sesi.kelas,
         tingkat: "campuran" as const,
         mode: "jalur" as const,
+        mapel: sesi.soal[0]?.mapel ?? ("mtk" as const),
         dijawab,
         benar: dijawab - salah,
         salah,
@@ -177,7 +179,7 @@ export default function Pelajaran({
   const ulangan = dicoba.includes(soal.id) && !diperiksa;
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="lesson flex min-h-screen flex-col">
       <div className="mx-auto flex w-full max-w-2xl items-center gap-3.5 px-4 pb-2" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 16px)" }}>
         <button type="button" onClick={onKeluar} aria-label={t.pljKeluar} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-[#9CA3AF] hover:bg-[#F1F5F9]">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
@@ -209,13 +211,13 @@ export default function Pelajaran({
           {ulangan ? t.pljUlangSoal : sesi.jenis === "hati" ? t.hatiLatihJudul.toUpperCase() : t.pljSoalBaru}
           <span className="font-semibold tracking-normal text-redup">· {soal.topik[bahasa]}</span>
         </p>
-        <h1 className="mt-3 text-[21px] font-extrabold leading-snug text-tinta sm:text-2xl">
+        <h1 className="mt-3 whitespace-pre-line text-[21px] font-extrabold leading-snug text-tinta sm:text-2xl">
           <MathText text={teks.pertanyaan} />
         </h1>
-        {soal.suara && (!soal.suaraAkhir || diperiksa) && <TombolSuara key={`${soal.id}-${diperiksa}`} teks={soal.suara} tampilTeks={diperiksa} />}
+        {soal.suara && (!soal.suaraAkhir || diperiksa) && <TombolSuara key={`${soal.id}-${diperiksa}`} teks={soal.suara} chinese={soal.mapel === "zh"} tampilTeks={diperiksa && soal.mapel !== "zh"} />}
         {visual && <Visualisasi spes={visual} tampil={diperiksa} />}
 
-        <div className={`mt-5 grid gap-3 ${pendek ? "grid-cols-2" : "grid-cols-1"}`} role="radiogroup" aria-label={t.pilihanJawaban}>
+        <div className={`mt-5 grid gap-3 ${pendek ? "grid-cols-2" : "grid-cols-1"}`} role="radiogroup" lang={soal.mapel === "zh" ? "zh-Hant" : undefined} aria-label={t.pilihanJawaban}>
           {HURUF.map((h) => {
             const dipilih = pilihan === h;
             const kunci = soal.kunci === h;
@@ -243,7 +245,13 @@ export default function Pelajaran({
           })}
         </div>
 
-        {diperiksa && bukaPembahasan && (
+        {diperiksa && soal.mapel === "zh" && (
+          <div className="mt-5 rounded-2xl bg-rose-50 p-4 font-bold text-rose-900">
+            <p>{teks.pembahasan[0]}</p>
+            <p lang="zh-Hant" className="mt-2 text-lg">{teks.pembahasan[1]}</p>
+          </div>
+        )}
+        {diperiksa && soal.mapel !== "zh" && bukaPembahasan && (
           <div className="mt-5 rounded-2xl bg-[#F8FAFC] p-4 ring-1 ring-garis">
             <h2 className="text-xs font-extrabold tracking-[0.08em] text-redup">{t.pljPembahasan}</h2>
             <ol className="mt-3 grid gap-2.5">
@@ -288,7 +296,7 @@ export default function Pelajaran({
                   </>
                 )}
               </div>
-              <div className="flex shrink-0 flex-col items-end gap-1.5">
+              {soal.mapel !== "zh" && <div className="flex shrink-0 flex-col items-end gap-1.5">
                 <button type="button" onClick={() => setBukaPembahasan((b) => !b)} className={`rounded-lg px-1.5 py-1 text-xs font-extrabold tracking-[0.04em] ${benar ? "text-[#16A34A]" : "text-[#BE123C]"}`}>
                   {bukaPembahasan ? t.pljTutupPembahasan : t.pljPembahasan}
                 </button>
@@ -297,7 +305,7 @@ export default function Pelajaran({
                     ▶ {t.pljVideo}
                   </button>
                 )}
-              </div>
+              </div>}
             </div>
           )}
           {diperiksa ? (
@@ -343,9 +351,9 @@ function LayarAkhir({
   const judul =
     akhir.jenis === "hatiHabis" ? t.hatiHabis : akhir.jenis === "gagal" ? t.pljUjianGagal : sesi.jenis === "ujian" ? t.pljUjianLulus : sesi.jenis === "hati" ? t.hatiSelesai : t.pljSelesai;
   return (
-    <div className="flex min-h-screen flex-col items-center bg-white px-5 text-center" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 48px)", paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 24px)" }}>
+    <div className="lesson-result flex min-h-screen flex-col items-center px-5 text-center" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 48px)", paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 24px)" }}>
       <div className="w-full max-w-md flex-1">
-        <Lebah ukuran={150} senang={!gagal} className="mx-auto" />
+        <Lebah ukuran={150} className="mx-auto melayang" />
         <h1 className={`mt-3 text-[28px] font-extrabold ${gagal ? "text-[#BE123C]" : "text-[#B7791F]"}`}>{judul}</h1>
         <p className="mt-1 text-[15px] text-redup">
           {akhir.jenis === "gagal" ? t.pljUjianGagalIsi(salahUjian) : akhir.jenis === "hatiHabis" ? t.hatiHabisIsi : sesi.jenis === "hati" ? t.hatiTerisi(hati) : sesi.judul}
@@ -359,6 +367,15 @@ function LayarAkhir({
           </div>
         )}
 
+        {!gagal && sesi.bunga && (
+          <div className="mt-4 flex items-center gap-4 rounded-2xl bg-emerald-50 p-4 text-left text-emerald-900">
+            <div className="w-16 shrink-0"><Bunga {...sesi.bunga} /></div>
+            <div>
+              <p className="font-black">{t.kebun} · {sesi.bunga.selesai}/{sesi.bunga.total}</p>
+              <p className="text-sm">{sesi.jenis === "ujian" ? t.bungaMekar(sesi.judul) : t.kebunIsi}</p>
+            </div>
+          </div>
+        )}
         {hari > 0 && (
           <div className="mt-4 flex items-center gap-3 rounded-2xl bg-[#FFF7ED] p-4 text-left">
             <IkonApi className="h-9 w-9 shrink-0" />

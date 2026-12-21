@@ -5,8 +5,8 @@ export type Huruf = "A" | "B" | "C" | "D";
 export type ModeSesi = "latihan" | "simulasi" | "ulang" | "osn" | "paket" | "jalur";
 
 export type Bahasa = "id" | "en" | "zh";
-/** Mata pelajaran: matematika (bawaan) atau bahasa Inggris. */
-export type Mapel = "mtk" | "eng";
+/** English remains readable for historical reports. */
+export type Mapel = "mtk" | "zh" | "eng";
 export type Teks3 = Record<Bahasa, string>;
 
 export interface TeksSoal {
@@ -36,9 +36,7 @@ export interface Soal {
   koreksi?: Teks3;
   /** gambar bantu soal */
   visual?: SpesVisual;
-  /** "eng" untuk soal bahasa Inggris (id E1-001 dst.); kosong = matematika */
-  mapel?: "eng";
-  /** teks Inggris yang bisa diperdengarkan (text-to-speech) */
+  mapel?: "eng" | "zh";
   suara?: string;
   /** suara baru boleh diputar setelah jawaban diperiksa (agar tidak membocorkan jawaban) */
   suaraAkhir?: boolean;
@@ -85,6 +83,7 @@ export interface PengaturanSesi {
 }
 
 export interface RiwayatSesi {
+  mapel?: Mapel;
   id: string;
   tanggal: string;
   kelas: Kelas;

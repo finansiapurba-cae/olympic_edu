@@ -1,21 +1,7 @@
-/** Maskot lebah kecil untuk jalur belajar dan layar pelajaran. */
-export default function Lebah({ ukuran = 70, senang = false, className = "" }: { ukuran?: number; senang?: boolean; className?: string }) {
-  return (
-    <svg width={ukuran} height={ukuran * 1.1} viewBox="0 0 70 78" className={className} aria-hidden="true">
-      <ellipse cx="24" cy="20" rx="12" ry="8" fill="#E0F2FE" transform="rotate(-25 24 20)" />
-      <ellipse cx="42" cy="18" rx="12" ry="8" fill="#E0F2FE" transform="rotate(25 42 18)" />
-      <ellipse cx="35" cy="46" rx="22" ry="18" fill="#F2B53A" />
-      <rect x="25" y="30" width="6" height="33" rx="3" fill="#0F1B33" />
-      <rect x="37" y="30" width="6" height="33" rx="3" fill="#0F1B33" />
-      <circle cx="50" cy="42" r="4.5" fill="#FFFFFF" />
-      <circle cx="51" cy="42" r="2.2" fill="#0F1B33" />
-      {senang ? (
-        <path d="M46 51 q4.5 5 9 0" stroke="#0F1B33" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-      ) : (
-        <path d="M48 53 h7" stroke="#0F1B33" strokeWidth="2.4" strokeLinecap="round" />
-      )}
-    </svg>
-  );
+import bee from "../assets/bee.webp";
+
+export default function Lebah({ ukuran = 70, className = "" }: { ukuran?: number; className?: string }) {
+  return <img src={bee} width={ukuran} height={ukuran} alt="" className={className} />;
 }
 
 /** Ikon kecil untuk bilah status jalur. */

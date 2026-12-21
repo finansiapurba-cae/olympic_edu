@@ -1,51 +1,97 @@
-# Olympic Edu (olympicedu.netlify.app)
+# Olympic Edu
 
-Website latihan soal gaya olimpiade matematika untuk kelas 1–6 SD, dalam tiga bahasa
-(Indonesia, English, 繁體中文). React + TypeScript + Tailwind CSS + KaTeX. Progres disimpan di localStorage.
+Olympic Edu is a learning app for grades 1–6. Students choose **Math** or **Traditional Chinese**, follow a map of short lessons, and grow a flower for each topic they complete. The interface is available in Indonesian, English, and Traditional Chinese.
 
-## Menjalankan
+[Open Olympic Edu](https://olympicedu.netlify.app/) · [Run locally](#run-locally) · [Add learning content](#add-learning-content)
 
-    npm install
-    npm run dev           # mode pengembangan, buka http://localhost:5173
-    npm run build         # hasil di folder dist/ (unggah ke Netlify, Vercel, GitHub Pages)
-    npm run build:single  # satu file mandiri: dist-single/index.html
+| Math meadow | Traditional Chinese garden |
+| --- | --- |
+| ![Math lesson path through a sunny meadow](docs/math.webp) | ![Traditional Chinese lesson path through a garden with cherry blossoms](docs/chinese.webp) |
 
-## Isi
+## Try a lesson
 
-- **Bank soal latihan**: 369 soal orisinal (60–66 per kelas) yang dibuat oleh generator di `scripts/soal/kelasN.mjs`.
-  Setiap templat menghitung jawabannya sendiri dan ditulis dalam tiga bahasa sekaligus.
-- **Paket olimpiade** (`scripts/paket/paket-2025.mjs`): 67 soal dari dokumen kiriman pemilik website
-  (Paket 1: 49 soal kelas 4–6, Paket 2: 18 soal kelas 5). Soal yang pilihan jawabannya keliru di dokumen asli
-  diperbaiki dan diberi catatan `koreksi`.
+1. Choose a language on the welcome screen and select **Try free without an account**. The first topic of each subject is free in every grade.
+2. Pick a subject and grade. The map opens at your next step. Select a flowerpot to see another topic.
+3. For Chinese, open **Word cards** to hear each word. Flip a card for pinyin and an example sentence. In the lessons, match words to pronunciations and complete sentences.
+4. Finish lessons to collect honey, open a chest, and unlock the topic test. Passing the test makes the flower bloom. You can replay a lesson without losing completed steps.
 
-Setelah mengubah soal, jalankan:
+The math path includes 1,153 questions. The separate math practice area offers timed sessions, review of missed questions, and 139 questions in eight sets. Traditional Chinese has 180 vocabulary cards and 360 exercises across 36 topics. Mandarin audio uses the browser's speech synthesis and depends on device voices. All exercises can be answered without audio.
 
-    npm run gen
+## Run locally
 
-Perintah ini membuat ulang `src/data/bank/*.json` dan memeriksa setiap soal di ketiga bahasa: 4 pilihan berbeda,
-kunci valid, tidak ada soal ganda (termasuk antara paket dan bank soal), dan semua rumus KaTeX bisa dibaca.
+Use Node.js 20 or later and npm. The app uses React, TypeScript, Vite, Tailwind CSS, and KaTeX.
 
-### Menambah paket soal baru
-
-Tambahkan objek baru di `scripts/paket/paket-2025.mjs` (atau file baru yang diimpor di `scripts/generate-bank.mjs`):
-
-```js
-q(kelas, "mudah" | "sedang" | "sulit", ["Topik", "Topic", "主題"], "B",
-  ["Pertanyaan ...", ["A", "B", "C", "D"], ["Langkah 1", "Langkah 2"]],   // Indonesia
-  ["Question ...",   ["A", "B", "C", "D"], ["Step 1", "Step 2"]],         // English
-  ["題目……",          ["A", "B", "C", "D"], ["步驟 1", "步驟 2"]],          // 繁體中文
-  ["Catatan perbaikan (opsional)", "Correction note", "更正說明"])
+```sh
+git clone https://github.com/finansiapurba-cae/olympic_edu.git
+cd olympic_edu
+npm ci
 ```
 
-Rumus ditulis dengan KaTeX di antara tanda `$...$`.
+The repository includes default Supabase and Google Sheets endpoints. For a local session that keeps practice data on the device, create an untracked `.env.local` file with these values before starting Vite.
 
-## Struktur
+```dotenv
+VITE_SUPABASE_URL=
+VITE_SUPABASE_KEY=
+VITE_SHEET_URL=
+```
 
-    src/
-      i18n.tsx             semua teks tampilan dalam 3 bahasa + pilihan bahasa
-      App.tsx              navigasi, penyimpanan, notifikasi badge
-      components/SampulLebah.tsx   sampul dengan maskot lebah
-      pages/Beranda.tsx    pilih kelas, tingkat, mode; paket olimpiade; bank soal
-      pages/Latihan.tsx    satu soal per layar, periksa, pembahasan, timer, lewati, ringkasan tiap 10 soal
-      pages/Statistik.tsx  statistik, badge, riwayat, reset progres
-      lib/progres.ts       skor (10/20/30 poin), putaran soal tanpa pengulangan, localStorage
+Run `npm run dev` and open the URL printed by Vite, usually [localhost:5173](http://localhost:5173). Local mode skips the account screen and opens the full learning path. To see the welcome screen with the default account setup, omit the two Supabase overrides. Keep the Sheets override empty to disable session reporting.
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Checks course IDs, answer choices, lesson order, tests, and progress across grades |
+| `npm run build` | Type-checks the app and builds the static site in `dist/` |
+| `npm run preview` | Serves the latest production build locally |
+| `npm run build:single` | Bundles app code and course data into `dist-single/index.html`. Videos in `public/video/` still need their files |
+| `npm run gen` | Regenerates and validates the math, question set, and legacy English JSON files |
+
+Netlify uses `npm run build` and publishes `dist/`. Set environment variables before building. Use only a browser-safe publishable key for `VITE_SUPABASE_KEY`.
+
+## Accounts and progress
+
+- Guest progress stays in the current browser. When account mode is enabled, an administrator creates student accounts. Signed-in progress also syncs to Supabase.
+- Teachers can review answers, inspect common mistakes, read feedback, and export Excel reports. See the [account setup guide](supabase/PANDUAN.md) and [database schema](supabase/setup.sql).
+- If `VITE_SHEET_URL` is configured, completed sessions can also send summaries to a teacher's Google Sheet. See the [Google Sheets setup guide](google-sheet/PANDUAN.md).
+- English remains an interface language. Historical English questions and progress are retained so teachers can still read older records. The subject selector offers Math and Traditional Chinese.
+
+## Add learning content
+
+### Traditional Chinese
+
+Edit [kosakata.ts](src/data/bank/kosakata.ts). Each grade contains topic names in Indonesian, English, and Traditional Chinese, followed by five words per topic. Each word has Traditional Chinese characters, pinyin, two meanings, and a sentence with one full-width blank.
+
+```ts
+["謝謝", "xiè xie", "terima kasih", "thank you", "收到禮物，我說：「＿你！」"]
+```
+
+[mandarin.ts](src/data/bank/mandarin.ts) builds a recognition question and a sentence question for each word when the grade loads. The sentence audio plays after the answer is checked. Append new topics at the end of a grade to keep existing question IDs stable. Run `npm test` after editing content and update the expected counts if you expand the course.
+
+### Math and competition sets
+
+Edit grade templates in [scripts/soal](scripts/soal/) or add questions to [scripts/paket](scripts/paket/). For a new set module, import it in [generate-bank.mjs](scripts/generate-bank.mjs) and register it in `DAFTAR_PAKET`. Use the existing `q` helper in [paket-2025.mjs](scripts/paket/paket-2025.mjs) as a model. The second argument sets difficulty and the fourth is the correct option.
+
+```js
+q(2, "mudah", ["Penjumlahan", "Addition", "加法"], "B",
+  ["Ada 7 apel dan 5 pir. Berapa jumlah buah?", ["10", "12", "14", "16"], ["Jumlahkan $7 + 5 = 12$."]],
+  ["There are 7 apples and 5 pears. How many fruits are there?", ["10", "12", "14", "16"], ["Add $7 + 5 = 12$."]],
+  ["有 7 顆蘋果和 5 顆梨，共有幾顆水果？", ["10", "12", "14", "16"], ["相加得 $7 + 5 = 12$。"]])
+```
+
+Wrap math in dollar signs for KaTeX. An optional final argument holds a correction note in all three languages. Run `npm run gen`, review the regenerated files in `src/data/bank/`, then run `npm test` and `npm run build`.
+
+## Project guide
+
+| File | Responsibility |
+| --- | --- |
+| [App.tsx](src/App.tsx) | Account access, navigation, local storage, and synchronization |
+| [i18n.tsx](src/i18n.tsx) | Interface translations and language preference |
+| [Jalur.tsx](src/pages/Jalur.tsx) and [Peta.tsx](src/components/Peta.tsx) | Subject selection, lesson map, and garden |
+| [Pelajaran.tsx](src/pages/Pelajaran.tsx) and [KartuKata.tsx](src/components/KartuKata.tsx) | Guided lessons, tests, feedback, and Chinese flashcards |
+| [jalur.ts](src/lib/jalur.ts) and [progres.ts](src/lib/progres.ts) | Unlocks, hearts, streaks, rewards, and answer history |
+| [Beranda.tsx](src/pages/Beranda.tsx) and [Latihan.tsx](src/pages/Latihan.tsx) | Math practice, timed challenges, and question sets |
+| [Statistik.tsx](src/pages/Statistik.tsx) and [Guru.tsx](src/pages/Guru.tsx) | Student statistics and teacher reports |
+
+## Contributors
+
+- [finansiapurba-cae](https://github.com/finansiapurba-cae) owns and maintains Olympic Edu.
+- OpenAI Codex assisted with the illustrated learning maps, Traditional Chinese course, browser testing, and English documentation. See the [illustration notes](docs/illustrations.md) for asset details.

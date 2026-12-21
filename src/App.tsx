@@ -262,6 +262,7 @@ function Aplikasi({
     kirimKeServer();
     onKeluar?.();
   };
+  const chinese = halaman === "pelajaran" ? sesiJalur?.soal[0]?.mapel === "zh" : halaman === "belajar" && progres.jalur?.mapel === "zh";
   const sedangLatihan = halaman === "latihan" || halaman === "pelajaran";
   // Setiap jawaban murid yang masuk dengan akun dicatat untuk dashboard guru.
   const catatUntukGuru = (mode: string) =>
@@ -292,7 +293,7 @@ function Aplikasi({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#EEF4FF] via-halaman to-[#E6F4FF] font-sans text-tinta">
+    <div className={`world min-h-screen bg-gradient-to-b from-[#EEF4FF] via-halaman to-[#E6F4FF] font-sans text-tinta ${chinese ? "chinese" : ""}`}>
       {/* HP dengan akun: menu ada di bawah (MenuBawah), jadi bilah atas hanya untuk layar lebar.
           Tanpa akun, bilah atas tetap tampil kecuali saat mengerjakan soal (layar soal punya bilahnya sendiri). */}
       <div className={sesi || coba || sedangLatihan ? "hidden sm:block" : ""}>
@@ -359,7 +360,7 @@ function Aplikasi({
 
       {badgeBaru[0] && (
         <div
-          className="fixed right-4 z-40 flex w-[calc(100%-2rem)] max-w-sm items-center gap-3 rounded-2xl bg-gradient-to-br from-[#1E3A8A] via-[#2563EB] to-[#0EA5E9] p-4 text-white shadow-kartu ring-2 ring-[#7DD3FC]"
+          className="pointer-events-none fixed right-4 z-40 flex w-[calc(100%-2rem)] max-w-sm items-center gap-3 rounded-2xl bg-gradient-to-br from-[#1E3A8A] via-[#2563EB] to-[#0EA5E9] p-4 text-white shadow-kartu ring-2 ring-[#7DD3FC]"
           style={{ top: "calc(env(safe-area-inset-top, 0px) + 12px)" }}
           role="status"
         >
