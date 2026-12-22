@@ -5,5 +5,7 @@
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
-  }
+  },
+  // Wajib ada untuk build cabang selain main (`npx wrangler preview`); boleh kosong.
+  "previews": {}
 }
