@@ -30,7 +30,7 @@ export interface SesiJalur {
   simpulId?: string;
   /** simpul yang sudah pernah selesai dikerjakan ulang */
   ulang?: boolean;
-  judul: string;
+  topik?: Unit["topik"];
   bunga?: { nomor: number; selesai: number; total: number };
 }
 
@@ -59,7 +59,7 @@ export default function Jalur({
   batasUnit?: number;
   onLangganan?: () => void;
 }) {
-  const { t, bahasa } = useBahasa();
+  const { t } = useBahasa();
   const j = jalurDari(progres);
   const [kelas, setKelas] = useState<Kelas>(j.kelas ?? kelasAwal);
   const [mapel, setMapel] = useState<Mapel>(j.mapel ?? "mtk");
@@ -89,7 +89,6 @@ export default function Jalur({
 
   const hari = hariTampil(j);
   const menitHati = Math.ceil(sisaMsHati(j) / 60000);
-  const namaUnit = (u: Unit) => u.topik.map((x) => x[bahasa]).join(" · ");
 
   const mulai = (u: Unit, s: Simpul) => {
     if (s.jenis === "peti") {
@@ -103,7 +102,7 @@ export default function Jalur({
       soal: s.jenis === "ujian" ? soalUjian(u) : s.soal,
       simpulId: s.id,
       ulang: !!j.selesai[s.id],
-      judul: namaUnit(u),
+      topik: u.topik,
       bunga: j.selesai[s.id] ? undefined : {
         nomor: u.nomor,
         selesai: u.simpul.filter((x) => j.selesai[x.id]).length + 1,
@@ -115,12 +114,12 @@ export default function Jalur({
   const latihanHati = () => {
     if (!units) return;
     setHatiHabis(false);
-    onMulai({ jenis: "hati", kelas, soal: soalLatihanHati(units.slice(0, batasUnit), j, progres.salahIds), judul: t.hatiLatihJudul });
+    onMulai({ jenis: "hati", kelas, soal: soalLatihanHati(units.slice(0, batasUnit), j, progres.salahIds) });
   };
 
   return (
     <main className="mx-auto w-full max-w-6xl px-3 pb-14 sm:px-6 sm:pb-6">
-      <div className="map-toolbar" style={{ marginTop: "calc(env(safe-area-inset-top, 0px) + 16px)" }}>
+      <div className="map-toolbar mt-2 sm:mt-4">
         <div className="flex items-center justify-between gap-3 sm:gap-6">
           <label className="relative">
             <span className="sr-only">{t.akunKelas}</span>

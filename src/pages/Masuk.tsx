@@ -5,7 +5,8 @@ import bee from "../assets/bee.webp";
 import "./Masuk.css";
 import Tombol from "../components/Tombol";
 import Ikon from "../components/Ikon";
-import { BAHASA, useBahasa } from "../i18n";
+import LanguagePicker from "../components/LanguagePicker";
+import { useBahasa } from "../i18n";
 import { AkunError, masuk, simpanProfil, type Sesi } from "../lib/akun";
 import type { Kelas } from "../types";
 
@@ -15,22 +16,12 @@ export const KONTAK_ADMIN = "";
 const kolom = "h-[52px] w-full rounded-2xl border-[1.5px] border-[#CBD5E1] bg-white px-4 text-base font-medium text-tinta placeholder:text-redup/70 focus:border-utama focus:outline-none focus:ring-4 focus:ring-utama/15";
 
 function Bingkai({ children }: { children: ReactNode }) {
-  const { t, bahasa, setBahasa } = useBahasa();
-  const bahasaAktif = BAHASA.find((b) => b.kode === bahasa)!;
+  const { t } = useBahasa();
   return (
     <div className="welcome">
       <header className="welcome-header">
         <Logo />
-        <label className="language">
-          <Ikon nama="bola" />
-          <span>{bahasaAktif.nama}</span>
-          <strong>{bahasaAktif.label}</strong>
-          <Ikon nama="turun" className="h-4 w-4" tebal={3} />
-          <select aria-label={t.pilihBahasa} value={bahasa}
-            onChange={(e) => setBahasa(e.target.value as typeof bahasa)}>
-            {BAHASA.map((b) => <option key={b.kode} value={b.kode}>{b.nama}</option>)}
-          </select>
-        </label>
+        <LanguagePicker />
       </header>
       <main className="welcome-main">
         <div className="welcome-hero">

@@ -167,7 +167,7 @@ export default function Pelajaran({
           // Latihan isi hati memakai soal pelajaran ini, dimulai dari yang tadi salah.
           const salah = sesi.soal.filter((s) => salahPertama.includes(s.id));
           const lain = sesi.soal.filter((s) => !salahPertama.includes(s.id));
-          onMulai({ jenis: "hati", kelas: sesi.kelas, soal: [...salah, ...lain].slice(0, 5), judul: t.hatiLatihJudul });
+          onMulai({ jenis: "hati", kelas: sesi.kelas, soal: [...salah, ...lain].slice(0, 5) });
         }}
       />
     );
@@ -186,7 +186,7 @@ export default function Pelajaran({
 
   return (
     <div className="lesson flex min-h-screen flex-col">
-      <div className="mx-auto flex w-full max-w-2xl items-center gap-3.5 px-4 pb-2" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 16px)" }}>
+      <div className="mx-auto flex w-full max-w-2xl items-center gap-3.5 px-4 pb-2 pt-4">
         <button type="button" onClick={onKeluar} aria-label={t.pljKeluar} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-[#9CA3AF] hover:bg-[#F1F5F9]">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />
@@ -361,7 +361,8 @@ function LayarAkhir({
   onLanjut: () => void;
   onLatihHati: () => void;
 }) {
-  const { t } = useBahasa();
+  const { t, bahasa } = useBahasa();
+  const topic = sesi.topik?.map(name => name[bahasa]).join(" · ") ?? t.hatiLatihJudul;
   const gagal = akhir.jenis !== "selesai";
   const judul =
     akhir.jenis === "hatiHabis" ? t.hatiHabis : akhir.jenis === "gagal" ? t.pljUjianGagal : sesi.jenis === "ujian" ? t.pljUjianLulus : sesi.jenis === "hati" ? t.hatiSelesai : t.pljSelesai;
@@ -371,7 +372,7 @@ function LayarAkhir({
         <Lebah ukuran={150} className="mx-auto melayang" />
         <h1 className={`mt-3 text-[28px] font-extrabold ${gagal ? "text-[#BE123C]" : "text-[#B7791F]"}`}>{judul}</h1>
         <p className="mt-1 text-[15px] text-redup">
-          {akhir.jenis === "gagal" ? t.pljUjianGagalIsi(salahUjian) : akhir.jenis === "hatiHabis" ? t.hatiHabisIsi : sesi.jenis === "hati" ? t.hatiTerisi(hati) : sesi.judul}
+          {akhir.jenis === "gagal" ? t.pljUjianGagalIsi(salahUjian) : akhir.jenis === "hatiHabis" ? t.hatiHabisIsi : sesi.jenis === "hati" ? t.hatiTerisi(hati) : topic}
         </p>
 
         {dijawab > 0 && (
@@ -387,7 +388,7 @@ function LayarAkhir({
             <div className="w-16 shrink-0"><Bunga {...sesi.bunga} /></div>
             <div>
               <p className="font-black">{t.kebun} · {sesi.bunga.selesai}/{sesi.bunga.total}</p>
-              <p className="text-sm">{sesi.jenis === "ujian" ? t.bungaMekar(sesi.judul) : t.kebunIsi}</p>
+              <p className="text-sm">{sesi.jenis === "ujian" ? t.bungaMekar(topic) : t.kebunIsi}</p>
             </div>
           </div>
         )}

@@ -1,7 +1,7 @@
 {
   "name": "Olympic Edu",
   "short_name": "Olympic Edu",
-  "description": "Belajar matematika dan Mandarin Tradisional untuk kelas 1–6 SD dengan peta interaktif dan kartu kosakata.",
+  "description": "Belajar matematika, bahasa Inggris, dan Mandarin Tradisional untuk kelas 1–6 SD dengan peta interaktif dan kartu kosakata.",
   "lang": "id",
   "start_url": "./",
   "scope": "./",

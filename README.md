@@ -10,7 +10,7 @@ Olympic Edu is a learning app for grades 1–6. Students choose **Math**, **Engl
 
 ## Try a lesson
 
-1. Choose a language on the welcome screen and select **Try free without an account**. The first topic of each subject is free in every grade. The trial also includes the first story with speaking practice, the first video, and Mini TOCFL. Subscribers can open the rest of the library and both full exam sections.
+1. Choose **ID** (Bahasa Indonesia), **EN** (English), or **中文** (Traditional Chinese) by the globe, then select **Try free without an account**. Switch languages at the top of the screen at any time, even during a lesson. Your device remembers this setting separately from your subject and grade. The first topic of each subject is free in every grade. The trial also includes the first story with speaking practice, the first video, and Mini TOCFL. Subscribers can open the rest of the library and both full exam sections.
 2. Pick a subject and grade. The map opens at your next step. Select a flowerpot to see another topic.
 3. For Chinese, open **Word cards** to hear each word. Tap **Pinyin** to show or hide pronunciation above each character. Flip a card for an example sentence. In the lessons, match words to their meanings or pronunciations and complete sentences.
 4. Finish lessons to collect honey, open a chest, and unlock the topic test. Passing the test makes the flower bloom. You can replay a lesson without losing completed steps.

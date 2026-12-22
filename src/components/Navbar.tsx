@@ -1,5 +1,6 @@
 import Logo from "./Logo";
-import { BAHASA, useBahasa } from "../i18n";
+import LanguagePicker from "./LanguagePicker";
+import { useBahasa } from "../i18n";
 import Ikon from "./Ikon";
 
 type Halaman = "belajar" | "beranda" | "statistik" | "guru";
@@ -27,7 +28,7 @@ export default function Navbar({
   /** mode coba gratis: ganti kolom nama dengan tombol masuk */
   onMasuk?: () => void;
 }) {
-  const { t, bahasa, setBahasa } = useBahasa();
+  const { t } = useBahasa();
   const inisial = (nama || akun?.username || "?").split(/\s+/).map((s) => s[0]).join("").slice(0, 2).toUpperCase();
   const link = (h: Halaman, label: string) => (
     <button
@@ -66,23 +67,7 @@ export default function Navbar({
           )}
         </nav>
         <div className={`${akun ? "hidden sm:flex" : "flex"} ml-auto w-full flex-wrap items-center gap-3 sm:w-auto`}>
-          <div className="flex rounded-lg bg-blue-50 p-0.5" role="group" aria-label={t.pilihBahasa}>
-            {BAHASA.map((b) => (
-              <button
-                key={b.kode}
-                type="button"
-                lang={b.kode === "zh" ? "zh-Hant" : b.kode}
-                title={b.nama}
-                aria-pressed={bahasa === b.kode}
-                onClick={() => setBahasa(b.kode)}
-                className={`rounded-md px-2.5 py-1.5 text-xs font-bold transition-colors ${
-                  bahasa === b.kode ? "bg-gradient-to-r from-[#E0F2FE] to-[#7DD3FC] text-[#0B1F4B]" : "text-navy hover:bg-blue-50 hover:text-blue-700"
-                }`}
-              >
-                {b.label}
-              </button>
-            ))}
-          </div>
+          <LanguagePicker />
           {akun ? (
             <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
               <button type="button" onClick={onProfil} aria-label={t.menuProfil} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-xs font-extrabold text-utama">

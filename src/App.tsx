@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Navbar from "./components/Navbar";
+import LanguagePicker from "./components/LanguagePicker";
+import Logo from "./components/Logo";
 import IkonBadge from "./components/IkonBadge";
 import Beranda from "./pages/Beranda";
 import Latihan from "./pages/Latihan";
@@ -265,6 +267,7 @@ function Aplikasi({
   };
   const subject = halaman === "pelajaran" ? sesiJalur?.soal[0]?.mapel : halaman === "belajar" ? progres.jalur?.mapel : undefined;
   const sedangLatihan = halaman === "latihan" || halaman === "pelajaran";
+  const compactHeader = !!sesi || !!coba || sedangLatihan;
   // Setiap jawaban murid yang masuk dengan akun dicatat untuk dashboard guru.
   const catatUntukGuru = (mode: string) =>
     sesi
@@ -295,9 +298,14 @@ function Aplikasi({
 
   return (
     <div className={`world min-h-screen bg-gradient-to-b from-[#EEF4FF] via-halaman to-[#E6F4FF] font-sans text-tinta ${subject === "zh" ? "chinese" : subject === "eng" ? "english" : ""}`}>
-      {/* HP dengan akun: menu ada di bawah (MenuBawah), jadi bilah atas hanya untuk layar lebar.
-          Tanpa akun, bilah atas tetap tampil kecuali saat mengerjakan soal (layar soal punya bilahnya sendiri). */}
-      <div className={sesi || coba || sedangLatihan ? "hidden sm:block" : ""}>
+      {/* Keep the language switch available when phone navigation moves to the bottom. */}
+      {compactHeader && halaman !== "profil" && (
+        <header className="mobile-heading flex sm:hidden">
+          <Logo />
+          <LanguagePicker />
+        </header>
+      )}
+      <div className={compactHeader ? "hidden sm:block" : ""}>
         <Navbar
           nama={progres.nama}
           onNama={(nama) => ubah((p) => ({ ...p, nama }))}
@@ -309,7 +317,7 @@ function Aplikasi({
           onMasuk={coba ? onKeluar : undefined}
         />
       </div>
-      {sesi && halaman !== "beranda" && halaman !== "belajar" && !sedangLatihan && <div className="sm:hidden" style={{ height: "env(safe-area-inset-top, 0px)" }} aria-hidden="true" />}
+      {sesi && halaman === "profil" && <div className="sm:hidden" style={{ height: "env(safe-area-inset-top, 0px)" }} aria-hidden="true" />}
       {gagalSimpan && <p className="bg-[#FEF3C7] px-4 py-2 text-center text-sm font-semibold text-[#92400E]">{t.akunGagalSimpan}</p>}
       {halaman === "belajar" && <Jalur storageKey={kunciSimpan ?? "local"} progres={progres} kelasAwal={sesi?.kelas ?? pengaturan.kelas} ubah={ubah} onMulai={mulaiJalur} batasUnit={coba ? 1 : undefined} onLangganan={() => setLangganan(true)} />}
       {halaman === "pelajaran" && sesiJalur && (
