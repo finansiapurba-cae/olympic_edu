@@ -11,10 +11,12 @@ export type StoryAudio = {
 
 export function useStoryAudio(track: StoryTrack | undefined, page: number, turnPage: (n: number) => void): StoryAudio | undefined {
   const player = useRef<HTMLAudioElement>();
+  const pending = useRef<() => void>();
   const [mode, setMode] = useState<Mode>("idle");
   const [failed, setFailed] = useState(false);
 
   function stop() {
+    pending.current = undefined;
     player.current?.pause();
     setMode("idle");
   }
@@ -22,9 +24,13 @@ export function useStoryAudio(track: StoryTrack | undefined, page: number, turnP
   function start(kind: "story" | "line", from?: number, slow = false) {
     const audio = player.current;
     if (!audio || document.hidden) return;
+    setMode(kind);
+    if (!audio.src) {
+      pending.current = () => start(kind, from, slow);
+      return;
+    }
     if (from !== undefined) audio.currentTime = from;
     audio.playbackRate = slow ? .75 : 1;
-    setMode(kind);
     void audio.play().catch(error => {
       // A manual page turn can interrupt a pending play request.
       if (audio !== player.current || error.name === "AbortError") return;
@@ -35,17 +41,41 @@ export function useStoryAudio(track: StoryTrack | undefined, page: number, turnP
 
   useEffect(() => {
     if (!track || typeof Audio === "undefined") return;
-    const audio = new Audio(import.meta.env.BASE_URL + "sounds/stories/" + track.file + ".mp3");
+    const audio = new Audio();
     player.current = audio;
-    audio.onerror = () => { stop(); setFailed(true); };
+    const url = import.meta.env.BASE_URL + "sounds/stories/" + track.file + ".mp3";
+    const controller = new AbortController();
+    const fail = () => {
+      if (controller.signal.aborted) return;
+      stop();
+      setFailed(true);
+    };
+    audio.onerror = fail;
+    // Some static hosts ignore byte ranges. A local blob lets the player seek
+    // precisely between sentences without downloading the story again.
+    let localUrl: string | undefined;
+    if (location.protocol === "file:") audio.src = url;
+    else fetch(url, {signal:controller.signal}).then(response => {
+      if (!response.ok) throw new Error("Story audio unavailable");
+      return response.blob();
+    }).then(blob => {
+      if (controller.signal.aborted) return;
+      localUrl = URL.createObjectURL(blob);
+      audio.src = localUrl;
+      pending.current?.();
+      pending.current = undefined;
+    }).catch(fail);
     const hide = () => { if (document.hidden) stop(); };
     document.addEventListener("visibilitychange", hide);
     window.addEventListener("pagehide", stop);
     return () => {
       document.removeEventListener("visibilitychange", hide);
       window.removeEventListener("pagehide", stop);
+      controller.abort();
+      pending.current = undefined;
       audio.onerror = null;
       audio.pause();
+      if (localUrl) URL.revokeObjectURL(localUrl);
       player.current = undefined;
     };
   }, [track]);
@@ -84,10 +114,12 @@ export function useStoryAudio(track: StoryTrack | undefined, page: number, turnP
     replay: (slow: boolean) => start("line", track.pages[page], slow),
     toggle: () => {
       if (mode === "story") {
+        pending.current = undefined;
         player.current?.pause();
         setMode("paused");
       } else {
-        start("story", mode === "idle" ? track.pages[page] : undefined);
+        const at = track.pages[page];
+        start("story", mode === "idle" || (player.current?.currentTime ?? 0) < at ? at : undefined);
       }
     },
   };
