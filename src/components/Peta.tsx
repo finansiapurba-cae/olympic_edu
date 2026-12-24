@@ -7,7 +7,7 @@ import KartuKata from "./KartuKata";
 import Bibi from "./Bibi";
 import Bunga from "./Bunga";
 import Ikon from "./Ikon";
-import Lebah from "./Lebah";
+import Lebah, { IkonMadu } from "./Lebah";
 import "./Peta.css";
 
 // Dua baris berkelok, dari kiri atas ke kiri bawah. Koordinat dalam persen.
@@ -42,6 +42,7 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
   const langkah = unit.simpul;
   const simpul = langkah.find((s) => s.id === pilih) ?? langkah.find((s) => s.id === kini) ?? langkah[0];
   const st = status(unit, simpul);
+  const langsung = (s: Simpul) => s.jenis === "pelajaran" && status(unit, s) !== "terkunci";
   const available = !premium(unit) && nomor <= aktif;
   const titik = posisi(langkah.length);
   const bunga = units.map((u) => u.simpul.filter((s) => j.selesai[s.id]).length);
@@ -79,7 +80,7 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
     onMulai(unit, target);
   };
   const pilihLangkah = (target: Simpul) => {
-    if (target.jenis === "pelajaran" && status(unit, target) !== "terkunci") return buka(target);
+    if (langsung(target)) return buka(target);
     setPilih(target.id);
   };
   const mulai = () => {
@@ -108,7 +109,8 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
           <ol>
             {langkah.map((s, i) => (
               <li key={s.id} style={{ left: titik[i][0] + "%", top: titik[i][1] + "%" }}>
-                <button type="button" onClick={() => pilihLangkah(s)} aria-label={label(s)} aria-pressed={s.id === simpul.id}
+                <button type="button" onClick={() => pilihLangkah(s)} aria-label={label(s)}
+                  aria-pressed={langsung(s) ? undefined : s.id === simpul.id} data-selected={s.id === simpul.id}
                   aria-current={status(unit, s) === "kini" ? "step" : undefined} className={status(unit, s)}>
                   {status(unit, s) === "selesai" ? <Ikon nama="centang" tebal={3} />
                     : s.jenis === "ujian" ? <svg viewBox="0 0 40 40" aria-hidden="true">
@@ -126,6 +128,11 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
                     </svg>
                     : s.nomor}
                   {status(unit, s) === "terkunci" && <span><Ikon nama="kunci" tebal={2.5} /></span>}
+                  {s.jenis === "pelajaran" && status(unit, s) === "kini" && (
+                    <span className="lesson-play" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.7a1 1 0 0 1 1.5-.86l8.2 5.3a1 1 0 0 1 0 1.72l-8.2 5.3A1 1 0 0 1 4 13.3Z" /></svg>
+                    </span>
+                  )}
                 </button>
               </li>
             ))}
@@ -137,12 +144,16 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
         <div className="step-info">
           <div aria-live="polite">
             <h2>{label(simpul)}</h2>
-            <p>{isi}</p>
+            <p>{isi}{langsung(simpul) && (
+              <span className="lesson-reward"><IkonMadu />+{st === "selesai" ? MADU.ulangi : MADU.pelajaran} {t.jalurMadu}</span>
+            )}</p>
           </div>
           {available && unit.soal[0].mapel === "zh" && (
             <KartuKata key={unit.id} words={unit.soal.filter((s) => !s.suaraAkhir)} />
           )}
-          <button type="button" className="start-step" onClick={mulai}>{tombol}<Ikon nama="maju" tebal={3} /></button>
+          {!langsung(simpul) && (
+            <button type="button" className="start-step" onClick={mulai}>{tombol}<Ikon nama="maju" tebal={3} /></button>
+          )}
         </div>
         {children}
         <button type="button" className="garden-jump" onClick={() => kebun.current?.scrollIntoView({block:"start"})}>

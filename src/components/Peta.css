@@ -80,6 +80,7 @@
 .guide { position: absolute; width: 19%; top: 8%; right: 5%; filter: drop-shadow(0 5px 5px #24557e32) }
 .landscape li { position: absolute; transform: translate(-50%,-50%) }
 .landscape button {
+  touch-action: manipulation;
   --tile: #fff;
   --edge: #aabed7;
   position: relative;
@@ -110,9 +111,14 @@
   color: white;
 }
 .landscape button span svg { width: 60%; height: 60% }
+.landscape button .lesson-play {
+  color: var(--accent);
+  background: white;
+  box-shadow: 0 2px 4px #16346c40, 0 0 0 2px var(--accent);
+}
 .landscape .kini { --tile: var(--accent); --edge: var(--base); color: white }
 .landscape .selesai { --tile: #ffc32a; --edge: #e58517; color: #593307 }
-.landscape [aria-pressed=true]::before {
+.landscape [data-selected=true]::before {
   content: "";
   position: absolute;
   inset: -8px -8px -13px;
@@ -122,6 +128,15 @@
 }
 .step-info { min-height: 110px; padding-block: 23px 27px }
 .step-info p, .garden-intro p { margin-top: 5px; color: #516888; font-weight: 650; font-size: 15px }
+.step-info p { display: flex; align-items: center; flex-wrap: wrap; column-gap: 10px }
+.lesson-reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 850;
+  color: #925307;
+  white-space: nowrap;
+}
 .start-step {
   display: inline-flex;
   align-items: center;
