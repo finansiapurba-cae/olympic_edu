@@ -35,26 +35,76 @@ try {
   const { pickReview, answerHistory, unlocked, water } = await vite.ssrLoadModule("/src/lib/garden.ts");
   const { mistakes } = await vite.ssrLoadModule("/src/data/mistakes.ts");
   const { blooms } = await vite.ssrLoadModule("/src/data/characters.ts");
-  const { resetPractice, practiceKey, englishKey } = await vite.ssrLoadModule("/src/lib/practice.ts");
-  const { toefl } = await vite.ssrLoadModule("/src/data/toefl.ts");
-  const { ielts } = await vite.ssrLoadModule("/src/data/ielts.ts");
+  const { resetPractice, practiceKey, englishKey, englishSelectionKey } = await vite.ssrLoadModule("/src/lib/practice.ts");
+  const { englishTests, testSections, attemptId } = await vite.ssrLoadModule("/src/data/englishTests.ts");
   const { match, words } = await vite.ssrLoadModule("/src/data/englishPaper.ts");
-  assert.deepEqual(toefl.map(s=>[s.skill,s.items.length,s.minutes]),[["reading",50,30],["listening",47,29],["writing",12,23],["speaking",11,8]]);
-  assert.deepEqual(ielts.map(s=>[s.skill,s.items.length,s.minutes]),[["listening",40,30],["reading",40,60],["writing",2,60],["speaking",12,13]]);
-  const passages = new Set(ielts[1].items.map(q=>q.passage));
-  assert.equal(passages.size,3);
-  assert.equal(new Set(ielts[0].items.map(q=>q.audio)).size,4);
-  for (const part of [...toefl,...ielts]) for(const q of part.items) {
-    assert(q.group && q.prompt);
-    if(part.skill==="listening") assert(q.audio);
-    if(part.skill==="reading") assert(q.passage);
-    if(part.skill==="speaking") assert(q.seconds && q.tip);
-    if(!q.answers) {assert(q.tip);continue;}
-    assert(!match(q,"") && match(q,"  "+q.answers[0].toUpperCase()+"  "));
-    if(q.options) assert.equal(q.options.filter(o=>match(q,o)).length,1);
-    if(q.pieces) assert.deepEqual(q.pieces.join(" ").split(" ").sort(),q.answers[0].split(" ").sort());
+  const layouts = {
+    toefl:[["reading",50,30],["listening",47,29],["writing",12,23],["speaking",11,8]],
+    ielts:[["listening",40,30],["reading",40,60],["writing",2,60],["speaking",12,13]],
+  };
+  const material = new Set();
+  let total = 0;
+  for(const [exam,tests] of Object.entries(englishTests)) {
+    assert.equal(tests.length,3);
+    const attempts = new Set();
+    for(const [index,sections] of tests.entries()) {
+      const name=exam+" Test "+(index+1);
+      assert.deepEqual(sections.map(s=>[s.skill,s.items.length,s.minutes]),layouts[exam],name);
+      const papers=testSections(exam,index);
+      const sample=papers.find(s=>s.id==="sample");
+      assert.equal(sample.minutes,10);
+      assert.equal(sample.items.length,10);
+      for(const paper of papers) {
+        const key=attemptId(index,paper.id);
+        if(index===0) assert.equal(key,paper.id);
+        assert(!attempts.has(key));
+        attempts.add(key);
+      }
+      const readingItems=sections.find(s=>s.skill==="reading").items;
+      const passages=new Set(readingItems.map(q=>q.passage));
+      const audio=new Set(sections.find(s=>s.skill==="listening").items.map(q=>q.audio));
+      if(exam==="ielts") {
+        assert.equal(passages.size,3);
+        assert.equal(audio.size,4);
+        assert(words([...passages].join(" "))>=2000,name);
+        for(const text of audio) assert.equal(sections[0].items.filter(q=>q.audio===text).length,10);
+      } else if(index>0) {
+        assert.equal(passages.size,7);
+        assert.equal(audio.size,23);
+        for(let n=0;n<30;n++) {
+          const item=readingItems[n], blank=item.passage.split("("+((n%10)+1)+") ")[1].split(/[ .,]/)[0];
+          assert.match(blank, /^[a-z]+_+$/);
+          assert(item.answers[0].startsWith(blank.replaceAll("_","")));
+          assert.equal(blank.length,item.answers[0].length);
+        }
+      }
+      for(const text of [...passages,...audio]) {
+        assert(!material.has(text),name+" reuses material");
+        material.add(text);
+      }
+      for(const part of sections) {
+        assert.equal(sample.items.filter(q=>part.items.includes(q)).length,["reading","listening"].includes(part.skill)?4:1);
+        for(const q of part.items) {
+          total++;
+          assert(q.group && q.prompt);
+          if(part.skill==="listening") assert(q.audio && q.answers);
+          if(part.skill==="reading") assert(q.passage && q.answers);
+          if(part.skill==="speaking") assert(q.seconds && q.tip);
+          if(!q.answers) {assert(q.tip);continue;}
+          assert(!match(q,"") && match(q,"  "+q.answers[0].toUpperCase()+"  "));
+          if(q.options) {
+            assert.equal(new Set(q.options).size,q.options.length,q.prompt);
+            assert.equal(q.options.filter(o=>match(q,o)).length,1);
+          }
+          if(q.pieces) {
+            assert.equal(new Set(q.pieces).size,4);
+            assert.deepEqual(q.pieces.join(" ").split(" ").sort(),q.answers[0].split(" ").sort());
+          }
+        }
+      }
+    }
   }
-  console.log("Checked both English papers and", words([...passages].join(" ")), "IELTS reading words.");
+  console.log("Checked six English papers,",total,"tasks and six independent mini tests.");
   const readings = (await vite.ssrLoadModule("/src/data/pinyin.json")).default;
   assert.equal(readings["半途而廢"], "bàn tú ér fèi");
   assert.equal(readings["這件事只做了一半就放棄，真是半途而廢。"],
@@ -126,10 +176,11 @@ try {
     assert(b.options.includes(b.add) && b.sentence.includes(b.flower));
     for(const word of [b.seed,...b.options,b.flower,b.sentence]) assert(readings[word], word);
   }
-  const keys = new Set([practiceKey("student"),practiceKey("other"),englishKey("student","toefl"),englishKey("student","ielts"),englishKey("other","ielts")]);
+  const keys = new Set([practiceKey("student"),practiceKey("other"),englishKey("student","toefl"),englishKey("student","ielts"),englishKey("other","ielts"),
+    englishSelectionKey("student","toefl"),englishSelectionKey("student","ielts"),englishSelectionKey("other","toefl")]);
   globalThis.localStorage = {removeItem:key=>keys.delete(key)};
   resetPractice("student");
-  assert.deepEqual([...keys],[practiceKey("other"),englishKey("other","ielts")]);
+  assert.deepEqual([...keys],[practiceKey("other"),englishKey("other","ielts"),englishSelectionKey("other","toefl")]);
   delete globalThis.localStorage;
   const checkSlots = (part) => {
     for (let i=2;i<part.length;i++) {

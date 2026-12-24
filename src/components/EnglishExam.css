@@ -29,6 +29,12 @@
   text-align:left; width:100%; display:flex; align-items:center; gap:13px;
   line-height:1.25; padding:12px; border-radius:15px; min-height:64px;
 }
+.paper-picker { display:grid; grid-template-columns:repeat(3,1fr); padding:4px; gap:4px; margin-bottom:13px; background:var(--wash); border-radius:15px }
+.exam-card .paper-picker button {
+  min-height:42px; justify-content:center; padding:7px 2px; font-size:15px; border-radius:12px;
+  color:var(--ink); background:transparent; box-shadow:none; border:2px solid transparent
+}
+.exam-card .paper-picker button[aria-pressed=true] { background:white; border-color:var(--ink); box-shadow:0 2px var(--edge) }
 .exam-card .exam-mini { background:var(--ink); box-shadow:0 3px var(--deep) }
 .skill-symbol { width:40px; height:40px; flex:none; display:grid; place-items:center; border-radius:13px; background:var(--wash); color:var(--ink) }
 .exam-mini .skill-symbol { background:#ffffff2e; color:white }

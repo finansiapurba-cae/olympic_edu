@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
-import { englishKey } from "../lib/practice";
+import { englishKey, englishSelectionKey } from "../lib/practice";
 import { match, words, type Exam, type Item, type Skill } from "../data/englishPaper";
-import { toefl } from "../data/toefl";
-import { ielts } from "../data/ielts";
+import { englishTests, testSections, attemptId } from "../data/englishTests";
 import Speaking from "./Speaking";
 import Ikon from "./Ikon";
 import { bisa } from "./Suara";
@@ -67,7 +66,7 @@ export default function ExamCenter({active,onSelect,...props}: Props & {
     </header>}
     <div className={active ? "active-exam" : "exam-choices"} data-tab={tab}>
       {examIds.map(id => !active || active.exam===id ?
-        <EnglishExam key={id} {...props} exam={id} selected={active?.id ?? null} choose={choose} /> : null)}
+        <EnglishExam key={props.learner+":"+id} {...props} exam={id} selected={active?.id ?? null} choose={choose} /> : null)}
     </div>
     {!active && <p className="exam-note">{tr(
       "Soal latihan orisinal. Jawaban disimpan di perangkat ini. Nilai sendiri jawaban tulisan dan rekamanmu.",
@@ -83,14 +82,23 @@ function EnglishExam({exam,learner,trial,subscribe,selected,choose}: Props & {
   const tr=translate(bahasa);
   const labels=trFor(bahasa);
   const title=titles[exam];
-  const sections=exam==="toefl"?toefl:ielts;
-  const tasks = (skill:Skill)=>sections.find(s=>s.skill===skill)!.items;
-  const sample = {minutes:10,items:[
-    ...tasks("reading").slice(exam==="toefl"?30:0,exam==="toefl"?34:4),
-    ...tasks("listening").slice(0,4),
-    tasks("writing")[0],tasks("speaking")[0]
-  ]};
-  const papers = [...sections.map(s=>({...s,id:s.skill})),{...sample,id:"sample" as const}];
+  const tests=englishTests[exam];
+  const selectionKey=englishSelectionKey(learner,exam);
+  const [testIndex,setTestIndex]=useState(()=>{
+    try {
+      const index=Number(localStorage.getItem(selectionKey));
+      return Number.isInteger(index) && tests[index] ? index : 0;
+    } catch {return 0;}
+  });
+  const chooseTest=(index:number)=>{
+    setTestIndex(index);
+    try {localStorage.setItem(selectionKey,String(index));}
+    catch { /* The choice still works until the page closes. */ }
+  };
+  const testLabel=(index:number)=>tr("Tes ","Test ","試卷 ")+(index+1);
+  const sections=tests[testIndex];
+  const papers=testSections(exam,testIndex);
+  const keyFor=(id:string)=>attemptId(testIndex,id);
   const storage=englishKey(learner,exam);
   const [book,setBook]=useState(()=>load(storage));
   const [confirm,setConfirm]=useState<"submit"|"retake"|null>(null);
@@ -98,7 +106,7 @@ function EnglishExam({exam,learner,trial,subscribe,selected,choose}: Props & {
   const [unsaved,setUnsaved]=useState(false);
   const top=useRef<HTMLDivElement>(null);
   const paper=papers.find(p=>p.id===selected);
-  const attempt=selected ? book[selected] : undefined;
+  const attempt=selected ? book[keyFor(selected)] : undefined;
   const completed=(a:Attempt)=>a.submitted || a.end<=now;
   const running=Object.values(book).some(a=>!completed(a));
   const done=!!attempt && completed(attempt);
@@ -115,7 +123,7 @@ function EnglishExam({exam,learner,trial,subscribe,selected,choose}: Props & {
     return ()=>window.speechSynthesis?.cancel();
   },[selected,done]);
   function save(id:string,value:Attempt) {
-    const next={...book,[id]:value};
+    const next={...book,[keyFor(id)]:value};
     setBook(next);
     try { localStorage.setItem(storage,JSON.stringify(next)); setUnsaved(false); }
     catch {setUnsaved(true);}
@@ -123,13 +131,13 @@ function EnglishExam({exam,learner,trial,subscribe,selected,choose}: Props & {
   function begin(id:NonNullable<typeof selected>,retake=false) {
     if (locked(id)) {subscribe?.();return;}
     const p=papers.find(s=>s.id===id)!;
-    if(!book[id] || retake) save(id,{at:0,end:Date.now()+p.minutes*60000,answers:p.items.map(()=>""),flags:[],heard:[],assisted:false,submitted:false});
+    if(!book[keyFor(id)] || retake) save(id,{at:0,end:Date.now()+p.minutes*60000,answers:p.items.map(()=>""),flags:[],heard:[],assisted:false,submitted:false});
     choose({exam,id});setConfirm(null);setNow(Date.now());
   }
   const warning=unsaved && <p role="alert">{tr("Penyimpanan tidak tersedia. Jangan muat ulang.","Storage unavailable. Keep this page open.","無法儲存，請勿重新載入。")}</p>;
   if(!paper || !attempt || locked(paper.id)) {
     const sectionRow = ({id,items,minutes}: typeof papers[number]) => {
-      const a=book[id];
+      const a=book[keyFor(id)];
       const review=a && completed(a);
       const info=a && summary(items,a);
       const isMini=id==="sample";
@@ -141,7 +149,7 @@ function EnglishExam({exam,learner,trial,subscribe,selected,choose}: Props & {
         clock(Math.ceil((a.end-now)/1000))+" · "+info.answered+"/"+items.length+" "+tr("dijawab","answered","已作答") :
         minutes+" "+tr("mnt","min","分鐘")+" · "+items.length+" "+tr("soal","tasks","題");
       return <button key={id} type="button" className={isMini?"exam-mini":"exam-skill"} data-section={id}
-        onClick={()=>begin(id)} aria-label={title+" · "+labels[id]+" · "+action} aria-describedby={exam+"-"+id}>
+        onClick={()=>begin(id)} aria-label={title+" · "+testLabel(testIndex)+" · "+labels[id]+" · "+action} aria-describedby={exam+"-"+id}>
         <span className="skill-symbol"><Ikon nama={skillIcons[id]} tebal={1.9}/></span>
         <span className="skill-summary">
           <strong>{labels[id]}{isMini && trial && !a && <em>{tr("Gratis","Free","免費")}</em>}</strong>
@@ -157,6 +165,10 @@ function EnglishExam({exam,learner,trial,subscribe,selected,choose}: Props & {
           <span>{tr("4 bagian","4 sections","4 個單項")} · {sections.reduce((sum,s)=>sum+s.minutes,0)} {tr("menit","min","分鐘")}</span>
         </div>
         <Ikon nama={exam==="toefl"?"buku":"bola"} className="exam-art" tebal={1.6}/>
+      </div>
+      <div className="paper-picker" role="group" aria-label={title+" · "+tr("Pilih tes","Choose a test","選擇試卷")}>
+        {tests.map((_,index)=><button key={index} type="button" onClick={()=>chooseTest(index)}
+          aria-pressed={index===testIndex}>{testLabel(index)}</button>)}
       </div>
       {warning}
       {sectionRow(papers[papers.length-1])}
@@ -183,7 +195,7 @@ function EnglishExam({exam,learner,trial,subscribe,selected,choose}: Props & {
   const answer=(value:string)=>change({answers:answers.map((v,i)=>i===at?value:v)});
   const jump=(i:number)=>{
     setConfirm(null);
-    if (done) setBook({...book,[id]:{...a,at:i}});
+    if (done) setBook({...book,[keyFor(id)]:{...a,at:i}});
     else change({at:i});
     top.current?.scrollIntoView({block:"start"});
   };
@@ -198,7 +210,7 @@ function EnglishExam({exam,learner,trial,subscribe,selected,choose}: Props & {
   return <section ref={top} className="language-exam paper-room">
     <header className="test-bar">
       <button className="subtle" onClick={home}>← {tr("Ujian","Exams","考試")}</button>
-      <strong>{exam.toUpperCase()} · {labels[id]} · {at+1}/{items.length}</strong>
+      <strong>{exam.toUpperCase()} · {testLabel(testIndex)} · {labels[id]} · {at+1}/{items.length}</strong>
       <b>{done ? tr("Selesai","Finished","已完成") : clock(Math.max(0,Math.ceil((a.end-now)/1000)))}</b>
     </header>
     {warning}
@@ -274,7 +286,7 @@ function Sentence({item,value,change,done}:{item:Item;value:string;change:(v:str
     <p>Tap the phrases in order to build a reply.</p>
     <div className="sentence-built">{value || "…"}</div>
     <div className="test-row">{pieces.map(piece=><button className="subtle" key={piece}
-      disabled={done || value.includes(piece)} onClick={()=>change((value+" "+piece).trim())}>{piece}</button>)}
+      disabled={done || (" "+value+" ").includes(" "+piece+" ")} onClick={()=>change((value+" "+piece).trim())}>{piece}</button>)}
       {!done && <button disabled={!value} onClick={()=>change("")}>Clear</button>}</div>
   </>;
 }

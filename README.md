@@ -33,9 +33,11 @@ The English **Videos** tab has 27 original cartoon adventures. In [**Balloon res
 
 ### English exams
 
-Open [**Exams**](docs/english-exams.jpg) in the main menu. On a phone, use the [**TOEFL iBT**](docs/toefl.jpg) and [**IELTS Academic**](docs/ielts-sections.jpg) tabs to switch exams. On larger screens, both appear side by side. Choose a free ten-minute mini test or select a full section directly. Subscribers can take the four sections in order or practise one at a time. No grade selection is needed.
+Open [**Exams**](docs/english-exams.jpg) in the main menu. On a phone, use the [**TOEFL iBT**](docs/toefl.jpg) and [**IELTS Academic**](docs/ielts-sections.jpg) tabs to switch exams. On larger screens, both appear side by side. No grade selection is needed.
 
-Each section has a countdown, an answer sheet and flags for review. Time keeps running when you leave. Tap **Exams** again to return to the section list, then choose **Resume** or **Review**. Each exam saves answers separately on this device for the current learner. Retaking a section replaces that attempt.
+Choose **Test 1**, **Test 2** or **Test 3** for either exam. Each paper has its own passages, listening scripts, writing tasks and speaking prompts. Try a free ten-minute mini test with ten tasks drawn from that paper. Subscribers can take the four full sections in order or practise one at a time.
+
+Each section has a countdown, an answer sheet and flags for review. Time keeps running when you leave. Tap **Exams** again, select the paper and choose **Resume** or **Review**. The app saves each learner's attempts on this device, separately for each paper and section. Earlier attempts are under **Test 1**. Retaking a section replaces only that attempt.
 
 | Practice paper | Reading | Listening | Writing | Speaking |
 | --- | --- | --- | --- | --- |
@@ -44,7 +46,7 @@ Each section has a countdown, an answer sheet and flags for review. Time keeps r
 
 These original, unofficial papers use the [ETS task types and base times](https://www.eu.ets.org/toefl/test-takers/ibt/about/content.html?version=after-jan-2026) and [IELTS Academic format](https://ielts.org/take-a-test/test-types/ielts-academic-test/). TOEFL practice uses fixed questions. The official test adapts to the learner. Audio uses browser voices. Replaying a prompt or showing a transcript marks the attempt as assisted.
 
-Only questions with an answer key contribute to the raw score. Written and spoken work includes self-review guidance. Recordings disappear when you leave a prompt. The app does not estimate an official score. Resetting progress clears both English papers and TOCFL for the current learner.
+Only questions with an answer key contribute to the raw score. Written and spoken work includes self-review guidance. Recordings disappear when you leave a prompt. The app does not estimate an official score. Resetting progress clears all six English papers and TOCFL for the current learner.
 
 ## Take a short challenge
 
