@@ -179,7 +179,9 @@ try {
     }
   }
   console.log("Checked review intervals, daily progress, 18 math cases in three languages, character recipes, mini questions and answer migration.");
-  const { stories } = await vite.ssrLoadModule("/src/data/stories.ts");
+  const { storyFrame, genres } = await vite.ssrLoadModule("/src/data/stories.ts");
+  const { chineseStories } = await vite.ssrLoadModule("/src/data/chineseStories.ts");
+  const { englishStories } = await vite.ssrLoadModule("/src/data/englishStories.ts");
   for (const section of [listening,reading]) {
     assert.equal(section.length,50);
     for (const q of section) {
@@ -192,16 +194,45 @@ try {
     }
   }
   for (const sound of ["tap", "retry", "correct"]) assert(statSync("public/sounds/"+sound+".mp3").size > 0);
-  for (const story of stories) {
+  const books = [...englishStories, ...chineseStories];
+  const frames = new Set();
+  assert.equal(englishStories.length, 25);
+  assert.equal(chineseStories.length, 25);
+  assert.equal(new Set(books.map(book => book.id)).size, books.length);
+  for (const language of [0, 1, 2]) {
+    assert.equal(new Set(books.map(book => book.title[language])).size, books.length);
+    assert.equal(new Set(books.map(book => book.lines.map(line => line[language]).join(""))).size, books.length);
+  }
+  assert.equal(books.filter(book => book.englishAudio).length, 4);
+  for (const story of books) {
+    const english = englishStories.includes(story);
+    assert(genres[story.genre] && story.title.every(Boolean));
+    assert(story.lines.length >= 4 && story.lines.every(line => line.length === 3 && line.every(Boolean)));
+    assert.equal(story.quiz.length, 2);
+    for (const [question, options, answer] of story.quiz) {
+      assert(question && options[answer] && options.every(Boolean));
+      assert.equal(new Set(options).size, 3);
+      for (const text of [question, ...options]) assert.equal(/\p{Script=Han}/u.test(text), !english, text);
+    }
+    for (let page = 0; page <= story.lines.length + story.quiz.length; page++) {
+      const {sheet, tile, size} = storyFrame(story, english, page);
+      assert(statSync("src/assets/stories/" + sheet + ".webp").size > 0);
+      assert(Number.isInteger(tile) && tile >= 0 && tile < size * size, story.id);
+      if (page < story.lines.length) {
+        const frame = sheet + "/" + tile;
+        assert(!frames.has(frame), frame);
+        frames.add(frame);
+      }
+    }
+    if (!story.englishAudio) continue;
+    assert(english);
     const { file, pages } = story.englishAudio;
     assert(statSync("public/sounds/stories/"+file+".mp3").size > 0);
     assert.equal(pages.length, story.lines.length, file);
     assert.equal(pages[0], 0);
     assert(pages.every((time,i)=>Number.isFinite(time) && (!i || time > pages[i-1])),file);
-    assert(story.lines.every((line)=>line.length===4 && line.every(Boolean)));
-    for (const [question,options,answer] of story.quiz) assert(question && options[answer]);
   }
-  console.log("Checked 100 Band A practice questions, sound effects and four narrated stories with page timings.");
+  console.log("Checked 100 Band A questions, sound effects, 50 stories,", frames.size, "illustrated lines and four narration tracks.");
   const ids = new Set();
   const nodes = new Set();
   for (let grade = 1; grade <= 6; grade++) {

@@ -1,7 +1,9 @@
 import { Pinyin, PinyinSwitch } from "./Pinyin";
 import { useEffect, useRef, useState } from "react";
 import { useBahasa } from "../i18n";
-import { englishQuizzes, stories, type Triple } from "../data/stories";
+import { genres, storyFrame, type Genre, type Story, type Triple } from "../data/stories";
+import { englishStories } from "../data/englishStories";
+import { chineseStories } from "../data/chineseStories";
 import { collections, films as mandarinFilms, type Collection } from "../data/films";
 import Speaking from "./Speaking";
 import { useStoryAudio } from "./useStoryAudio";
@@ -35,16 +37,19 @@ const englishFilms = mandarinFilms.filter(f=>f.id>=3).map(f=>({...f,words:f.mean
 export default function KelasMandarin({mode,storageKey,completed,finish,trial,onLangganan,english=false}: Props) {
   const tr = useText();
   const films=english?englishFilms:mandarinFilms;
+  const stories = english ? englishStories : chineseStories;
   const [index, setIndex] = useState<number | null>(null);
   const [group, setGroup] = useState<Collection | "all">("all");
-  const lastCover = useRef<number | null>(null);
+  const [genre, setGenre] = useState<Genre | "all">("all");
+  const [pinyin, setPinyin] = useState(true);
+  const lastCover = useRef<string | null>(null);
   const heading = useRef<HTMLDivElement>(null);
   useEffect(()=>{
     if (index !== null) {
       heading.current?.scrollIntoView({block:"nearest"});
       if (window.innerWidth < 640) heading.current?.scrollIntoView({block:"start"});
     } else if (lastCover.current !== null) {
-      const button = document.getElementById("movie-" + lastCover.current);
+      const button = document.getElementById(lastCover.current);
       button?.focus({preventScroll:true});
       button?.scrollIntoView({block:"center"});
       lastCover.current = null;
@@ -53,23 +58,33 @@ export default function KelasMandarin({mode,storageKey,completed,finish,trial,on
   const subscribe = tr("BERLANGGANAN","SUBSCRIBE","訂閱");
   if (mode === "tocfl") return <Tocfl storageKey={storageKey} trial={trial} onLangganan={onLangganan} />;
   const video = mode === "video";
+  const coverId = (i: number) => video ? "movie-" + films[i].id : "story-" + stories[i].id;
   const title = video ? tr("Video interaktif","Interactive videos","互動影片") : tr("Perpustakaan cerita","Story library","故事書房");
   const back = () => {
-    if (video && index !== null) lastCover.current = films[index].id;
+    if (index !== null) lastCover.current = coverId(index);
     setIndex(null);
   };
-  const watched = films.filter(f => completed["video" + f.id]).length;
+  const entries = video ? films : stories;
+  const count = entries.filter(item => completed[mode + item.id]).length;
   return (
     <section className="mandarin">
       <div className="library-heading" ref={heading}>
         <h1>{title}</h1>
-        {video && index === null && <div className="tools">
-          <small>{watched} / {films.length} {tr("selesai","completed","已完成")}</small>
+        {index === null && <div className="tools">
+          <small>{count} / {entries.length} {tr("selesai","completed","已完成")}</small>
+          {!video && !english && <PinyinSwitch active={pinyin} toggle={()=>setPinyin(!pinyin)} />}
           {!english && <MandarinVoice />}
         </div>}
         {index !== null && <button onClick={back} className="soft">← {tr("Kembali","Back","返回")}</button>}
       </div>
-      {index === null && !video && <p className="mb-4">{tr("🎙️ Buka cerita untuk latihan berbicara.","🎙️ Open a story to practice speaking line by line.","🎙️ 打開故事，逐句練習口說。")}</p>}
+      {index === null && !video && (
+        <div className="movie-filters" role="group" aria-label={tr("Jenis cerita","Story genres","故事類型")}>
+          <button aria-pressed={genre==="all"} onClick={()=>setGenre("all")}>{tr("Semua","All","全部")}</button>
+          {Array.from(new Set(stories.map(book => book.genre))).map(key => (
+            <button key={key} aria-pressed={genre===key} onClick={()=>setGenre(key)}>{tr(...genres[key])}</button>
+          ))}
+        </div>
+      )}
       {video && index === null && (
         <div className="movie-filters" role="group" aria-label={tr("Topik video","Video topics","影片主題")}>
           {(["all", ...Object.keys(collections)] as const).map(key => {
@@ -82,44 +97,59 @@ export default function KelasMandarin({mode,storageKey,completed,finish,trial,on
       )}
       {index === null ? (
         <div className={video ? "shelf movies" : "shelf"}>
-          {(video ? films : stories).map((entry: {title:Triple},i) => {
+          {entries.map((entry,i) => {
             const film = video ? films[i] : undefined;
             if (film && group !== "all" && film.group !== group) return null;
-            const id = film?.id ?? i;
+            if (!video && genre !== "all" && stories[i].genre !== genre) return null;
             const locked = !!trial && i > 0;
+            const label = tr(...entry.title);
             return (
-            <button className={locked ? "cover locked" : "cover"} key={id} id={video ? "movie-"+id : undefined} onClick={() => locked ? onLangganan?.() : setIndex(i)}
-              aria-label={locked ? tr(...entry.title) + " · " + subscribe : undefined}>
-              {video ? <img width={960} height={540} loading="lazy" src={moviePath(id)+".jpg"} alt="" /> : <Art index={i} />}
+            <button className={locked ? "cover locked" : "cover"} key={entry.id} id={coverId(i)} onClick={() => locked ? onLangganan?.() : setIndex(i)}
+              aria-label={locked ? label + " · " + subscribe : undefined}>
+              {film ? <img width={960} height={540} loading="lazy" src={moviePath(film.id)+".jpg"} alt="" /> : <Art story={stories[i]} english={english} />}
               <span className="book-info">
-                <small>{locked && "🔒 "}{film ? "▶ 18s · " + film.words.length + " " + tr("soal","questions","題") : tr(...stories[i].genre) + " · " + stories[i].level}
-                  {completed[mode+id] && " ✓"}
+                <small>{locked && "🔒 "}{film ? "▶ 18s · " + film.words.length + " " + tr("soal","questions","題") : tr(...genres[stories[i].genre]) + " · " + stories[i].level}
+                  {completed[mode+entry.id] && " ✓"}
                 </small>
-                <strong>{tr(...entry.title)}</strong>
-                {(!english || film) && <span lang={english?"en":"zh-Hant"}>{film ? film.words.join(" · ") : entry.title[2]}</span>}
+                <strong>{!film && !english && label === entry.title[2] ? <Pinyin text={label} show={pinyin} /> : label}</strong>
+                {film ? <span lang={english?"en":"zh-Hant"}>{film.words.join(" · ")}</span> :
+                  english ? label !== entry.title[1] && <span lang="en">{entry.title[1]}</span> :
+                  label !== entry.title[2] && <Pinyin text={entry.title[2]} show={pinyin} />}
               </span>
             </button>
             );
           })}
         </div>
       ) : trial && index > 0 ? null : video ? <Movie english={english} index={index} onFinish={() => finish(mode+films[index].id)} /> :
-        <Reader english={english} index={index} onFinish={() => finish(mode+index)} />}
+        <Reader english={english} story={stories[index]} onFinish={() => finish(mode+stories[index].id)}
+          pinyin={pinyin} toggle={()=>setPinyin(!pinyin)} />}
     </section>
   );
 }
 
-function Art({index}: {index:number}) {
-  return <span aria-hidden="true" className="cover-art" style={{backgroundPosition: (index%2)*100+"% "+Math.floor(index/2)*100+"%"}} />;
+const illustrations = import.meta.glob<string>("../assets/stories/*.webp", {eager:true, import:"default"});
+
+function Art({story, english, page}: {story: Story; english: boolean; page?: number}) {
+  const {art} = story;
+  if (page === undefined && "cover" in art) {
+    return <span aria-hidden="true" className="cover-art original-cover" style={{backgroundPosition: (art.cover%2)*100+"% "+Math.floor(art.cover/2)*100+"%"}} />;
+  }
+  const { sheet, size, tile } = storyFrame(story, english, page ?? 0);
+  return (
+    <span className="cover-art" aria-hidden="true">
+      <img alt="" loading={page === undefined ? "lazy" : "eager"} src={illustrations["../assets/stories/"+sheet+".webp"]}
+        style={{width: size*102+"%", left: -1-(tile%size)*102+"%", top: -1-Math.floor(tile/size)*102+"%"}} />
+    </span>
+  );
 }
 
 type ActivityProps = {index:number;english:boolean;onFinish:()=>void};
-function Reader({index,onFinish,english}:ActivityProps) {
+type ReaderProps = Omit<ActivityProps, "index"> & {story: Story; pinyin: boolean; toggle: () => void};
+function Reader({story,onFinish,english,pinyin,toggle}:ReaderProps) {
   const tr = useText();
   const {bahasa}=useBahasa();
-  const story = english ? {...stories[index],quiz:englishQuizzes[index]} : stories[index];
   const [page, setPage] = useState(0);
   const narration = useStoryAudio(english ? story.englishAudio : undefined, page, setPage);
-  const [pinyin, setPinyin] = useState(true);
   const [meaning, setMeaning] = useState(false);
   const [picked, setPicked] = useState("");
   const line = story.lines[page];
@@ -134,22 +164,22 @@ function Reader({index,onFinish,english}:ActivityProps) {
   };
   return (
     <article className="reader">
-      <Art index={index} />
+      <Art story={story} english={english} page={page} />
       <div className="page-text">
         <small>{tr(...story.title)} · {Math.min(page+1,story.lines.length+story.quiz.length)}/{story.lines.length+story.quiz.length}</small>
         {line ? (
           <>
-            <h2>{english?<span lang="en">{line[3]}</span>:<Pinyin text={line[0]} reading={line[1]} show={pinyin} />}</h2>
-            {meaning && <p>{english ? tr(line[2],line[2],line[0]):tr(line[2],line[3],line[3])}</p>}
-            <Speaking key={page} line={english?line[3]:line[0]} english={english} narration={narration}>
-              {!english && <PinyinSwitch active={pinyin} toggle={()=>setPinyin(!pinyin)} />}
+            <h2>{english?<span lang="en">{line[1]}</span>:<Pinyin text={line[2]} show={pinyin} />}</h2>
+            {meaning && <p>{english ? tr(line[0],line[0],line[2]):tr(line[0],line[1],line[1])}</p>}
+            <Speaking key={page} line={english?line[1]:line[2]} english={english} narration={narration}>
+              {!english && <PinyinSwitch active={pinyin} toggle={toggle} />}
               {(!english || bahasa!=="en") && <button className="soft" aria-pressed={meaning} onClick={()=>setMeaning(!meaning)}>{tr("Terjemahan","Translation",english?"中文翻譯":"英文翻譯")}</button>}
             </Speaking>
           </>
         ) : question ? (
           <>
             <h2>{english?question[0]:<Pinyin text={question[0]} show={pinyin} />}</h2>
-            {!english && <PinyinSwitch active={pinyin} toggle={()=>setPinyin(!pinyin)} />}
+            {!english && <PinyinSwitch active={pinyin} toggle={toggle} />}
             <Choices english={english} pinyin={pinyin} options={question[1]} picked={picked} choose={setPicked} answer={question[2]} />
           </>
         ) : <h2>🌸 {tr("Cerita selesai!","Story complete!","讀完了！")}</h2>}

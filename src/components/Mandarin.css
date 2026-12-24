@@ -52,12 +52,16 @@
 }
 .mandarin .cover { text-align: left; align-self: stretch; display: flex; flex-direction: column }
 .mandarin .cover:hover { transform: translateY(-5px) }
-.cover-art,.cover img {
+.cover-art,.cover > img {
   display: block;
   width: 100%;
   border-radius: 17px;
 }
-.cover-art { background: url("../assets/stories.webp") no-repeat; background-size: 201%; aspect-ratio: 1 }
+.cover-art { position:relative; overflow:hidden; aspect-ratio:1; flex:none; background:#fff5eb }
+.cover-art img { position:absolute; max-width:none; height:auto }
+.original-cover { background: url("../assets/stories.webp") no-repeat; background-size: 201% }
+.shelf .cover { min-width:0 }
+.cover .book-info { max-width:100%; overflow-wrap:anywhere }
 .book-info { display: grid; padding: 15px 6px 10px; gap: 4px; color: #657694 }
 .book-info strong { font-size: clamp(17px,2vw,21px); color: #1a345a; line-height: 1.2; font-weight: 900 }
 .reader,.cinema { display:grid; grid-template-columns: 4fr 5fr; align-items:center }
@@ -200,7 +204,7 @@
 .my-voice { margin-top:14px; display:flex; align-items:center; gap:8px; flex-wrap:wrap }
 .my-voice audio { width:100%; min-width:0 }
 @media (max-width:639px) {
-  .reader .cover-art { aspect-ratio:1; max-width:min(180px,24dvh) }
+  .reader .cover-art { max-width:min(224px,28dvh) }
   .reader .tools { gap:6px }
   .speaking { padding:10px }
   .record { font-size:14px }

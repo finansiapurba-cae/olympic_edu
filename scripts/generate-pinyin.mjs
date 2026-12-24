@@ -7,6 +7,13 @@ import { createServer } from "vite";
 const convert = Converter({ from: "tw", to: "cn" });
 // Conversion merges 只 (only) and 隻 (classifier). Preserve the adverb in these phrases.
 customPinyin({ "只做":"zhǐ zuò", "只看":"zhǐ kàn", "只剩":"zhǐ shèng", "只喝":"zhǐ hē" });
+// Story readings after conversion for lookup (種子 vs. 種在, 隻 vs. 只).
+customPinyin({
+  "种子种在":"zhǒng zi zhòng zài", "背着绿色":"bēi zhe lǜ sè", "只戴":"zhǐ dài",
+  "长出粉红色":"zhǎng chū fěn hóng sè", "看得更远":"kàn de gèng yuǎn",
+  "跑得快":"pǎo de kuài", "开心地坐":"kāi xīn de zuò", "一口一口":"yì kǒu yì kǒu",
+  "包子":"bāo zi", "锅子":"guō zi", "鞋子":"xié zi", "梯子":"tī zi", "别吃喔":"bié chī o",
+});
 const table = new Map();
 const add = (text) => {
   if (!text || !/\p{Script=Han}/u.test(text) || table.has(text)) return;
@@ -37,7 +44,7 @@ try {
     [b.seed,...b.options,b.flower,b.sentence].forEach(add);
   }
   table.set("嗎", "ma");
-  const { stories } = await server.ssrLoadModule("/src/data/stories.ts");
+  const { chineseStories } = await server.ssrLoadModule("/src/data/chineseStories.ts");
   const { listening, reading, mini } = await server.ssrLoadModule("/src/data/tocfl.ts");
   for (const grade of Object.values(vocabulary)) {
     for (const [, , name, words] of grade) {
@@ -49,8 +56,9 @@ try {
       }
     }
   }
-  for (const story of stories) {
+  for (const story of chineseStories) {
     add(story.title[2]);
+    for (const line of story.lines) add(line[2]);
     for (const [question, options] of story.quiz) {
       add(question);
       options.forEach(add);
@@ -62,7 +70,7 @@ try {
   const { films } = await server.ssrLoadModule("/src/data/films.ts");
   for (const film of films) film.words.forEach(add);
   table.set("鞋子", "xié zi");
-  for (const [text, reading] of [...table, ...stories.flatMap((story) => story.lines)]) {
+  for (const [text, reading] of table) {
     const characters = text.match(/\p{Script=Han}/gu);
     const syllables = reading.match(/\p{Script=Latin}+/gu);
     if (!characters?.length || characters.length !== syllables?.length) {

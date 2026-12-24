@@ -21,7 +21,9 @@ Use the speaker next to the grade selector to mute or restore sound effects. But
 
 ## English stories, videos and exam practice
 
-Choose **English** in Learn. Open **Stories** and pick one of four illustrated stories. Each page plays a sentence from a prerecorded, AI-narrated story. **Listen to story** continues from the current page, turns pages with the narrator and stops at the questions. Pause and resume at any time. Use the speaker to replay one sentence or the turtle to hear it more slowly. Recording your own voice stops the narrator. If the recording cannot load, the reader uses the device voice for individual sentences when available.
+Choose **English** in Learn, then open **Stories**. Browse 25 books by genre, from comedy to mystery. Each sentence has its own illustration. On [page six of The Fish Lunchbox](docs/fish-lunchbox.jpg), for example, you can see the sheet of paper inside the open box. Answer two questions at the end to earn a check mark. **Back** returns you to the same book and genre.
+
+The first four English books have prerecorded AI narration. **Listen to story** turns pages with the narrator and stops at the questions. Pause and resume at any time. The 21 shorter books use your device's voice for individual sentences, as do the four longer books if their recordings cannot load. Use the speaker to replay a sentence or the turtle to hear it more slowly. Recording your own voice stops the narrator.
 
 The **Videos** tab uses 27 animations from the shared library with English narration, captions and vocabulary checks. English and Chinese completion records are separate.
 
@@ -69,7 +71,7 @@ Bibi uses local rules and course material. It handles the activities above and h
 
 Select **Chinese** in Learn. See [the same passage with pinyin on](docs/pinyin.jpg) and [with pinyin off](docs/characters.jpg). The map follows your grade. Stories, videos, and practice exams are shared across grades.
 
-- **Stories** has four original illustrated stories, including a funny school lunch, a spooky library, a love letter, and a treasure hunt. Turn on pinyin or translation, replay a line at two speeds, then answer two questions.
+- **Stories** has 25 illustrated books with different plots from the English collection. Start with **一把藍傘 (Under One Umbrella)** at a rainy market. Each book has four scenes and two questions in Traditional Chinese. Toggle pinyin above the characters on the shelf, in the reader and in the questions. Choose **Translation** for Indonesian or English help. Replay each line at two speeds using the device voice.
 - **Speaking practice** is available on each story line. Listen at normal or slow speed, record up to 15 seconds, then play it back to compare tones. The app does not upload or grade your voice. Recordings stay in memory until you delete them, change lines, hide the tab, or leave the story. Recording requires microphone permission and a compatible browser on HTTPS or localhost. Reading still works without a microphone.
 - **Videos** contains 30 animated mini-lessons across six topics, from greetings and sea animals to a Lunar New Year celebration. Each 18-second clip pauses after each of its three scenes for a vocabulary question. Toggle pinyin, replay a scene to hear it again, and track completed videos in the library. The first video is free.
 - **Voice** opens beside the Chinese tabs or in the video library. Choose **Man**, **Woman** or **Both** and try the **Warm** and **Calm** styles. Both alternates speakers for new lines and keeps the same speaker on a scene replay. The app prefers Taiwan Mandarin. If the browser does not identify a male or female voice, use the device list to preview available voices. A single voice works on its own. This device remembers your choice for Chinese lessons, stories, videos, Bibi and listening practice.
@@ -115,7 +117,7 @@ Run `npm run dev` and open the URL printed by Vite, usually [localhost:5173](htt
 
 Netlify uses `npm run build` and publishes `dist/`. Set environment variables before building. Use only a browser-safe publishable key for `VITE_SUPABASE_KEY`.
 
-Use the **Pinyin** switch on flashcards, stories, videos, lessons, and practice tests. Each tone-marked syllable sits above its own character, even when a line wraps on a phone. On pronunciation questions and in scored races, answer readings become available after you submit an answer. The build uses authored word and story readings, plus an offline table generated with OpenCC and pinyin-pro. Review generated readings in context, especially when a character has several pronunciations. The table only stores pronunciation. The app displays Traditional Chinese throughout.
+Use the **Pinyin** switch on flashcards, stories, videos, lessons, and practice tests. Each tone-marked syllable sits above its own character, even when a line wraps on a phone. On pronunciation questions and in scored races, answer readings become available after you submit an answer. The build uses authored vocabulary readings and an offline table generated with OpenCC and pinyin-pro. Review generated story readings in context, especially when a character has several pronunciations. The table only stores pronunciation. The app displays Traditional Chinese throughout.
 
 ## Accounts and progress
 
@@ -161,6 +163,7 @@ Wrap math in dollar signs for KaTeX. An optional final argument holds a correcti
 | [Discover.tsx](src/components/Discover.tsx), [mistakes.ts](src/data/mistakes.ts) and [characters.ts](src/data/characters.ts) | Math puzzles and character recipes |
 | [Speaking.tsx](src/components/Speaking.tsx) | Local recording and playback |
 | [KelasMandarin.tsx](src/components/KelasMandarin.tsx), [films.ts](src/data/films.ts) and [stories.ts](src/data/stories.ts) | Interactive video checkpoints and illustrated readers. Video IDs match the filenames in `public/video` and stored completion records. |
+| [English books](src/data/englishStories.ts) and [Traditional Chinese books](src/data/chineseStories.ts) | Titles and lines are ordered by Indonesian, English and Traditional Chinese. Keep book IDs stable for completion records. Run `npm run pinyin` after changing Chinese text. |
 | [BibiChat.tsx](src/components/BibiChat.tsx), [BibiRace.tsx](src/components/BibiRace.tsx) and [bibi.ts](src/lib/bibi.ts) | Tutor prompts, vocabulary lookup, arithmetic, and opponent scoring |
 | [Tocfl.tsx](src/components/Tocfl.tsx) and [tocfl.ts](src/data/tocfl.ts) | Timed practice, original questions, and answer review |
 | [jalur.ts](src/lib/jalur.ts) and [progres.ts](src/lib/progres.ts) | Unlocks, hearts, streaks, rewards, and answer history |
