@@ -258,7 +258,7 @@ export default function Pelajaran({
             let gaya = "border-[#E5E7EB] bg-white text-tinta shadow-[0_4px_0_#E5E7EB] hover:bg-[#F8FAFC]";
             if (!diperiksa && dipilih) gaya = "border-[#60A5FA] bg-[#EFF6FF] text-[#1D4ED8] shadow-[0_4px_0_#60A5FA]";
             if (diperiksa) {
-              if (kunci) gaya = "border-[#22C55E] bg-[#DCFCE7] text-[#15803D] shadow-[0_4px_0_#22C55E]";
+              if (kunci) gaya = "border-benar bg-benar text-white shadow-[0_4px_0_#083D29]";
               else if (dipilih) gaya = "border-[#F43F5E] bg-[#FFE4E6] text-[#BE123C] shadow-[0_4px_0_#F43F5E]";
               else gaya = "border-[#E5E7EB] bg-white text-[#94A3B8] shadow-none";
             }
@@ -313,11 +313,11 @@ export default function Pelajaran({
         )}
       </main>
 
-      <div ref={actionBar} className={`sticky bottom-0 z-20 border-t-2 ${!diperiksa ? "border-[#E5E7EB] bg-white" : benar ? "border-transparent bg-[#DCFCE7]" : "border-transparent bg-[#FFE4E6]"}`} style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 18px)" }}>
+      <div ref={actionBar} className={`sticky bottom-0 z-20 border-t-2 ${!diperiksa ? "border-[#E5E7EB] bg-white" : benar ? "border-transparent bg-benar-gelap text-white" : "border-transparent bg-[#FFE4E6]"}`} style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 18px)" }}>
         <div className="mx-auto w-full max-w-2xl px-4 pt-4" aria-live="polite">
           {diperiksa && (
             <div className="mb-3.5 flex items-start gap-3">
-              <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white ${benar ? "text-[#16A34A]" : "text-[#E11D48]"}`}>
+              <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white ${benar ? "text-benar" : "text-[#E11D48]"}`}>
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   {benar ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <path d="M6 6l12 12M18 6L6 18" />}
                 </svg>
@@ -325,8 +325,8 @@ export default function Pelajaran({
               <div className="min-w-0 flex-1">
                 {benar ? (
                   <>
-                    <p className="text-xl font-extrabold text-[#15803D]">{t.pljPujian[pujian]}</p>
-                    <p className="text-sm font-bold text-[#16A34A]">{sesi.jenis === "hati" ? t.hatiDapat : beruntun > 1 ? t.pljBeruntun(beruntun) : soal.topik[bahasa]}</p>
+                    <p className="text-xl font-extrabold">{t.pljPujian[pujian]}</p>
+                    <p className="text-sm font-bold text-benar-muda">{sesi.jenis === "hati" ? t.hatiDapat : beruntun > 1 ? t.pljBeruntun(beruntun) : soal.topik[bahasa]}</p>
                   </>
                 ) : (
                   <>
@@ -339,11 +339,11 @@ export default function Pelajaran({
                 )}
               </div>
               {soal.mapel !== "zh" && <div className="flex shrink-0 flex-col items-end gap-1.5">
-                <button type="button" onClick={() => setBukaPembahasan((b) => !b)} className={`rounded-lg px-1.5 py-1 text-xs font-extrabold tracking-[0.04em] ${benar ? "text-[#16A34A]" : "text-[#BE123C]"}`}>
+                <button type="button" onClick={() => setBukaPembahasan((b) => !b)} className={`rounded-lg px-1.5 py-1 text-xs font-extrabold tracking-[0.04em] ${benar ? "text-benar-muda" : "text-[#BE123C]"}`}>
                   {bukaPembahasan ? t.pljTutupPembahasan : t.pljPembahasan}
                 </button>
                 {punyaVideo(soal.id) && (
-                  <button type="button" onClick={() => setVideo(soal.id)} className={`rounded-lg px-1.5 py-1 text-xs font-extrabold tracking-[0.04em] ${benar ? "text-[#16A34A]" : "text-[#BE123C]"}`}>
+                  <button type="button" onClick={() => setVideo(soal.id)} className={`rounded-lg px-1.5 py-1 text-xs font-extrabold tracking-[0.04em] ${benar ? "text-benar-muda" : "text-[#BE123C]"}`}>
                     ▶ {t.pljVideo}
                   </button>
                 )}
@@ -405,7 +405,7 @@ function LayarAkhir({
         {dijawab > 0 && (
           <div className="mt-7 grid grid-cols-3 gap-2.5">
             <Petak warna="#F2B53A" teks="#B7791F" label={t.pljMadu} nilai={`+${akhir.madu}`} />
-            <Petak warna="#22C55E" teks="#15803D" label={t.pljAkurasi} nilai={`${akurasi(dijawab - salah, dijawab)}%`} />
+            <Petak warna="#12613D" teks="#083D29" label={t.pljAkurasi} nilai={`${akurasi(dijawab - salah, dijawab)}%`} />
             <Petak warna="#2563EB" teks="#1D4ED8" label={t.pljWaktu} nilai={formatWaktu(akhir.detik)} />
           </div>
         )}

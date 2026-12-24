@@ -266,7 +266,7 @@ export function TombolTebal({
 }: ButtonHTMLAttributes<HTMLButtonElement> & { warna?: "biru" | "hijau" | "merah"; varian?: "garis" }) {
   const g = varian === "garis" ? "border-2 border-[#CBD5E1] bg-white !text-[#2563EB] shadow-[0_4px_0_#CBD5E1] hover:bg-[#F8FAFC]" : {
     biru: "bg-[#2563EB] shadow-[0_5px_0_#1E40AF] hover:bg-[#1D4ED8]",
-    hijau: "bg-[#22C55E] shadow-[0_5px_0_#15803D] hover:bg-[#16A34A]",
+    hijau: "border-2 border-[#91D9B1] bg-benar shadow-[0_5px_0_#052E1E] hover:bg-[#0C5034]",
     merah: "bg-[#F43F5E] shadow-[0_5px_0_#BE123C] hover:bg-[#E11D48]",
   }[warna];
   return (

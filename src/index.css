@@ -205,7 +205,7 @@ body {
   padding-inline: .08em;
 }
 .word strong .annotated { line-height: 1.65 }
-.soft[aria-pressed=true] rt { color: white }
+.soft[aria-pressed=true] rt, .lesson .bg-benar rt { color: white }
 .reading-switch {
   display: inline-flex;
   align-items: center;

@@ -13,7 +13,7 @@ export default {
         tinta: "#1B2537",
         redup: "#5B6880",
         garis: "#DCE3EE",
-        benar: { DEFAULT: "#1E7F4F", muda: "#E6F4EC" },
+        benar: { DEFAULT: "#12613D", gelap: "#083D29", muda: "#E6F4EC" },
         salah: { DEFAULT: "#C0392B", muda: "#FCEBE9" },
       },
       fontFamily: {
