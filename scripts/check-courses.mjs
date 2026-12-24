@@ -191,11 +191,17 @@ try {
       if (q.spokenOptions) assert(q.choices.every((choice)=>q.audio.includes(choice)));
     }
   }
+  for (const sound of ["tap", "retry", "correct"]) assert(statSync("public/sounds/"+sound+".mp3").size > 0);
   for (const story of stories) {
+    const { file, pages } = story.englishAudio;
+    assert(statSync("public/sounds/stories/"+file+".mp3").size > 0);
+    assert.equal(pages.length, story.lines.length, file);
+    assert.equal(pages[0], 0);
+    assert(pages.every((time,i)=>Number.isFinite(time) && (!i || time > pages[i-1])),file);
     assert(story.lines.every((line)=>line.length===4 && line.every(Boolean)));
     for (const [question,options,answer] of story.quiz) assert(question && options[answer]);
   }
-  console.log("Checked 100 Band A practice questions and four illustrated stories.");
+  console.log("Checked 100 Band A practice questions, sound effects and four narrated stories with page timings.");
   const ids = new Set();
   const nodes = new Set();
   for (let grade = 1; grade <= 6; grade++) {

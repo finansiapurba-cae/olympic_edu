@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useBahasa } from "../i18n";
 import { chooseSpeaker, mandarinSettings, mandarinVoices, voicePreference } from "../lib/mandarinVoice";
 
@@ -73,7 +73,21 @@ export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPla
       </p>
     );
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-3">
+    <ListenButtons play={play}>
+      {chinese && failed && <p role="status" className="w-full text-sm text-redup">{fallback ?? t.tanpaSuara}</p>}
+      {tampilTeks && (
+        <span lang="en" className="min-w-0 text-xl font-extrabold text-tinta">
+          {teks}
+        </span>
+      )}
+    </ListenButtons>
+  );
+}
+
+export function ListenButtons({ play, children }: { play: (slow: boolean) => void; children?: ReactNode }) {
+  const { t } = useBahasa();
+  return (
+    <div data-no-tap className="mt-4 flex flex-wrap items-center gap-3">
       <button
         type="button"
         onClick={() => play(false)}
@@ -95,12 +109,7 @@ export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPla
       >
         <span aria-hidden="true">🐢</span>
       </button>
-      {chinese && failed && <p role="status" className="w-full text-sm text-redup">{fallback ?? t.tanpaSuara}</p>}
-      {tampilTeks && (
-        <span lang="en" className="min-w-0 text-xl font-extrabold text-tinta">
-          {teks}
-        </span>
-      )}
+      {children}
     </div>
   );
 }

@@ -6,24 +6,28 @@ Olympic Edu is a learning app for grades 1–6. Students choose **Math**, **Engl
 
 | Math meadow | English skyline | Traditional Chinese garden |
 | --- | --- | --- |
-| ![Math lesson path through a sunny meadow](docs/bibi-map.jpg) | ![English lesson path and exam tabs](docs/english-tabs.jpg) | ![Traditional Chinese lesson path through a garden with cherry blossoms](docs/garden.jpg) |
+| ![Math lesson path through a sunny meadow](docs/bibi-map.jpg) | ![English lesson path with Map, Stories and Videos](docs/english-tabs.jpg) | ![Traditional Chinese lesson path through a garden with cherry blossoms](docs/garden.jpg) |
 
 ## Try a lesson
 
 1. Choose **ID** (Bahasa Indonesia), **EN** (English), or **中文** (Traditional Chinese) by the globe, then select **Try free without an account**. Switch languages at the top of the screen at any time, even during a lesson. Your device remembers this setting separately from your subject and grade. The first topic of each subject is free in every grade. The trial also includes the first story and first video in each language subject, plus mini tests for TOCFL, TOEFL and IELTS. Subscribers can open the other stories, videos and full sections.
-2. Pick a subject and grade. The map opens at your next step. Select a flowerpot to see another topic.
+2. Pick a subject and grade. Tap an unlocked lesson number to open its questions immediately, or use **Start** below the map. Select a flowerpot to see another topic.
 3. For Chinese, open **Word cards** to hear each word. Flip a card for an example sentence. In lessons, pinyin starts on. After checking an answer, use the **Pinyin** switch on the [pink answer card](docs/pinyin-idiom.png) to show or hide readings above the word and its example sentence. On pronunciation questions, the choices reveal their readings only after you answer.
 4. Finish lessons to collect honey, open a chest, and unlock the topic test. Passing the test makes the flower bloom. You can replay a lesson without losing completed steps.
 
 The math path includes 1,153 questions. The separate math practice area offers timed sessions, review of missed questions, and 139 questions in eight sets. Traditional Chinese has 180 vocabulary cards and 360 exercises across 36 topics. Mandarin audio uses the browser's speech synthesis and depends on device voices. All exercises can be answered without audio.
 
-Use the speaker next to the grade selector to mute or restore answer sounds. Correct answers get a bubble pop. A soft squeak invites another try. This setting leaves spoken lessons and listening exercises available. Exam answers stay hidden until submission.
+Use the speaker next to the grade selector to mute or restore sound effects. Buttons make a soft tap. Correct answers get a bubble pop. A soft squeak invites another try. This setting leaves spoken lessons, stories and listening exercises available. Exam answers stay hidden until submission.
 
 ## English stories, videos and exam practice
 
-Choose **English** in Learn. The **Stories** tab has four illustrated readers with speaking practice and comprehension questions. The **Videos** tab uses 27 animations from the shared library with English narration, captions and vocabulary checks. English and Chinese completion records are separate.
+Choose **English** in Learn. Open **Stories** and pick one of four illustrated stories. Each page plays a sentence from a prerecorded, AI-narrated story. **Listen to story** continues from the current page, turns pages with the narrator and stops at the questions. Pause and resume at any time. Use the speaker to replay one sentence or the turtle to hear it more slowly. Recording your own voice stops the narrator. If the recording cannot load, the reader uses the device voice for individual sentences when available.
 
-For advanced learners, [**TOEFL**](docs/toefl.jpg) and **IELTS** open separate practice papers. Start with a ten-minute sample, take one full section or work through all four in order. Each section has a countdown, an answer sheet and flags for review. Time keeps running when you leave. Answers are saved locally for this learner. Retaking a section replaces that attempt.
+The **Videos** tab uses 27 animations from the shared library with English narration, captions and vocabulary checks. English and Chinese completion records are separate.
+
+### English exams
+
+Open [**Exams**](docs/english-exams.jpg) in the main menu and choose [**TOEFL iBT**](docs/toefl.jpg) or **IELTS Academic**. Exam practice is independent of the grade selector. Both exams have a free ten-minute sample. Subscribers can take one full section or work through all four in order. Each section has a countdown, an answer sheet and flags for review. Time keeps running when you leave. Each exam saves answers separately on this device for the current learner. Retaking a section replaces that attempt.
 
 | Practice paper | Reading | Listening | Writing | Speaking |
 | --- | --- | --- | --- | --- |
@@ -106,7 +110,7 @@ Run `npm run dev` and open the URL printed by Vite, usually [localhost:5173](htt
 | `npm test` | Checks course IDs, answer choices, lesson order, tests, and progress across grades |
 | `npm run build` | Type-checks the app and builds the static site in `dist/` |
 | `npm run preview` | Serves the latest production build locally |
-| `npm run build:single` | Bundles app code and course data into `dist-single/index.html`. Videos in `public/video/` still need their files |
+| `npm run build:single` | Bundles app code and course data into `dist-single/index.html`. Keep the `video/` and `sounds/` folders beside it for media playback |
 | `npm run gen` | Regenerates and validates the math, question set, and English JSON files |
 
 Netlify uses `npm run build` and publishes `dist/`. Set environment variables before building. Use only a browser-safe publishable key for `VITE_SUPABASE_KEY`.

@@ -319,9 +319,8 @@
   background: linear-gradient(#e6f1ff,#f4eaff);
 }
 .world.english .map-toolbar [aria-pressed=true] { color:var(--accent) }
-.english-tabs { grid-template-columns:repeat(5,1fr); max-width:660px; margin:14px auto; background:white; box-shadow:0 3px #cfc7ef }
+.english-tabs { grid-template-columns:repeat(3,1fr); max-width:520px; margin:14px auto; background:white; box-shadow:0 3px #cfc7ef }
 .english-tabs button { color:var(--base) }
-@media(max-width:370px) { .english-tabs button { font-size:12px; padding-inline:0 } }
 @media (max-width:355px) {
   .map-toolbar [aria-pressed] span { display:none }
   .map-toolbar [aria-pressed] { min-height:36px; padding-inline:1px }

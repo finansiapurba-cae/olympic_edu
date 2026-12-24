@@ -1,7 +1,10 @@
 export type Triple = [string,string,string]; // Indonesian, English, Traditional Chinese
 type Line = [string,string,string,string]; // Traditional Chinese, pinyin, Indonesian, English
+// Each page begins in the quiet gap before its sentence, in seconds.
+export type StoryTrack = { file: string; pages: number[] };
 type Story = {
   genre: Triple; title: Triple; level: string;
+  englishAudio: StoryTrack;
   lines: Line[];
   quiz: [string, string[], number][];
 };
@@ -16,6 +19,7 @@ export const englishQuizzes: Story["quiz"][] = [
 export const stories: Story[] = [
   {
     genre: ["Komedi","Comedy","喜劇"], title: ["Bekal si Kucing","The Fish Lunchbox","小貓的便當"], level:"A1",
+    englishAudio: { file: "fish-lunchbox", pages: [0, 4.42, 7.52, 11.5, 15.54, 18.05, 21.22] },
     lines: [
       ["小貓背著書包去上學。","Xiǎo māo bēi zhe shū bāo qù shàng xué.","Kucing kecil berangkat sekolah membawa tas.","Little Cat put on his backpack and went to school."],
       ["今天，他帶了一條大魚。","Jīn tiān, tā dài le yì tiáo dà yú.","Hari ini dia membawa seekor ikan besar.","Today he brought a big fish."],
@@ -29,6 +33,7 @@ export const stories: Story[] = [
   },
   {
     genre: ["Seram ringan","Spooky","微恐怖"], title: ["Hantu Perpustakaan","The Library Ghost","圖書館的小鬼"], level:"A2",
+    englishAudio: { file: "library-ghost", pages: [0, 3.63, 7.76, 11.36, 14.6, 18.2, 22.56] },
     lines: [
       ["晚上九點，圖書館關門了。","Wǎn shàng jiǔ diǎn, tú shū guǎn guān mén le.","Perpustakaan tutup pukul sembilan malam.","At nine that night, the library closed."],
       ["書架後面傳來奇怪的聲音。","Shū jià hòu miàn chuán lái qí guài de shēng yīn.","Ada suara aneh dari balik rak buku.","A strange sound came from behind a shelf."],
@@ -42,6 +47,7 @@ export const stories: Story[] = [
   },
   {
     genre: ["Romansa","Romance","愛情"], title: ["Surat di Jembatan","Two Letters","橋上的兩封信"], level:"A1",
+    englishAudio: { file: "two-letters", pages: [0, 3.91, 6.96, 11.53, 15.1, 19.06, 23.11] },
     lines: [
       ["春天到了，橋邊的花開了。","Chūn tiān dào le, qiáo biān de huā kāi le.","Musim semi tiba. Bunga di tepi jembatan bermekaran.","Spring arrived. Flowers bloomed by the bridge."],
       ["小白寫了一封信給小雪。","Xiǎo Bái xiě le yì fēng xìn gěi Xiǎo Xuě.","Bai menulis sepucuk surat untuk Xue.","Bai wrote Xue a letter."],
@@ -55,6 +61,7 @@ export const stories: Story[] = [
   },
   {
     genre: ["Petualangan","Adventure","冒險"], title: ["Kunci Emas","The Golden Key","金色的鑰匙"], level:"A2",
+    englishAudio: { file: "golden-key", pages: [0, 3.65, 7.35, 10.7, 15.32, 19.38, 22.99, 28.28] },
     lines: [
       ["小蜜蜂在河邊找到一張地圖。","Xiǎo mì fēng zài hé biān zhǎo dào yì zhāng dì tú.","Lebah kecil menemukan peta di tepi sungai.","Little Bee found a map by the river."],
       ["地圖上畫了一把金色的鑰匙。","Dì tú shàng huà le yì bǎ jīn sè de yào shi.","Pada peta tergambar kunci emas.","A golden key was drawn on the map."],

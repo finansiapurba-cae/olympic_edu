@@ -74,11 +74,18 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
     : st === "terkunci" || (simpul.jenis === "peti" && st === "selesai") ? t.jalurKeKini
     : simpul.jenis === "peti" ? t.jalurBukaPeti
     : st === "selesai" ? t.jalurUlangi(MADU.ulangi) : t.jalurMulaiMadu(MADU[simpul.jenis]);
+  const buka = (target: Simpul) => {
+    setPilih(null);
+    onMulai(unit, target);
+  };
+  const pilihLangkah = (target: Simpul) => {
+    if (target.jenis === "pelajaran" && status(unit, target) !== "terkunci") return buka(target);
+    setPilih(target.id);
+  };
   const mulai = () => {
     if (premium(unit)) return onLangganan?.();
     if (st === "terkunci" || (simpul.jenis === "peti" && st === "selesai")) return lihat(aktif);
-    setPilih(null);
-    onMulai(unit, simpul);
+    buka(simpul);
   };
 
   return (
@@ -101,7 +108,7 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
           <ol>
             {langkah.map((s, i) => (
               <li key={s.id} style={{ left: titik[i][0] + "%", top: titik[i][1] + "%" }}>
-                <button type="button" onClick={() => setPilih(s.id)} aria-label={label(s)} aria-pressed={s.id === simpul.id}
+                <button type="button" onClick={() => pilihLangkah(s)} aria-label={label(s)} aria-pressed={s.id === simpul.id}
                   aria-current={status(unit, s) === "kini" ? "step" : undefined} className={status(unit, s)}>
                   {status(unit, s) === "selesai" ? <Ikon nama="centang" tebal={3} />
                     : s.jenis === "ujian" ? <svg viewBox="0 0 40 40" aria-hidden="true">

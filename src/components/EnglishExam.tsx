@@ -6,12 +6,13 @@ import { match, words, type Exam, type Item, type Skill } from "../data/englishP
 import { toefl } from "../data/toefl";
 import { ielts } from "../data/ielts";
 import Speaking from "./Speaking";
+import Ikon from "./Ikon";
 import { bisa } from "./Suara";
 import "./EnglishExam.css";
 
 type Attempt = { end:number; at:number; answers:string[]; flags:number[]; heard:string[]; assisted:boolean; submitted:boolean };
 type Book = Record<string,Attempt>;
-type Props = { exam:Exam; learner:string; trial:boolean; subscribe?:()=>void };
+type Props = { learner:string; trial:boolean; subscribe?:()=>void };
 const clock = (s:number)=>Math.floor(s/60).toString().padStart(2,"0")+":"+(s%60).toString().padStart(2,"0");
 const trFor = (lang:Parameters<typeof translate>[0]) => {
   const tr=translate(lang);
@@ -36,11 +37,47 @@ function summary(items: Item[], a: Attempt) {
   return {scored,hits,answered};
 }
 
-export default function EnglishExam({exam,learner,trial,subscribe}: Props) {
+const titles = { toefl: "TOEFL iBT", ielts: "IELTS Academic" };
+
+export default function ExamCenter(props: Props) {
+  const { bahasa } = useBahasa();
+  const tr = translate(bahasa);
+  const [exam, select] = useState<Exam | null>(null);
+  const choose = (value: Exam | null) => {
+    select(value);
+    window.scrollTo({top:0});
+  };
+  if (exam) return <div className="mx-auto max-w-6xl px-3 sm:px-6">
+    <EnglishExam {...props} exam={exam} back={()=>choose(null)} />
+  </div>;
+  return <main className="language-exam exam-center">
+    <h1>{tr("Ujian Bahasa Inggris","English exams","英語考試")}</h1>
+    <p>{tr("Coba tes mini 10 menit atau pilih satu bagian untuk berlatih.",
+      "Try a 10-minute mini test or choose one skill to practise.","試做 10 分鐘迷你測驗，或選擇一個單項練習。")}</p>
+    <div className="exam-choices">
+      {(["toefl","ielts"] as const).map(id=>{
+        const saved = Object.keys(load(englishKey(props.learner,id))).length > 0;
+        return <button type="button" key={id} className={"exam-card "+id} aria-label={titles[id]} onClick={()=>choose(id)}>
+          <span className="exam-art" aria-hidden="true">
+            <Ikon nama={id==="toefl"?"buku":"bola"} tebal={1.6} className="h-12 w-12" />
+          </span>
+          <strong>{titles[id]}</strong>
+          <span>{id==="toefl" ? tr("Baca teks kampus, dengarkan kuliah, dan tulis surel.",
+            "Read campus notices, listen to lectures and write an email.","閱讀校園公告、聽講座、練習寫電子郵件。") :
+            tr("Baca artikel, jelaskan grafik, dan berlatih wawancara.",
+            "Read articles, describe charts and practise an interview.","閱讀文章、描述圖表、練習口試。")}</span>
+          <span className="exam-open">{saved ? tr("Lihat progres","View progress","查看進度") : tr("Pilih tes","Choose a test","選擇測驗")} <Ikon nama="maju" tebal={2.6}/></span>
+        </button>;
+      })}
+    </div>
+  </main>;
+}
+
+function EnglishExam({exam,learner,trial,subscribe,back}: Props & {exam:Exam; back:()=>void}) {
   const {bahasa}=useBahasa();
   const tr=translate(bahasa);
   const labels=trFor(bahasa);
-  const title=exam==="toefl"?"TOEFL iBT":"IELTS Academic";
+  const title=titles[exam];
   const sections=exam==="toefl"?toefl:ielts;
   const tasks = (skill:Skill)=>sections.find(s=>s.skill===skill)!.items;
   const sample = {minutes:10,items:[
@@ -86,6 +123,7 @@ export default function EnglishExam({exam,learner,trial,subscribe}: Props) {
   const warning=unsaved && <p role="alert">{tr("Penyimpanan tidak tersedia. Jangan muat ulang.","Storage unavailable. Keep this page open.","無法儲存，請勿重新載入。")}</p>;
   const caption=tr("Latihan mandiri · soal orisinal","Independent practice · original questions","自主練習 · 原創試題");
   if(!paper || !attempt || locked(paper.id)) return <section ref={top} className="language-exam">
+    <button type="button" className="subtle mb-5" onClick={back}>← {tr("Semua ujian","All exams","所有考試")}</button>
     <div className="test-hero">
       <div><small>{caption}</small><h1>{title}</h1>
       <p>{exam==="toefl"?tr("Format 2026 dengan soal tetap. Tes resmi bersifat adaptif.","2026 format with a fixed question set. The official test adapts to you.","依照 2026 題型編寫的固定試卷。正式測驗會依作答調整。"):

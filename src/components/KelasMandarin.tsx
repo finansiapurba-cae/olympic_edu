@@ -4,6 +4,7 @@ import { useBahasa } from "../i18n";
 import { englishQuizzes, stories, type Triple } from "../data/stories";
 import { collections, films as mandarinFilms, type Collection } from "../data/films";
 import Speaking from "./Speaking";
+import { useStoryAudio } from "./useStoryAudio";
 import { answerSound } from "./AnswerSound";
 import MandarinVoice from "./MandarinVoice";
 import { ucapkan } from "./Suara";
@@ -117,6 +118,7 @@ function Reader({index,onFinish,english}:ActivityProps) {
   const {bahasa}=useBahasa();
   const story = english ? {...stories[index],quiz:englishQuizzes[index]} : stories[index];
   const [page, setPage] = useState(0);
+  const narration = useStoryAudio(english ? story.englishAudio : undefined, page, setPage);
   const [pinyin, setPinyin] = useState(true);
   const [meaning, setMeaning] = useState(false);
   const [picked, setPicked] = useState("");
@@ -125,6 +127,7 @@ function Reader({index,onFinish,english}:ActivityProps) {
   const done = !line && !question;
   const correct = question && picked === question[1][question[2]];
   const turn = (n:number) => {
+    narration?.stop();
     if (n === story.lines.length + story.quiz.length) onFinish();
     setPage(n);
     setPicked("");
@@ -138,11 +141,10 @@ function Reader({index,onFinish,english}:ActivityProps) {
           <>
             <h2>{english?<span lang="en">{line[3]}</span>:<Pinyin text={line[0]} reading={line[1]} show={pinyin} />}</h2>
             {meaning && <p>{english ? tr(line[2],line[2],line[0]):tr(line[2],line[3],line[3])}</p>}
-            <div className="tools">
+            <Speaking key={page} line={english?line[3]:line[0]} english={english} narration={narration}>
               {!english && <PinyinSwitch active={pinyin} toggle={()=>setPinyin(!pinyin)} />}
               {(!english || bahasa!=="en") && <button className="soft" aria-pressed={meaning} onClick={()=>setMeaning(!meaning)}>{tr("Terjemahan","Translation",english?"中文翻譯":"英文翻譯")}</button>}
-            </div>
-            <Speaking key={page} line={english?line[3]:line[0]} english={english} />
+            </Speaking>
           </>
         ) : question ? (
           <>

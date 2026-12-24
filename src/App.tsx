@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Navbar from "./components/Navbar";
+import { useTapSounds } from "./components/AnswerSound";
 import LanguagePicker from "./components/LanguagePicker";
 import Logo from "./components/Logo";
 import IkonBadge from "./components/IkonBadge";
@@ -22,9 +23,12 @@ import { muatProgres, progresBaru, simpanProgres } from "./lib/progres";
 import { SHEET_URL } from "./lib/kirimHasil";
 import type { Huruf, PengaturanSesi, Progres, Soal } from "./types";
 
-type Halaman = "belajar" | "pelajaran" | "beranda" | "latihan" | "statistik" | "guru" | "profil";
+const ExamCenter = lazy(() => import("./components/EnglishExam"));
+
+type Halaman = "belajar" | "pelajaran" | "beranda" | "latihan" | "ujian" | "statistik" | "guru" | "profil";
 
 export default function App() {
+  useTapSounds();
   return (
     <PenyediaBahasa>
       <Gerbang />
@@ -265,7 +269,7 @@ function Aplikasi({
     kirimKeServer();
     onKeluar?.();
   };
-  const subject = halaman === "pelajaran" ? sesiJalur?.soal[0]?.mapel : halaman === "belajar" ? progres.jalur?.mapel : undefined;
+  const subject = halaman === "pelajaran" ? sesiJalur?.soal[0]?.mapel : halaman === "belajar" ? progres.jalur?.mapel : halaman === "ujian" ? "eng" : undefined;
   const sedangLatihan = halaman === "latihan" || halaman === "pelajaran";
   const compactHeader = !!sesi || !!coba || sedangLatihan;
   // Setiap jawaban murid yang masuk dengan akun dicatat untuk dashboard guru.
@@ -324,6 +328,11 @@ function Aplikasi({
         <Pelajaran key={kunciSesi} sesi={sesiJalur} progres={progres} ubah={ubah} onKeluar={() => pindah("belajar")} onMulai={mulaiJalur} onJawab={catatUntukGuru("jalur")} />
       )}
       {halaman === "beranda" && <Beranda progres={progres} awal={pengaturan} onMulai={mulai} onMasukan={sesi ? () => setMasukan({}) : undefined} />}
+      {halaman === "ujian" && (
+        <Suspense fallback={<p className="py-10 text-center">{t.jalurMemuat}</p>}>
+          <ExamCenter key={kunciSimpan} learner={kunciSimpan ?? "local"} trial={coba} subscribe={() => setLangganan(true)} />
+        </Suspense>
+      )}
       {halaman === "profil" && (
         <Profil
           progres={progres}
@@ -352,7 +361,7 @@ function Aplikasi({
       {!sedangLatihan && <MenuBawah aktif={halaman as TujuanMenu} guru={guru} coba={coba} onPilih={pilihMenu} />}
 
       {halaman !== "pelajaran" && <footer className={`px-4 pt-4 text-center text-xs text-redup ${sedangLatihan ? "pb-10" : "pb-28 sm:pb-10"}`}>
-        <span className="font-semibold text-tinta">Olympic Edu</span> · {SHEET_URL ? t.footerKirim : t.footer}
+        <span className="font-semibold text-tinta">Olympic Edu</span> · {halaman === "ujian" ? t.footerUjian : SHEET_URL ? t.footerKirim : t.footer}
       </footer>}
 
       {langganan && (

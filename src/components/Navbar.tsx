@@ -3,7 +3,7 @@ import LanguagePicker from "./LanguagePicker";
 import { useBahasa } from "../i18n";
 import Ikon from "./Ikon";
 
-type Halaman = "belajar" | "beranda" | "statistik" | "guru";
+type Halaman = "belajar" | "beranda" | "ujian" | "statistik" | "guru";
 
 export default function Navbar({
   nama,
@@ -54,9 +54,10 @@ export default function Navbar({
             <span className="max-w-[9rem] truncate text-sm font-bold">{nama}</span>
           </button>
         )}
-        <nav className={`${akun ? "hidden sm:flex" : "flex"} items-center gap-1`} aria-label="Menu">
+        <nav className={`${akun ? "hidden sm:flex" : "flex"} flex-wrap items-center gap-1`} aria-label="Menu">
           {link("belajar", t.menuBelajar)}
           {link("beranda", t.menuLatihan)}
+          {link("ujian", t.menuUjian)}
           {link("statistik", t.menuStatistik)}
           {guru && link("guru", t.menuGuru)}
           {akun && (
