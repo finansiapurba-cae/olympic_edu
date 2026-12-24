@@ -182,6 +182,31 @@ try {
   const { storyFrame, genres } = await vite.ssrLoadModule("/src/data/stories.ts");
   const { chineseStories } = await vite.ssrLoadModule("/src/data/chineseStories.ts");
   const { englishStories } = await vite.ssrLoadModule("/src/data/englishStories.ts");
+  const { sentenceWords } = await vite.ssrLoadModule("/src/lib/wordLookup.ts");
+  const sentences = chineseStories.flatMap(book => [
+    ...book.lines.map(line => line[2]), ...book.quiz.map(([prompt]) => prompt),
+  ]);
+  for (const topics of Object.values(vocabulary)) {
+    for (const [, , , words] of topics) {
+      for (const [word, , , , gap] of words) sentences.push(gap, gap.replace("＿", word));
+    }
+  }
+  for (const text of sentences) {
+    const parts = sentenceWords(text);
+    assert.equal(parts.map(p => p.text).join(""), text);
+    for (const part of parts) {
+      if (!/\p{Script=Han}/u.test(part.text)) {
+        assert(!part.meaning && !part.reading, text);
+        continue;
+      }
+      assert(part.meaning?.length === 2 && part.meaning.every(Boolean), part.text + " in " + text);
+      assert(part.reading && part.reading.split(" ").length === part.text.length, part.text + " in " + text);
+    }
+  }
+  const alarm = sentenceWords("鬧鐘響了，我立刻＿，離開溫暖的被窩。");
+  assert.deepEqual(alarm[0], {text:"鬧鐘", reading:"nào zhōng", meaning:["jam weker", "alarm clock"]});
+  assert.deepEqual(alarm.filter(p => p.meaning).map(p => p.text), ["鬧鐘","響","了","我","立刻","離開","溫暖","的","被窩"]);
+  console.log("Checked word translations and pinyin in", sentences.length, "Chinese prompts and examples.");
   for (const section of [listening,reading]) {
     assert.equal(section.length,50);
     for (const q of section) {

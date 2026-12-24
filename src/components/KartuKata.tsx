@@ -1,4 +1,5 @@
 import { Pinyin, PinyinSwitch } from "./Pinyin";
+import WordSentence from "./WordSentence";
 import { useRef, useState } from "react";
 import type { Soal } from "../types";
 import { useBahasa } from "../i18n";
@@ -36,18 +37,20 @@ export default function KartuKata({ words }: { words: Soal[] }) {
               <button type="button" className="rounded-full bg-slate-100 p-3" aria-label={t.tutupAkun} onClick={() => dialog.current?.close()}><Ikon nama="silang" /></button>
             </div>
             <PinyinSwitch active={hints} toggle={()=>setHints(!hints)} />
-            <button type="button" className="word" onClick={() => setFlipped((v) => !v)} aria-pressed={flipped}>
+            <div className="word relative text-center">
+              <button type="button" className="absolute inset-0 rounded-2xl" aria-label={t.balik}
+                onClick={() => setFlipped((v) => !v)} aria-pressed={flipped} />
               {flipped ? (
                 <span>
                   <strong className="text-lg">
                     <Pinyin show={hints} text={text.pilihan[word.kunci]} />
                     {bahasa !== "zh" && " · " + text.pembahasan[0].split(" · ")[2]}
                   </strong>
-                  <span className="mt-4 block text-xl"><Pinyin show={hints} text={text.pembahasan[1]} /></span>
+                  <span className="mt-4 block text-xl"><WordSentence show={hints} text={text.pembahasan[1]} /></span>
                 </span>
               ) : <strong className="text-5xl"><Pinyin show={hints} text={text.pilihan[word.kunci]} /></strong>}
               <span className="mt-5 text-sm font-bold">↻ {t.balik}</span>
-            </button>
+            </div>
             <div className="flex items-center justify-between gap-3">
               <button type="button" className="rounded-xl bg-rose-50 p-3" aria-label={t.kartu + " " + ((index + words.length - 1) % words.length + 1)} onClick={() => select(index - 1)}><Ikon nama="kembali" /></button>
               <TombolSuara chinese key={word.id} teks={word.suara!} />

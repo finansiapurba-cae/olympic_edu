@@ -1,5 +1,6 @@
 import { answerSound } from "../components/AnswerSound";
 import { Pinyin, PinyinSwitch } from "../components/Pinyin";
+import WordSentence, { WordHint } from "../components/WordSentence";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Bibi from "../components/Bibi";
 import Bunga from "../components/Bunga";
@@ -243,11 +244,16 @@ export default function Pelajaran({
           {soal.mapel === "zh" && soal.suaraAkhir ? (
             <>
               {teks.pertanyaan.split("\n")[0]}<br />
-              <Pinyin text={teks.pertanyaan.split("\n")[1]} show={hints} />
+              {sesi.jenis === "ujian" && !diperiksa
+                ? <Pinyin text={teks.pertanyaan.split("\n")[1]} show={hints} />
+                : <WordSentence text={teks.pertanyaan.split("\n")[1]} show={hints} />}
             </>
           ) : <MathText text={teks.pertanyaan} />}
         </h1>
-        {pinyinBoleh && !diperiksa && <PinyinSwitch active={hints} toggle={()=>setHints(!hints)} />}
+        {pinyinBoleh && !diperiksa && <div className="flex flex-wrap items-center gap-x-3">
+          <PinyinSwitch active={hints} toggle={()=>setHints(!hints)} />
+          {soal.suaraAkhir && sesi.jenis !== "ujian" && <WordHint />}
+        </div>}
         {soal.suara && (!soal.suaraAkhir || diperiksa) && <TombolSuara key={`${soal.id}-${diperiksa}`} teks={soal.suara} chinese={soal.mapel === "zh"} tampilTeks={diperiksa && soal.mapel !== "zh"} />}
         {visual && <Visualisasi spes={visual} tampil={diperiksa} />}
 
@@ -292,7 +298,7 @@ export default function Pelajaran({
               </p>}
               <PinyinSwitch active={hints} toggle={()=>setHints(!hints)} />
             </div>
-            <p className="mt-2 text-balance text-lg"><Pinyin text={teks.pembahasan[1]} show={hints} /></p>
+            <p className="mt-2 text-balance text-lg"><WordSentence text={teks.pembahasan[1]} show={hints} /></p>
           </div>
         )}
         {diperiksa && soal.mapel !== "zh" && bukaPembahasan && (

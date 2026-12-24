@@ -4,6 +4,7 @@ import { labels, translate } from "../lib/bibi";
 import type { Huruf, Soal } from "../types";
 import MathText from "./MathText";
 import { Pinyin } from "./Pinyin";
+import WordSentence from "./WordSentence";
 import Visualisasi from "./Visualisasi";
 import { ucapkan } from "./Suara";
 import Ikon from "./Ikon";
@@ -27,7 +28,7 @@ export function Explanation({ q, pinyin }: { q: Soal; pinyin: boolean }) {
     const meaning = q.teks[bahasa === "id" ? "id" : "en"].pembahasan[0].split(" · ")[2];
     return <div className="bee-word">
       <strong><Pinyin show={pinyin} text={word} /> · {meaning} <Speak text={word} /></strong>
-      <div><Pinyin show={pinyin} text={text.pembahasan[1]} /> <Speak text={text.pembahasan[1]} /></div>
+      <div><WordSentence show={pinyin} text={text.pembahasan[1]} /> <Speak text={text.pembahasan[1]} /></div>
     </div>;
   }
   if (q.mapel === "eng") return <div className="bee-word">
@@ -38,11 +39,12 @@ export function Explanation({ q, pinyin }: { q: Soal; pinyin: boolean }) {
     <li key={i}><MathText text={step} /></li>)}</ol>;
 }
 
-export default function BibiQuestion({ q, choose, pinyin, pick }: {
+export default function BibiQuestion({ q, choose, pinyin, pick, lookup = true }: {
   q: Soal;
   choose: (h: Huruf) => void;
   pinyin: boolean;
   pick?: Huruf;
+  lookup?: boolean;
 }) {
   const { bahasa, t } = useBahasa();
   const tr = translate(bahasa);
@@ -53,7 +55,8 @@ export default function BibiQuestion({ q, choose, pinyin, pick }: {
   return (
     <div className="bee-question">
       <div className="bee-prompt">
-        {chinese && gap ? <>{instruction}<br/><Pinyin text={gap} show={pinyin} /></> : <MathText text={text.pertanyaan} />}
+        {chinese && gap ? <>{instruction}<br/>{lookup ? <WordSentence text={gap} show={pinyin} /> :
+          <Pinyin text={gap} show={pinyin} />}</> : <MathText text={text.pertanyaan} />}
         {!q.suaraAkhir && q.suara && <Speak text={q.suara} chinese={chinese} />}
       </div>
       {visual && <Visualisasi spes={visual} tampil={!!pick} />}

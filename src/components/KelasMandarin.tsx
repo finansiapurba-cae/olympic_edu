@@ -1,4 +1,5 @@
 import { Pinyin, PinyinSwitch } from "./Pinyin";
+import WordSentence from "./WordSentence";
 import { useEffect, useRef, useState } from "react";
 import { useBahasa } from "../i18n";
 import { genres, storyFrame, type Genre, type Story, type Triple } from "../data/stories";
@@ -169,7 +170,7 @@ function Reader({story,onFinish,english,pinyin,toggle}:ReaderProps) {
         <small>{tr(...story.title)} · {Math.min(page+1,story.lines.length+story.quiz.length)}/{story.lines.length+story.quiz.length}</small>
         {line ? (
           <>
-            <h2>{english?<span lang="en">{line[1]}</span>:<Pinyin text={line[2]} show={pinyin} />}</h2>
+            <h2>{english?<span lang="en">{line[1]}</span>:<WordSentence text={line[2]} show={pinyin} />}</h2>
             {meaning && <p>{english ? tr(line[0],line[0],line[2]):tr(line[0],line[1],line[1])}</p>}
             <Speaking key={page} line={english?line[1]:line[2]} english={english} narration={narration}>
               {!english && <PinyinSwitch active={pinyin} toggle={toggle} />}
@@ -178,7 +179,7 @@ function Reader({story,onFinish,english,pinyin,toggle}:ReaderProps) {
           </>
         ) : question ? (
           <>
-            <h2>{english?question[0]:<Pinyin text={question[0]} show={pinyin} />}</h2>
+            <h2>{english?question[0]:<WordSentence text={question[0]} show={pinyin} />}</h2>
             {!english && <PinyinSwitch active={pinyin} toggle={toggle} />}
             <Choices english={english} pinyin={pinyin} options={question[1]} picked={picked} choose={setPicked} answer={question[2]} />
           </>
