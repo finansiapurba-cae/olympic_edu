@@ -295,7 +295,7 @@ export default function Pelajaran({
           <div ref={answerCard} className="lesson-reading mt-5 rounded-2xl bg-rose-50 p-4 font-bold text-rose-900">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xl">
-                <Pinyin text={teks.pilihan[soal.kunci]} show={hints} />
+                <WordSentence text={teks.pilihan[soal.kunci]} show={hints} />
               </p>
               {bahasa !== "zh" && <p className="order-last w-full sm:order-none sm:w-auto sm:flex-1">
                 <span className="hidden sm:inline">· </span>{teks.pembahasan[0].split(" · ")[2]}
@@ -343,7 +343,7 @@ export default function Pelajaran({
                   <>
                     <p className="text-xl font-extrabold text-[#BE123C]">{t.pljSalah}</p>
                     <p className="text-sm font-semibold text-[#9F1239]">
-                      {t.pljJawaban} {soal.mapel === "zh" ? <Pinyin text={teks.pilihan[soal.kunci]} show={hints} /> :
+                      {t.pljJawaban} {soal.mapel === "zh" ? <WordSentence text={teks.pilihan[soal.kunci]} show={hints} /> :
                         soal.mapel === "eng" ? <strong><EnglishAnswer question={soal} /></strong> :
                         <MathText text={teks.pilihan[soal.kunci]} className="font-extrabold" />}
                     </p>

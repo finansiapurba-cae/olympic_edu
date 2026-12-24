@@ -13,9 +13,11 @@ function suaraInggris(): SpeechSynthesisVoice | undefined {
 
 let lastText = "";
 let speakerTurn = -1;
+let speechId = 0;
 
 export function ucapkan(teks: string, pelan = false, chinese = false, onError?: () => void, turn?: number) {
   if (!bisa) return;
+  const id = ++speechId;
   const ss = window.speechSynthesis;
   ss.cancel();
   const u = new SpeechSynthesisUtterance(teks);
@@ -39,9 +41,15 @@ export function ucapkan(teks: string, pelan = false, chinese = false, onError?: 
     u.rate = pelan ? 0.55 : 0.9;
   }
   u.onerror = (e) => {
-    if (!["interrupted", "canceled", "not-allowed"].includes(e.error)) onError?.();
+    if (id === speechId && !["interrupted", "canceled"].includes(e.error)) onError?.();
   };
   ss.speak(u);
+  // A card can close after a different word or a new page has already started.
+  return () => {
+    if (id !== speechId) return;
+    speechId++;
+    ss.cancel();
+  };
 }
 
 /** Tombol dengarkan + dengarkan pelan. Diputar otomatis sekali saat muncul. */
@@ -57,7 +65,10 @@ export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPla
   useEffect(() => {
     setFailed(false);
     if (!autoPlay) return;
-    pending.current = window.setTimeout(() => ucapkan(teks, false, chinese, () => setFailed(true)), 250);
+    const scheduled = speechId;
+    pending.current = window.setTimeout(() => {
+      if (scheduled === speechId) ucapkan(teks, false, chinese, () => setFailed(true));
+    }, 250);
     return () => window.clearTimeout(pending.current);
   }, [teks, chinese, autoPlay]);
   useEffect(() => () => bisa ? window.speechSynthesis.cancel() : undefined, []);
@@ -84,6 +95,13 @@ export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPla
   );
 }
 
+export function SpeakerIcon() {
+  return <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M4 9h3l5-4v14l-5-4H4z" />
+    <path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+  </svg>;
+}
+
 export function ListenButtons({ play, children }: { play: (slow: boolean) => void; children?: ReactNode }) {
   const { t } = useBahasa();
   return (
@@ -95,10 +113,7 @@ export function ListenButtons({ play, children }: { play: (slow: boolean) => voi
         title={t.suaraDengar}
         className="speech-play grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-[#2563EB] text-white shadow-[0_4px_0_#1E40AF] transition-transform active:translate-y-[3px] active:shadow-none"
       >
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M4 9h3l5-4v14l-5-4H4z" />
-          <path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
+        <SpeakerIcon />
       </button>
       <button
         type="button"

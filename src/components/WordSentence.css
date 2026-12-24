@@ -63,7 +63,7 @@
 .word-gloss[data-side="above"]::after { bottom:-7px; box-shadow: 3px 3px #ebc1cc }
 .word-gloss[data-side="below"]::after { top:-7px; border-left:1px solid #f1bacb; border-top:1px solid #f1bacb }
 .gloss-head { display:flex; align-items:center; gap:9px; color:#a32250; margin-bottom:4px }
-.gloss-head strong { font-size:21px; flex:none }
+.gloss-head strong { font-size:21px; min-width:0 }
 .gloss-head [lang="zh-Latn"] { font-size:15px; font-weight:750 }
 .gloss-head button { margin:-3px -6px -3px auto; width:34px; height:34px; flex:none; background:#fff0f4; border-radius:50%; font-size:23px; line-height:1 }
 .english-example { display:block; margin-top:6px; color:#42327e; font-size:.93em }
@@ -90,3 +90,17 @@
 .english-gloss > [lang] + [lang] { color:#5e5184; font-weight:650; margin-top:4px }
 .english-gloss[data-side="above"]::after { box-shadow:3px 3px #d7ccff }
 .english-gloss[data-side="below"]::after { border-color:#d9ceff }
+.gloss-listen { display:flex; gap:7px; margin-top:10px; flex-wrap:wrap }
+.gloss-listen button {
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  padding:6px 10px; font-size:14px; font-weight:850; border-radius:12px;
+  min-height:42px; flex:1 0 auto; background:#ffedf3; color:#8c2148;
+  touch-action:manipulation;
+}
+.gloss-listen svg { width:21px; height:21px }
+.gloss-listen button span { font-size:18px }
+.english-gloss .gloss-listen button { background:#f0ecff; color:#4d32ad }
+.gloss-listen button:first-child { background:#a32250; color:white }
+.english-gloss .gloss-listen button:first-child { background:#5940ba }
+.gloss-listen button:active { transform:scale(.96) }
+.gloss-notice { display:block; max-width:210px; margin-top:8px; font-size:14px; color:#823551 }

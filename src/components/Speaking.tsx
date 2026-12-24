@@ -5,9 +5,10 @@ import TombolSuara, { ListenButtons } from "./Suara";
 import type { StoryAudio } from "./useStoryAudio";
 
 // Mount one recorder per story line. Audio never enters progress, storage or requests.
-export default function Speaking({line,limit=15,oral=false,english=false,onRecorded,narration,children}: {
+export default function Speaking({line,limit=15,oral=false,english=false,onRecorded,narration,children,renderLine}: {
   line:string; limit?:number; oral?:boolean; english?:boolean; onRecorded?:()=>void;
   narration?: StoryAudio; children?: ReactNode;
+  renderLine?: (controls: { recording: boolean; beforeListen: () => void }) => ReactNode;
 }) {
   const tr = translate(useBahasa().bahasa);
   const [phase,setPhase] = useState<"idle"|"asking"|"live"|"processing"|"failed">("idle");
@@ -95,6 +96,11 @@ export default function Speaking({line,limit=15,oral=false,english=false,onRecor
 
   const reading = narration?.mode === "story";
   return <>
+  {renderLine?.({recording:busy, beforeListen:() => {
+    player.current?.pause();
+    if (reading) narration.toggle();
+    else if (narration?.mode === "line") narration.stop();
+  }})}
   {!oral && <div className="tools">
     {narration && <button type="button" data-no-tap className="primary story-play" disabled={busy}
       onClick={()=>{player.current?.pause(); narration.toggle();}}>

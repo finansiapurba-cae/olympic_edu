@@ -28,7 +28,7 @@ export function Explanation({ q, pinyin }: { q: Soal; pinyin: boolean }) {
     const word = text.pilihan[q.kunci];
     const meaning = q.teks[bahasa === "id" ? "id" : "en"].pembahasan[0].split(" · ")[2];
     return <div className="bee-word">
-      <strong><Pinyin show={pinyin} text={word} /> · {meaning} <Speak text={word} /></strong>
+      <strong><WordSentence show={pinyin} text={word} /> · {meaning} <Speak text={word} /></strong>
       <div><WordSentence show={pinyin} text={text.pembahasan[1]} /> <Speak text={text.pembahasan[1]} /></div>
     </div>;
   }

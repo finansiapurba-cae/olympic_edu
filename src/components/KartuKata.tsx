@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import type { Soal } from "../types";
 import { useBahasa } from "../i18n";
 import Ikon from "./Ikon";
-import TombolSuara from "./Suara";
+import TombolSuara, { ucapkan } from "./Suara";
 
 export default function KartuKata({ words }: { words: Soal[] }) {
   const { bahasa, t } = useBahasa();
@@ -38,12 +38,15 @@ export default function KartuKata({ words }: { words: Soal[] }) {
             </div>
             <PinyinSwitch active={hints} toggle={()=>setHints(!hints)} />
             <div className="word relative text-center">
-              <button type="button" className="absolute inset-0 rounded-2xl" aria-label={t.balik}
-                onClick={() => setFlipped((v) => !v)} aria-pressed={flipped} />
+              <button type="button" className="absolute inset-0 rounded-2xl" aria-label={t.balik} data-no-tap
+                onClick={() => {
+                  if (!flipped && word.suara) ucapkan(word.suara, false, true);
+                  setFlipped((v) => !v);
+                }} aria-pressed={flipped} />
               {flipped ? (
                 <span>
                   <strong className="text-lg">
-                    <Pinyin show={hints} text={text.pilihan[word.kunci]} />
+                    <WordSentence show={hints} text={text.pilihan[word.kunci]} />
                     {bahasa !== "zh" && " · " + text.pembahasan[0].split(" · ")[2]}
                   </strong>
                   <span className="mt-4 block text-xl"><WordSentence show={hints} text={text.pembahasan[1]} /></span>

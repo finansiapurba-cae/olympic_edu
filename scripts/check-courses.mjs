@@ -62,6 +62,29 @@ try {
   assert.match(readings["這件事只做了一半就放棄，真是＿。"], /zhǐ zuò/);
   assert.equal(readings["只有一隻鞋"], "zhǐ yǒu yì zhī xié");
   const { collections, films } = await vite.ssrLoadModule("/src/data/films.ts");
+  const { englishAdventures, mandarinAdventures } = await vite.ssrLoadModule("/src/data/adventures.ts");
+  assert.equal(englishAdventures.length,27);
+  assert.deepEqual(mandarinAdventures.map(a=>a.id),films.map(f=>f.id));
+  const adventures = [...englishAdventures,...mandarinAdventures];
+  assert.equal(new Set(adventures.map(a=>a.id)).size,57);
+  assert.equal(new Set(adventures.map(a=>a.title[1])).size,57);
+  assert.equal(new Set(adventures.flatMap(a=>a.clues.map(c=>c[1]))).size,171);
+  for (const film of adventures) {
+    assert(collections[film.group]);
+    assert.equal(film.clues.length,3);
+    assert.equal(new Set(film.words).size,3);
+    assert.equal(film.meanings.length,3);
+    for (const row of [film.title,film.ending,...film.clues,...film.meanings]) {
+      assert(row.length===3 && row.every(s=>s.trim()),film.title[1]);
+    }
+    if (englishAdventures.includes(film)) {
+      assert(film.id>=100 && film.setting && film.props.length===3 && film.props.every(Boolean));
+      assert.deepEqual(film.words,film.meanings.map(row=>row[1]));
+    } else {
+      for(const word of film.words) assert(readings[word],word);
+    }
+  }
+  console.log("Checked 27 English and 30 Mandarin adventures with 171 distinct scene clues.");
   assert.equal(films.length, 30);
   assert.equal(new Set(films.map(f => f.id)).size, films.length);
   assert.deepEqual(films.slice(0,3).map(f => f.id), [0,1,2]);
@@ -202,9 +225,6 @@ try {
   for (const book of englishStories) {
     for (const line of book.lines) checkEnglish(line[1]);
     for (const [prompt] of book.quiz) checkEnglish(prompt);
-  }
-  for (const film of films.filter(f => f.id >= 3)) {
-    for (const meaning of film.meanings) checkEnglish(meaning[1]);
   }
   const { sentenceWords } = await vite.ssrLoadModule("/src/lib/wordLookup.ts");
   const sentences = chineseStories.flatMap(book => [
