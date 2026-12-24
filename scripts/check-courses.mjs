@@ -35,7 +35,26 @@ try {
   const { pickReview, answerHistory, unlocked, water } = await vite.ssrLoadModule("/src/lib/garden.ts");
   const { mistakes } = await vite.ssrLoadModule("/src/data/mistakes.ts");
   const { blooms } = await vite.ssrLoadModule("/src/data/characters.ts");
-  const { resetPractice, practiceKey } = await vite.ssrLoadModule("/src/lib/practice.ts");
+  const { resetPractice, practiceKey, englishKey } = await vite.ssrLoadModule("/src/lib/practice.ts");
+  const { toefl } = await vite.ssrLoadModule("/src/data/toefl.ts");
+  const { ielts } = await vite.ssrLoadModule("/src/data/ielts.ts");
+  const { match, words } = await vite.ssrLoadModule("/src/data/englishPaper.ts");
+  assert.deepEqual(toefl.map(s=>[s.skill,s.items.length,s.minutes]),[["reading",50,30],["listening",47,29],["writing",12,23],["speaking",11,8]]);
+  assert.deepEqual(ielts.map(s=>[s.skill,s.items.length,s.minutes]),[["listening",40,30],["reading",40,60],["writing",2,60],["speaking",12,13]]);
+  const passages = new Set(ielts[1].items.map(q=>q.passage));
+  assert.equal(passages.size,3);
+  assert.equal(new Set(ielts[0].items.map(q=>q.audio)).size,4);
+  for (const part of [...toefl,...ielts]) for(const q of part.items) {
+    assert(q.group && q.prompt);
+    if(part.skill==="listening") assert(q.audio);
+    if(part.skill==="reading") assert(q.passage);
+    if(part.skill==="speaking") assert(q.seconds && q.tip);
+    if(!q.answers) {assert(q.tip);continue;}
+    assert(!match(q,"") && match(q,"  "+q.answers[0].toUpperCase()+"  "));
+    if(q.options) assert.equal(q.options.filter(o=>match(q,o)).length,1);
+    if(q.pieces) assert.deepEqual(q.pieces.join(" ").split(" ").sort(),q.answers[0].split(" ").sort());
+  }
+  console.log("Checked both English papers and", words([...passages].join(" ")), "IELTS reading words.");
   const readings = (await vite.ssrLoadModule("/src/data/pinyin.json")).default;
   const { collections, films } = await vite.ssrLoadModule("/src/data/films.ts");
   assert.equal(films.length, 30);
@@ -54,7 +73,7 @@ try {
       assert(statSync("public/video/mandarin-"+id+"."+ext).size > 0);
     }
   }
-  const { mandarinVoices, mandarinSettings } = await vite.ssrLoadModule("/src/lib/mandarinVoice.ts");
+  const { mandarinVoices, mandarinSettings, chooseSpeaker } = await vite.ssrLoadModule("/src/lib/mandarinVoice.ts");
   const available = [
     {lang:"en-US",name:"English"}, {lang:"zh-CN",name:"Natural"},
     {lang:"zh-Hant-HK",name:"Cantonese"}, {lang:"zh-TW",name:"Hanhan"},
@@ -62,6 +81,13 @@ try {
   ];
   assert.deepEqual(mandarinVoices(available), [available[5],available[4],available[3],available[1]]);
   assert.deepEqual(mandarinVoices([]), []);
+  const pair=[available[4],{lang:"zh-TW",name:"YunJhe Natural"}];
+  const prefs={voice:"",tone:"warm",speaker:"both"};
+  assert.deepEqual([0,1,2].map(turn=>chooseSpeaker(pair,prefs,turn)),[pair[1],pair[0],pair[1]]);
+  assert.equal(chooseSpeaker(pair,{...prefs,speaker:"woman"},0),pair[0]);
+  assert.equal(chooseSpeaker(pair,{...prefs,speaker:"man"},1),pair[1]);
+  assert.equal(chooseSpeaker([pair[0]],prefs,0),pair[0]);
+  assert.equal(chooseSpeaker([],prefs,0),undefined);
   const normal = mandarinSettings("你好",false,"warm");
   assert(normal.rate < 1 && normal.pitch > 1 && normal.pitch <= 1.1);
   assert(mandarinSettings("你好",true,"warm").rate < normal.rate);
@@ -72,10 +98,10 @@ try {
     assert(b.options.includes(b.add) && b.sentence.includes(b.flower));
     for(const word of [b.seed,...b.options,b.flower,b.sentence]) assert(readings[word], word);
   }
-  const keys = new Set([practiceKey("student"),practiceKey("other")]);
+  const keys = new Set([practiceKey("student"),practiceKey("other"),englishKey("student","toefl"),englishKey("student","ielts"),englishKey("other","ielts")]);
   globalThis.localStorage = {removeItem:key=>keys.delete(key)};
   resetPractice("student");
-  assert.deepEqual([...keys],[practiceKey("other")]);
+  assert.deepEqual([...keys],[practiceKey("other"),englishKey("other","ielts")]);
   delete globalThis.localStorage;
   const checkSlots = (part) => {
     for (let i=2;i<part.length;i++) {

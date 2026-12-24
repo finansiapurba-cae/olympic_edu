@@ -82,6 +82,10 @@
 }
 .movie-frame .annotated { line-height: 1.9 }
 .movie-frame rt { font-size: 3.5cqw }
+.english .movie-frame > span { left:21%; width:58%; font-size:5cqw; line-height:1.1; text-align:center }
+.english .mandarin small,.english .speaking strong { color:var(--base) }
+.english .mandarin .soft:not([aria-pressed=true]) { color:var(--base); background:var(--tint); box-shadow:0 3px #dad3ff }
+.english .mandarin .cover,.english .reader,.english .cinema { box-shadow:0 5px #d3c9f6 }
 .cinema video { border-radius: 17px; width:100%; aspect-ratio: 16/9; background:#f8fbff }
 .cinema .page-text { padding: 20px }
 .cinema .page-text .soft { font-size: 16px; padding-inline: 11px }

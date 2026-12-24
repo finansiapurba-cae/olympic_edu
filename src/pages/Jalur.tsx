@@ -1,6 +1,8 @@
 import Activities from "../components/Activities";
+import AnswerSound from "../components/AnswerSound";
 import type { ModeMandarin } from "../components/KelasMandarin";
 import MandarinVoice from "../components/MandarinVoice";
+import type { Exam } from "../data/englishPaper";
 import { lazy, Suspense, useEffect, useState, type ButtonHTMLAttributes } from "react";
 import Dialog from "../components/Dialog";
 import Peta from "../components/Peta";
@@ -23,6 +25,7 @@ import {
 import type { Kelas, Mapel, Progres, Soal } from "../types";
 
 const KelasMandarin = lazy(() => import("../components/KelasMandarin"));
+const EnglishExam = lazy(() => import("../components/EnglishExam"));
 
 export interface SesiJalur {
   jenis: "pelajaran" | "ujian" | "hati";
@@ -65,6 +68,7 @@ export default function Jalur({
   const [kelas, setKelas] = useState<Kelas>(j.kelas ?? kelasAwal);
   const [mapel, setMapel] = useState<Mapel>(j.mapel ?? "mtk");
   const [mode, setMode] = useState<ModeMandarin | "map">("map");
+  const [exam,setExam] = useState<Exam | null>(null);
   const [units, setUnits] = useState<Unit[] | null>(null);
   const [hatiHabis, setHatiHabis] = useState(false);
   useEffect(() => {
@@ -84,6 +88,7 @@ export default function Jalur({
   const gantiMapel = (m: Mapel) => {
     if (m === mapel) return;
     setMapel(m);
+    setExam(null);
     setMode("map");
     ubah((p) => ubahJalur(p, (x) => ({ ...x, mapel: m })));
   };
@@ -137,6 +142,7 @@ export default function Jalur({
             </select>
             <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-redup" aria-hidden="true">▾</span>
           </label>
+          <AnswerSound />
           <span className="flex items-center gap-1 text-base font-extrabold text-[#EA580C]" title={t.jalurHari}>
             <IkonApi mati={!hari} className="h-6 w-6" />
             <span className={hari ? "" : "text-[#94A3B8]"}>{hari}</span>
@@ -187,16 +193,30 @@ export default function Jalur({
           {mode==="map" && <MandarinVoice />}
         </div>
       )}
-      {mode !== "map" && mapel === "zh" && (
+      {mapel==="eng" && <>
+        <div className="chinese-tabs english-tabs" role="group" aria-label="English">
+          {(["map","stories","video"] as const).map((id,i)=>
+            <button key={id} aria-pressed={!exam && mode===id} onClick={()=>{setExam(null); setMode(id);}}>{t.mandarinTabs[i]}</button>)}
+          {(["toefl","ielts"] as const).map(test=><button key={test} aria-pressed={exam===test} onClick={()=>{setExam(test); setMode("map");}}>{test.toUpperCase()}</button>)}
+        </div>
+        {exam && <Suspense fallback={<p className="py-10 text-center">{t.jalurMemuat}</p>}>
+          <EnglishExam key={exam+storageKey} exam={exam} learner={storageKey} trial={!!batasUnit} subscribe={onLangganan}/>
+        </Suspense>}
+      </>}
+      {mode !== "map" && (mapel === "zh" || mapel === "eng") && (
         <Suspense fallback={<p className="py-10 text-center">{t.jalurMemuat}</p>}>
-          <KelasMandarin key={mode} mode={mode} storageKey={storageKey} completed={progres.mandarin ?? {}}
+          <KelasMandarin key={mapel+mode} mode={mode} english={mapel==="eng"} storageKey={storageKey}
+            completed={(mapel==="eng"?progres.englishMedia:progres.mandarin) ?? {}}
             trial={!!batasUnit} onLangganan={onLangganan}
-            finish={(id) => ubah((p) => ({...p, mandarin: {...p.mandarin, [id]: 1}}))} />
+            finish={(id) => ubah((p) => {
+              const field=mapel==="eng"?"englishMedia":"mandarin";
+              return {...p,[field]:{...p[field],[id]:1}};
+            })} />
         </Suspense>
       )}
-      {mode === "map" && !units && <p className="py-20 text-center font-semibold text-redup">{t.jalurMemuat}</p>}
+      {!exam && mode === "map" && !units && <p className="py-20 text-center font-semibold text-redup">{t.jalurMemuat}</p>}
 
-      {mode === "map" && units && units.length > 0 && (
+      {!exam && mode === "map" && units && units.length > 0 && (
         <>
           <Peta key={mapel + kelas} units={units} j={j} batasUnit={batasUnit} onMulai={mulai} onLangganan={onLangganan}>
             <Activities subject={mapel} grade={kelas} progress={progres} update={ubah} limit={batasUnit} />

@@ -1,3 +1,4 @@
+import { answerSound } from "./AnswerSound";
 import { useBahasa } from "../i18n";
 import { labels, translate } from "../lib/bibi";
 import type { Huruf, Soal } from "../types";
@@ -61,7 +62,7 @@ export default function BibiQuestion({ q, choose, pinyin, pick }: {
           const correct = pick && h === q.kunci;
           const wrong = pick === h && !correct;
           return <button type="button" disabled={!!pick} className={correct ? "hit" : wrong ? "miss" : ""}
-            key={h} onClick={() => choose(h)}>
+            key={h} onClick={() => {answerSound(h===q.kunci); choose(h);}}>
             <b>{h}</b>
             {chinese ? <Pinyin text={text.pilihan[h]} show={pinyin && (!!q.suaraAkhir || !!pick)} /> : <MathText text={text.pilihan[h]} />}
             {(correct || wrong) && <span aria-label={correct ? tr("Benar","Correct","答對") : tr("Salah","Incorrect","答錯")}>

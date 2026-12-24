@@ -1,3 +1,4 @@
+import { answerSound } from "../components/AnswerSound";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import BarKemajuan from "../components/BarKemajuan";
 import Dialog from "../components/Dialog";
@@ -151,6 +152,7 @@ export default function Latihan({
     if (terakhirDiperiksa.current === giliran) return;
     terakhirDiperiksa.current = giliran;
     const benar = pilihan === soal.kunci;
+    answerSound(benar);
     setDiperiksa(true);
     onJawab?.(soal, pilihan, benar);
     setSesi((s) => ({

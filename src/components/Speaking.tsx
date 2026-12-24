@@ -3,10 +3,8 @@ import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import TombolSuara from "./Suara";
 
-const limit = 15;
-
 // Mount one recorder per story line. Audio never enters progress, storage or requests.
-export default function Speaking({line}: {line:string}) {
+export default function Speaking({line,limit=15,oral=false,english=false,onRecorded}: {line:string;limit?:number;oral?:boolean;english?:boolean;onRecorded?:()=>void}) {
   const tr = translate(useBahasa().bahasa);
   const [phase,setPhase] = useState<"idle"|"asking"|"live"|"processing"|"failed">("idle");
   const [url,setUrl] = useState("");
@@ -67,6 +65,7 @@ export default function Speaking({line}: {line:string}) {
         stop();
         if (!chunks.length) return setPhase("failed");
         setUrl(URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType || chunks[0].type})));
+        onRecorded?.();
         setPhase("idle");
       };
       recorder.onerror = ()=>{
@@ -91,17 +90,21 @@ export default function Speaking({line}: {line:string}) {
 
   return <section className="speaking">
     <strong>{tr("Latihan berbicara","Speaking practice","口說練習")}</strong>
-    <p>{tr("Dengar, tirukan, lalu bandingkan nada. Rekaman tetap di sini dan dihapus saat pindah halaman.",
+    <p>{oral ? tr("Putar ulang sebelum lanjut. Rekaman dihapus saat berpindah soal.","Listen back before moving on. Your recording is discarded when you leave this question.","請先聽自己的錄音。離開此題後錄音將刪除。") : english ?
+      tr("Dengar dan tirukan. Bandingkan pelafalanmu sebelum berpindah halaman dan rekaman dihapus.",
+        "Listen, repeat, then compare your pronunciation. Your clip disappears when you leave this line.",
+        "聆聽、跟讀，再比較發音。離開這一句就會刪除錄音。") :
+      tr("Dengar, tirukan, lalu bandingkan nada. Rekaman tetap di sini dan dihapus saat pindah halaman.",
       "Listen, repeat and compare tones. Your clip stays on this device and disappears when you leave the line.",
       "聆聽、跟讀，再比較聲調。錄音只留在本機，離開這一句就會刪除。")}</p>
     <div className="tools">
-      <fieldset disabled={busy} onClick={()=>player.current?.pause()}>
-        <TombolSuara teks={line} chinese autoPlay={!busy && !url && phase!=="failed" && !document.hidden} />
-      </fieldset>
+      {!oral && <fieldset disabled={busy} onClick={()=>player.current?.pause()}>
+        <TombolSuara teks={line} chinese={!english} autoPlay={!busy && !url && phase!=="failed" && !document.hidden} />
+      </fieldset>}
       {supported && (phase==="live" ? <button className="record live" onClick={()=>{setPhase("processing");stop();}}>
         ■ {tr("Berhenti","Stop","停止")} · {seconds}s
       </button> : <button className="record" disabled={busy} onClick={record}>
-        {busy ? "…" : url ? "↻ "+tr("Ulangi","Record again","重錄") : "● "+tr("Rekam","Record","錄音")+" · 15s"}
+        {busy ? "…" : url ? "↻ "+tr("Ulangi","Record again","重錄") : "● "+tr("Rekam","Record","錄音")+" · "+limit+"s"}
       </button>)}
     </div>
     {(!supported || phase==="failed") && <p role="status">{tr("Mikrofon tidak tersedia. Tetap bisa membaca dengan lantang.",

@@ -6,16 +6,33 @@ Olympic Edu is a learning app for grades 1–6. Students choose **Math**, **Engl
 
 | Math meadow | English skyline | Traditional Chinese garden |
 | --- | --- | --- |
-| ![Math lesson path through a sunny meadow](docs/bibi-map.jpg) | ![Hot air balloons over the English lesson path](docs/english.jpg) | ![Traditional Chinese lesson path through a garden with cherry blossoms](docs/garden.jpg) |
+| ![Math lesson path through a sunny meadow](docs/bibi-map.jpg) | ![English lesson path and exam tabs](docs/english-tabs.jpg) | ![Traditional Chinese lesson path through a garden with cherry blossoms](docs/garden.jpg) |
 
 ## Try a lesson
 
-1. Choose **ID** (Bahasa Indonesia), **EN** (English), or **中文** (Traditional Chinese) by the globe, then select **Try free without an account**. Switch languages at the top of the screen at any time, even during a lesson. Your device remembers this setting separately from your subject and grade. The first topic of each subject is free in every grade. The trial also includes the first story with speaking practice, the first video, and Mini TOCFL. Subscribers can open the rest of the library and both full exam sections.
+1. Choose **ID** (Bahasa Indonesia), **EN** (English), or **中文** (Traditional Chinese) by the globe, then select **Try free without an account**. Switch languages at the top of the screen at any time, even during a lesson. Your device remembers this setting separately from your subject and grade. The first topic of each subject is free in every grade. The trial also includes the first story and first video in each language subject, plus mini tests for TOCFL, TOEFL and IELTS. Subscribers can open the other stories, videos and full sections.
 2. Pick a subject and grade. The map opens at your next step. Select a flowerpot to see another topic.
 3. For Chinese, open **Word cards** to hear each word. Tap **Pinyin** to show or hide pronunciation above each character. Flip a card for an example sentence. In the lessons, match words to their meanings or pronunciations and complete sentences.
 4. Finish lessons to collect honey, open a chest, and unlock the topic test. Passing the test makes the flower bloom. You can replay a lesson without losing completed steps.
 
 The math path includes 1,153 questions. The separate math practice area offers timed sessions, review of missed questions, and 139 questions in eight sets. Traditional Chinese has 180 vocabulary cards and 360 exercises across 36 topics. Mandarin audio uses the browser's speech synthesis and depends on device voices. All exercises can be answered without audio.
+
+Use the speaker next to the grade selector to mute or restore answer sounds. Correct answers get a bubble pop. A soft squeak invites another try. This setting leaves spoken lessons and listening exercises available. Exam answers stay hidden until submission.
+
+## English stories, videos and exam practice
+
+Choose **English** in Learn. The **Stories** tab has four illustrated readers with speaking practice and comprehension questions. The **Videos** tab uses 27 animations from the shared library with English narration, captions and vocabulary checks. English and Chinese completion records are separate.
+
+For advanced learners, [**TOEFL**](docs/toefl.jpg) and **IELTS** open separate practice papers. Start with a ten-minute sample, take one full section or work through all four in order. Each section has a countdown, an answer sheet and flags for review. Time keeps running when you leave. Answers are saved locally for this learner. Retaking a section replaces that attempt.
+
+| Practice paper | Reading | Listening | Writing | Speaking |
+| --- | --- | --- | --- | --- |
+| TOEFL iBT | 50 items, 30 min | 47 items, 29 min | 12 tasks, 23 min | 11 tasks, 8 min |
+| IELTS Academic | 3 passages, 40 questions, 60 min | 4 parts, 40 questions, 30 min | Table report and essay, 60 min | 3 parts, 13 min |
+
+These original, unofficial papers use the [ETS task types and base times](https://www.eu.ets.org/toefl/test-takers/ibt/about/content.html?version=after-jan-2026) and [IELTS Academic format](https://ielts.org/take-a-test/test-types/ielts-academic-test/). TOEFL practice uses fixed questions. The official test adapts to the learner. Audio uses browser voices. Replaying a prompt or showing a transcript marks the attempt as assisted.
+
+Only questions with an answer key contribute to the raw score. Written and spoken work includes self-review guidance. Recordings disappear when you leave a prompt. The app does not estimate an official score. Resetting progress clears both English papers and TOCFL for the current learner.
 
 ## Take a short challenge
 
@@ -51,7 +68,7 @@ Select **Chinese** in Learn. See [the same passage with pinyin on](docs/pinyin.j
 - **Stories** has four original illustrated stories, including a funny school lunch, a spooky library, a love letter, and a treasure hunt. Turn on pinyin or translation, replay a line at two speeds, then answer two questions.
 - **Speaking practice** is available on each story line. Listen at normal or slow speed, record up to 15 seconds, then play it back to compare tones. The app does not upload or grade your voice. Recordings stay in memory until you delete them, change lines, hide the tab, or leave the story. Recording requires microphone permission and a compatible browser on HTTPS or localhost. Reading still works without a microphone.
 - **Videos** contains 30 animated mini-lessons across six topics, from greetings and sea animals to a Lunar New Year celebration. Each 18-second clip pauses after each of its three scenes for a vocabulary question. Toggle pinyin, replay a scene to hear it again, and track completed videos in the library. The first video is free.
-- **Voice** opens from the speaker on the Chinese map or in the video library. Preview the default **Warm** voice or the slower **Calm** style. The app prefers Taiwan Mandarin and lets you choose another Mandarin voice offered by your browser. This device remembers your choice for Chinese lessons, stories, videos, Bibi and listening practice. Available voices and pronunciation vary by device.
+- **Voice** opens beside the Chinese tabs or in the video library. Choose **Man**, **Woman** or **Both** and try the **Warm** and **Calm** styles. Both alternates speakers for new lines and keeps the same speaker on a scene replay. The app prefers Taiwan Mandarin. If the browser does not identify a male or female voice, use the device list to preview available voices. A single voice works on its own. This device remembers your choice for Chinese lessons, stories, videos, Bibi and listening practice.
 - **Mini TOCFL** has five listening and five reading questions that are separate from the full paper. Its eight-minute timer pauses when you leave. Review the answers, earn up to three stars, or try again.
 - **TOCFL** has an original, unofficial Band A practice paper. Complete listening and reading separately. An attempt stays in this browser under the current account or guest profile. The clock continues while you are away. Retaking a section replaces that section’s last result. Pinyin or transcript help marks an attempt as assisted.
 

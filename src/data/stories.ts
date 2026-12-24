@@ -6,6 +6,13 @@ type Story = {
   quiz: [string, string[], number][];
 };
 
+export const englishQuizzes: Story["quiz"][] = [
+  [["What colour was the fish?",["Red","Blue","Green"],1],["What was in the box?",["A sheet of paper","Two fish","An apple"],0]],
+  [["Where did the sound come from?",["Outside","On a desk","Behind a shelf"],2],["What was under the sheet?",["A puppy","A bird","A teacher"],0]],
+  [["How long did Bai wait?",["One day","An hour","Ten minutes"],2],["What was the same about the letters?",["The stamps","The words","The address"],1]],
+  [["What did the bee use as a boat?",["A leaf","A stone","Paper"],0],["What was behind the door?",["Gold","Flowers","A map"],1]],
+];
+
 export const stories: Story[] = [
   {
     genre: ["Komedi","Comedy","喜劇"], title: ["Bekal si Kucing","The Fish Lunchbox","小貓的便當"], level:"A1",

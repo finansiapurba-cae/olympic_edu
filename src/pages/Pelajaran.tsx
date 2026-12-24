@@ -1,3 +1,4 @@
+import { answerSound } from "../components/AnswerSound";
 import { Pinyin, PinyinSwitch } from "../components/Pinyin";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Bibi from "../components/Bibi";
@@ -67,6 +68,7 @@ export default function Pelajaran({
     if (terakhirDiperiksa.current === giliran) return;
     terakhirDiperiksa.current = giliran;
     const ok = pilihan === soal.kunci;
+    answerSound(ok);
     setDiperiksa(true);
     setBukaPembahasan(false);
     setPujian(Math.floor(Math.random() * t.pljPujian.length));

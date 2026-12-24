@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
-import { mandarinVoices, saveVoice, voiceKey, voicePreference } from "../lib/mandarinVoice";
+import { mandarinVoices, saveVoice, speakerPair, voiceKey, voicePreference } from "../lib/mandarinVoice";
 import Lebah from "./Lebah";
 import { Pinyin } from "./Pinyin";
 import { bisa, ucapkan } from "./Suara";
@@ -15,6 +15,7 @@ export default function MandarinVoice() {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [prefs, setPrefs] = useState(voicePreference);
   const [failed, setFailed] = useState(false);
+  const turn = useRef(0);
   useEffect(() => {
     if (!bisa) return;
     const ss = window.speechSynthesis;
@@ -29,11 +30,14 @@ export default function MandarinVoice() {
   if (!bisa) return null;
 
   const title = tr("Suara Mandarin", "Mandarin voice", "國語語音");
+  const speakers = speakerPair(voices);
+  const fixed = voices.find(v=>voiceKey(v)===prefs.voice);
+  const names = {both:tr("Keduanya","Both","輪流"),man:tr("Pria","Man","男聲"),woman:tr("Wanita","Woman","女聲")};
   function preview(next: typeof prefs) {
     setFailed(false);
     setPrefs(next);
     saveVoice(next);
-    ucapkan(example, false, true, () => setFailed(true));
+    ucapkan(example, false, true, () => setFailed(true),turn.current++);
   }
 
   return <>
@@ -52,6 +56,19 @@ export default function MandarinVoice() {
         <button type="button" aria-label={tr("Tutup","Close","關閉")} onClick={() => dialog.current?.close()}>×</button>
       </div>
       <p><Pinyin text={example} reading="nǐ hǎo wǒ men yì qǐ lái xué zhōng wén ba" show /></p>
+      <div className="voice-styles speakers" role="group" aria-label={tr("Pembicara","Speaker","說話者")}>
+        {(["both","man","woman"] as const).map(speaker =>
+          <button key={speaker} type="button" disabled={speaker!=="both" && !speakers[speaker]}
+            aria-pressed={!fixed && prefs.speaker===speaker}
+            onClick={()=>{turn.current=0;preview({...prefs,speaker,voice:""})}}>
+            {names[speaker]}
+          </button>)}
+      </div>
+      {(!speakers.man || !speakers.woman) && <div className="voice-note">
+        {tr("Pilihan tergantung perangkat. Tambahkan suara Mandarin di pengaturan perangkat atau coba daftar di bawah.",
+          "Voice options vary by device. Try the voice list or add Mandarin voices in your device settings.",
+          "語音選項依裝置而異。請試聽清單中的聲音，或在裝置設定中新增國語語音。")}
+      </div>}
       <div className="voice-styles" role="group" aria-label={tr("Gaya bicara","Speaking style","說話風格")}>
         {(["warm","calm"] as const).map(tone =>
           <button key={tone} type="button" aria-pressed={prefs.tone===tone} onClick={() => preview({...prefs,tone})}>
@@ -59,9 +76,10 @@ export default function MandarinVoice() {
           </button>)}
       </div>
       {voices.length > 0 && <label>{tr("Suara perangkat","Device voice","裝置語音")}
-        <select value={voices.some(v => voiceKey(v)===prefs.voice) ? prefs.voice : ""}
+        <select value={fixed ? prefs.voice : ""}
           onChange={e=>preview({...prefs,voice:e.target.value})}>
-          <option value="">{tr("Otomatis","Automatic","自動")} · {voices[0].name}</option>
+          <option value="">{tr("Otomatis","Automatic","自動")} · {prefs.speaker==="both" ?
+            speakers.pair.map(v=>v.name).join(" / ") : (speakers[prefs.speaker] ?? voices[0]).name}</option>
           {voices.map(v=><option key={voiceKey(v)} value={voiceKey(v)}>{v.name} ({v.lang})</option>)}
         </select>
       </label>}

@@ -1,9 +1,10 @@
 import { Pinyin, PinyinSwitch } from "./Pinyin";
 import { useEffect, useRef, useState } from "react";
 import { useBahasa } from "../i18n";
-import { stories, type Triple } from "../data/stories";
-import { collections, films, type Collection } from "../data/films";
+import { englishQuizzes, stories, type Triple } from "../data/stories";
+import { collections, films as mandarinFilms, type Collection } from "../data/films";
 import Speaking from "./Speaking";
+import { answerSound } from "./AnswerSound";
 import MandarinVoice from "./MandarinVoice";
 import { ucapkan } from "./Suara";
 import Tocfl from "./Tocfl";
@@ -12,6 +13,7 @@ import "./Mandarin.css";
 export type ModeMandarin = "stories" | "video" | "tocfl";
 type Props = {
   mode: ModeMandarin;
+  english?: boolean;
   storageKey: string;
   completed: Record<string, number>;
   finish: (id: string) => void;
@@ -26,9 +28,12 @@ function useText() {
 }
 
 const moviePath = (i:number) => import.meta.env.BASE_URL + "video/mandarin-" + i;
+// The first three legacy clips have Chinese text baked into their frames.
+const englishFilms = mandarinFilms.filter(f=>f.id>=3).map(f=>({...f,words:f.meanings.map(m=>m[1])}));
 
-export default function KelasMandarin({mode,storageKey,completed,finish,trial,onLangganan}: Props) {
+export default function KelasMandarin({mode,storageKey,completed,finish,trial,onLangganan,english=false}: Props) {
   const tr = useText();
+  const films=english?englishFilms:mandarinFilms;
   const [index, setIndex] = useState<number | null>(null);
   const [group, setGroup] = useState<Collection | "all">("all");
   const lastCover = useRef<number | null>(null);
@@ -59,7 +64,7 @@ export default function KelasMandarin({mode,storageKey,completed,finish,trial,on
         <h1>{title}</h1>
         {video && index === null && <div className="tools">
           <small>{watched} / {films.length} {tr("selesai","completed","已完成")}</small>
-          <MandarinVoice />
+          {!english && <MandarinVoice />}
         </div>}
         {index !== null && <button onClick={back} className="soft">← {tr("Kembali","Back","返回")}</button>}
       </div>
@@ -80,7 +85,7 @@ export default function KelasMandarin({mode,storageKey,completed,finish,trial,on
             const film = video ? films[i] : undefined;
             if (film && group !== "all" && film.group !== group) return null;
             const id = film?.id ?? i;
-            const locked = !!trial && id > 0;
+            const locked = !!trial && i > 0;
             return (
             <button className={locked ? "cover locked" : "cover"} key={id} id={video ? "movie-"+id : undefined} onClick={() => locked ? onLangganan?.() : setIndex(i)}
               aria-label={locked ? tr(...entry.title) + " · " + subscribe : undefined}>
@@ -90,14 +95,14 @@ export default function KelasMandarin({mode,storageKey,completed,finish,trial,on
                   {completed[mode+id] && " ✓"}
                 </small>
                 <strong>{tr(...entry.title)}</strong>
-                <span lang="zh-Hant">{film ? film.words.join(" · ") : entry.title[2]}</span>
+                {(!english || film) && <span lang={english?"en":"zh-Hant"}>{film ? film.words.join(" · ") : entry.title[2]}</span>}
               </span>
             </button>
             );
           })}
         </div>
-      ) : trial && (video ? films[index].id : index) > 0 ? null : video ? <Movie index={index} onFinish={() => finish(mode+films[index].id)} /> :
-        <Reader index={index} onFinish={() => finish(mode+index)} />}
+      ) : trial && index > 0 ? null : video ? <Movie english={english} index={index} onFinish={() => finish(mode+films[index].id)} /> :
+        <Reader english={english} index={index} onFinish={() => finish(mode+index)} />}
     </section>
   );
 }
@@ -106,9 +111,11 @@ function Art({index}: {index:number}) {
   return <span aria-hidden="true" className="cover-art" style={{backgroundPosition: (index%2)*100+"% "+Math.floor(index/2)*100+"%"}} />;
 }
 
-function Reader({index,onFinish}:{index:number;onFinish:()=>void}) {
+type ActivityProps = {index:number;english:boolean;onFinish:()=>void};
+function Reader({index,onFinish,english}:ActivityProps) {
   const tr = useText();
-  const story = stories[index];
+  const {bahasa}=useBahasa();
+  const story = english ? {...stories[index],quiz:englishQuizzes[index]} : stories[index];
   const [page, setPage] = useState(0);
   const [pinyin, setPinyin] = useState(true);
   const [meaning, setMeaning] = useState(false);
@@ -129,19 +136,19 @@ function Reader({index,onFinish}:{index:number;onFinish:()=>void}) {
         <small>{tr(...story.title)} · {Math.min(page+1,story.lines.length+story.quiz.length)}/{story.lines.length+story.quiz.length}</small>
         {line ? (
           <>
-            <h2><Pinyin text={line[0]} reading={line[1]} show={pinyin} /></h2>
-            {meaning && <p>{tr(line[2],line[3],line[3])}</p>}
+            <h2>{english?<span lang="en">{line[3]}</span>:<Pinyin text={line[0]} reading={line[1]} show={pinyin} />}</h2>
+            {meaning && <p>{english ? tr(line[2],line[2],line[0]):tr(line[2],line[3],line[3])}</p>}
             <div className="tools">
-              <PinyinSwitch active={pinyin} toggle={()=>setPinyin(!pinyin)} />
-              <button className="soft" aria-pressed={meaning} onClick={()=>setMeaning(!meaning)}>{tr("Terjemahan","Translation","英文翻譯")}</button>
+              {!english && <PinyinSwitch active={pinyin} toggle={()=>setPinyin(!pinyin)} />}
+              {(!english || bahasa!=="en") && <button className="soft" aria-pressed={meaning} onClick={()=>setMeaning(!meaning)}>{tr("Terjemahan","Translation",english?"中文翻譯":"英文翻譯")}</button>}
             </div>
-            <Speaking key={page} line={line[0]} />
+            <Speaking key={page} line={english?line[3]:line[0]} english={english} />
           </>
         ) : question ? (
           <>
-            <h2><Pinyin text={question[0]} show={pinyin} /></h2>
-            <PinyinSwitch active={pinyin} toggle={()=>setPinyin(!pinyin)} />
-            <Choices pinyin={pinyin} options={question[1]} picked={picked} choose={setPicked} answer={question[2]} />
+            <h2>{english?question[0]:<Pinyin text={question[0]} show={pinyin} />}</h2>
+            {!english && <PinyinSwitch active={pinyin} toggle={()=>setPinyin(!pinyin)} />}
+            <Choices english={english} pinyin={pinyin} options={question[1]} picked={picked} choose={setPicked} answer={question[2]} />
           </>
         ) : <h2>🌸 {tr("Cerita selesai!","Story complete!","讀完了！")}</h2>}
         <div className="tools page-nav mt-auto pt-5">
@@ -155,14 +162,14 @@ function Reader({index,onFinish}:{index:number;onFinish:()=>void}) {
   );
 }
 
-function Choices({options,picked,answer,choose,pinyin}:{pinyin:boolean;options:string[];picked:string;answer:number;choose:(s:string)=>void}) {
+function Choices({options,picked,answer,choose,pinyin,english}:{english:boolean;pinyin:boolean;options:string[];picked:string;answer:number;choose:(s:string)=>void}) {
   const tr = useText();
   const correct = picked === options[answer];
   return (
     <>
       <div className="tools mt-3">
         {options.map((text) => (
-          <button key={text} className="soft" lang="zh-Hant" aria-pressed={picked===text} onClick={() => choose(text)}><Pinyin text={text} show={pinyin} /></button>
+          <button key={text} className="soft" lang={english?"en":"zh-Hant"} aria-pressed={picked===text} onClick={() => {if (text!==picked) answerSound(text===options[answer]); choose(text);}}>{english?text:<Pinyin text={text} show={pinyin} />}</button>
         ))}
       </div>
       <p role="status" className={correct ? "text-emerald-700" : "text-rose-700"}>
@@ -172,9 +179,9 @@ function Choices({options,picked,answer,choose,pinyin}:{pinyin:boolean;options:s
   );
 }
 
-function Movie({index,onFinish}:{index:number;onFinish:()=>void}) {
+function Movie({index,onFinish,english}:ActivityProps) {
   const tr = useText();
-  const film = films[index];
+  const film = (english?englishFilms:mandarinFilms)[index];
   const player = useRef<HTMLVideoElement>(null);
   const [pinyin,setPinyin] = useState(true);
   const [scene,setScene] = useState(0);
@@ -182,6 +189,25 @@ function Movie({index,onFinish}:{index:number;onFinish:()=>void}) {
   const [playing,setPlaying] = useState(false);
   const [picked,setPicked] = useState("");
   const [error,setError] = useState(false);
+  const [src,setSrc] = useState<string>();
+  useEffect(() => {
+    // Load just this short clip. Static hosts may ignore byte ranges and
+    // restart playback at zero when seeking to a later checkpoint.
+    const path = moviePath(film.id)+".mp4";
+    if (location.protocol === "file:") { setSrc(path); return; }
+    const controller = new AbortController();
+    let url: string | undefined;
+    fetch(path,{signal:controller.signal}).then(response => {
+      if (!response.ok) throw Error("Video unavailable");
+      return response.blob();
+    }).then(blob => {
+      if (!controller.signal.aborted) {
+        url = URL.createObjectURL(blob);
+        setSrc(url);
+      }
+    }).catch(() => { if (!controller.signal.aborted) setError(true); });
+    return () => { controller.abort(); if (url) URL.revokeObjectURL(url); };
+  }, [film.id]);
   const done = scene === 3;
   const correct = !done && picked === film.words[scene];
   const order = [1,2,0].map((n) => film.words[(n+index)%3]);
@@ -194,7 +220,7 @@ function Movie({index,onFinish}:{index:number;onFinish:()=>void}) {
     setScene(n);
     v.currentTime = n*6;
     v.play().catch(()=>setPlaying(false));
-    ucapkan(film.words[n],false,true);
+    ucapkan(film.words[n],false,!english,undefined,film.id*3+n);
   }
   function stop() {
     player.current?.pause();
@@ -203,11 +229,11 @@ function Movie({index,onFinish}:{index:number;onFinish:()=>void}) {
   return (
     <article className="cinema">
       <div className="movie-frame">
-      <video ref={player} playsInline preload="metadata" poster={moviePath(film.id)+".jpg"} src={moviePath(film.id)+".mp4"}
+      <video ref={player} playsInline preload="metadata" poster={moviePath(film.id)+".jpg"} src={src}
         onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
         onTimeUpdate={(e)=>{if (!quiz && !done && e.currentTarget.currentTime >= scene*6+5.6) stop()}}
         onEnded={stop} onError={()=>setError(true)} aria-label={tr(...film.title)} />
-        <span>{quiz || done ? "?" : <Pinyin text={film.words[scene]} show={pinyin} />}</span>
+        <span>{quiz || done ? "?" : english?<b lang="en">{film.words[scene]}</b>:<Pinyin text={film.words[scene]} show={pinyin} />}</span>
       </div>
       <div className="page-text">
         <small>{tr(...film.title)} · {Math.min(3,scene+1)}/3</small>
@@ -215,9 +241,10 @@ function Movie({index,onFinish}:{index:number;onFinish:()=>void}) {
         : done ? <><h2>🌸 3 / 3</h2><button className="soft" onClick={()=>play(0)}>↻ {tr("Ulangi","Replay","重播")}</button></>
         : quiz ? (
           <>
-            <h2>{tr("Pilih kata untuk","Choose the words for","選出對應詞語")} “{tr(...film.meanings[scene])}”</h2>
-            <PinyinSwitch active={pinyin} toggle={()=>setPinyin(!pinyin)} />
-            <Choices pinyin={pinyin} options={order} picked={picked} choose={setPicked} answer={order.indexOf(film.words[scene])} />
+            <h2>{english ? tr("Apa yang kamu lihat?","What did you see?","你看到了什麼？") :
+              tr("Pilih kata untuk","Choose the words for","選出對應詞語")+" “"+tr(...film.meanings[scene])+"”"}</h2>
+            {!english && <PinyinSwitch active={pinyin} toggle={()=>setPinyin(!pinyin)} />}
+            <Choices english={english} pinyin={pinyin} options={order} picked={picked} choose={setPicked} answer={order.indexOf(film.words[scene])} />
             <div className="tools mt-3">
               <button className="soft" onClick={()=>play(scene)}>↻ {tr("Ulangi","Replay","重播")}</button>
               <button className="primary" disabled={!correct} onClick={()=>{
@@ -228,13 +255,13 @@ function Movie({index,onFinish}:{index:number;onFinish:()=>void}) {
           </>
         ) : <>
           <h2>{tr(...film.meanings[scene])}</h2>
-          <PinyinSwitch active={pinyin} toggle={()=>setPinyin(!pinyin)} />
-          <button className="primary" onClick={()=>{
+          {!english && <PinyinSwitch active={pinyin} toggle={()=>setPinyin(!pinyin)} />}
+          <button className="primary" disabled={!src} onClick={()=>{
             const v=player.current;
             if(playing) v?.pause();
             else if (v && v.currentTime>scene*6) v.play().catch(()=>setPlaying(false));
             else play(scene);
-          }}>{playing ? tr("Jeda","Pause","暫停") : "▶ "+tr("Putar","Play","播放")}</button>
+          }}>{!src ? tr("Memuat…","Loading…","載入中…") : playing ? tr("Jeda","Pause","暫停") : "▶ "+tr("Putar","Play","播放")}</button>
         </>}
       </div>
     </article>

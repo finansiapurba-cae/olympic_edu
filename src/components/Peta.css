@@ -175,7 +175,11 @@
 }
 @media (max-width: 760px) {
   .map-toolbar { display: grid; padding: 10px 12px; justify-content: stretch }
+  .map-toolbar > div:first-child { gap: 5px; justify-content:space-between }
   .map-toolbar [role=group] { width: 100% }
+}
+@media(min-width:761px) and (max-width:980px) {
+  .map-toolbar > div:first-child { gap: 10px }
 }
 @media (max-width: 600px) {
   .map-heading { padding: 14px; gap: 7px }
@@ -284,6 +288,10 @@
 }
 .voice-dialog::backdrop { background:#3c203b77 }
 .voice-heading, .voice-styles { display:flex; align-items:center; gap:10px }
+.voice-styles.speakers { margin-bottom:10px; gap:6px }
+.voice-styles.speakers button { padding-inline:2px; font-size:14px }
+.voice-styles button:disabled { opacity:.48 }
+.voice-note { font-size:13px; margin-bottom:10px; color:#586780 }
 .voice-heading h2 { font-size:21px; margin:0; font-weight:900 }
 .voice-heading button { margin-left:auto; font-size:26px; width:40px; height:40px; background:var(--tint); border-radius:50% }
 .voice-dialog p { margin:14px 0; text-align:center; padding:12px; font-size:23px; background:#fff7e7; border-radius:16px }
@@ -311,6 +319,9 @@
   background: linear-gradient(#e6f1ff,#f4eaff);
 }
 .world.english .map-toolbar [aria-pressed=true] { color:var(--accent) }
+.english-tabs { grid-template-columns:repeat(5,1fr); max-width:660px; margin:14px auto; background:white; box-shadow:0 3px #cfc7ef }
+.english-tabs button { color:var(--base) }
+@media(max-width:370px) { .english-tabs button { font-size:12px; padding-inline:0 } }
 @media (max-width:355px) {
   .map-toolbar [aria-pressed] span { display:none }
   .map-toolbar [aria-pressed] { min-height:36px; padding-inline:1px }

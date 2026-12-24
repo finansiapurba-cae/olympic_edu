@@ -109,6 +109,7 @@ export interface Progres {
   daily?: Partial<Record<Kelas, { day: string; ids: string[]; picks: Huruf[]; blooms: number }>>;
   discoveries?: Record<string, true>;
   mandarin?: Record<string, number>;
+  englishMedia?: Record<string, number>;
   versi: 1;
   nama: string;
   totalDijawab: number;

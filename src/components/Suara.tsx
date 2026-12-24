@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useBahasa } from "../i18n";
-import { mandarinSettings, mandarinVoices, voiceKey, voicePreference } from "../lib/mandarinVoice";
+import { chooseSpeaker, mandarinSettings, mandarinVoices, voicePreference } from "../lib/mandarinVoice";
 
 // Pengucapan kata/kalimat memakai suara bawaan browser (Web Speech API), tanpa file audio.
 export const bisa = typeof window !== "undefined" && !!window.speechSynthesis && typeof SpeechSynthesisUtterance !== "undefined";
@@ -11,7 +11,10 @@ function suaraInggris(): SpeechSynthesisVoice | undefined {
   return en.find((x) => /google|samantha|daniel|karen|natural/i.test(x.name)) ?? en[0] ?? v.find((x) => /^en/i.test(x.lang));
 }
 
-export function ucapkan(teks: string, pelan = false, chinese = false, onError?: () => void) {
+let lastText = "";
+let speakerTurn = -1;
+
+export function ucapkan(teks: string, pelan = false, chinese = false, onError?: () => void, turn?: number) {
   if (!bisa) return;
   const ss = window.speechSynthesis;
   ss.cancel();
@@ -20,7 +23,11 @@ export function ucapkan(teks: string, pelan = false, chinese = false, onError?: 
   if (chinese) {
     const settings = voicePreference();
     const voices = mandarinVoices(ss.getVoices());
-    const selected = voices.find(v => voiceKey(v) === settings.voice) ?? voices[0];
+    if (turn === undefined && lastText !== teks) {
+      lastText = teks;
+      speakerTurn++;
+    }
+    const selected = chooseSpeaker(voices, settings, turn ?? Math.max(0,speakerTurn));
     if (selected) {
       u.voice = selected;
       u.lang = selected.lang.replace(/_/g, "-");

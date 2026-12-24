@@ -1,3 +1,4 @@
+import { answerSound } from "./AnswerSound";
 import { useState } from "react";
 import { blooms } from "../data/characters";
 import { mistakes } from "../data/mistakes";
@@ -51,13 +52,13 @@ export default function Discover({mode,progress,grade,update}: ActivityProps & {
         <div className="case-lines">
           {puzzle.lines.map((line,i)=><button key={i} disabled={found}
             className={found && i===puzzle.index ? done?"correct":"fix" : !found && wrong===i?"oops":""}
-            onClick={()=>{ if(i===puzzle.index){setFound(true);setWrong(-1);} else setWrong(i); }}>
+            onClick={()=>{ answerSound(i===puzzle.index); if(i===puzzle.index){setFound(true);setWrong(-1);} else setWrong(i); }}>
             <b>{i+1}</b>{done && i===puzzle.index ? puzzle.repaired : line}
           </button>)}
         </div>
         {found && !done && <div className="case-lines repairs">
           {puzzle.fixes.map((line,i)=><button key={i} className={wrong===i?"oops":""}
-            onClick={()=>line===puzzle.repaired ? finish() : setWrong(i)}>{line}</button>)}
+            onClick={()=>{answerSound(line===puzzle.repaired); line===puzzle.repaired ? finish() : setWrong(i);}}>{line}</button>)}
         </div>}
         {done && <div className="bee-reveal" role="status">{puzzle.why}</div>}
         {wrong!==-1 && <p role="status">{found ? retry : tr("Langkah itu benar. Periksa yang lain.","That step works. Check the others.","這一步沒錯，看看其他步驟。")}</p>}
@@ -78,7 +79,7 @@ export default function Discover({mode,progress,grade,update}: ActivityProps & {
         </div> : <>
           <p>{b.above ? tr("Pilih bagian bawah.","Pick the bottom part.","選下面的部件。") : tr("Pilih bagian kanan.","Pick the right-hand part.","選右邊的部件。")}</p>
           <div className="seed-options">{Array.from(b.options,(part,i)=>
-            <button key={part} onClick={()=>part===b.add ? finish() : setWrong(i)} className={wrong===i?"oops":""}>
+            <button key={part} onClick={()=>{answerSound(part===b.add); part===b.add ? finish() : setWrong(i);}} className={wrong===i?"oops":""}>
               <Pinyin text={part} show={pinyin}/>
             </button>)}</div>
           {wrong!==-1 && <p role="status">{retry} · {tr("Cari","Look for","找找看")} {b.add}</p>}
