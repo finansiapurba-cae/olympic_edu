@@ -1,6 +1,7 @@
 import { answerSound } from "../components/AnswerSound";
 import { Pinyin, PinyinSwitch } from "../components/Pinyin";
 import WordSentence, { WordHint } from "../components/WordSentence";
+import EnglishPrompt, { EnglishAnswer } from "../components/EnglishPrompt";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Bibi from "../components/Bibi";
 import Bunga from "../components/Bunga";
@@ -241,7 +242,9 @@ export default function Pelajaran({
           <span className="font-semibold tracking-normal text-redup">· {soal.topik[bahasa]}</span>
         </p>
         <h1 className="mt-3 whitespace-pre-line text-[21px] font-extrabold leading-snug text-tinta sm:text-2xl">
-          {soal.mapel === "zh" && soal.suaraAkhir ? (
+          {soal.mapel === "eng" && (sesi.jenis !== "ujian" || diperiksa) ? (
+            <EnglishPrompt question={soal} checked={diperiksa} hint />
+          ) : soal.mapel === "zh" && soal.suaraAkhir ? (
             <>
               {teks.pertanyaan.split("\n")[0]}<br />
               {sesi.jenis === "ujian" && !diperiksa
@@ -254,8 +257,9 @@ export default function Pelajaran({
           <PinyinSwitch active={hints} toggle={()=>setHints(!hints)} />
           {soal.suaraAkhir && sesi.jenis !== "ujian" && <WordHint />}
         </div>}
-        {soal.suara && (!soal.suaraAkhir || diperiksa) && <TombolSuara key={`${soal.id}-${diperiksa}`} teks={soal.suara} chinese={soal.mapel === "zh"} tampilTeks={diperiksa && soal.mapel !== "zh"} />}
-        {visual && <Visualisasi spes={visual} tampil={diperiksa} />}
+        {soal.suara && (!soal.suaraAkhir || diperiksa) && <TombolSuara key={`${soal.id}-${diperiksa}`} teks={soal.suara} chinese={soal.mapel === "zh"}
+          tampilTeks={diperiksa && soal.mapel !== "zh" && (soal.mapel === "eng" ? <WordSentence english text={soal.suara} /> : soal.suara)} />}
+        {visual && <Visualisasi spes={visual} tampil={diperiksa} lookup={soal.mapel === "eng" && (sesi.jenis !== "ujian" || diperiksa)} />}
 
         <div className={`mt-5 grid gap-3 ${longChinese ? "grid-cols-1 min-[440px]:grid-cols-2" : pendek ? "grid-cols-2" : "grid-cols-1"}`} role="radiogroup" lang={soal.mapel === "zh" ? "zh-Hant" : undefined} aria-label={t.pilihanJawaban}>
           {HURUF.map((h) => {
@@ -308,7 +312,8 @@ export default function Pelajaran({
               {teks.pembahasan.map((l, i) => (
                 <li key={i} className="flex gap-3 leading-relaxed text-tinta">
                   <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#EFF6FF] text-xs font-extrabold text-[#2563EB]">{i + 1}</span>
-                  <MathText text={l} className="min-w-0" />
+                  {soal.mapel === "eng" && (bahasa === "en" || l === soal.teks.en.pembahasan[i]) ?
+                    <WordSentence english text={l} /> : <MathText text={l} className="min-w-0" />}
                 </li>
               ))}
             </ol>
@@ -338,7 +343,9 @@ export default function Pelajaran({
                   <>
                     <p className="text-xl font-extrabold text-[#BE123C]">{t.pljSalah}</p>
                     <p className="text-sm font-semibold text-[#9F1239]">
-                      {t.pljJawaban} {soal.mapel === "zh" ? <Pinyin text={teks.pilihan[soal.kunci]} show={hints} /> : <MathText text={teks.pilihan[soal.kunci]} className="font-extrabold" />}
+                      {t.pljJawaban} {soal.mapel === "zh" ? <Pinyin text={teks.pilihan[soal.kunci]} show={hints} /> :
+                        soal.mapel === "eng" ? <strong><EnglishAnswer question={soal} /></strong> :
+                        <MathText text={teks.pilihan[soal.kunci]} className="font-extrabold" />}
                     </p>
                     {sesi.jenis === "pelajaran" && <p className="mt-0.5 text-xs text-[#9F1239]">{t.pljMunculLagi}</p>}
                   </>

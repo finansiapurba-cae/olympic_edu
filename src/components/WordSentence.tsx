@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "re
 import { createPortal } from "react-dom";
 import { useBahasa } from "../i18n";
 import { sentenceWords, type WordPart } from "../lib/wordLookup";
+import { englishWords } from "../lib/englishLookup";
 import { Pinyin } from "./Pinyin";
 import "./WordSentence.css";
 
@@ -17,19 +18,23 @@ export function WordHint() {
 }
 
 // Keep sentence endings on the same line as the preceding word on narrow screens.
-function groupPunctuation(text: string) {
+function groupPunctuation(text: string, english: boolean) {
   const words: Array<WordPart & {suffix: string}> = [];
-  for (const part of sentenceWords(text)) {
-    if (words.length && /^[，。！？、：」]$/.test(part.text)) words[words.length - 1].suffix += part.text;
-    else words.push({...part, suffix: ""});
+  for (const part of english ? englishWords(text) : sentenceWords(text)) {
+    const suffix = part.text.match(/^[，。！？、：」.,!?:;”")…]+/)?.[0];
+    if (words.length && suffix) {
+      words[words.length - 1].suffix += suffix;
+      if (part.text.length === suffix.length) continue;
+      words.push({text: part.text.slice(suffix.length), reading: "", suffix: ""});
+    } else words.push({...part, suffix: ""});
   }
   return words;
 }
 
-// Only use this in study text. Answer buttons and exam prompts stay plain Pinyin.
-export default function WordSentence({ text, show }: {text: string; show: boolean}) {
+// Only use this in study text. Answer buttons and exam prompts stay separate.
+export default function WordSentence({ text, show = false, english = false }: {text: string; show?: boolean; english?: boolean}) {
   const { bahasa } = useBahasa();
-  const parts = useMemo(() => groupPunctuation(text), [text]);
+  const parts = useMemo(() => groupPunctuation(text, english), [text, english]);
   const [active, setActive] = useState<Selection>();
   const card = useRef<HTMLSpanElement>(null);
   const id = useId();
@@ -37,7 +42,7 @@ export default function WordSentence({ text, show }: {text: string; show: boolea
   const close = bahasa === "id" ? "Tutup" : bahasa === "en" ? "Close" : "關閉";
   const help = lookupHint(bahasa);
 
-  useLayoutEffect(() => { setActive(undefined); }, [text, show]);
+  useLayoutEffect(() => { setActive(undefined); }, [text, show, english]);
   useLayoutEffect(() => {
     if (!active || !card.current) return;
     const panel = card.current;
@@ -84,25 +89,29 @@ export default function WordSentence({ text, show }: {text: string; show: boolea
     };
   }, [active]);
 
-  return <span className="word-sentence" lang="zh-Hant" role="group" aria-label={help}>
-    {parts.map((part, index) => <span key={index} className="word-unit">
-      {part.meaning ? <button type="button" className="lookup-word" title={help}
+  const language = english ? "en" : "zh-Hant";
+  return <span className="word-sentence" lang={language} role="group" aria-label={help}>
+    {parts.map((part, index) => !part.meaning ? part.text + part.suffix : <span key={index} className="word-unit">
+      <button type="button" className="lookup-word" title={help}
         aria-expanded={active?.index === index} aria-describedby={active?.index === index ? id : undefined}
         onClick={event => setActive(active?.index === index ? undefined : {index, button:event.currentTarget})}>
-        <Pinyin text={part.text} show={show} reading={part.reading} />
-      </button> : part.text}{part.suffix}
+        {english ? part.text : <Pinyin text={part.text} show={show} reading={part.reading} />}
+      </button>{part.suffix}
     </span>)}
     {active && selected?.meaning && createPortal(
-      <span className="word-gloss" ref={card} id={id} role="status">
+      <span className={english ? "word-gloss english-gloss" : "word-gloss"} ref={card} id={id} role="status">
         <span className="gloss-head">
-          <strong lang="zh-Hant">{selected.text}</strong>
-          {show && <span lang="zh-Latn">{selected.reading}</span>}
+          <strong lang={language}>{selected.text}</strong>
+          {!english && show && <span lang="zh-Latn">{selected.reading}</span>}
           <button type="button" aria-label={close} onClick={() => {
             active.button.focus({preventScroll:true});
             setActive(undefined);
           }}>×</button>
         </span>
-        <span lang={bahasa === "id" ? "id" : "en"}>{selected.meaning[bahasa === "id" ? 0 : 1]}</span>
+        {english ? <>
+          {bahasa !== "zh" && <span lang="id">{selected.meaning[0]}</span>}
+          {bahasa !== "id" && <span lang="zh-Hant">{selected.meaning[1]}</span>}
+        </> : <span lang={bahasa === "id" ? "id" : "en"}>{selected.meaning[bahasa === "id" ? 0 : 1]}</span>}
       </span>, active.button.closest("dialog") ?? document.body
     )}
   </span>;

@@ -45,7 +45,7 @@ export function ucapkan(teks: string, pelan = false, chinese = false, onError?: 
 }
 
 /** Tombol dengarkan + dengarkan pelan. Diputar otomatis sekali saat muncul. */
-export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPlay = true, fallback }: { teks: string; tampilTeks?: boolean; chinese?: boolean; autoPlay?: boolean; fallback?: string }) {
+export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPlay = true, fallback }: { teks: string; tampilTeks?: ReactNode; chinese?: boolean; autoPlay?: boolean; fallback?: string }) {
   const { t } = useBahasa();
   const [failed, setFailed] = useState(false);
   const pending = useRef<number>();
@@ -68,7 +68,7 @@ export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPla
       <p className="mt-4 rounded-2xl bg-[#FFF7E0] px-4 py-3 text-sm font-semibold text-[#92400E]">
         {t.suaraTidakAda}{" "}
         <b lang="en" className="text-base">
-          {teks}
+            {tampilTeks || teks}
         </b>
       </p>
     );
@@ -77,7 +77,7 @@ export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPla
       {chinese && failed && <p role="status" className="w-full text-sm text-redup">{fallback ?? t.tanpaSuara}</p>}
       {tampilTeks && (
         <span lang="en" className="min-w-0 text-xl font-extrabold text-tinta">
-          {teks}
+            {tampilTeks}
         </span>
       )}
     </ListenButtons>

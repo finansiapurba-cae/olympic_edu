@@ -182,6 +182,30 @@ try {
   const { storyFrame, genres } = await vite.ssrLoadModule("/src/data/stories.ts");
   const { chineseStories } = await vite.ssrLoadModule("/src/data/chineseStories.ts");
   const { englishStories } = await vite.ssrLoadModule("/src/data/englishStories.ts");
+  const { englishWords } = await vite.ssrLoadModule("/src/lib/englishLookup.ts");
+  function checkEnglish(text) {
+    const parts = englishWords(text);
+    assert.equal(parts.map(part => part.text).join(""), text);
+    for (const { text: word, meaning } of parts) {
+      // Numerals such as 1st and 3rd are exercise labels, not English words.
+      if (/\b[A-Za-z]/.test(word)) {
+        assert(meaning?.[0] && /\p{Script=Han}/u.test(meaning[1]), word + " in " + text);
+      } else assert(!meaning, word);
+    }
+  }
+  const sample = englishWords("Little Cat put on his backpack.");
+  assert.deepEqual(sample.find(p => p.text === "put on").meaning, ["mengenakan", "穿上、戴上"]);
+  assert.deepEqual(sample.find(p => p.text === "backpack").meaning, ["ransel", "背包"]);
+  assert(!englishWords("put ___ on").some(p => p.text === "put on"));
+  assert.equal(englishWords("I’m")[0].meaning[0], englishWords("I'm")[0].meaning[0]);
+  assert.notDeepEqual(englishWords("Rose")[0].meaning, englishWords("rose")[0].meaning);
+  for (const book of englishStories) {
+    for (const line of book.lines) checkEnglish(line[1]);
+    for (const [prompt] of book.quiz) checkEnglish(prompt);
+  }
+  for (const film of films.filter(f => f.id >= 3)) {
+    for (const meaning of film.meanings) checkEnglish(meaning[1]);
+  }
   const { sentenceWords } = await vite.ssrLoadModule("/src/lib/wordLookup.ts");
   const sentences = chineseStories.flatMap(book => [
     ...book.lines.map(line => line[2]), ...book.quiz.map(([prompt]) => prompt),
@@ -276,6 +300,15 @@ try {
         assert.equal(mapelDariId(question.id), subject);
         assert(!ids.has(question.id), question.id);
         ids.add(question.id);
+        if (subject === "eng") {
+          checkEnglish(question.teks.en.pertanyaan);
+          checkEnglish(question.teks.en.pilihan[question.kunci]);
+          if (question.suara) checkEnglish(question.suara);
+          if (question.visual?.j === "bacaan") {
+            if (question.visual.judul) checkEnglish(question.visual.judul);
+            question.visual.baris.forEach(checkEnglish);
+          }
+        }
         if (subject !== "zh") continue;
         for (const locale of ["id", "en", "zh"]) {
           const { pertanyaan, pilihan, pembahasan } = question.teks[locale];

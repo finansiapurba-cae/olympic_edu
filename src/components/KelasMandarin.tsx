@@ -1,5 +1,5 @@
 import { Pinyin, PinyinSwitch } from "./Pinyin";
-import WordSentence from "./WordSentence";
+import WordSentence, { WordHint } from "./WordSentence";
 import { useEffect, useRef, useState } from "react";
 import { useBahasa } from "../i18n";
 import { genres, storyFrame, type Genre, type Story, type Triple } from "../data/stories";
@@ -175,7 +175,8 @@ function Reader({story,onFinish,english,pinyin,toggle}:ReaderProps) {
         <small>{tr(...story.title)} · {Math.min(page+1,story.lines.length+story.quiz.length)}/{story.lines.length+story.quiz.length}</small>
         {line ? (
           <>
-            <h2>{english?<span lang="en">{line[1]}</span>:<WordSentence text={line[2]} show={pinyin} />}</h2>
+            <h2>{english?<WordSentence english text={line[1]} />:<WordSentence text={line[2]} show={pinyin} />}</h2>
+            {english && page === 0 && <WordHint />}
             {meaning && <p>{english ? tr(line[0],line[0],line[2]):tr(line[0],line[1],line[1])}</p>}
             <Speaking key={page} line={english?line[1]:line[2]} english={english} narration={narration}>
               {!english && <PinyinSwitch active={pinyin} toggle={toggle} />}
@@ -184,7 +185,7 @@ function Reader({story,onFinish,english,pinyin,toggle}:ReaderProps) {
           </>
         ) : question ? (
           <>
-            <h2>{english?question[0]:<WordSentence text={question[0]} show={pinyin} />}</h2>
+            <h2>{english?<WordSentence english text={question[0]} />:<WordSentence text={question[0]} show={pinyin} />}</h2>
             {!english && <PinyinSwitch active={pinyin} toggle={toggle} />}
             <Choices english={english} pinyin={pinyin} options={question[1]} picked={picked} choose={setPicked} answer={question[2]} />
           </>
@@ -219,6 +220,7 @@ function Choices({options,picked,answer,choose,pinyin,english}:{english:boolean;
 
 function Movie({index,onFinish,english}:ActivityProps) {
   const tr = useText();
+  const { bahasa } = useBahasa();
   const film = (english?englishFilms:mandarinFilms)[index];
   const player = useRef<HTMLVideoElement>(null);
   const [pinyin,setPinyin] = useState(true);
@@ -271,7 +273,7 @@ function Movie({index,onFinish,english}:ActivityProps) {
         onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
         onTimeUpdate={(e)=>{if (!quiz && !done && e.currentTarget.currentTime >= scene*6+5.6) stop()}}
         onEnded={stop} onError={()=>setError(true)} aria-label={tr(...film.title)} />
-        <span>{quiz || done ? "?" : english?<b lang="en">{film.words[scene]}</b>:<Pinyin text={film.words[scene]} show={pinyin} />}</span>
+        <span>{quiz || done ? "?" : english?<b><WordSentence english text={film.words[scene]} /></b>:<Pinyin text={film.words[scene]} show={pinyin} />}</span>
       </div>
       <div className="page-text">
         <small>{tr(...film.title)} · {Math.min(3,scene+1)}/3</small>
@@ -292,7 +294,7 @@ function Movie({index,onFinish,english}:ActivityProps) {
             </div>
           </>
         ) : <>
-          <h2>{tr(...film.meanings[scene])}</h2>
+          <h2>{english && bahasa === "en" ? <WordSentence english text={film.words[scene]} /> : tr(...film.meanings[scene])}</h2>
           {!english && <PinyinSwitch active={pinyin} toggle={()=>setPinyin(!pinyin)} />}
           <button className="primary" disabled={!src} onClick={()=>{
             const v=player.current;

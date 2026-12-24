@@ -5,6 +5,7 @@ import type { Huruf, Soal } from "../types";
 import MathText from "./MathText";
 import { Pinyin } from "./Pinyin";
 import WordSentence from "./WordSentence";
+import EnglishPrompt, { EnglishAnswer } from "./EnglishPrompt";
 import Visualisasi from "./Visualisasi";
 import { ucapkan } from "./Suara";
 import Ikon from "./Ikon";
@@ -32,8 +33,9 @@ export function Explanation({ q, pinyin }: { q: Soal; pinyin: boolean }) {
     </div>;
   }
   if (q.mapel === "eng") return <div className="bee-word">
-    <strong lang="en">{text.pilihan[q.kunci]} <Speak text={q.suara || text.pilihan[q.kunci]} chinese={false} /></strong>
-    {text.pembahasan.map((step,i) => <p key={i}>{step}</p>)}
+    <strong><EnglishAnswer question={q} /> <Speak text={q.suara || text.pilihan[q.kunci]} chinese={false} /></strong>
+    {text.pembahasan.map((step,i) => <p key={i}>{bahasa === "en" || step === q.teks.en.pembahasan[i] ?
+      <WordSentence english text={step} /> : step}</p>)}
   </div>;
   return <ol className="bee-steps">{text.pembahasan.map((step, i) =>
     <li key={i}><MathText text={step} /></li>)}</ol>;
@@ -55,11 +57,12 @@ export default function BibiQuestion({ q, choose, pinyin, pick, lookup = true }:
   return (
     <div className="bee-question">
       <div className="bee-prompt">
-        {chinese && gap ? <>{instruction}<br/>{lookup ? <WordSentence text={gap} show={pinyin} /> :
+        {q.mapel === "eng" && lookup ? <EnglishPrompt question={q} checked={!!pick} /> :
+          chinese && gap ? <>{instruction}<br/>{lookup ? <WordSentence text={gap} show={pinyin} /> :
           <Pinyin text={gap} show={pinyin} />}</> : <MathText text={text.pertanyaan} />}
         {!q.suaraAkhir && q.suara && <Speak text={q.suara} chinese={chinese} />}
       </div>
-      {visual && <Visualisasi spes={visual} tampil={!!pick} />}
+      {visual && <Visualisasi spes={visual} tampil={!!pick} lookup={lookup && q.mapel === "eng"} />}
       <div role="group" aria-label={t.pilihanJawaban} className="bee-answers">
         {labels.map(h => {
           const correct = pick && h === q.kunci;
