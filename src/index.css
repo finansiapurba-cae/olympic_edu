@@ -237,3 +237,4 @@ body {
 .reading-switch[aria-pressed=true] { background: #fff3f6; border-color: #ffd0d9; color: #992345 }
 .reading-switch[aria-pressed=true] > span { background: #bc3456 }
 .reading-switch[aria-pressed=true] > span::before { transform: translateX(14px) }
+.lesson-reading .reading-switch { margin:0; background:white }

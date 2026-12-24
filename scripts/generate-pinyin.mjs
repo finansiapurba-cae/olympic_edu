@@ -1,10 +1,12 @@
 import { writeFileSync, readFileSync } from "node:fs";
 import { Converter } from "opencc-js";
-import { pinyin } from "pinyin-pro";
+import { customPinyin, pinyin } from "pinyin-pro";
 import { createServer } from "vite";
 
 // Convert a copy only for dictionary lookup. All learner-facing text stays Traditional.
 const convert = Converter({ from: "tw", to: "cn" });
+// Conversion merges 只 (only) and 隻 (classifier). Preserve the adverb in these phrases.
+customPinyin({ "只做":"zhǐ zuò", "只看":"zhǐ kàn", "只剩":"zhǐ shèng", "只喝":"zhǐ hē" });
 const table = new Map();
 const add = (text) => {
   if (!text || !/\p{Script=Han}/u.test(text) || table.has(text)) return;

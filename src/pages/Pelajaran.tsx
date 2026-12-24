@@ -41,7 +41,7 @@ export default function Pelajaran({
   const total = sesi.soal.length;
   const [antrean, setAntrean] = useState<Soal[]>(sesi.soal);
   const [idx, setIdx] = useState(0);
-  const [hints, setHints] = useState(false);
+  const [hints, setHints] = useState(true);
   const [pilihan, setPilihan] = useState<Huruf | null>(null);
   const [diperiksa, setDiperiksa] = useState(false);
   const [beres, setBeres] = useState(0); // soal yang sudah dijawab benar (pelajaran) atau dijawab (ujian/hati)
@@ -56,6 +56,25 @@ export default function Pelajaran({
   const mulaiMs = useRef(Date.now());
   const sudahAkhir = useRef(false);
   const terakhirDiperiksa = useRef<string | null>(null);
+  const answerCard = useRef<HTMLDivElement>(null);
+  const actionBar = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const card = answerCard.current;
+    const bar = actionBar.current;
+    if (!diperiksa || !card || !bar) return;
+    // The audio fallback can appear after the readings, making the lesson taller.
+    const reveal = () => {
+      const overlap = card.getBoundingClientRect().bottom + 12 - bar.getBoundingClientRect().top;
+      if (overlap > 0) window.scrollBy({ top: Math.ceil(overlap) });
+    };
+    reveal();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(reveal);
+    observer.observe(card.parentElement!);
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [diperiksa]);
 
   const j = jalurDari(progres);
   const pakaiHati = sesi.jenis === "pelajaran";
@@ -181,6 +200,7 @@ export default function Pelajaran({
   // 中文 pertanyaannya memuat pinyin jawaban, jadi pinyin di pilihan baru boleh tampil setelah diperiksa.
   const pinyinBoleh = soal.mapel === "zh" && (!!soal.suaraAkhir || diperiksa);
   const pendek = HURUF.every((h) => teks.pilihan[h].replace(/\$[^$]*\$/g, "xxxxx").length <= 14);
+  const longChinese = soal.mapel === "zh" && HURUF.some(h => teks.pilihan[h].length >= 4);
   // Pilihan berupa gambar emoji (soal mendengarkan) ditampilkan besar.
   const emoji = HURUF.every((h) => /^\p{Extended_Pictographic}/u.test(teks.pilihan[h]) && teks.pilihan[h].length <= 8);
   const persen = Math.round((beres / Math.max(1, total)) * 100);
@@ -227,11 +247,11 @@ export default function Pelajaran({
             </>
           ) : <MathText text={teks.pertanyaan} />}
         </h1>
-        {pinyinBoleh && <PinyinSwitch active={hints} toggle={()=>setHints(!hints)} />}
+        {pinyinBoleh && !diperiksa && <PinyinSwitch active={hints} toggle={()=>setHints(!hints)} />}
         {soal.suara && (!soal.suaraAkhir || diperiksa) && <TombolSuara key={`${soal.id}-${diperiksa}`} teks={soal.suara} chinese={soal.mapel === "zh"} tampilTeks={diperiksa && soal.mapel !== "zh"} />}
         {visual && <Visualisasi spes={visual} tampil={diperiksa} />}
 
-        <div className={`mt-5 grid gap-3 ${pendek ? "grid-cols-2" : "grid-cols-1"}`} role="radiogroup" lang={soal.mapel === "zh" ? "zh-Hant" : undefined} aria-label={t.pilihanJawaban}>
+        <div className={`mt-5 grid gap-3 ${longChinese ? "grid-cols-1 min-[440px]:grid-cols-2" : pendek ? "grid-cols-2" : "grid-cols-1"}`} role="radiogroup" lang={soal.mapel === "zh" ? "zh-Hant" : undefined} aria-label={t.pilihanJawaban}>
           {HURUF.map((h) => {
             const dipilih = pilihan === h;
             const kunci = soal.kunci === h;
@@ -262,12 +282,17 @@ export default function Pelajaran({
         </div>
 
         {diperiksa && soal.mapel === "zh" && (
-          <div className="mt-5 rounded-2xl bg-rose-50 p-4 font-bold text-rose-900">
-            <p>
-              <Pinyin text={teks.pilihan[soal.kunci]} show={hints} />
-              {bahasa !== "zh" && " · " + teks.pembahasan[0].split(" · ")[2]}
-            </p>
-            <p className="mt-2 text-lg"><Pinyin text={teks.pembahasan[1]} show={hints} /></p>
+          <div ref={answerCard} className="lesson-reading mt-5 rounded-2xl bg-rose-50 p-4 font-bold text-rose-900">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xl">
+                <Pinyin text={teks.pilihan[soal.kunci]} show={hints} />
+              </p>
+              {bahasa !== "zh" && <p className="order-last w-full sm:order-none sm:w-auto sm:flex-1">
+                <span className="hidden sm:inline">· </span>{teks.pembahasan[0].split(" · ")[2]}
+              </p>}
+              <PinyinSwitch active={hints} toggle={()=>setHints(!hints)} />
+            </div>
+            <p className="mt-2 text-balance text-lg"><Pinyin text={teks.pembahasan[1]} show={hints} /></p>
           </div>
         )}
         {diperiksa && soal.mapel !== "zh" && bukaPembahasan && (
@@ -288,7 +313,7 @@ export default function Pelajaran({
         )}
       </main>
 
-      <div className={`sticky bottom-0 z-20 border-t-2 ${!diperiksa ? "border-[#E5E7EB] bg-white" : benar ? "border-transparent bg-[#DCFCE7]" : "border-transparent bg-[#FFE4E6]"}`} style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 18px)" }}>
+      <div ref={actionBar} className={`sticky bottom-0 z-20 border-t-2 ${!diperiksa ? "border-[#E5E7EB] bg-white" : benar ? "border-transparent bg-[#DCFCE7]" : "border-transparent bg-[#FFE4E6]"}`} style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 18px)" }}>
         <div className="mx-auto w-full max-w-2xl px-4 pt-4" aria-live="polite">
           {diperiksa && (
             <div className="mb-3.5 flex items-start gap-3">

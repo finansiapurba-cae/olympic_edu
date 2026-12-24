@@ -56,6 +56,11 @@ try {
   }
   console.log("Checked both English papers and", words([...passages].join(" ")), "IELTS reading words.");
   const readings = (await vite.ssrLoadModule("/src/data/pinyin.json")).default;
+  assert.equal(readings["半途而廢"], "bàn tú ér fèi");
+  assert.equal(readings["這件事只做了一半就放棄，真是半途而廢。"],
+    "zhè jiàn shì zhǐ zuò le yí bàn jiù fàng qì， zhēn shì bàn tú ér fèi。");
+  assert.match(readings["這件事只做了一半就放棄，真是＿。"], /zhǐ zuò/);
+  assert.equal(readings["只有一隻鞋"], "zhǐ yǒu yì zhī xié");
   const { collections, films } = await vite.ssrLoadModule("/src/data/films.ts");
   assert.equal(films.length, 30);
   assert.equal(new Set(films.map(f => f.id)).size, films.length);
