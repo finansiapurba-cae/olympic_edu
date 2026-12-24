@@ -16,6 +16,8 @@ These original illustrations were made with the built-in OpenAI image generation
 
 ## [Story scenes](../src/assets/stories/)
 
+The shelf loads [small WebP previews](../src/assets/story-previews/) with the same grid as the full sheets. Opening a book keeps its preview visible until the detailed illustration finishes loading.
+
 The English and Traditional Chinese libraries have 213 illustrated story pages. Each reader shows one square at a time, reading each row from left to right. The original English books use 3×3 sheets with separate cover pictures. Each short book uses a row of four scenes from a 4×4 sheet. The last sheet, `en6.webp`, contains the cotton candy story, the library lamb, and the bee and red panda poses for quizzes and completion. [The page selector](../src/data/stories.ts) uses the same page number for manual turns and narration. Text, pinyin, translations and answer choices stay outside the pictures.
 
 ## [Story covers](../src/assets/stories.webp)

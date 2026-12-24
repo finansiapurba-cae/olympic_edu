@@ -59,7 +59,9 @@
 }
 .cover-art { position:relative; overflow:hidden; aspect-ratio:1; flex:none; background:#fff5eb }
 .cover-art img { position:absolute; max-width:none; height:auto }
-.original-cover { background: url("../assets/stories.webp") no-repeat; background-size: 201% }
+.original-cover { background: url("../assets/story-previews/covers.webp") no-repeat; background-size: 201% }
+.reader-detail { opacity:0; transition:opacity .15s }
+.reader-detail.loaded { opacity:1 }
 .shelf .cover { min-width:0 }
 .cover .book-info { max-width:100%; overflow-wrap:anywhere }
 .book-info { display: grid; padding: 15px 6px 10px; gap: 4px; color: #657694 }

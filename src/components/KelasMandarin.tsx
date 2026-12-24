@@ -129,6 +129,7 @@ export default function KelasMandarin({mode,storageKey,completed,finish,trial,on
 }
 
 const illustrations = import.meta.glob<string>("../assets/stories/*.webp", {eager:true, import:"default"});
+const previews = import.meta.glob<string>("../assets/story-previews/*.webp", {eager:true, import:"default"});
 
 function Art({story, english, page}: {story: Story; english: boolean; page?: number}) {
   const {art} = story;
@@ -136,10 +137,14 @@ function Art({story, english, page}: {story: Story; english: boolean; page?: num
     return <span aria-hidden="true" className="cover-art original-cover" style={{backgroundPosition: (art.cover%2)*100+"% "+Math.floor(art.cover/2)*100+"%"}} />;
   }
   const { sheet, size, tile } = storyFrame(story, english, page ?? 0);
+  const position = {width: size*102+"%", left: -1-(tile%size)*102+"%", top: -1-Math.floor(tile/size)*102+"%"};
   return (
     <span className="cover-art" aria-hidden="true">
-      <img alt="" loading={page === undefined ? "lazy" : "eager"} src={illustrations["../assets/stories/"+sheet+".webp"]}
-        style={{width: size*102+"%", left: -1-(tile%size)*102+"%", top: -1-Math.floor(tile/size)*102+"%"}} />
+      <img alt="" loading={page === undefined ? "lazy" : "eager"} src={previews["../assets/story-previews/"+sheet+".webp"]} style={position} />
+      {/* Keep the cached preview visible until the entire detail sheet has arrived. */}
+      {page !== undefined && <img key={sheet} className="reader-detail" alt="" decoding="async"
+        src={illustrations["../assets/stories/"+sheet+".webp"]} style={position}
+        onLoad={event => event.currentTarget.classList.add("loaded")} />}
     </span>
   );
 }

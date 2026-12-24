@@ -242,6 +242,8 @@ try {
     for (let page = 0; page <= story.lines.length + story.quiz.length; page++) {
       const {sheet, tile, size} = storyFrame(story, english, page);
       assert(statSync("src/assets/stories/" + sheet + ".webp").size > 0);
+      const preview = statSync("src/assets/story-previews/" + sheet + ".webp");
+      assert(preview.size > 0 && preview.size < 65536, sheet);
       assert(Number.isInteger(tile) && tile >= 0 && tile < size * size, story.id);
       if (page < story.lines.length) {
         const frame = sheet + "/" + tile;
