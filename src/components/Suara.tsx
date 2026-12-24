@@ -1,18 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useBahasa } from "../i18n";
+import { mandarinSettings, mandarinVoices, voiceKey, voicePreference } from "../lib/mandarinVoice";
 
 // Pengucapan kata/kalimat memakai suara bawaan browser (Web Speech API), tanpa file audio.
-const bisa = typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+export const bisa = typeof window !== "undefined" && !!window.speechSynthesis && typeof SpeechSynthesisUtterance !== "undefined";
 
 function suaraInggris(): SpeechSynthesisVoice | undefined {
   const v = window.speechSynthesis.getVoices();
   const en = v.filter((x) => /^en[-_](US|GB|AU)/i.test(x.lang));
   return en.find((x) => /google|samantha|daniel|karen|natural/i.test(x.name)) ?? en[0] ?? v.find((x) => /^en/i.test(x.lang));
-}
-
-function suaraMandarin() {
-  const voices = window.speechSynthesis.getVoices();
-  return voices.find((v) => /^zh[-_]TW/i.test(v.lang)) ?? voices.find((v) => /^zh[-_](CN|SG|Hans|Hant)/i.test(v.lang));
 }
 
 export function ucapkan(teks: string, pelan = false, chinese = false, onError?: () => void) {
@@ -21,12 +17,23 @@ export function ucapkan(teks: string, pelan = false, chinese = false, onError?: 
   ss.cancel();
   const u = new SpeechSynthesisUtterance(teks);
   u.lang = chinese ? "zh-TW" : "en-US";
-  const v = chinese ? suaraMandarin() : suaraInggris();
+  if (chinese) {
+    const settings = voicePreference();
+    const voices = mandarinVoices(ss.getVoices());
+    const selected = voices.find(v => voiceKey(v) === settings.voice) ?? voices[0];
+    if (selected) {
+      u.voice = selected;
+      u.lang = selected.lang.replace(/_/g, "-");
+    }
+    Object.assign(u, mandarinSettings(teks, pelan, settings.tone));
+  } else {
+    const v = suaraInggris();
+    if (v) u.voice = v;
+    u.rate = pelan ? 0.55 : 0.9;
+  }
   u.onerror = (e) => {
     if (!["interrupted", "canceled", "not-allowed"].includes(e.error)) onError?.();
   };
-  if (v) u.voice = v;
-  u.rate = pelan ? 0.55 : 0.9;
   ss.speak(u);
 }
 
@@ -34,14 +41,21 @@ export function ucapkan(teks: string, pelan = false, chinese = false, onError?: 
 export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPlay = true, fallback }: { teks: string; tampilTeks?: boolean; chinese?: boolean; autoPlay?: boolean; fallback?: string }) {
   const { t } = useBahasa();
   const [failed, setFailed] = useState(false);
+  const pending = useRef<number>();
+  function play(slow: boolean) {
+    window.clearTimeout(pending.current);
+    setFailed(false);
+    ucapkan(teks, slow, chinese, () => setFailed(true));
+  }
   useEffect(() => {
+    setFailed(false);
     if (!autoPlay) return;
-    const id = setTimeout(() => ucapkan(teks, false, chinese, () => setFailed(true)), 250);
-    return () => clearTimeout(id);
+    pending.current = window.setTimeout(() => ucapkan(teks, false, chinese, () => setFailed(true)), 250);
+    return () => window.clearTimeout(pending.current);
   }, [teks, chinese, autoPlay]);
   useEffect(() => () => bisa ? window.speechSynthesis.cancel() : undefined, []);
 
-  if (chinese && (!bisa || failed)) return <p role="status" className="mt-3 text-sm text-redup">{fallback ?? t.tanpaSuara}</p>;
+  if (chinese && !bisa) return <p role="status" className="mt-3 text-sm text-redup">{fallback ?? t.tanpaSuara}</p>;
   if (!bisa)
     return (
       <p className="mt-4 rounded-2xl bg-[#FFF7E0] px-4 py-3 text-sm font-semibold text-[#92400E]">
@@ -52,10 +66,10 @@ export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPla
       </p>
     );
   return (
-    <div className="mt-4 flex items-center gap-3">
+    <div className="mt-4 flex flex-wrap items-center gap-3">
       <button
         type="button"
-        onClick={() => ucapkan(teks, false, chinese, () => setFailed(true))}
+        onClick={() => play(false)}
         aria-label={t.suaraDengar}
         title={t.suaraDengar}
         className="speech-play grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-[#2563EB] text-white shadow-[0_4px_0_#1E40AF] transition-transform active:translate-y-[3px] active:shadow-none"
@@ -67,13 +81,14 @@ export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPla
       </button>
       <button
         type="button"
-        onClick={() => ucapkan(teks, true, chinese, () => setFailed(true))}
+        onClick={() => play(true)}
         aria-label={t.suaraPelan}
         title={t.suaraPelan}
         className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border-2 border-[#E5E7EB] bg-white text-2xl shadow-[0_3px_0_#E5E7EB] transition-transform active:translate-y-[2px] active:shadow-none"
       >
         <span aria-hidden="true">🐢</span>
       </button>
+      {chinese && failed && <p role="status" className="w-full text-sm text-redup">{fallback ?? t.tanpaSuara}</p>}
       {tampilTeks && (
         <span lang="en" className="min-w-0 text-xl font-extrabold text-tinta">
           {teks}

@@ -1,5 +1,6 @@
 import Activities from "../components/Activities";
 import type { ModeMandarin } from "../components/KelasMandarin";
+import MandarinVoice from "../components/MandarinVoice";
 import { lazy, Suspense, useEffect, useState, type ButtonHTMLAttributes } from "react";
 import Dialog from "../components/Dialog";
 import Peta from "../components/Peta";
@@ -175,12 +176,15 @@ export default function Jalur({
       </div>
 
       {mapel === "zh" && (
-        <div className="chinese-tabs" role="group" aria-label={t.mapelZh}>
-          {(["map","stories","video","tocfl"] as const).map((id,i) => (
-            <button key={id} aria-pressed={mode===id} onClick={() => setMode(id)}>
-              {t.mandarinTabs[i]}
-            </button>
-          ))}
+        <div className="chinese-tools">
+          <div className="chinese-tabs" role="group" aria-label={t.mapelZh}>
+            {(["map","stories","video","tocfl"] as const).map((id,i) => (
+              <button key={id} aria-pressed={mode===id} onClick={() => setMode(id)}>
+                {t.mandarinTabs[i]}
+              </button>
+            ))}
+          </div>
+          {mode==="map" && <MandarinVoice />}
         </div>
       )}
       {mode !== "map" && mapel === "zh" && (

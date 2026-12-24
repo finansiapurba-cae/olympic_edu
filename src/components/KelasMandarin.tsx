@@ -2,7 +2,9 @@ import { Pinyin, PinyinSwitch } from "./Pinyin";
 import { useEffect, useRef, useState } from "react";
 import { useBahasa } from "../i18n";
 import { stories, type Triple } from "../data/stories";
+import { collections, films, type Collection } from "../data/films";
 import Speaking from "./Speaking";
+import MandarinVoice from "./MandarinVoice";
 import { ucapkan } from "./Suara";
 import Tocfl from "./Tocfl";
 import "./Mandarin.css";
@@ -23,53 +25,78 @@ function useText() {
   return (...labels: Triple) => labels[bahasa === "id" ? 0 : bahasa === "en" ? 1 : 2];
 }
 
-const films: {title:Triple; words:string[]; meanings:Triple[]}[] = [
-  { title: ["Salam sepanjang hari","A day of greetings","早晚問候"], words: ["早安","午安","晚安"], meanings: [["Selamat pagi","Good morning","早上"],["Selamat siang","Good afternoon","中午"],["Selamat tidur","Good night","睡前"]] },
-  { title: ["Menghitung ikan","Count the fish","數一數小魚"], words: ["一條魚","兩條魚","三條魚"], meanings: [["Satu ikan","One fish","1"],["Dua ikan","Two fish","2"],["Tiga ikan","Three fish","3"]] },
-  { title: ["Di mana kelincinya?","Where’s the rabbit?","兔子在哪裡？"], words: ["左邊","右邊","中間"], meanings: [["Kiri","Left","←"],["Kanan","Right","→"],["Tengah","Middle","→ ● ←"]] },
-];
-
 const moviePath = (i:number) => import.meta.env.BASE_URL + "video/mandarin-" + i;
 
 export default function KelasMandarin({mode,storageKey,completed,finish,trial,onLangganan}: Props) {
   const tr = useText();
   const [index, setIndex] = useState<number | null>(null);
+  const [group, setGroup] = useState<Collection | "all">("all");
+  const lastCover = useRef<number | null>(null);
   const heading = useRef<HTMLDivElement>(null);
   useEffect(()=>{
-    if (index !== null && window.innerWidth < 640) heading.current?.scrollIntoView({block:"start"});
+    if (index !== null) {
+      heading.current?.scrollIntoView({block:"nearest"});
+      if (window.innerWidth < 640) heading.current?.scrollIntoView({block:"start"});
+    } else if (lastCover.current !== null) {
+      const button = document.getElementById("movie-" + lastCover.current);
+      button?.focus({preventScroll:true});
+      button?.scrollIntoView({block:"center"});
+      lastCover.current = null;
+    }
   },[index]);
   const subscribe = tr("BERLANGGANAN","SUBSCRIBE","訂閱");
   if (mode === "tocfl") return <Tocfl storageKey={storageKey} trial={trial} onLangganan={onLangganan} />;
   const video = mode === "video";
   const title = video ? tr("Video interaktif","Interactive videos","互動影片") : tr("Perpustakaan cerita","Story library","故事書房");
-  const back = () => setIndex(null);
+  const back = () => {
+    if (video && index !== null) lastCover.current = films[index].id;
+    setIndex(null);
+  };
+  const watched = films.filter(f => completed["video" + f.id]).length;
   return (
     <section className="mandarin">
       <div className="library-heading" ref={heading}>
         <h1>{title}</h1>
+        {video && index === null && <div className="tools">
+          <small>{watched} / {films.length} {tr("selesai","completed","已完成")}</small>
+          <MandarinVoice />
+        </div>}
         {index !== null && <button onClick={back} className="soft">← {tr("Kembali","Back","返回")}</button>}
       </div>
       {index === null && !video && <p className="mb-4">{tr("🎙️ Buka cerita untuk latihan berbicara.","🎙️ Open a story to practice speaking line by line.","🎙️ 打開故事，逐句練習口說。")}</p>}
+      {video && index === null && (
+        <div className="movie-filters" role="group" aria-label={tr("Topik video","Video topics","影片主題")}>
+          {(["all", ...Object.keys(collections)] as const).map(key => {
+            const category = key as Collection | "all";
+            return <button key={category} aria-pressed={group===category} onClick={()=>setGroup(category)}>
+              {category==="all" ? tr("Semua","All","全部") : tr(...collections[category])}
+            </button>;
+          })}
+        </div>
+      )}
       {index === null ? (
         <div className={video ? "shelf movies" : "shelf"}>
           {(video ? films : stories).map((entry: {title:Triple},i) => {
-            const locked = !!trial && i > 0;
+            const film = video ? films[i] : undefined;
+            if (film && group !== "all" && film.group !== group) return null;
+            const id = film?.id ?? i;
+            const locked = !!trial && id > 0;
             return (
-            <button className={locked ? "cover locked" : "cover"} key={i} onClick={() => locked ? onLangganan?.() : setIndex(i)}
+            <button className={locked ? "cover locked" : "cover"} key={id} id={video ? "movie-"+id : undefined} onClick={() => locked ? onLangganan?.() : setIndex(i)}
               aria-label={locked ? tr(...entry.title) + " · " + subscribe : undefined}>
-              {video ? <img src={moviePath(i)+".jpg"} alt="" /> : <Art index={i} />}
+              {video ? <img width={960} height={540} loading="lazy" src={moviePath(id)+".jpg"} alt="" /> : <Art index={i} />}
               <span className="book-info">
-                <small>{locked && "🔒 "}{video ? "▶ 18s · " + films[i].words.length + " " + tr("soal","questions","題") : tr(...stories[i].genre) + " · " + stories[i].level}
-                  {completed[mode+i] && " ✓"}
+                <small>{locked && "🔒 "}{film ? "▶ 18s · " + film.words.length + " " + tr("soal","questions","題") : tr(...stories[i].genre) + " · " + stories[i].level}
+                  {completed[mode+id] && " ✓"}
                 </small>
                 <strong>{tr(...entry.title)}</strong>
-                <span lang="zh-Hant">{video ? films[i].words.join(" · ") : entry.title[2]}</span>
+                <span lang="zh-Hant">{film ? film.words.join(" · ") : entry.title[2]}</span>
               </span>
             </button>
             );
           })}
         </div>
-      ) : trial && index > 0 ? null : video ? <Movie index={index} onFinish={() => finish(mode+index)} /> :
+      ) : trial && (video ? films[index].id : index) > 0 ? null : video ? <Movie index={index} onFinish={() => finish(mode+films[index].id)} /> :
         <Reader index={index} onFinish={() => finish(mode+index)} />}
     </section>
   );
@@ -176,7 +203,7 @@ function Movie({index,onFinish}:{index:number;onFinish:()=>void}) {
   return (
     <article className="cinema">
       <div className="movie-frame">
-      <video ref={player} playsInline preload="metadata" poster={moviePath(index)+".jpg"} src={moviePath(index)+".mp4"}
+      <video ref={player} playsInline preload="metadata" poster={moviePath(film.id)+".jpg"} src={moviePath(film.id)+".mp4"}
         onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
         onTimeUpdate={(e)=>{if (!quiz && !done && e.currentTarget.currentTime >= scene*6+5.6) stop()}}
         onEnded={stop} onError={()=>setError(true)} aria-label={tr(...film.title)} />

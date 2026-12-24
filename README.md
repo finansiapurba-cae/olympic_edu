@@ -50,7 +50,8 @@ Select **Chinese** in Learn. See [the same passage with pinyin on](docs/pinyin.j
 
 - **Stories** has four original illustrated stories, including a funny school lunch, a spooky library, a love letter, and a treasure hunt. Turn on pinyin or translation, replay a line at two speeds, then answer two questions.
 - **Speaking practice** is available on each story line. Listen at normal or slow speed, record up to 15 seconds, then play it back to compare tones. The app does not upload or grade your voice. Recordings stay in memory until you delete them, change lines, hide the tab, or leave the story. Recording requires microphone permission and a compatible browser on HTTPS or localhost. Reading still works without a microphone.
-- **Videos** has three animated mini-lessons about greetings, counting fish, and location words. Each video stops for three questions. Replay any scene to hear the word again before answering.
+- **Videos** contains 30 animated mini-lessons across six topics, from greetings and sea animals to a Lunar New Year celebration. Each 18-second clip pauses after each of its three scenes for a vocabulary question. Toggle pinyin, replay a scene to hear it again, and track completed videos in the library. The first video is free.
+- **Voice** opens from the speaker on the Chinese map or in the video library. Preview the default **Warm** voice or the slower **Calm** style. The app prefers Taiwan Mandarin and lets you choose another Mandarin voice offered by your browser. This device remembers your choice for Chinese lessons, stories, videos, Bibi and listening practice. Available voices and pronunciation vary by device.
 - **Mini TOCFL** has five listening and five reading questions that are separate from the full paper. Its eight-minute timer pauses when you leave. Review the answers, earn up to three stars, or try again.
 - **TOCFL** has an original, unofficial Band A practice paper. Complete listening and reading separately. An attempt stays in this browser under the current account or guest profile. The clock continues while you are away. Retaking a section replaces that section’s last result. Pinyin or transcript help marks an attempt as assisted.
 
@@ -138,7 +139,7 @@ Wrap math in dollar signs for KaTeX. An optional final argument holds a correcti
 | [Activities.tsx](src/components/Activities.tsx) and [garden.ts](src/lib/garden.ts) | Daily practice and spaced review |
 | [Discover.tsx](src/components/Discover.tsx), [mistakes.ts](src/data/mistakes.ts) and [characters.ts](src/data/characters.ts) | Math puzzles and character recipes |
 | [Speaking.tsx](src/components/Speaking.tsx) | Local recording and playback |
-| [KelasMandarin.tsx](src/components/KelasMandarin.tsx) and [stories.ts](src/data/stories.ts) | Interactive video checkpoints and illustrated readers |
+| [KelasMandarin.tsx](src/components/KelasMandarin.tsx), [films.ts](src/data/films.ts) and [stories.ts](src/data/stories.ts) | Interactive video checkpoints and illustrated readers. Video IDs match the filenames in `public/video` and stored completion records. |
 | [BibiChat.tsx](src/components/BibiChat.tsx), [BibiRace.tsx](src/components/BibiRace.tsx) and [bibi.ts](src/lib/bibi.ts) | Tutor prompts, vocabulary lookup, arithmetic, and opponent scoring |
 | [Tocfl.tsx](src/components/Tocfl.tsx) and [tocfl.ts](src/data/tocfl.ts) | Timed practice, original questions, and answer review |
 | [jalur.ts](src/lib/jalur.ts) and [progres.ts](src/lib/progres.ts) | Unlocks, hearts, streaks, rewards, and answer history |

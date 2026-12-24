@@ -32,7 +32,18 @@
 }
 .mandarin button:disabled:not(.options button) { opacity: .4 }
 .shelf { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px }
-.movies { grid-template-columns: repeat(3,1fr) }
+.movies { grid-template-columns: repeat(3,minmax(0,1fr)) }
+.movie-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px }
+.movie-filters button {
+  padding: 8px 15px;
+  border-radius: 25px;
+  background: #fff;
+  color: var(--base);
+  font-weight: 850;
+  box-shadow: 0 3px #f0c8ce;
+}
+.movie-filters button[aria-pressed=true] { color:white; background:var(--accent); box-shadow:0 3px var(--base) }
+.movies .cover img { height:auto; aspect-ratio:16/9 }
 .mandarin .cover,.reader,.cinema,.exam {
   background: white;
   border-radius: 24px;
@@ -113,7 +124,7 @@
 .answer-grid button[aria-current] { outline: 3px solid var(--accent); outline-offset: -1px }
 @media(max-width:950px) {
   .shelf { grid-template-columns: repeat(2,1fr) }
-  .movies { grid-template-columns: repeat(3,1fr) }
+  .movies { grid-template-columns: repeat(2,minmax(0,1fr)) }
   .paper,.cinema { grid-template-columns: 1fr }
   .movie-frame { max-width: 80vh; margin: auto }
   .paper aside { margin-top: 12px }
@@ -123,6 +134,9 @@
   .library-heading { gap: 6px; margin-bottom: 12px }
   .shelf { gap: 12px }
   .movies,.reader,.exam-list { grid-template-columns: 1fr }
+  .movie-filters { gap:7px; margin-bottom:15px }
+  .movie-filters button { font-size:14px; padding:7px 11px }
+  .movies .book-info { min-width:0 }
   .mandarin .cover { padding: 7px; border-radius: 20px }
   .movies .cover { flex-direction: row; align-items: center; gap: 6px }
   .movies img { width: 43%; min-height: 86px; object-fit: cover; border-radius: 15px }
@@ -139,7 +153,7 @@
   .exam .tools { gap: 8px }
   .mandarin { padding-bottom: 24px }
 }
-.mandarin .cover.locked img, .mandarin .cover.locked .cover-art { filter: grayscale(.7); opacity: .6 }
+.mandarin .cover.locked .cover-art { filter: grayscale(.7); opacity: .6 }
 .exam .prompt { padding-inline:4px }
 .mandarin .library-heading { scroll-margin-top:12px }
 /* On phones the bottom menu (MenuBawah, hidden from 640px) is fixed; keep page buttons above it. */

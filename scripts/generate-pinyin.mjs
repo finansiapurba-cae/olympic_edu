@@ -57,7 +57,9 @@ try {
   for (const q of [...listening, ...reading, ...mini]) {
     [q.audio, q.text, q.clue, ...q.choices].forEach(add);
   }
-  ["早安","午安","晚安","一條魚","兩條魚","三條魚","左邊","右邊","中間"].forEach(add);
+  const { films } = await server.ssrLoadModule("/src/data/films.ts");
+  for (const film of films) film.words.forEach(add);
+  table.set("鞋子", "xié zi");
   for (const [text, reading] of [...table, ...stories.flatMap((story) => story.lines)]) {
     const characters = text.match(/\p{Script=Han}/gu);
     const syllables = reading.match(/\p{Script=Latin}+/gu);

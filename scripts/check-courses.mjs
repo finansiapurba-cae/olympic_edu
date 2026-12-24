@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { statSync } from "node:fs";
 import { createServer } from "vite";
 
 // Load the same TypeScript modules and lazy JSON imports used by the browser.
@@ -36,6 +37,35 @@ try {
   const { blooms } = await vite.ssrLoadModule("/src/data/characters.ts");
   const { resetPractice, practiceKey } = await vite.ssrLoadModule("/src/lib/practice.ts");
   const readings = (await vite.ssrLoadModule("/src/data/pinyin.json")).default;
+  const { collections, films } = await vite.ssrLoadModule("/src/data/films.ts");
+  assert.equal(films.length, 30);
+  assert.equal(new Set(films.map(f => f.id)).size, films.length);
+  assert.deepEqual(films.slice(0,3).map(f => f.id), [0,1,2]);
+  for (const {id,group,title,words,meanings} of films) {
+    assert(collections[group] && title.every(Boolean));
+    assert.equal(new Set(words).size,3);
+    assert.equal(meanings.length,3);
+    for (const word of words) assert(readings[word], word);
+    for (let i=0; i<3; i++) {
+      const clues = meanings.map(m=>m[i]);
+      assert(clues.every(Boolean) && new Set(clues).size===3);
+    }
+    for (const ext of ["jpg","mp4"]) {
+      assert(statSync("public/video/mandarin-"+id+"."+ext).size > 0);
+    }
+  }
+  const { mandarinVoices, mandarinSettings } = await vite.ssrLoadModule("/src/lib/mandarinVoice.ts");
+  const available = [
+    {lang:"en-US",name:"English"}, {lang:"zh-CN",name:"Natural"},
+    {lang:"zh-Hant-HK",name:"Cantonese"}, {lang:"zh-TW",name:"Hanhan"},
+    {lang:"zh_Hant_TW",name:"Yating"}, {lang:"cmn-TW",name:"Natural"},
+  ];
+  assert.deepEqual(mandarinVoices(available), [available[5],available[4],available[3],available[1]]);
+  assert.deepEqual(mandarinVoices([]), []);
+  const normal = mandarinSettings("你好",false,"warm");
+  assert(normal.rate < 1 && normal.pitch > 1 && normal.pitch <= 1.1);
+  assert(mandarinSettings("你好",true,"warm").rate < normal.rate);
+  assert(mandarinSettings("你好",false,"calm").rate < normal.rate);
   assert.equal(new Set(blooms.map(b=>b.flower)).size,12);
   for(const b of blooms) {
     assert.equal(new Set(b.options).size,3);

@@ -188,7 +188,7 @@
   .step-info .cards-link { font-size:14px }
   .step-info .start-step { grid-column:1/-1 }
   .map-heading { padding-block:10px }
-  .world .chinese-tabs { margin-block:12px }
+  .world .chinese-tools { margin-block:12px }
   .world .adventure { margin-top:14px }
   .world .bibi-actions { padding:10px 12px 0 }
   .step-info p { font-size: 14px; margin-top: 3px }
@@ -243,11 +243,16 @@
   .lesson-result > div:last-child { margin-top: 12px }
 }
 
+.chinese-tools {
+  display:flex;
+  gap:8px;
+  max-width:660px;
+  margin:18px auto;
+}
 .chinese-tabs {
+  flex:1;
   display: grid;
   grid-template-columns: repeat(4,1fr);
-  max-width: 610px;
-  margin: 18px auto;
   padding: 4px;
   border-radius: 16px;
   background: #fff9fa;
@@ -255,6 +260,49 @@
 }
 .chinese-tabs button { padding: 10px 2px; font-size: clamp(13px,3vw,16px); font-weight: 850; border-radius: 12px; color: #7e3c50 }
 .chinese-tabs button[aria-pressed=true] { background: var(--accent); color: white }
+.voice-open {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:44px;
+  padding:8px 14px;
+  border-radius:16px;
+  background:white;
+  color:var(--accent);
+  font-weight:850;
+  box-shadow:0 3px #e4c6cc;
+}
+.voice-dialog {
+  width:min(412px,93vw);
+  margin:auto;
+  background:white;
+  border-radius:24px;
+  padding:20px;
+  color:#18345c;
+  font-weight:800;
+}
+.voice-dialog::backdrop { background:#3c203b77 }
+.voice-heading, .voice-styles { display:flex; align-items:center; gap:10px }
+.voice-heading h2 { font-size:21px; margin:0; font-weight:900 }
+.voice-heading button { margin-left:auto; font-size:26px; width:40px; height:40px; background:var(--tint); border-radius:50% }
+.voice-dialog p { margin:14px 0; text-align:center; padding:12px; font-size:23px; background:#fff7e7; border-radius:16px }
+.voice-dialog label { display:block; margin-top:15px }
+.voice-dialog select, .voice-styles button, .voice-listen {
+  width:100%;
+  padding:10px;
+  font-size:16px;
+  border-radius:14px;
+  border:2px solid #edcdd2;
+  background:white;
+}
+.voice-dialog select { text-overflow:ellipsis; margin-top:5px }
+.voice-styles button[aria-pressed=true] { color:var(--base); background:var(--tint); border-color:var(--accent) }
+.voice-listen { margin:16px 0 4px; color:white; border-color:var(--accent); background:var(--accent); box-shadow:0 4px var(--base) }
+@media(max-width:550px) {
+  .chinese-tools .voice-open { padding:8px 10px }
+  .chinese-tools .voice-open span { display:none }
+}
 .world.english {
   --scene: url("../assets/skyline.svg");
   --accent: #6445ce;
