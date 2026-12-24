@@ -39,41 +39,46 @@ function summary(items: Item[], a: Attempt) {
 
 const titles = { toefl: "TOEFL iBT", ielts: "IELTS Academic" };
 
-export default function ExamCenter(props: Props) {
-  const { bahasa } = useBahasa();
+export type ExamSection = { exam: Exam; id: Skill | "sample" };
+const examIds = ["toefl", "ielts"] as const;
+const skillIcons = {reading:"buku", listening:"headphones", writing:"pencil", speaking:"microphone", sample:"jam"} as const;
+
+export default function ExamCenter({active,onSelect,...props}: Props & {
+  active: ExamSection | null; onSelect: (selection: ExamSection | null) => void;
+}) {
+  const { bahasa, t } = useBahasa();
   const tr = translate(bahasa);
-  const [exam, select] = useState<Exam | null>(null);
-  const choose = (value: Exam | null) => {
-    select(value);
+  const [tab,setTab] = useState<Exam>("toefl");
+  function choose(next:ExamSection | null) {
+    if (next) setTab(next.exam);
+    onSelect(next);
     window.scrollTo({top:0});
-  };
-  if (exam) return <div className="mx-auto max-w-6xl px-3 sm:px-6">
-    <EnglishExam {...props} exam={exam} back={()=>choose(null)} />
-  </div>;
-  return <main className="language-exam exam-center">
-    <h1>{tr("Ujian Bahasa Inggris","English exams","英語考試")}</h1>
-    <p>{tr("Coba tes mini 10 menit atau pilih satu bagian untuk berlatih.",
-      "Try a 10-minute mini test or choose one skill to practise.","試做 10 分鐘迷你測驗，或選擇一個單項練習。")}</p>
-    <div className="exam-choices">
-      {(["toefl","ielts"] as const).map(id=>{
-        const saved = Object.keys(load(englishKey(props.learner,id))).length > 0;
-        return <button type="button" key={id} className={"exam-card "+id} aria-label={titles[id]} onClick={()=>choose(id)}>
-          <span className="exam-art" aria-hidden="true">
-            <Ikon nama={id==="toefl"?"buku":"bola"} tebal={1.6} className="h-12 w-12" />
-          </span>
-          <strong>{titles[id]}</strong>
-          <span>{id==="toefl" ? tr("Baca teks kampus, dengarkan kuliah, dan tulis surel.",
-            "Read campus notices, listen to lectures and write an email.","閱讀校園公告、聽講座、練習寫電子郵件。") :
-            tr("Baca artikel, jelaskan grafik, dan berlatih wawancara.",
-            "Read articles, describe charts and practise an interview.","閱讀文章、描述圖表、練習口試。")}</span>
-          <span className="exam-open">{saved ? tr("Lihat progres","View progress","查看進度") : tr("Pilih tes","Choose a test","選擇測驗")} <Ikon nama="maju" tebal={2.6}/></span>
-        </button>;
-      })}
+  }
+  return <div className={active ? "exam-room-shell" : "language-exam exam-center"}>
+    {!active && <header className="exam-intro">
+      <h1>{tr("Ujian Bahasa Inggris","English exams","英語考試")}</h1>
+      <p>{tr("Mulai dengan tes mini gratis atau pilih satu bagian. Waktu terus berjalan saat kamu keluar.",
+        "Take a free mini test or choose a section. The timer keeps running if you leave.",
+        "先試做免費迷你測驗，或選擇一個單項。離開後計時會繼續。")}</p>
+      <div className="exam-switch" role="group" aria-label={t.menuUjian}>
+        {examIds.map(id=><button type="button" key={id} className={id} aria-pressed={tab===id}
+          aria-controls={"exam-"+id} onClick={()=>setTab(id)}>{titles[id]}</button>)}
+      </div>
+    </header>}
+    <div className={active ? "active-exam" : "exam-choices"} data-tab={tab}>
+      {examIds.map(id => !active || active.exam===id ?
+        <EnglishExam key={id} {...props} exam={id} selected={active?.id ?? null} choose={choose} /> : null)}
     </div>
-  </main>;
+    {!active && <p className="exam-note">{tr(
+      "Soal latihan orisinal. Jawaban disimpan di perangkat ini. Nilai sendiri jawaban tulisan dan rekamanmu.",
+      "Original practice questions. Answers stay on this device. Review your own writing and speaking responses.",
+      "原創練習題，答案保存在此裝置。寫作和口說請自行檢核。")}</p>}
+  </div>;
 }
 
-function EnglishExam({exam,learner,trial,subscribe,back}: Props & {exam:Exam; back:()=>void}) {
+function EnglishExam({exam,learner,trial,subscribe,selected,choose}: Props & {
+  exam:Exam; selected: ExamSection["id"] | null; choose:(selection:ExamSection | null)=>void;
+}) {
   const {bahasa}=useBahasa();
   const tr=translate(bahasa);
   const labels=trFor(bahasa);
@@ -88,7 +93,6 @@ function EnglishExam({exam,learner,trial,subscribe,back}: Props & {exam:Exam; ba
   const papers = [...sections.map(s=>({...s,id:s.skill})),{...sample,id:"sample" as const}];
   const storage=englishKey(learner,exam);
   const [book,setBook]=useState(()=>load(storage));
-  const [selected,setSelected]=useState<Skill|"sample"|null>(null);
   const [confirm,setConfirm]=useState<"submit"|"retake"|null>(null);
   const [now,setNow]=useState(Date.now);
   const [unsaved,setUnsaved]=useState(false);
@@ -96,16 +100,18 @@ function EnglishExam({exam,learner,trial,subscribe,back}: Props & {exam:Exam; ba
   const paper=papers.find(p=>p.id===selected);
   const attempt=selected ? book[selected] : undefined;
   const completed=(a:Attempt)=>a.submitted || a.end<=now;
+  const running=Object.values(book).some(a=>!completed(a));
   const done=!!attempt && completed(attempt);
   const locked = (id:string)=>trial && id!=="sample";
-  const home=()=>{setSelected(null); setConfirm(null);};
+  const home=()=>{choose(null); setConfirm(null);};
   useEffect(()=>{
+    if (!running) return;
     const update=()=>setNow(Date.now());
     const id=window.setInterval(update,1000);
     return ()=>clearInterval(id);
-  },[]);
+  },[running]);
   useEffect(()=>{
-    if(selected) top.current?.scrollIntoView({block:"start"});
+    if(done) top.current?.scrollIntoView({block:"start"});
     return ()=>window.speechSynthesis?.cancel();
   },[selected,done]);
   function save(id:string,value:Attempt) {
@@ -118,38 +124,52 @@ function EnglishExam({exam,learner,trial,subscribe,back}: Props & {exam:Exam; ba
     if (locked(id)) {subscribe?.();return;}
     const p=papers.find(s=>s.id===id)!;
     if(!book[id] || retake) save(id,{at:0,end:Date.now()+p.minutes*60000,answers:p.items.map(()=>""),flags:[],heard:[],assisted:false,submitted:false});
-    setSelected(id);setConfirm(null);setNow(Date.now());
+    choose({exam,id});setConfirm(null);setNow(Date.now());
   }
   const warning=unsaved && <p role="alert">{tr("Penyimpanan tidak tersedia. Jangan muat ulang.","Storage unavailable. Keep this page open.","無法儲存，請勿重新載入。")}</p>;
-  const caption=tr("Latihan mandiri · soal orisinal","Independent practice · original questions","自主練習 · 原創試題");
-  if(!paper || !attempt || locked(paper.id)) return <section ref={top} className="language-exam">
-    <button type="button" className="subtle mb-5" onClick={back}>← {tr("Semua ujian","All exams","所有考試")}</button>
-    <div className="test-hero">
-      <div><small>{caption}</small><h1>{title}</h1>
-      <p>{exam==="toefl"?tr("Format 2026 dengan soal tetap. Tes resmi bersifat adaptif.","2026 format with a fixed question set. The official test adapts to you.","依照 2026 題型編寫的固定試卷。正式測驗會依作答調整。"):
-        tr("Tiga bacaan, empat rekaman, dua tugas menulis dan wawancara tiga bagian.","Three reading passages, four listening parts, two writing tasks and a three-part interview.","三篇閱讀、四段聽力、兩項寫作與三部分口說。")}</p></div>
-      <button onClick={()=>begin("sample")}>{labels.sample} · 10 min →</button>
-    </div>
-    {warning}
-    <p className="test-guide">{tr("Kerjakan empat bagian secara berurutan atau pilih satu. Waktu terus berjalan setelah dimulai. Jawaban disimpan di perangkat ini.",
-      "Take the four sections in order or practise one skill. Each timer keeps running after you leave. Answers stay on this device.",
-      "依序練習四個部分，或單獨選擇一項。離開後計時繼續，答案保存在此裝置。")}</p>
-    <div className="test-list">{papers.map(({id,items,minutes},i)=>{
-      const a=book[id],review=a && completed(a);
+  if(!paper || !attempt || locked(paper.id)) {
+    const sectionRow = ({id,items,minutes}: typeof papers[number]) => {
+      const a=book[id];
+      const review=a && completed(a);
       const info=a && summary(items,a);
-      if(id==="sample" && !a) return null;
-      return <article key={id}>
-        <small>{id==="sample"?"★":"0"+(i+1)} · {minutes} min · {items.length} {tr("soal","tasks","題")}</small>
-        <h2>{labels[id]}</h2>
-        <p>{a ? (review ? (info.scored ? info.hits+" / "+info.scored+" "+tr("benar","correct","答對") : tr("Penilaian mandiri","Self-review","自我檢核")) :
-          clock(Math.ceil((a.end-now)/1000))+" · "+info.answered+"/"+items.length) :
-          [...new Set(items.map(x=>x.group.split(" · ")[0]))].slice(0,4).join(" · ")}</p>
-        <button onClick={()=>begin(id)}>{locked(id)?"🔒 "+tr("Berlangganan","Subscribe","訂閱"):review?tr("Tinjau","Review","檢討"):a?tr("Lanjutkan","Resume","繼續"):tr("Mulai","Start","開始")} →</button>
-      </article>;
-    })}</div>
-    <p className="test-guide">{tr("Skor latihan saja. Tugas menulis dan berbicara dinilai sendiri.","Practice results only. Review written and spoken responses yourself.","僅供練習，寫作和口說採自我檢核。")}</p>
-  </section>;
-
+      const isMini=id==="sample";
+      const restricted=locked(id);
+      const action=restricted ? tr("Berlangganan","Subscribe","訂閱") :
+        review ? tr("Tinjau","Review","檢討") : a ? tr("Lanjutkan","Resume","繼續") : tr("Mulai","Start","開始");
+      const detail=info && !restricted ? review ?
+        (info.scored ? info.hits+" / "+info.scored+" "+tr("benar","correct","答對") : tr("Penilaian mandiri","Self-review","自我檢核")) :
+        clock(Math.ceil((a.end-now)/1000))+" · "+info.answered+"/"+items.length+" "+tr("dijawab","answered","已作答") :
+        minutes+" "+tr("mnt","min","分鐘")+" · "+items.length+" "+tr("soal","tasks","題");
+      return <button key={id} type="button" className={isMini?"exam-mini":"exam-skill"} data-section={id}
+        onClick={()=>begin(id)} aria-label={title+" · "+labels[id]+" · "+action} aria-describedby={exam+"-"+id}>
+        <span className="skill-symbol"><Ikon nama={skillIcons[id]} tebal={1.9}/></span>
+        <span className="skill-summary">
+          <strong>{labels[id]}{isMini && trial && !a && <em>{tr("Gratis","Free","免費")}</em>}</strong>
+          <span id={exam+"-"+id}>{detail}</span>
+        </span>
+        <span className="exam-action">{!restricted && action}<Ikon nama={restricted?"kunci":"maju"} tebal={2.2}/></span>
+      </button>;
+    };
+    return <section id={"exam-"+exam} className={"exam-card "+exam} aria-labelledby={exam+"-title"}>
+      <div className="exam-heading">
+        <div>
+          <h2 id={exam+"-title"}>{title}</h2>
+          <span>{tr("4 bagian","4 sections","4 個單項")} · {sections.reduce((sum,s)=>sum+s.minutes,0)} {tr("menit","min","分鐘")}</span>
+        </div>
+        <Ikon nama={exam==="toefl"?"buku":"bola"} className="exam-art" tebal={1.6}/>
+      </div>
+      {warning}
+      {sectionRow(papers[papers.length-1])}
+      <div className="exam-section-label">
+        <h3>{tr("Bagian ujian","Exam sections","考試單項")}</h3>
+        {trial && <span>{tr("Khusus pelanggan","Subscribers","訂閱限定")}</span>}
+      </div>
+      <div className="exam-skills">{papers.filter(p=>p.id!=="sample").map(sectionRow)}</div>
+      <p className="exam-format">{exam==="toefl" ?
+        tr("Latihan tetap sesuai format 2026. Tes resmi bersifat adaptif.","Fixed 2026 practice set. The official test adapts to you.","依照 2026 題型編寫的固定試卷。正式測驗會依作答調整。") :
+        tr("Tiga bacaan, empat bagian menyimak, dua tugas menulis dan wawancara.","Three passages, four listening parts, two writing tasks and an interview.","三篇閱讀、四段聽力、兩項寫作與口試。")}</p>
+    </section>;
+  }
   const {id,items}=paper;
   const a=attempt;
   const {at,answers,flags}=a;
@@ -177,8 +197,8 @@ function EnglishExam({exam,learner,trial,subscribe,back}: Props & {exam:Exam; ba
   const heard=a.heard.includes(audioKey);
   return <section ref={top} className="language-exam paper-room">
     <header className="test-bar">
-      <button className="subtle" onClick={home}>← {exam.toUpperCase()}</button>
-      <strong>{labels[id]} · {at+1}/{items.length}</strong>
+      <button className="subtle" onClick={home}>← {tr("Ujian","Exams","考試")}</button>
+      <strong>{exam.toUpperCase()} · {labels[id]} · {at+1}/{items.length}</strong>
       <b>{done ? tr("Selesai","Finished","已完成") : clock(Math.max(0,Math.ceil((a.end-now)/1000)))}</b>
     </header>
     {warning}

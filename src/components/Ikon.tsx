@@ -1,5 +1,8 @@
 // Ikon garis sederhana yang dipakai di menu dan tombol (gaya desain aplikasi).
 const JALUR = {
+  headphones: "M3 16v-4a9 9 0 0 1 18 0v4M3 13h3a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM21 13h-3a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2z",
+  microphone: "M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1M12 19v3",
+  pencil: "M4 15 16 3a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-6 1zM14 5l5 5",
   kunci: "M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM8 10V7a4 4 0 0 1 8 0v3M12 14v3",
   mata: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
   tutupMata: "M3 3l18 18M6 6.5A18 18 0 0 0 2 12s3.5 7 10 7q3 0 5.5-1.5M10 5.2q1-.2 2-.2c6.5 0 10 7 10 7s-.4 1.1-1.9 2.9M10 10a3 3 0 0 0 4 4",

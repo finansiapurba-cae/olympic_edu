@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Navbar from "./components/Navbar";
+import type { ExamSection } from "./components/EnglishExam";
 import { useTapSounds } from "./components/AnswerSound";
 import LanguagePicker from "./components/LanguagePicker";
 import Logo from "./components/Logo";
@@ -176,6 +177,7 @@ function Aplikasi({
   const [gagalSimpan, setGagalSimpan] = useState(false);
   const [masukan, setMasukan] = useState<{ soalId?: string } | null>(null);
   const [halaman, setHalaman] = useState<Halaman>("belajar");
+  const [examSection, setExamSection] = useState<ExamSection | null>(null);
   const [sesiJalur, setSesiJalur] = useState<SesiJalur | null>(null);
   // Menu Guru hanya muncul untuk akun yang terdaftar di tabel "guru" di Supabase.
   const [guru, setGuru] = useState(false);
@@ -261,6 +263,7 @@ function Aplikasi({
   const pindah = (h: Halaman) => {
     // Mode coba: latihan bebas dan paket soal hanya untuk pelanggan.
     if (coba && (h === "beranda" || h === "latihan" || h === "profil")) return setLangganan(true);
+    setExamSection(null);
     setHalaman(h);
     window.scrollTo({ top: 0 });
   };
@@ -330,7 +333,8 @@ function Aplikasi({
       {halaman === "beranda" && <Beranda progres={progres} awal={pengaturan} onMulai={mulai} onMasukan={sesi ? () => setMasukan({}) : undefined} />}
       {halaman === "ujian" && (
         <Suspense fallback={<p className="py-10 text-center">{t.jalurMemuat}</p>}>
-          <ExamCenter key={kunciSimpan} learner={kunciSimpan ?? "local"} trial={coba} subscribe={() => setLangganan(true)} />
+          <ExamCenter key={kunciSimpan} learner={kunciSimpan ?? "local"} trial={coba} subscribe={() => setLangganan(true)}
+            active={examSection} onSelect={setExamSection} />
         </Suspense>
       )}
       {halaman === "profil" && (

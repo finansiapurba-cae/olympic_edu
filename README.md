@@ -33,7 +33,9 @@ The English **Videos** tab has 27 original cartoon adventures. In [**Balloon res
 
 ### English exams
 
-Open [**Exams**](docs/english-exams.jpg) in the main menu and choose [**TOEFL iBT**](docs/toefl.jpg) or **IELTS Academic**. Exam practice is independent of the grade selector. Both exams have a free ten-minute sample. Subscribers can take one full section or work through all four in order. Each section has a countdown, an answer sheet and flags for review. Time keeps running when you leave. Each exam saves answers separately on this device for the current learner. Retaking a section replaces that attempt.
+Open [**Exams**](docs/english-exams.jpg) in the main menu. On a phone, use the [**TOEFL iBT**](docs/toefl.jpg) and [**IELTS Academic**](docs/ielts-sections.jpg) tabs to switch exams. On larger screens, both appear side by side. Choose a free ten-minute mini test or select a full section directly. Subscribers can take the four sections in order or practise one at a time. No grade selection is needed.
+
+Each section has a countdown, an answer sheet and flags for review. Time keeps running when you leave. Tap **Exams** again to return to the section list, then choose **Resume** or **Review**. Each exam saves answers separately on this device for the current learner. Retaking a section replaces that attempt.
 
 | Practice paper | Reading | Listening | Writing | Speaking |
 | --- | --- | --- | --- | --- |

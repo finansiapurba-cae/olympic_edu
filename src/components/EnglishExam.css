@@ -6,43 +6,83 @@
 .language-exam button { background:var(--accent); color:white; border-radius:13px; padding:11px 16px; font-weight:850; box-shadow:0 3px var(--base); transition:transform .15s }
 .language-exam button:enabled:hover { transform:translateY(-2px) }
 .language-exam button:disabled { opacity:.58 }
-.exam-center { max-width:900px; padding:clamp(12px,4vw,44px) 16px 80px }
-.exam-center > p { color:#46587a; line-height:1.5; margin-bottom:26px }
-.exam-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px }
-.language-exam .exam-card {
-  --ink:#5133af; --wash:#e1d9ff;
-  display:flex; flex-direction:column; gap:14px; align-items:flex-start; overflow:hidden;
-  background:radial-gradient(circle at 96% -24%,var(--wash) 0 32%,transparent 32.3%),white;
-  color:#445578; text-align:left; font-weight:700; line-height:1.5;
-  padding:clamp(20px,3vw,32px); border-radius:26px; box-shadow:0 5px var(--wash),0 9px 22px #423c8710;
+.exam-room-shell { max-width:1152px; margin:auto; padding:0 16px }
+.exam-center { max-width:1040px; padding:12px 20px 36px }
+.exam-intro { margin:0 0 24px }
+.exam-intro p,.exam-note { color:#435b7d; line-height:1.5 }
+.exam-note { margin:24px 4px 0; font-size:14px }
+.exam-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px }
+.exam-center .toefl { --ink:#5834bb; --wash:#f2efff; --edge:#d4c9fc; --deep:#412498 }
+.exam-center .ielts { --ink:#0b6283; --wash:#e5f7fc; --edge:#b5dfed; --deep:#094a68 }
+.exam-switch { display:none }
+.exam-card { padding:0 20px 18px; min-width:0; border-radius:26px; overflow:hidden; background:white; box-shadow:0 5px var(--edge),0 8px 24px #3b346510 }
+.exam-heading {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  margin:0 -20px 16px; padding:20px 22px; color:var(--deep);
+  background:radial-gradient(circle at 90% 150%, var(--edge) 0 33%, transparent 33.3%), var(--wash);
 }
-.exam-card.ielts { --ink:#125f81; --wash:#c7ecfa }
-.exam-card strong { color:#192f59; font:600 clamp(27px,4vw,35px)/1.2 "Fredoka Variable",sans-serif }
-.exam-art { display:grid; place-items:center; color:var(--ink); background:var(--wash); border-radius:22px; width:76px; height:76px; transform:rotate(-7deg) }
-.ielts .exam-art { transform:rotate(12deg) }
-.exam-open { display:inline-flex; align-items:center; gap:12px; background:var(--ink); color:white; font-weight:850; padding:11px 17px; border-radius:14px; margin-top:auto }
-@media(max-width:640px) {
-  .language-exam.exam-center { margin:6px auto 0; padding-bottom:16px }
-  .exam-center h1 { font-size:clamp(26px,8vw,32px) }
-  .exam-choices { grid-template-columns:1fr; gap:18px }
-  .language-exam .exam-card { font-size:15px; gap:11px; position:relative; background:white }
-  .exam-card strong { padding-right:54px; min-height:46px; display:flex; align-items:center; font-size:clamp(23px,7.2vw,29px) }
-  .exam-art { position:absolute; right:16px; top:16px; width:50px; height:50px; border-radius:15px }
-  .exam-art svg { width:32px; height:32px }
+.exam-heading h2 { font-size:clamp(26px,3.1vw,34px); margin:0 0 3px }
+.exam-heading span { font-size:15px; font-weight:800 }
+.exam-art { flex:none; width:60px; height:60px; padding:10px; border-radius:18px; background:white; transform:rotate(-8deg); box-shadow:0 4px #312e8112 }
+.ielts .exam-art { transform:rotate(10deg) }
+.exam-card button {
+  text-align:left; width:100%; display:flex; align-items:center; gap:13px;
+  line-height:1.25; padding:12px; border-radius:15px; min-height:64px;
+}
+.exam-card .exam-mini { background:var(--ink); box-shadow:0 3px var(--deep) }
+.skill-symbol { width:40px; height:40px; flex:none; display:grid; place-items:center; border-radius:13px; background:var(--wash); color:var(--ink) }
+.exam-mini .skill-symbol { background:#ffffff2e; color:white }
+.skill-symbol svg { width:23px; height:23px }
+.skill-summary { display:grid; gap:3px; min-width:0 }
+.skill-summary strong { font-size:18px; font-weight:900; display:flex; align-items:center; gap:7px; flex-wrap:wrap }
+.skill-summary em { font-style:normal; font-size:12px; padding:2px 7px; background:#fff1ad; color:#693700; border-radius:10px }
+.skill-summary > span { font-size:14px; font-weight:700; font-variant-numeric:tabular-nums }
+.exam-action { display:inline-flex; align-items:center; justify-content:end; margin-left:auto; gap:6px; font-weight:900; font-size:15px }
+.exam-action svg { flex:none }
+.exam-section-label { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin:22px 4px 9px }
+.exam-section-label h3 { font-size:16px; font-weight:900 }
+.exam-section-label span,.exam-format { font-size:13px; font-weight:750; color:#526683 }
+.exam-format { margin:14px 4px 0; line-height:1.45 }
+.exam-skills { display:grid; gap:7px }
+.exam-card .exam-skill { background:#fff; color:#192f59; border:1.5px solid #dde5f1; box-shadow:0 2px #e9eef6; padding:9px 12px }
+.exam-skill .skill-summary > span { color:#506182 }
+.exam-skill .exam-action { color:var(--ink) }
+.exam-card .exam-skill:enabled:hover { border-color:var(--edge); background:var(--wash) }
+.exam-center button:focus-visible { outline:3px solid #2563eb; outline-offset:3px }
+.test-bar,.test-row { display:flex; align-items:center; flex-wrap:wrap; gap:12px; justify-content:space-between }
+.paper-layout main,.paper-layout aside,.test-results,.test-confirm,.test-bar { padding:20px; background:white; border-radius:22px; box-shadow:0 4px #d9d0f5 }
+@media(max-width:779px) {
+  .language-exam.exam-center { max-width:580px; margin:6px auto 0; padding:10px 12px 16px }
+  .exam-center h1 { font-size:clamp(26px,8vw,32px); margin:2px 0 5px }
+  .exam-intro { margin-bottom:14px }
+  .exam-intro p { font-size:14px; line-height:1.35 }
+  .exam-switch { display:grid; grid-template-columns:1fr 1fr; padding:4px; gap:4px; margin-top:14px; border-radius:17px; background:white; box-shadow:0 2px #dcdff1 }
+  .exam-switch button { padding:7px 3px; font-size:clamp(13px,3.8vw,16px); background:white; box-shadow:none; color:var(--ink); min-height:42px }
+  .exam-switch button[aria-pressed=true] { background:var(--ink); color:white }
+  .exam-choices { display:block }
+  .exam-choices[data-tab=toefl] .ielts,.exam-choices[data-tab=ielts] .toefl { display:none }
+  .exam-card { padding:0 12px 15px; border-radius:21px }
+  .exam-heading { margin:0 -12px 12px; padding:13px 16px }
+  .exam-heading h2 { font-size:25px }
+  .exam-heading span { font-size:13px }
+  .exam-art { width:47px; height:47px; padding:8px; border-radius:15px }
+  .exam-card button,.exam-card .exam-skill { gap:9px; padding:8px 9px; min-height:57px }
+  .skill-symbol { width:34px; height:34px; border-radius:10px }
+  .skill-symbol svg { width:20px; height:20px }
+  .skill-summary strong { font-size:16px; gap:4px }
+  .skill-summary > span,.exam-action,.exam-format,.exam-section-label span { font-size:13px }
+  .exam-action { gap:3px }
+  .exam-section-label { margin:17px 2px 7px }
+  .exam-section-label h3 { font-size:15px }
+  .exam-room-shell { padding:0 10px }
+}
+@media(max-width:365px) {
+  .exam-action svg { width:16px }
+  .exam-action { font-size:12px }
+  .skill-summary em { display:none }
 }
 .language-exam .subtle { color:#462d91; background:var(--tint); box-shadow:0 3px #ddd3f7 }
 .language-exam .subtle[aria-pressed=true] { background:#ffdf81; color:#693a13 }
-.test-hero,.test-bar,.test-row { display:flex; align-items:center; flex-wrap:wrap; gap:12px; justify-content:space-between }
-.test-hero { padding:clamp(18px,3vw,34px); color:white; border-radius:26px; background:radial-gradient(circle at 86% 190%,#ffd4a1 0 25%,transparent 25.4%),linear-gradient(118deg,#38247b,#7659dd); box-shadow:0 5px #392771 }
-.test-hero>div { flex:1 1 405px; max-width:650px }
-.test-hero small { color:#ffe795 }
-.test-hero button { color:#432471; background:#fff; white-space:nowrap }
-.test-guide { margin:21px 4px 15px; max-width:850px; color:#43577b }
-.test-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr)); gap:16px }
-.test-list article,.paper-layout main,.paper-layout aside,.test-results,.test-confirm,.test-bar { padding:20px; background:white; border-radius:22px; box-shadow:0 4px #d9d0f5 }
-.test-list article { display:flex; flex-direction:column; align-items:flex-start }
-.test-list article p { color:#506384; margin-bottom:16px }
-.test-list article button { margin-top:auto }
 .test-bar { position:sticky; top:6px; z-index:4; padding:11px 15px; font-size:17px }
 .test-bar b { color:#503195; font-variant-numeric:tabular-nums }
 .language-exam progress { height:9px; width:100%; accent-color:var(--accent); margin:10px 0 }
@@ -82,7 +122,7 @@
   .test-bar { gap:6px; font-size:14px; padding:9px; flex-wrap:wrap }
   .test-bar button { padding:8px; font-size:13px }
   .language-exam { padding-bottom:70px }
-  .test-list article,.paper-layout main,.paper-layout aside { padding:15px }
+  .paper-layout main,.paper-layout aside { padding:15px }
   .test-row.navigation { gap:6px }
   .test-row.navigation button { font-size:14px; padding:10px 9px }
   .test-passage { max-height:34vh; padding:11px; font-size:16px }
