@@ -82,6 +82,24 @@ function coach(topic:string,n:number,lang:Bahasa){
     case "Inverse proportion":return say(`Bagikan enam puluh kartu ke ${n} pemain. Periksa dengan mengalikan kembali.`,`Share sixty cards among ${n} players. Check your answer by multiplying back.`,`把六十張牌平均分給${n}人。再用乘法檢查。`);
     case "Savings interest":return say(`Satu persen dari 200 adalah dua. Ambil ${n} kali dua.`,`One percent of two hundred is two. Take ${n} lots of two.`,`兩百的百分之一是二。再算${n}個二。`);
     case "Combined average":return say(`Dua anak mendapat total dua belas, tiga lainnya ${3*(n+4)}. Bagi totalnya dengan lima.`,`The first two score twelve together. The other three score ${3*(n+4)} together. Divide the combined total by five.`,`前兩人合計十二分，另外三人合計${3*(n+4)}分。把總分除以五。`);
+    case "How many more?":return say(`Mulai dari ${n}. Hitung berapa langkah sampai sembilan.`,`Start at ${n}. Count how many jumps it takes to reach nine.`,`從${n}開始，數數看要跳幾下才到九。`);
+    case "Counting legs":return say(`Bebek punya ${n*2} kaki bersama. Tambahkan empat kaki kucing.`,`The ducks have ${n*2} legs in all. Add four for the cat.`,`鴨子共有${n*2}條腿，再加上小貓的四條腿。`);
+    case "Number neighbours":return say(`Mulai di ${n+2}. Lompat satu langkah ke kanan.`,`Find ${n+2}. Hop one space to the right.`,`找到${n+2}，往右跳一格。`);
+    case "On and off the bus":return say(`Sekarang ada ${8+n} orang. Dua orang turun. Hitung mundur dua langkah.`,`Now there are ${8+n} riders. Two get off. Count back two steps.`,`現在有${8+n}位乘客。兩位下車了，往回數兩格。`);
+    case "Mystery fruit":return say(`Kedua buah bernilai ${n+3}. Ambil tiga untuk apel. Sisanya nilai pisang!`,`Both fruits add up to ${n+3}. Take away three for the apple to find the banana.`,`兩種水果合起來是${n+3}。扣掉蘋果的三，就是香蕉的數字。`);
+    case "Double it":return say(`Ada ${n+1} di satu baris. Tambahkan satu baris lagi yang sama.`,`There are ${n+1} in one row. Add another row just like it.`,`一排有${n+1}個，再加上一樣多的一排。`);
+    case "Counting wheels":return say(`Mulai dengan empat roda sepeda. Tambahkan ${n*3} roda dari sepeda roda tiga.`,`Start with four bicycle wheels. Add ${n*3} tricycle wheels.`,`兩輛腳踏車有四個輪子，再加上三輪車的${n*3}個輪子。`);
+    case "Number machine":return say(`Mesin menggandakan ${n} jadi ${2*n}. Lalu tambah tiga.`,`The machine doubles ${n} to make ${2*n}. Now add three.`,`機器把${n}變成兩倍，得到${2*n}，再加三。`);
+    case "Film length":return say(`Butuh lima belas menit sampai jam empat. Masih ada ${5*n} menit lagi.`,`It takes fifteen minutes to reach four o'clock. Count another ${5*n} minutes.`,`到四點還有十五分鐘，接著再數${5*n}分鐘。`);
+    case "Digit cards":return say(`Taruh ${n+2} di depan untuk bilangan terbesar. Balik urutannya untuk bilangan terkecil. Cari selisihnya.`,`Put ${n+2} first for the largest number. Reverse the digits for the smallest. Subtract the two.`,`把${n+2}放在最前面，排出最大的數。倒過來就是最小的數。兩數相減。`);
+    case "The missing angle":return say(`Dua sudut berjumlah ${80+n*10} derajat. Berapa lagi untuk membuat garis lurus?`,`Two angles add up to ${80+n*10} degrees. How much more makes a straight line?`,`兩個角加起來是${80+n*10}度，還差幾度才是一直線？`);
+    case "How many boats?":return say(`Ada ${n} perahu penuh. Satu anak masih menunggu. Tambah satu perahu.`,`${n} boats are full. One child is waiting. Add one more boat.`,`${n}艘船都坐滿了，還有一個小朋友在等。再加一艘船。`);
+    case "Chickens and goats":return say(`Ada ${n*2} kaki lebih dari enam ayam. Tiap dua kaki tambahan berarti satu kambing.`,`We have ${n*2} more legs than six chickens. Each extra pair means one goat.`,`比六隻雞多了${n*2}條腿。每多一雙，就代表有一隻羊。`);
+    case "Fractions of an amount":return say(`Setiap bagian berisi lima. Ambil ${n} bagian.`,`Each slice stands for five. Take ${n} slices and count by fives.`,`每一份有五個，拿${n}份，五個五個數。`);
+    case "Path around a pool":return say(`Luas seluruhnya ${(n+3)*4}. Kurangi luas kolam, yaitu ${(n+1)*2}.`,`The outside rectangle covers ${(n+3)*4} squares. Take away the pool's ${(n+1)*2} squares.`,`外面的大長方形有${(n+3)*4}格。扣掉泳池的${(n+1)*2}格。`);
+    case "Balance the scales":return say(`Setelah empat kilogram diambil, tersisa ${3*n}. Bagi rata ke tiga kotak.`,`Take off four kilograms. That leaves ${3*n}. Share that weight equally among three boxes.`,`拿掉四公斤，剩下${3*n}公斤，平均分成三箱。`);
+    case "Meeting in the middle":return say(`Setiap jam jarak berkurang seratus kilometer. Bagi ${100*n} dengan seratus.`,`The gap shrinks by a hundred kilometers each hour. Divide ${100*n} by a hundred.`,`每小時距離縮短一百公里，把${100*n}除以一百。`);
+    case "Polygon diagonals":return say(`Dari tiap sudut ada ${n} diagonal. Kalikan dengan ${n+3}, lalu bagi dua karena tiap garis dihitung dua kali.`,`Count ${n} diagonals at each of ${n+3} corners. Halve the total because you counted each line twice.`,`每個頂點能畫${n}條對角線，共有${n+3}個頂點。每條線算了兩次，所以要除以二。`);
     default:throw Error("Missing animated example for "+topic);
   }
 }

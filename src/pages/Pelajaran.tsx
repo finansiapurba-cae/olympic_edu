@@ -1,4 +1,5 @@
 import { answerSound } from "../components/AnswerSound";
+import { SoundButton } from "../components/SoundPanel";
 import { Pinyin, PinyinSwitch } from "../components/Pinyin";
 import WordSentence, { WordHint } from "../components/WordSentence";
 import EnglishPrompt, { EnglishAnswer } from "../components/EnglishPrompt";
@@ -12,6 +13,7 @@ import PemutarVideo from "../components/PemutarVideo";
 import Lebah, { IkonApi, IkonHati } from "../components/Lebah";
 import { punyaVideo } from "../data/video";
 import { useBahasa } from "../i18n";
+import { catatMisi } from "../lib/misi";
 import { BATAS_SALAH_UJIAN, MADU, catatHari, hariTampil, jalurDari, kurangiHati, selesaikanSimpul, tambahHati, ubahJalur } from "../lib/jalur";
 import { akurasi, catatJawaban, simpanSesi } from "../lib/progres";
 import { kirimHasil } from "../lib/kirimHasil";
@@ -145,6 +147,7 @@ export default function Pelajaran({
       };
       ubah((p) => {
         let n = ubahJalur(p, (x) => (jenis === "selesai" && sesi.simpulId ? selesaikanSimpul(x, sesi.simpulId, madu) : catatHari(x)));
+        if (jenis === "selesai" && sesi.simpulId) n = catatMisi(n, "pelajaran");
         if (dijawab) n = simpanSesi(n, r);
         return n;
       });
@@ -204,7 +207,7 @@ export default function Pelajaran({
   const pendek = HURUF.every((h) => teks.pilihan[h].replace(/\$[^$]*\$/g, "xxxxx").length <= 14);
   const longChinese = soal.mapel === "zh" && HURUF.some(h => teks.pilihan[h].length >= 4);
   // Pilihan berupa gambar emoji (soal mendengarkan) ditampilkan besar.
-  const emoji = HURUF.every((h) => /^\p{Extended_Pictographic}/u.test(teks.pilihan[h]) && teks.pilihan[h].length <= 8);
+  const emoji = HURUF.every((h) => /^\p{Extended_Pictographic}/u.test(teks.pilihan[h]) && teks.pilihan[h].length <= 8 && !/\p{L}/u.test(teks.pilihan[h]));
   const persen = Math.round((beres / Math.max(1, total)) * 100);
   const ulangan = dicoba.includes(soal.id) && !diperiksa;
 
@@ -219,6 +222,7 @@ export default function Pelajaran({
         <div className="h-4 flex-1 overflow-hidden rounded-full bg-[#E5E7EB]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={persen}>
           <div className="h-full rounded-full bg-[#F2B53A] shadow-[inset_0_-4px_0_rgba(0,0,0,0.08)] transition-[width] duration-500" style={{ width: `${persen}%` }} />
         </div>
+        <SoundButton />
         {sesi.jenis === "ujian" ? (
           <span className="flex shrink-0 gap-0.5" aria-label={`${BATAS_SALAH_UJIAN - salahUjian}`}>
             {Array.from({ length: BATAS_SALAH_UJIAN }, (_, i) => (

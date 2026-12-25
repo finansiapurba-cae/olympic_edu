@@ -9,6 +9,12 @@ export const cutSeconds = 4;
 export const cutCount = 6;
 
 const focus: Record<string,string> = {
+  "Birthday party":"eat|play|open", "In the garden":"flower|tree|butterflies",
+  "At the playground":"down|up|in", "A day at the zoo":"Lions|Elephants|Monkeys",
+  "Baking day":"flour|butter|milk", "At the doctor":"rest|drink|take",
+  "Space trip":"Earth|moon|rocket", "Sports day":"quickly|slowly|loudly",
+  "Energy around us":"light|television|computer", "Inventor's workshop":"wood|glass|paper",
+  "Money sense":"food|home|game", "Digital life":"use|share|ask",
   Greetings:"morning|evening|night", Colours:"red|yellow|green", "Numbers 1–10":"one|two|ten",
   Animals:"swim|jump|fly", Fruits:"pears|bananas|apples", Family:"mother|brother|grandmother",
   "Body parts":"ears|eyes|nose","Classroom things":"This|That|This",
@@ -41,6 +47,9 @@ const focus: Record<string,string> = {
 // Word pictures are keyed to the word, so reordering lessons never changes their meaning.
 const pictures:Record<string,string> = {};
 for(const row of [
+  "蛋糕🎂 糖果🍬 禮物🎁 花🌸 樹🌳 草🌱 溜滑梯🛝 鞦韆🌳 沙坑🏖️ 獅子🦁 大象🐘 猴子🐒",
+  "麵粉🌾 糖🍚 奶油🧈 發燒🤒 咳嗽😷 藥💊 太空人🧑‍🚀 火箭🚀 行星🪐 隊長🧢 比賽🏁 獎牌🏅",
+  "電池🔋 太陽能☀️ 風車🌬️ 發明💡 設計📐 工具🛠️ 儲蓄🐷 利息📈 收入💰 密碼🔐 隱私🤫 網路🌐",
   "你好👋 早安🌞 晚安🌙 一🍏 二🍒 三🚦 爸爸👨 媽媽👩 哥哥👦 紅色🔴 黃色🟡 藍色🔵 貓🐱 狗🐶 魚🐟 眼睛👀 耳朵👂 鼻子👃",
   "老師🧑‍🏫 同學👫 教室🏫 蘋果🍎 香蕉🍌 西瓜🍉 米飯🍚 麵條🍜 牛奶🥛 太陽☀️ 雨🌧️ 風💨 門🚪 窗戶🪟 床🛏️ 跑🏃 跳🐸 唱🎤",
   "昨天📅 明天🌅 中午🕛 火車🚂 飛機✈️ 公車🚌 醫院🏥 郵局📮 圖書館📚 本📘 張📄 雙🧦 高興😊 傷心😢 害怕😨 春天🌸 夏天🏖️ 秋天🍂",

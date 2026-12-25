@@ -1,3 +1,4 @@
+import { SoundButton } from "./SoundPanel";
 import { useEffect, useRef, useState } from "react";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
@@ -6,9 +7,11 @@ import { match, words, type Exam, type Item, type Skill } from "../data/englishP
 import { englishTests, testSections, attemptId } from "../data/englishTests";
 import Speaking from "./Speaking";
 import Ikon from "./Ikon";
-import { bisa } from "./Suara";
+import { AudioPrompt, Sentence } from "./ExamParts";
+import EnglishSets from "./EnglishSets";
 import "./EnglishExam.css";
 import { PaperPicker, usePaperIndex } from "./PaperPicker";
+import { ModeSwitch } from "./TopicSets";
 
 type Attempt = { end:number; at:number; answers:string[]; flags:number[]; heard:string[]; assisted:boolean; submitted:boolean };
 type Book = Record<string,Attempt>;
@@ -49,26 +52,30 @@ export default function ExamCenter({active,onSelect,...props}: Props & {
   const { bahasa, t } = useBahasa();
   const tr = translate(bahasa);
   const [tab,setTab] = useState<Exam>("toefl");
+  const [small,setSmall] = useState(true);
   function choose(next:ExamSection | null) {
     if (next) setTab(next.exam);
     onSelect(next);
     window.scrollTo({top:0});
   }
-  return <div className={active ? "exam-room-shell" : "language-exam exam-center"}>
+  return <div className={active ? "exam-room-shell" : "language-exam exam-center"+(small?" small-sets":"")}>
     {!active && <header className="exam-intro">
+      <SoundButton className="exam-sound"/>
       <h1>{tr("Ujian Bahasa Inggris","English exams","英語考試")}</h1>
-      <p>{tr("Mulai dengan tes mini gratis atau pilih satu bagian. Waktu terus berjalan saat kamu keluar.",
-        "Take a free mini test or choose a section. The timer keeps running if you leave.",
-        "先試做免費迷你測驗，或選擇一個單項。離開後計時會繼續。")}</p>
+      <p>{tr("Latihan set kecil per topik tanpa batas waktu, atau coba tes lengkap.",
+        "Try a small set on one topic with no timer, or take a full test.",
+        "選一個主題做小題組，不計時；也可以挑戰完整試卷。")}</p>
       <div className="exam-switch" role="group" aria-label={t.menuUjian}>
         {examIds.map(id=><button type="button" key={id} className={id} aria-pressed={tab===id}
           aria-controls={"exam-"+id} onClick={()=>setTab(id)}>{titles[id]}</button>)}
       </div>
+      <ModeSwitch small={small} change={setSmall}/>
     </header>}
+    {!active && small ? <EnglishSets key={tab+props.learner} exam={tab} {...props}/> :
     <div className={active ? "active-exam" : "exam-choices"} data-tab={tab}>
       {examIds.map(id => !active || active.exam===id ?
         <EnglishExam key={props.learner+":"+id} {...props} exam={id} selected={active?.id ?? null} choose={choose} /> : null)}
-    </div>
+    </div>}
     {!active && <p className="exam-note">{tr(
       "Soal latihan orisinal. Jawaban disimpan di perangkat ini. Nilai sendiri jawaban tulisan dan rekamanmu.",
       "Original practice questions. Answers stay on this device. Review your own writing and speaking responses.",
@@ -266,65 +273,4 @@ function EnglishExam({exam,learner,trial,subscribe,selected,choose}: Props & {
       </aside>
     </div>
   </section>;
-}
-
-function Sentence({item,value,change,done}:{item:Item;value:string;change:(v:string)=>void;done:boolean}) {
-  const pieces=item.pieces!;
-  return <>
-    <p>Tap the phrases in order to build a reply.</p>
-    <div className="sentence-built">{value || "…"}</div>
-    <div className="test-row">{pieces.map(piece=><button className="subtle" key={piece}
-      disabled={done || (" "+value+" ").includes(" "+piece+" ")} onClick={()=>change((value+" "+piece).trim())}>{piece}</button>)}
-      {!done && <button disabled={!value} onClick={()=>change("")}>Clear</button>}</div>
-  </>;
-}
-
-function AudioPrompt({item,first,last,done,heard,onPlay,onHelp}: {
-  item:Item;first:number;last:number;done:boolean;heard:boolean;onPlay:()=>void;onHelp:()=>void;
-}) {
-  const [show,setShow]=useState(false);
-  const [playing,setPlaying]=useState(false);
-  const [error,setError]=useState(false);
-  const run=useRef(0);
-  useEffect(()=>()=>{run.current++;window.speechSynthesis?.cancel();},[]);
-  function toggle() {
-    const ss=window.speechSynthesis;
-    const session=++run.current;
-    ss.cancel();
-    if(playing){setPlaying(false);return;}
-    onPlay();
-    setPlaying(true);
-    setError(false);
-    const voices=ss.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
-    // Short utterances avoid browser cutoffs. Keep each speaker through a turn.
-    const lines=item.audio!.split("\n").flatMap((line,speaker)=>
-      line.split(/(?<=[.?!])\s+/).map(text=>({text,speaker})));
-    function say(i:number) {
-      if(session!==run.current) return;
-      if(i>=lines.length){setPlaying(false);return;}
-      const u=new SpeechSynthesisUtterance(lines[i].text);
-      const v=voices[lines[i].speaker%2] ?? voices[0];
-      if(v) u.voice=v;
-      u.lang=v?.lang ?? "en-US";
-      u.rate=.97;
-      u.onend=()=>say(i+1);
-      u.onerror=e=>{
-        if(session!==run.current) return;
-        setPlaying(false);
-        if(!["interrupted","canceled"].includes(e.error)) setError(true);
-      };
-      ss.speak(u);
-    }
-    say(0);
-  }
-  return <div className="test-audio">
-    {last>first && <p>Listen for questions {first}–{last}. You can move between these questions while the audio plays.</p>}
-    <div className="test-row">
-      {bisa && <button onClick={toggle}>{playing?"■ Stop":heard?"↻ Replay":"▶ Listen"}</button>}
-      {!done && <button className="subtle" onClick={()=>{if(!show)onHelp();setShow(!show)}}>{show?"Hide transcript":"Transcript"}</button>}
-    </div>
-    {(!bisa || error) && <p>Audio unavailable. Use the transcript to continue.</p>}
-    {!done && <small>Replay or transcript use marks this attempt as assisted.</small>}
-    {(done || show) && <p className="test-passage">{item.audio}</p>}
-  </div>;
 }

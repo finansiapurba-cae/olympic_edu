@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { isSains } from "../lib/mapel";
 import { translate } from "../lib/bibi";
 import { useBahasa } from "../i18n";
 import { BATAS_SALAH_UJIAN, MADU, SOAL_UJIAN, simpulKini, type Simpul, type Unit } from "../lib/jalur";
@@ -16,8 +17,8 @@ const BibiFilm = lazy(() => import("./BibiFilm"));
 type Stop = "watch" | "theory" | "try";
 
 // Keep the introduction clear of Bibi, then wind back across two rows.
-function posisi(jumlah: number) {
-  const intro = [[13, 17], [37, 14], [61, 17]];
+function posisi(jumlah: number, withVideo: boolean) {
+  const intro = withVideo ? [[13, 17], [37, 14], [61, 17]] : [[21, 17], [53, 14]];
   const middle = Math.floor(jumlah / 2);
   const bottom = jumlah - middle;
   return [
@@ -58,20 +59,21 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
   const st = status(unit, simpul);
   const langsung = (s: Simpul) => s.jenis === "pelajaran" && status(unit, s) !== "terkunci";
   const available = !premium(unit) && nomor <= aktif;
-  const titik = posisi(langkah.length);
+  const withVideo = !isSains(unit.soal[0].mapel);
+  const titik = posisi(langkah.length,withVideo);
   const route = titik.map(([x,y],i) => {
     if (!i) return `M${x} ${y}`;
     const [prev,top] = titik[i-1];
     const mid = (prev+x)/2;
-    if(i===3) return `C${x-7} ${top} ${x} ${y-12} ${x} ${y}`;
+    if(top<30 && y>30) return `C${x-7} ${top} ${x} ${y-12} ${x} ${y}`;
     if(y>70 && top<70) return `C${x+3} ${top} ${x-12} ${y-9} ${x} ${y}`;
     return `C${mid} ${top} ${mid} ${y} ${x} ${y}`;
   }).join(" ");
-  const extras = [
+  const extras = ([
     {kind:"watch", title:tr("Video Bibi","Watch Bibi","看比比教學"), text:tr("Video","Video","影片"), done:watched[unit.id]},
     {kind:"theory", title:t.menuTeori, text:t.menuTeori, done:explored[unit.id]},
     {kind:"try", title:tr("Tantangan singkat","Quick challenge","小挑戰"), text:tr("Coba","Try it","試試"), done:stars[unit.id]},
-  ] as const;
+  ] as const).slice(withVideo?0:1);
   const enter = (kind:Stop) => {
     if (premium(unit)) return onLangganan?.();
     if (kind==="theory") mark(unit.id,"theoryRead");
@@ -144,11 +146,16 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
             {extras.map(({kind,text,title,done},i) => (
               <li key={kind} style={{left:titik[i][0]+"%",top:titik[i][1]+"%"}}>
                 <button type="button" className={"path-extra "+kind} onClick={()=>enter(kind)}
-                  aria-label={title} title={title} data-done={!!done} data-locked={premium(unit)}>
+                  aria-label={premium(unit)?title+" · "+t.jalurPremium:done?title+" · "+tr("Selesai","Done","完成"):title}
+                  title={title} data-done={!!done} data-locked={premium(unit)}>
                   {kind==="watch" ? <svg viewBox="0 0 40 40" aria-hidden="true">
                     <rect x="1" y="6" width="38" height="28" rx="8" fill="white"/>
                     <path d="M16 13Q15 13 15 15V25Q15 28 18 26L27 21Q29 20 27 19L18 14Z" fill="var(--tile)"/>
-                  </svg> : kind==="theory" ? <Ikon nama="buku" tebal={2.5}/> :
+                  </svg> : kind==="theory" ? <svg viewBox="0 0 40 40" aria-hidden="true">
+                    <path d="M2 10Q10 7 19 13V34Q10 28 2 31ZM38 10Q30 7 21 13V34Q30 28 38 31Z" fill="#ffcf51" />
+                    <path d="M4 6Q12 5 19 10V30Q12 25 4 26ZM36 6Q28 5 21 10V30Q28 25 36 26Z" fill="white"/>
+                    <path d="M8 12L15 14M8 17L15 19M25 14L32 12M25 19L32 17" fill="none" stroke="#64b6a3" strokeWidth="2.3" strokeLinecap="round"/>
+                  </svg> :
                     <svg viewBox="0 0 40 40" aria-hidden="true">
                       <path d="M19 4Q20 2 22 5L26 14 36 15Q39 15 37 18L30 25 31 35Q31 38 28 36L20 32 11 36Q8 37 9 34L10 25 3 18Q1 15 4 15L14 14Z" stroke="white" strokeWidth="3" strokeLinejoin="round" fill="#ffda49"/>
                       <path d="M14 21L18 25 26 17" stroke="#ad5100" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round"/>

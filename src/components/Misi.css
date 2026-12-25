@@ -1,0 +1,23 @@
+.misi { display:flex; align-items:center; gap:12px; margin-top:12px; padding:9px 12px 9px 16px; border-radius:20px; background:linear-gradient(100deg,#fff8dc,#fff); box-shadow:0 4px 0 #f1dfa6; color:#173461 }
+.misi h2 { flex:0 0 auto; width:min-content; font:620 17px/1.1 "Fredoka Variable","Nunito Variable",sans-serif; color:#7a4b06 }
+.misi ol { flex:1; display:grid; grid-template-columns:repeat(3,1fr); gap:7px }
+.misi li button { width:100%; min-height:58px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border-radius:15px; background:#fff; border:2px solid #f0dfaf; font-size:13px; font-weight:850; transition:transform .15s }
+.misi li button:active,.misi-hadiah:active { transform:translateY(2px) }
+.misi .beres { background:#dcf7e7; border-color:#9adbb8; color:#0f6b46 }
+.misi-ikon { height:28px; display:grid; place-items:center; color:var(--accent) }
+.misi-ikon svg { width:23px; height:23px }
+.misi-ikon svg[viewBox="0 0 72 80"] { width:29px; height:30px }
+.misi .beres .misi-ikon { color:#0f6b46 }
+.misi-hadiah { flex:1; min-height:58px; display:flex; align-items:center; justify-content:center; gap:8px; padding:6px 10px; border-radius:15px; background:#dcf7e7; color:#0f6b46; font-weight:900; font-size:15px; line-height:1.2 }
+.misi-hadiah > span:first-child { font-size:25px }
+.misi-hadiah.buka { background:#ffc93d; color:#5c3700; box-shadow:0 4px 0 #d99b10; font-size:17px }
+.misi-madu { display:inline-flex; align-items:center; gap:2px; padding:3px 8px; border-radius:10px; background:#ffffffb8 }
+@media(min-width:640px) {
+  .misi { margin-top:16px; padding:12px 20px; gap:22px }
+  .misi h2 { width:auto; font-size:21px }
+  .misi li button { flex-direction:row; gap:9px; font-size:16px; min-height:52px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .misi-hadiah.buka > span:first-child { animation:hadiah 1.6s ease-in-out infinite }
+}
+@keyframes hadiah { 0%,60%,100% { transform:rotate(0) } 68%,84% { transform:rotate(-11deg) scale(1.1) } 76%,92% { transform:rotate(11deg) scale(1.1) } }

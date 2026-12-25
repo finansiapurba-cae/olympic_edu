@@ -18,7 +18,7 @@
 .activities button:hover { transform:translateY(-3px) }
 .activities small { display:block; font-size:13px; font-weight:750; margin-top:4px }
 .activities svg { width:46px; flex-shrink:0 }
-.daily-link { color:#13604b; background:linear-gradient(125deg,#d3f8e4,#e9fbdb); box-shadow:0 3px #b1e0c2 }
+.home-link { color:#7a4306; background:linear-gradient(125deg,#ffedbd,#fff7e0); box-shadow:0 3px #ecd08c }
 .discovery-link { color:var(--base); background:var(--tint); box-shadow:0 3px #102c641c }
 .discovery-link b {
   background:#fff;

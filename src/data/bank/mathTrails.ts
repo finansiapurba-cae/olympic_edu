@@ -16,6 +16,18 @@ const trails:Record<Kelas,Topic[]> = {
         "A frog starts on "+a+" and hops forward twice, "+b+" spaces each time. Where does it land?","青蛙從 "+a+" 出發，往前跳兩次，每次 "+b+" 格。最後到哪一格？"),a+2*b,a+" + "+b+" + "+b+" = "+(a+2*b)];
     }],
     [tr("Pasangan kaus kaki","Sock pairs","襪子配對"),i=>[tr("Ada "+(i+1)+" pasang kaus kaki. Berapa kaus kaki semuanya?","How many socks are in "+(i+1)+" "+(i?"pairs":"pair")+"?","有 "+(i+1)+" 雙襪子，共有幾隻襪子？"),2*(i+1),(i+1)+" + "+(i+1)+" = "+2*(i+1)]],
+    [tr("Berapa lagi?","How many more?","還差多少"),i=>{
+      const a=6+i,b=2+(i*3)%5;
+      return [tr("Bibi mau "+a+" bunga. Ia baru punya "+b+". Berapa bunga lagi?","Bibi wants "+a+" flowers. She has "+b+" so far. How many more does she need?","Bibi 想要 "+a+" 朵花，現在有 "+b+" 朵。還差幾朵？"),a-b,a+" − "+b+" = "+(a-b)];
+    }],
+    [tr("Hitung kaki","Counting legs","數一數腳"),i=>{
+      const a=1+i%3,b=1+Math.floor(i/3);
+      return [tr("Ada "+a+" kucing dan "+b+" bebek. Berapa kaki semuanya?","There "+(a>1?"are ":"is ")+a+" cat"+(a>1?"s":"")+" and "+b+" duck"+(b>1?"s":"")+". How many legs altogether?","有 "+a+" 隻貓和 "+b+" 隻鴨子。一共有幾隻腳？"),4*a+2*b,"4 × "+a+" + 2 × "+b+" = "+(4*a+2*b)];
+    }],
+    [tr("Tetangga angka","Number neighbours","數字鄰居"),i=>{
+      const a=[7,12,19,24,30,38,41,56,69,80][i];
+      return [tr("Angka berapa yang ada di antara "+(a-1)+" dan "+(a+1)+"?","Which number sits between "+(a-1)+" and "+(a+1)+"?",(a-1)+" 和 "+(a+1)+" 的中間是哪個數？"),a,(a-1)+" + 1 = "+a];
+    }],
   ],
   2:[
     [tr("Gerbong kereta","Train carriages","火車車廂"),i=>{
@@ -32,6 +44,18 @@ const trails:Record<Kelas,Topic[]> = {
       const a=10+i*3,b=50+i*5;
       return [tr("Buku harganya "+a+" koin. Kamu membayar "+b+" koin. Berapa kembalianmu?","A book costs "+a+" coins. You pay "+b+". How much change do you get?","一本書 "+a+" 元，付 "+b+" 元，要找回多少元？"),b-a,b+" − "+a+" = "+(b-a)];
     }],
+    [tr("Naik turun bus","On and off the bus","公車上下車"),i=>{
+      const a=15+i*2,b=4+i%5,c=3+(i*2)%7;
+      return [tr("Di bus ada "+a+" orang. "+b+" naik, lalu "+c+" turun. Berapa orang sekarang?","There are "+a+" people on a bus. "+b+" get on, then "+c+" get off. How many are on the bus now?","公車上有 "+a+" 人，上來 "+b+" 人，又下去 "+c+" 人。現在有幾人？"),a+b-c,a+" + "+b+" − "+c+" = "+(a+b-c)];
+    }],
+    [tr("Buah misterius","Mystery fruit","神祕水果"),i=>{
+      const a=2+i,b=3+(i*3)%8;
+      return [tr("🍎 + 🍎 = "+2*a+" dan 🍎 + 🍌 = "+(a+b)+". Berapa nilai 🍌?","🍎 + 🍎 = "+2*a+" and 🍎 + 🍌 = "+(a+b)+". What is 🍌 worth?","🍎 + 🍎 = "+2*a+"，🍎 + 🍌 = "+(a+b)+"。🍌 是多少？"),b,"🍎 = "+a+" → 🍌 = "+(a+b)+" − "+a+" = "+b];
+    }],
+    [tr("Dua kali lipat","Double it","加倍遊戲"),i=>{
+      const a=6+i*3;
+      return [tr("Kemarin Bibi mengumpulkan "+a+" tetes madu. Hari ini dua kali lipatnya. Berapa hari ini?","Bibi gathered "+a+" drops of honey yesterday and double that today. How many today?","Bibi 昨天採了 "+a+" 滴蜂蜜，今天採的是昨天的兩倍。今天採了幾滴？"),2*a,"2 × "+a+" = "+2*a];
+    }],
   ],
   3:[
     [tr("Kebun petak","Garden tiles","花園鋪磚"),i=>{
@@ -45,6 +69,19 @@ const trails:Record<Kelas,Topic[]> = {
     [tr("Panjang pita","Ribbon lengths","彩帶長度"),i=>{
       const a=i+1,b=15+i*7;
       return [tr("Pita sepanjang "+a+" m dipotong "+b+" cm. Berapa cm sisanya?", "You cut "+b+" cm off a "+a+" m ribbon. How many centimetres remain?",a+" 公尺的彩帶剪掉 "+b+" 公分。還剩幾公分？"),100*a-b,a+" × 100 − "+b+" = "+(100*a-b)];
+    }],
+    [tr("Hitung roda","Counting wheels","數輪子"),i=>{
+      const a=2+i,b=1+i%5;
+      return [tr("Ada "+a+" sepeda roda dua dan "+b+" sepeda roda tiga. Berapa roda semuanya?","A shop has "+a+" bicycles and "+b+" tricycles. How many wheels are there altogether?","店裡有 "+a+" 輛兩輪車和 "+b+" 輛三輪車。一共有幾個輪子？"),2*a+3*b,"2 × "+a+" + 3 × "+b+" = "+(2*a+3*b)];
+    }],
+    [tr("Mesin angka","Number machine","數字機器"),i=>{
+      const a=4+i,b=2+i%4,c=5+i*2;
+      return [tr("Mesin mengalikan angka dengan "+b+", lalu menambah "+c+". Kalau masuk "+a+", keluar berapa?","A machine multiplies by "+b+", then adds "+c+". You put in "+a+". What comes out?","機器先把數乘以 "+b+"，再加 "+c+"。放進 "+a+"，會出來多少？"),a*b+c,a+" × "+b+" + "+c+" = "+(a*b+c)];
+    }],
+    [tr("Lama film","Film length","電影多長"),i=>{
+      const h=1+i%6,m=5*(i%4+7),e=5*(i+1);
+      const time=(x:number,y:number,sep:string)=>x+sep+String(y).padStart(2,"0");
+      return [tr("Film mulai pukul "+time(h,m,".")+" dan selesai pukul "+time(h+1,e,".")+". Berapa menit lamanya?","A film starts at "+time(h,m,":")+" and ends at "+time(h+1,e,":")+". How many minutes long is it?","電影 "+time(h,m,":")+" 開始，"+time(h+1,e,":")+" 結束。片長幾分鐘？"),60-m+e,"(60 − "+m+") + "+e+" = "+(60-m+e)];
     }],
   ],
   4:[
@@ -61,6 +98,19 @@ const trails:Record<Kelas,Topic[]> = {
       const values=[a+b,a-b,a].join(", ");
       return [tr("Berapa rata-rata dari skor "+values+"?","Find the mean of these scores: "+values+".","得分為 "+values+"。平均幾分？"),a,"("+(a+b)+" + "+(a-b)+" + "+a+") ÷ 3 = "+a];
     }],
+    [tr("Kartu angka","Digit cards","數字卡片"),i=>{
+      const [a,b,c]=[[1,3,5],[2,4,7],[1,6,8],[3,5,9],[2,3,8],[4,6,9],[1,2,7],[5,7,8],[3,4,6],[2,5,9]][i];
+      const big=100*c+10*b+a,small=100*a+10*b+c;
+      return [tr("Dari kartu "+a+", "+b+", "+c+" dibuat bilangan tiga angka terbesar dan terkecil. Berapa selisihnya?","Use the cards "+a+", "+b+" and "+c+" once each to make the largest and the smallest three-digit numbers. What is the difference?","用數字卡 "+a+"、"+b+"、"+c+" 各一次，排出最大和最小的三位數。兩數相差多少？"),big-small,big+" − "+small+" = "+(big-small)];
+    }],
+    [tr("Sudut yang hilang","The missing angle","找出缺少的角"),i=>{
+      const a=35+i*5,b=40+(i*7)%30;
+      return [tr("Dua sudut segitiga besarnya "+a+"° dan "+b+"°. Berapa derajat sudut ketiga?","Two angles of a triangle measure "+a+"° and "+b+"°. How many degrees is the third?","三角形的兩個角是 "+a+"° 和 "+b+"°。第三個角是幾度？"),180-a-b,"180 − "+a+" − "+b+" = "+(180-a-b)];
+    }],
+    [tr("Berapa perahu?","How many boats?","需要幾艘船"),i=>{
+      const b=4+i%4,k=3+i,a=b*(k-1)+1+i%(b-1);
+      return [tr(a+" anak naik perahu. Satu perahu muat "+b+" anak. Paling sedikit berapa perahu?",a+" children want to cross a lake. Each boat holds "+b+". What is the smallest number of boats they need?",a+" 個孩子要坐船，每艘最多坐 "+b+" 人。最少需要幾艘？"),k,a+" ÷ "+b+" = "+Math.floor(a/b)+" … "+a%b+" → "+Math.floor(a/b)+" + 1 = "+k];
+    }],
   ],
   5:[
     [tr("Survei kelas","Class surveys","班級調查"),i=>{
@@ -75,6 +125,18 @@ const trails:Record<Kelas,Topic[]> = {
       const a=i+8,b=2+i%4;
       return [tr("Sepeda melaju "+a+" km/jam selama "+b+" jam. Berapa km jaraknya?","A cyclist travels at "+a+" km/h for "+b+" hours. How far in kilometres?","以每小時 "+a+" 公里的速度騎車 "+b+" 小時。共幾公里？"),a*b,a+" × "+b+" = "+a*b];
     }],
+    [tr("Ayam dan kambing","Chickens and goats","雞兔同籠"),i=>{
+      const g=2+i,c=3+(i*5)%9;
+      return [tr("Di kandang ada ayam dan kambing: "+(g+c)+" kepala dan "+(4*g+2*c)+" kaki. Berapa kambingnya?","A pen holds chickens and goats. There are "+(g+c)+" heads and "+(4*g+2*c)+" legs. How many goats are there?","圍欄裡有雞和羊，共有 "+(g+c)+" 個頭、"+(4*g+2*c)+" 隻腳。羊有幾隻？"),g,"("+(4*g+2*c)+" − 2 × "+(g+c)+") ÷ 2 = "+g];
+    }],
+    [tr("Pecahan dari jumlah","Fractions of an amount","總數的幾分之幾"),i=>{
+      const d=3+i%4,n=1+i%(d-1),k=4+i;
+      return [tr("Ada "+d*k+" buku. Sebanyak "+n+"/"+d+" adalah buku cerita. Berapa buku cerita?","A shelf holds "+d*k+" books and "+n+"/"+d+" of them are stories. How many are stories?","書架上有 "+d*k+" 本書，其中 "+n+"/"+d+" 是故事書。故事書有幾本？"),n*k,d*k+" ÷ "+d+" × "+n+" = "+n*k];
+    }],
+    [tr("Jalan di tepi kolam","Path around a pool","泳池邊的步道"),i=>{
+      const a=6+i,b=4+i%4;
+      return [tr("Kolam "+a+" m × "+b+" m dikelilingi jalan selebar 1 m. Berapa m² luas jalannya?","A pool measuring "+a+" m by "+b+" m has a path 1 m wide all around it. What is the area of the path in m²?","泳池長 "+a+" 公尺、寬 "+b+" 公尺，四周有 1 公尺寬的步道。步道面積是幾平方公尺？"),(a+2)*(b+2)-a*b,(a+2)+" × "+(b+2)+" − "+a+" × "+b+" = "+((a+2)*(b+2)-a*b)];
+    }],
   ],
   6:[
     [tr("Berburu diskon","Discount hunt","折扣挑戰"),i=>{
@@ -88,6 +150,18 @@ const trails:Record<Kelas,Topic[]> = {
     [tr("Skala perjalanan","Map scales","地圖比例尺"),i=>{
       const a=i+3,b=i%4+2;
       return [tr("Pada peta berskala 1 : "+b+"00000, jarak dua kota "+a+" cm. Berapa km jarak sebenarnya?","On a map at 1 : "+b+"00000 two towns are "+a+" cm apart. How many kilometres apart are they?", "地圖比例尺為 1 比 "+b+"00000，兩地相距 "+a+" 公分。實際距離幾公里？"),a*b,a+" × "+b+"00000 ÷ 100000 = "+a*b];
+    }],
+    [tr("Timbangan seimbang","Balance the scales","天平方程式"),i=>{
+      const x=3+i,a=2+i%5,b=4+(i*3)%11;
+      return [tr("Timbangan seimbang: "+a+" kotak sama berat dan "+b+" kg di kiri, "+(a*x+b)+" kg di kanan. Berapa kg satu kotak?","Scales balance with "+a+" equal boxes and "+b+" kg on the left and "+(a*x+b)+" kg on the right. How many kilograms is one box?","天平左邊有 "+a+" 個一樣重的箱子和 "+b+" 公斤，右邊是 "+(a*x+b)+" 公斤，剛好平衡。一個箱子重幾公斤？"),x,"("+(a*x+b)+" − "+b+") ÷ "+a+" = "+x];
+    }],
+    [tr("Saling mendekat","Meeting in the middle","相向而行"),i=>{
+      const t=2+i%4,a=40+i*5,b=30+i*5;
+      return [tr("Dua kota berjarak "+t*(a+b)+" km. Dua kereta berangkat bersamaan dan saling mendekat, "+a+" km/jam dan "+b+" km/jam. Setelah berapa jam bertemu?","Two towns are "+t*(a+b)+" km apart. Two trains leave at the same time and travel towards each other at "+a+" km/h and "+b+" km/h. After how many hours do they meet?","兩地相距 "+t*(a+b)+" 公里，兩列火車同時相向出發，時速分別是 "+a+" 和 "+b+" 公里。幾小時後相遇？"),t,t*(a+b)+" ÷ ("+a+" + "+b+") = "+t];
+    }],
+    [tr("Diagonal segi banyak","Polygon diagonals","多邊形對角線"),i=>{
+      const n=4+i;
+      return [tr("Berapa banyak diagonal pada segi-"+n+"?","How many diagonals does a polygon with "+n+" sides have?",n+" 邊形有幾條對角線？"),n*(n-3)/2,n+" × ("+n+" − 3) ÷ 2 = "+n*(n-3)/2];
     }],
   ],
 };

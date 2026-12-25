@@ -5,6 +5,7 @@ import { translate } from "../lib/bibi";
 import type { Unit } from "../lib/jalur";
 import { cutCount, cutSeconds, filmPlan } from "../lib/theoryFilm";
 import { filmScript, type Line } from "../lib/filmScript";
+import { voiceGain, onVolume } from "../lib/volume";
 import { acak } from "../lib/util";
 import type { Mapel } from "../types";
 import { Pinyin, PinyinSwitch } from "./Pinyin";
@@ -45,7 +46,10 @@ export default function BibiFilm({unit,subject,pinyin,toggle,close,practice,watc
   const [cut,setCut]=useState(0);
   const [state,setState]=useState<State>("playing");
   const [slow,setSlow]=useState(false);
-  const [voiced,setVoiced]=useState(bisa);
+  const [canSpeak,setCanSpeak]=useState(bisa && voiceGain()>0);
+  const [sound,setSound]=useState(true);
+  const voiced=canSpeak && sound;
+  useEffect(()=>onVolume(()=>setCanSpeak(bisa && voiceGain()>0)),[]);
   const [silent,setSilent]=useState(!bisa);
   const [wrong,setWrong]=useState("");
   const [replay,setReplay]=useState(0);
@@ -98,6 +102,35 @@ export default function BibiFilm({unit,subject,pinyin,toggle,close,practice,watc
     document.addEventListener("visibilitychange",hide);
     return ()=>document.removeEventListener("visibilitychange",hide);
   });
+
+  // Load one small clip on demand. A blob keeps chapter seeking accurate on
+  // hosts that send the entire MP4 even when a byte range is requested.
+  const [attempt,setAttempt]=useState(0);
+  useEffect(()=>{
+    const video=track.current!;
+    const source=import.meta.env.BASE_URL+"theory/"+unit.id+".mp4";
+    if(location.protocol==="file:"){
+      video.src=source;
+      return;
+    }
+    const controller=new AbortController();
+    let url="";
+    fetch(source,{signal:controller.signal})
+      .then(response=>{
+        if(!response.ok)throw new Error("Video "+response.status);
+        return response.blob();
+      })
+      .then(blob=>{
+        if(controller.signal.aborted)return;
+        url=URL.createObjectURL(blob);
+        video.src=url;
+      })
+      .catch(()=>{if(!controller.signal.aborted)setState("error")});
+    return ()=>{
+      controller.abort();
+      if(url)URL.revokeObjectURL(url);
+    };
+  },[unit.id,attempt]);
 
   // A clip may finish its movement before a slow voice finishes the line.
   // Hold its last frame until BOTH the picture and the explanation are done.
@@ -177,16 +210,16 @@ export default function BibiFilm({unit,subject,pinyin,toggle,close,practice,watc
     finished?tr("Tonton lagi","Watch again","再看一次"):tr("Lanjut","Resume","繼續");
   const label=tr("Suara Bibi","Bibi’s voice","比比的聲音");
   return createPortal(<dialog ref={dialog} className={"bibi-film film-"+subject} aria-labelledby="film-title"
-    onCancel={e=>{e.preventDefault();close()}} data-no-tap>
+    onCancel={e=>{e.preventDefault();e.stopPropagation();close()}} data-no-tap>
     <div className="film-head">
       <div><small>{tr("Belajar bersama Bibi","Learn with Bibi","跟比比一起學")}</small><h2 id="film-title">{unit.topik[0][bahasa]}</h2></div>
       <button type="button" aria-label={tr("Tutup video","Close video","關閉影片")} onClick={close}><Ikon nama="silang" tebal={3}/></button>
     </div>
     <div className="film-screen">
       <video ref={track} playsInline muted preload="auto" aria-label={unit.topik[0][bahasa]}
-        src={import.meta.env.BASE_URL+"theory/"+unit.id+".mp4"} onError={()=>setState("error")}/>
+        onError={()=>setState("error")}/>
       {waiting?<div className="film-error"><p>{tr("Video tidak dapat dimuat.","The video couldn’t load.","影片無法載入。")}</p>
-        <button type="button" onClick={()=>{track.current?.load();setLoading(true);jump(cut)}}>{tr("Coba lagi","Retry","重試")}</button>
+        <button type="button" onClick={()=>{setAttempt(n=>n+1);setLoading(true);jump(cut)}}>{tr("Coba lagi","Retry","重試")}</button>
         <button type="button" onClick={practice}>{tr("Latihan","Try the activity","試試練習")}</button>
       </div>:loading?<p role="status">{t.jalurMemuat}</p>:null}
     </div>
@@ -213,8 +246,8 @@ export default function BibiFilm({unit,subject,pinyin,toggle,close,practice,watc
         <button type="button" className="film-toggle" onClick={playPause}><span aria-hidden="true">{playing?"Ⅱ":"▶"}</span>{action}</button>
         <button type="button" aria-pressed={slow} aria-label={tr("Pelan","Slow playback","慢速播放")}
           onClick={()=>setSlow(!slow)}>{slow?"0.7×":"1×"}</button>
-        <button type="button" aria-pressed={voiced} aria-label={label} title={label} disabled={!bisa}
-          onClick={()=>{setSilent(false);setVoiced(!voiced)}}><SpeakerIcon/></button>
+        <button type="button" aria-pressed={voiced} aria-label={label} title={label} disabled={!canSpeak}
+          onClick={()=>{setSilent(false);setSound(!sound)}}><SpeakerIcon/></button>
       </div>
     </>}
   </dialog>,document.body);

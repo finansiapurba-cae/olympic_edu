@@ -1,10 +1,11 @@
+import { isSains } from "../lib/mapel";
 import { useEffect, useRef, useState } from "react";
 import { meta } from "../data/bank";
 import { useBahasa } from "../i18n";
 import { arithmetic, labels, lookup, normalize, translate, wordHint } from "../lib/bibi";
 import { mathTip, problemTip } from "../lib/bibiTips";
 import { acak } from "../lib/util";
-import type { Huruf, Soal } from "../types";
+import type { Bahasa, Huruf, Soal } from "../types";
 import type { BibiContext } from "./Bibi";
 import BibiQuestion, { Explanation, Speak } from "./BibiQuestion";
 import Ikon from "./Ikon";
@@ -20,6 +21,9 @@ type Message = {
   solution?: Soal;
 };
 
+/** The answer of a science question without its picture. */
+const keyword = (q: Soal, lang: Bahasa) => q.teks[lang].pilihan[q.kunci].replace(/^\P{L}+/u, "");
+
 type Action = "hint" | "practice" | "explain" | "example" | "talk";
 
 const topics = Object.values(meta.kelas).flatMap(g => g.topik.map(t => t.nama))
@@ -30,6 +34,7 @@ export default function BibiChat({ pool, words = [], lesson }: BibiContext) {
   const tr = translate(bahasa);
   const english = pool[0].mapel === "eng";
   const chinese = pool[0].mapel === "zh";
+  const science = isSains(pool[0].mapel);
   const [pinyin, setPinyin] = useState(true);
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<Message[]>([]);
@@ -47,6 +52,9 @@ export default function BibiChat({ pool, words = [], lesson }: BibiContext) {
     : chinese ? tr(`Ketik kata yang sudah terbuka, misalnya “${example}”, atau coba kuis.`,
       `Type an unlocked word like “${example}” in Chinese, pinyin, English or Indonesian. Or try a quiz.`,
       `輸入已解鎖的詞，例如「${example}」，也可以用拼音、英文或印尼文。還可以試試小測驗。`)
+    : science ? tr(`Ketik kata seperti “${keyword(pool[0], bahasa)}”, minta petunjuk, atau coba kuis.`,
+      `Type a word like “${keyword(pool[0], bahasa)}”, ask for a hint or try a quiz.`,
+      `輸入「${keyword(pool[0], bahasa)}」這樣的詞、請我給提示，或試試小測驗。`)
     : tr("Ketik hitungan seperti 34 − 12, nama topik, atau coba kuis.", "Type a sum like 34 − 12, ask about a math topic, or try a quiz.", "試著輸入 34 − 12 這樣的算式，問數學主題，或來個小測驗。");
   const actions: Record<Action,string> = {
     hint: tr("Petunjuk","Give me a hint","給我提示"),
@@ -122,6 +130,12 @@ export default function BibiChat({ pool, words = [], lesson }: BibiContext) {
       const match = pool.find(q => normalize(q.teks.en.pilihan[q.kunci]) === query);
       if (match) return {question: match, pick: match.kunci, solution: match};
       if (/^(hello|hi|hey)$/.test(query)) return {text:"Hello! How are you today?"};
+    } else if (science) {
+      // The longest matching term wins, so "red blood cells" is not read as "cell".
+      const match = pool.flatMap(q => (["id","en","zh"] as const).map(l => ({q, name: normalize(keyword(q, l))})))
+        .filter(({name}) => name && ` ${query} `.includes(/\p{Script=Han}/u.test(name) ? name : ` ${name} `))
+        .sort((a,b) => b.name.length - a.name.length)[0];
+      if (match) return {text: match.q.teks[bahasa].pembahasan[0]};
     } else {
       const sum = arithmetic(user, bahasa);
       if (sum) return {text:sum};

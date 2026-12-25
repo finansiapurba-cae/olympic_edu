@@ -4,7 +4,9 @@ import { translate } from "../lib/bibi";
 import { mathTip } from "../lib/bibiTips";
 import { acak } from "../lib/util";
 import type { Unit } from "../lib/jalur";
+import { isSains } from "../lib/mapel";
 import type { Mapel } from "../types";
+import ScienceTheory from "../components/ScienceTheory";
 import { mathModels } from "../data/theoryMath";
 import { englishLabs, chineseIdeas } from "../data/theoryLanguage";
 import { vocabulary } from "../data/bank/kosakata";
@@ -40,6 +42,7 @@ interface TheoryProps {
 }
 
 export default function Theory({unit,quick,collected,onMap,earn,watched,advance,pinyin,toggle}:TheoryProps){
+  const subject=unit.soal[0].mapel??"mtk";
   const dialog=useRef<HTMLDialogElement>(null);
   const {t,bahasa}=useBahasa();
   const tr=translate(bahasa);
@@ -60,8 +63,10 @@ export default function Theory({unit,quick,collected,onMap,earn,watched,advance,
         </div>
         <button type="button" aria-label={tr("Kembali ke peta","Back to map","回到地圖")} onClick={onMap}><Ikon nama="silang" tebal={3}/></button>
       </div>
-      <Activity unit={unit} collected={collected} subject={unit.soal[0].mapel??"mtk"} quick={quick}
-        pinyin={pinyin} toggle={toggle} earn={earn} onMap={onMap} advance={advance} watched={watched}/>
+      {isSains(subject) ? <ScienceTheory unit={unit} subject={subject} quick={quick} star={<Star/>} replay={collected}
+        earn={earn} onMap={onMap} advance={advance}/> :
+      <Activity unit={unit} collected={collected} subject={subject} quick={quick}
+        pinyin={pinyin} toggle={toggle} earn={earn} onMap={onMap} advance={advance} watched={watched}/>}
     </div>
   </dialog>;
 }

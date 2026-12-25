@@ -7,11 +7,13 @@ import { ieltsTwo } from "./ieltsTwo";
 import { ieltsThree } from "./ieltsThree";
 import { extraToefl } from "./toeflExtra";
 import { extraIelts } from "./ieltsExtra";
+import { moreToefl } from "./toeflMore";
+import { moreIelts } from "./ieltsMore";
 
 // Append new forms without reordering. Their positions identify saved attempts.
 export const englishTests = {
-  toefl: [toefl, toeflTwo, toeflThree,...extraToefl],
-  ielts: [ielts, ieltsTwo, ieltsThree,...extraIelts],
+  toefl: [toefl, toeflTwo, toeflThree,...extraToefl,...moreToefl],
+  ielts: [ielts, ieltsTwo, ieltsThree,...extraIelts,...moreIelts],
 };
 
 // Test 1 uses the original keys so existing timers and answers stay intact.

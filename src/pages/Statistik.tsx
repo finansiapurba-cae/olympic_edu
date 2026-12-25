@@ -1,5 +1,8 @@
+import { AWALAN } from "../lib/mapel";
 import { useState } from "react";
 import Dialog from "../components/Dialog";
+import Lipat from "../components/Lipat";
+import Perjalanan from "../components/Perjalanan";
 import IkonBadge from "../components/IkonBadge";
 import Tombol from "../components/Tombol";
 import { DAFTAR_BADGE } from "../lib/badge";
@@ -7,7 +10,7 @@ import { akurasi } from "../lib/progres";
 import { formatTanggal, pecahDurasi } from "../lib/util";
 import { meta } from "../data/bank";
 import { useBahasa } from "../i18n";
-import type { Progres, Tingkat } from "../types";
+import type { Mapel, Progres, Tingkat } from "../types";
 
 export default function Statistik({ progres, onReset, keBeranda }: { progres: Progres; onReset: () => void; keBeranda: () => void }) {
   const { t, bahasa, locale } = useBahasa();
@@ -27,14 +30,31 @@ export default function Statistik({ progres, onReset, keBeranda }: { progres: Pr
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-12">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="inline-block bg-gradient-to-r from-[#1E40AF] to-[#0EA5E9] bg-clip-text text-xs font-bold uppercase tracking-[0.18em] text-transparent">{t.statEyebrow}</p>
-          <h1 className="mt-2 text-2xl font-extrabold text-tinta sm:text-3xl">{t.statJudul(p.nama)}</h1>
-        </div>
-        <Tombol onClick={keBeranda}>{t.mulaiLatihan}</Tombol>
-      </div>
-
+      <Perjalanan progres={p} onMulai={keBeranda} />
+        <section className="dinding-badge">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-lg font-bold text-tinta">{t.badgeJudul}</h2>
+            <span className="text-sm tabular-nums text-redup">
+              {t.nDari(dapat, DAFTAR_BADGE.length)}
+            </span>
+          </div>
+          <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {DAFTAR_BADGE.map((b) => {
+              const aktif = !!p.badge[b.id];
+              return (
+                <li key={b.id} className={`flex items-center gap-3 rounded-xl border p-3 ${aktif ? "border-garis" : "border-dashed border-garis"}`}>
+                  <IkonBadge badge={b} aktif={aktif} kecil />
+                  <span className="min-w-0">
+                    <span className={`block text-sm font-bold ${aktif ? "text-tinta" : "text-redup"}`}>{t.badge[b.id][0]}</span>
+                    <span className="block text-xs text-redup">{aktif ? t.didapat(new Date(p.badge[b.id]).toLocaleDateString(locale)) : t.badge[b.id][1]}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      <div className="mt-4">
+      <Lipat judul={t.angkaLengkap} keterangan={t.angkaLengkapKet}>
       <section className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
         {kartu.map(([k, v, ket], i) => {
           // Kartu skor ditonjolkan (gelap dengan label madu), seperti desain aplikasi.
@@ -49,7 +69,7 @@ export default function Statistik({ progres, onReset, keBeranda }: { progres: Pr
         })}
       </section>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-6">
         <section className="rounded-2xl bg-white p-5 shadow-kartu sm:p-6">
           <h2 className="text-lg font-bold text-tinta">{t.ketepatanTingkat}</h2>
           <div className="mt-4 grid gap-4">
@@ -83,13 +103,13 @@ export default function Statistik({ progres, onReset, keBeranda }: { progres: Pr
                 </tr>
               </thead>
               <tbody>
-                {[1, 2, 3, 4, 5, 6].flatMap((k) => ["", "C", "E"].map((prefix) => {
+                {[1, 2, 3, 4, 5, 6].flatMap((k) => (Object.entries(AWALAN) as [Mapel, string][]).map(([subject, prefix]) => {
                   const key = prefix + k;
                   if (prefix && !p.perKelas[key]) return null;
                   const h = p.perKelas[key] ?? { dijawab: 0, benar: 0 };
                   return (
                     <tr key={key} className="border-t border-garis">
-                      <td className="py-2 font-semibold">{t.kelasN(k)} · {prefix === "C" ? t.mapelZh : prefix === "E" ? t.mapelEng : t.mapelMtk}</td>
+                      <td className="py-2 font-semibold">{t.kelasN(k)} · {t.mapelTab[subject]}</td>
                       <td className="py-2">{h.dijawab}</td>
                       <td className="py-2">{h.benar}</td>
                       <td className="py-2">{h.dijawab ? `${akurasi(h.benar, h.dijawab)}%` : "–"}</td>
@@ -101,28 +121,6 @@ export default function Statistik({ progres, onReset, keBeranda }: { progres: Pr
           </div>
         </section>
 
-        <section className="rounded-2xl bg-white p-5 shadow-kartu sm:p-6">
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-lg font-bold text-tinta">{t.badgeJudul}</h2>
-            <span className="text-sm tabular-nums text-redup">
-              {t.nDari(dapat, DAFTAR_BADGE.length)}
-            </span>
-          </div>
-          <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {DAFTAR_BADGE.map((b) => {
-              const aktif = !!p.badge[b.id];
-              return (
-                <li key={b.id} className={`flex items-center gap-3 rounded-xl border p-3 ${aktif ? "border-garis" : "border-dashed border-garis"}`}>
-                  <IkonBadge badge={b} aktif={aktif} kecil />
-                  <span className="min-w-0">
-                    <span className={`block text-sm font-bold ${aktif ? "text-tinta" : "text-redup"}`}>{t.badge[b.id][0]}</span>
-                    <span className="block text-xs text-redup">{aktif ? t.didapat(new Date(p.badge[b.id]).toLocaleDateString(locale)) : t.badge[b.id][1]}</span>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
       </div>
 
       <section className="mt-6 rounded-2xl bg-white p-5 shadow-kartu sm:p-6">
@@ -146,7 +144,7 @@ export default function Statistik({ progres, onReset, keBeranda }: { progres: Pr
                   <tr key={r.id} className="border-t border-garis">
                     <td className="py-2 pr-3 whitespace-nowrap">{formatTanggal(r.tanggal, locale)}</td>
                     <td className="py-2 pr-3">{r.kelas}</td>
-                    <td className="py-2 pr-3 whitespace-nowrap">{r.mode === "paket" ? (meta.paket.find((x) => x.id === r.paket)?.judul[bahasa] ?? t.modeNama.paket) : t.modeNama[r.mode]}{r.mapel === "eng" && ` · ${t.mapelEng}`}{r.mapel === "zh" && ` · ${t.mapelZh}`}</td>
+                    <td className="py-2 pr-3 whitespace-nowrap">{r.mode === "paket" ? (meta.paket.find((x) => x.id === r.paket)?.judul[bahasa] ?? t.modeNama.paket) : t.modeNama[r.mode]}{r.mapel && r.mapel !== "mtk" && ` · ${t.mapelTab[r.mapel]}`}</td>
                     <td className="py-2 pr-3">{t.tingkat[r.tingkat]}</td>
                     <td className="py-2 pr-3">{r.dijawab}</td>
                     <td className="py-2 pr-3 text-benar">{r.benar}</td>
@@ -171,6 +169,8 @@ export default function Statistik({ progres, onReset, keBeranda }: { progres: Pr
           {t.reset}
         </Tombol>
       </section>
+      </Lipat>
+      </div>
 
       {konfirmasi && (
         <Dialog judul={t.resetTanya} onTutup={() => setKonfirmasi(false)}>

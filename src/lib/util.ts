@@ -23,3 +23,9 @@ export function pecahDurasi(detik: number): [number, number, number] {
 export function formatTanggal(iso: string, locale: string) {
   return new Date(iso).toLocaleString(locale, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
+
+/** [[a1, a2], [b1]] -> [a1, b1, a2] */
+export function selangSeling<T>(daftar: T[][]): T[] {
+  const n = Math.max(0, ...daftar.map((d) => d.length));
+  return Array.from({ length: n }, (_, i) => daftar.filter((d) => i < d.length).map((d) => d[i])).flat();
+}

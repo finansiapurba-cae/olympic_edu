@@ -75,6 +75,19 @@ sky("Class debate","Because memperkenalkan alasan. Mulai dengan pendapat lalu je
 sky("Preserving heritage","Gunakan pasif untuk menonjolkan benda yang dirawat. Cari is atau are dan kata kerja bentuk ketiga.","To focus on the object being cared for, use is or are with a past participle.","想強調受到保護的物品，用 is 或 are 加過去分詞。","🏰 The castle is protected.","🖼️ The paintings are displayed.","🏺 The pot is repaired.");
 sky("Research skills","We predict mengawali dugaan. We found memperkenalkan hasil pengamatan.","Use we predict for a guess you can test. Use we found to report an observation.","用 we predict 提出可驗證的預測，用 we found 報告觀察結果。","🌱 We predict faster growth.","📋 We collect the data.","🔎 We found three new leaves.");
 
+sky("Birthday party","Gunakan Let's diikuti kata kerja dasar untuk mengajak teman.","Use Let's plus an action to invite friends to do something together.","邀請朋友一起做事時，用 Let's 加動詞原形。","🎂 Let's eat the cake.","🎈 Let's play a game.","🎁 Let's open the gifts.");
+sky("In the garden","Gunakan there is untuk satu benda dan there are untuk lebih dari satu.","Say there is for one thing and there are for more than one.","一個東西用 there is，兩個以上用 there are。","🌸 There is a flower.","🌳 There is a tall tree.","🦋 There are two butterflies.");
+sky("At the playground","Kata seperti down, up, dan in menunjukkan arah atau tempat bermain.","Small words like down, up and in tell where you move or play.","down、up、in 這些小詞說明往哪裡去、在哪裡玩。","🛝 I go down the slide.","🧗 I climb up the ladder.","🏖️ I play in the sand.");
+sky("A day at the zoo","Untuk banyak hewan, kata kerja kebiasaan tidak memakai s.","When you talk about many animals, the action word has no s.","說很多隻動物的習慣時，動詞不加 s。","🦁 Lions sleep all day.","🐘 Elephants drink water.","🐒 Monkeys climb trees.");
+sky("Baking day","Pakai some untuk bahan yang tidak dihitung satu per satu, seperti tepung atau gula.","Use some for things you do not count one by one, such as flour or sugar.","麵粉和糖不會一個一個數，前面可以用 some。","🌾 Add some flour.","🧈 Add some butter.","🥛 Add some milk.");
+sky("At the doctor","Gunakan should diikuti kata kerja dasar untuk memberi saran.","Use should plus a plain verb to give advice.","給建議時，用 should 加動詞原形。","🛌 You should rest today.","💧 You should drink water.","💊 You should take your medicine.");
+sky("Space trip","Gunakan the untuk benda yang hanya ada satu, seperti the Sun. Around berarti mengelilingi.","Use the for things there is only one of, like the sun. Around means in a circle.","只有一個的東西前面用 the，例如 the sun。around 是繞圈。","🌍 The Earth goes around the sun.","🌙 The moon goes around the Earth.","🚀 The rocket goes to space.");
+sky("Sports day","Tambahkan ly pada banyak kata sifat untuk menjelaskan cara melakukan sesuatu.","Add ly to many describing words to tell how someone does an action.","許多形容詞加 ly，就能說明動作是怎麼做的。","🏃 She runs quickly.","🚶 He walks slowly.","📣 They sing loudly.");
+sky("Energy around us","Turn on berarti menyalakan, turn off berarti mematikan.","Turn on makes something start. Turn off makes it stop.","turn on 是打開，turn off 是關掉。","💡 Turn off the light.","📺 Turn off the television.","💻 Turn on the computer.");
+sky("Inventor's workshop","Gunakan made of untuk menyebut bahan suatu benda.","Use made of to say which material something is.","用 made of 說明東西是什麼材料做的。","🪑 The chair is made of wood.","🪟 The window is made of glass.","📄 The bag is made of paper.");
+sky("Money sense","Need untuk hal yang harus ada. Want untuk hal yang kita inginkan.","Need is for things you must have. Want is for things you would like.","need 是一定要有的，want 是想要的。","🍞 We need some food.","🏠 We need a home.","🎮 I want a new game.");
+sky("Digital life","Gunakan always untuk selalu dan never untuk tidak pernah. Letakkan sebelum kata kerja.","Always means every time. Never means not at any time. Put them before the verb.","always 是每次都要，never 是絕對不要。放在動詞前面。","🔒 Always use a strong password.","🤫 Never share your password.","🧑 Always ask your parents first.");
+
 export const chineseIdeas:Record<string,Teks3> = {};
 function garden(topic:string,id:string,en:string,zh:string){
   chineseIdeas[topic]={id,en,zh};
@@ -134,3 +147,16 @@ garden("Planning events","日期 menjawab kapan, 地點 menjawab di mana. Cari k
 garden("Class debate","立場 adalah pendirianmu. 理由 menjelaskan mengapa kamu memilihnya.","State your 立場, then give a 理由 to explain your position.","先提出立場，再給出理由說明為什麼。");
 garden("Preserving heritage","Bedakan peninggalan berupa tempat dan benda. 古蹟 adalah situs bersejarah, 文物 benda budaya.","Distinguish places from objects. 古蹟 is a historic site and 文物 a cultural object.","分辨場所和物品。古蹟是有歷史的場所，文物是有文化價值的物品。");
 garden("Research skills","假設 bisa diuji. Kumpulkan 資料 lalu bandingkan dengan 結果.","Start from a testable 假設. Collect 資料 and see if the 結果 supports your idea.","先提出能檢驗的假設，蒐集資料，再看結果是否支持假設。");
+
+garden("Birthday party","Pasangkan benda dengan kata kerjanya. 吃蛋糕 makan kue, 送禮物 memberi hadiah.","Pair each thing with its action. 吃蛋糕 is to eat cake and 送禮物 is to give a gift.","東西要配合適的動詞。蛋糕用吃，禮物用送。");
+garden("In the garden","花、草 dan 葉 punya 艹 di atas. 樹 punya 木 di kiri, petunjuk pohon.","花, 草 and 葉 all wear 艹 on top. 樹 has 木 on the left, a clue for trees.","花、草、葉上面都有草字頭。樹的左邊是木。");
+garden("At the playground","Tiap mainan punya kata kerja sendiri. 溜 untuk 溜滑梯, 盪 untuk 鞦韆.","Each ride has its own action. Use 溜 for 溜滑梯 and 盪 for 鞦韆.","不同的設施用不同的動詞。溜滑梯，盪鞦韆。");
+garden("A day at the zoo","Bagian kiri 獅 dan 猴 memberi petunjuk tentang hewan.","Look at the left side of 獅 and 猴. That part is a clue for animals.","獅和猴的左邊一樣，這個部分常和動物有關。");
+garden("Baking day","麵 punya 麥, yaitu gandum. 麵粉 dibuat dari gandum.","Find 麥, wheat, inside 麵. Flour, 麵粉, is made from wheat.","麵的左邊是麥。麵粉是用小麥做的。");
+garden("At the doctor","Dalam bahasa Mandarin, minum obat disebut 吃藥, secara harfiah makan obat.","In Chinese you say 吃藥, which means eat medicine, when you take medicine.","生病時要吃藥。中文用吃這個動詞。");
+garden("Space trip","星 menunjukkan benda langit, 球 menunjukkan bentuk bulat. Cari di 行星 dan 地球.","星 points to stars and planets. 球 means ball. Find them in 行星 and 地球.","星表示天上的星體，球表示圓圓的形狀。找找行星和地球。");
+garden("Sports day","冠軍 adalah juara pertama. 隊長 memimpin tim, 裁判 menjaga aturan.","冠軍 takes first place. The 隊長 leads the team and the 裁判 checks the rules.","冠軍是第一名。隊長帶領隊伍，裁判負責規則。");
+garden("Energy around us","能 bisa berarti energi. Cari di 太陽能 dan 能源.","能 can mean energy. Find it in 太陽能 and 能源.","能可以表示能量。找找太陽能和能源裡的能。");
+garden("Inventor's workshop","Ikuti urutannya. 設計 dulu, pilih 材料 dan 工具, lalu buat 模型.","Follow the steps. First 設計, then choose 材料 and 工具, then build a 模型.","先設計，再選材料和工具，最後做出模型。");
+garden("Money sense","入 berarti masuk, 出 berarti keluar. 收入 uang masuk, 支出 uang keluar.","入 means in and 出 means out. 收入 is money coming in and 支出 is money going out.","入是進來，出是出去。收入是進來的錢，支出是花出去的錢。");
+garden("Digital life","密 dan 私 berkaitan dengan hal yang tidak dibagikan. Cari di 密碼 dan 隱私.","密 and 私 are about things you keep to yourself. Find them in 密碼 and 隱私.","密和私都表示不公開。找找密碼和隱私。");

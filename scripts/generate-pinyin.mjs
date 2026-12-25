@@ -61,6 +61,7 @@ try {
   const { chineseIdeas } = await server.ssrLoadModule("/src/data/theoryLanguage.ts");
   // The grass radical in the fruit lesson is spoken as 草.
   table.set("艹","cǎo");
+  customPinyin({ "数数一":"shǔ shu yī", "参加":"cān jiā", "短短地":"duǎn duǎn de" });
   for (const idea of Object.values(chineseIdeas)) {
     for (const tip of Object.values(idea)) {
       for (const phrase of tip.match(/\p{Script=Han}+/gu) ?? []) add(phrase);
@@ -97,6 +98,8 @@ try {
   writeReadings("src/data/pinyin.json");
   // Keep exam-only readings out of the main lesson bundle.
   customPinyin({ "明天还我":"míng tiān huán wǒ", "他得":"tā děi", "我得":"wǒ děi", "只留":"zhǐ liú", "只看到":"zhǐ kàn dào", "只有":"zhǐ yǒu", "只要":"zhǐ yào", "只卖":"zhǐ mài", "只送":"zhǐ sòng" });
+  customPinyin({ "猜得最":"cāi de zuì", "高兴得":"gāo xìng de", "晚还":"wǎn huán", "还给同学":"huán gěi tóng xué", "有多重":"yǒu duō zhòng",
+    "一盆一盆地":"yì pén yì pén de", "数一数":"shǔ yi shǔ", "只有白色":"zhǐ yǒu bái sè" });
   const base=new Set(table.keys());
   const { bandAForms } = await server.ssrLoadModule("/src/data/bandAForms.ts");
   for (const form of bandAForms) {

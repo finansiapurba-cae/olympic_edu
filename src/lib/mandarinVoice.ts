@@ -73,6 +73,5 @@ export function mandarinSettings(text: string, slow: boolean, tone: Preference["
   return {
     pitch: calm ? 1 : 1.05,
     rate: slow ? (calm ? .62 : .68) : (calm ? .80 : .90) - (short ? .04 : 0),
-    volume: .94,
   };
 }

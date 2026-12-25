@@ -1,3 +1,5 @@
+import { catatMisi } from "../lib/misi";
+import readings from "../data/pinyin.json";
 import { answerSound } from "./AnswerSound";
 import { useState } from "react";
 import { blooms } from "../data/characters";
@@ -22,18 +24,20 @@ export default function Discover({mode,progress,grade,update}: ActivityProps & {
   const [found,setFound] = useState(false);
   const [done,setDone] = useState(false);
   const [wrong,setWrong] = useState(-1);
+  const [misses,setMisses] = useState(0);
   const puzzle = puzzles[n];
   const b = blooms[n];
   const finish = () => {
     setWrong(-1);
     setDone(true);
-    update(p => p.discoveries?.[keys[n]] ? p : {...p, activities:(p.activities ?? 0)+1,
-      discoveries:{...p.discoveries,[keys[n]]:true}});
+    update(p => catatMisi(p.discoveries?.[keys[n]] ? p : {...p, activities:(p.activities ?? 0)+1,
+      discoveries:{...p.discoveries,[keys[n]]:true}}, "jelajah"));
   };
   const go = (i:number) => {
     window.speechSynthesis?.cancel();
     setWrong(-1);
     setFound(false);
+    setMisses(0);
     setDone(false);
     setIndex(i);
   };
@@ -79,10 +83,10 @@ export default function Discover({mode,progress,grade,update}: ActivityProps & {
         </div> : <>
           <p>{b.above ? tr("Pilih bagian bawah.","Pick the bottom part.","選下面的部件。") : tr("Pilih bagian kanan.","Pick the right-hand part.","選右邊的部件。")}</p>
           <div className="seed-options">{Array.from(b.options,(part,i)=>
-            <button key={part} onClick={()=>{answerSound(part===b.add); part===b.add ? finish() : setWrong(i);}} className={wrong===i?"oops":""}>
+            <button key={part} onClick={()=>{answerSound(part===b.add); if(part===b.add) finish(); else {setWrong(i);setMisses(misses+1);}}} className={wrong===i?"oops":""}>
               <Pinyin text={part} show={pinyin}/>
             </button>)}</div>
-          {wrong!==-1 && <p role="status">{retry} · {tr("Cari","Look for","找找看")} {b.add}</p>}
+          {wrong!==-1 && <p role="status">{retry}. {misses<2 ? tr("Petunjuk: aksara ini dibaca","Clue: this character is read","提示：這個字讀作")+" “"+(readings as Record<string,string>)[b.flower]+"”." : tr("Cari bagian","Look for the part","找找看這個部件")+" "+b.add}</p>}
         </>}
       </>}
       <div className="album">

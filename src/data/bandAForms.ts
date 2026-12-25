@@ -1,8 +1,9 @@
 import type { Item } from "./tocfl";
 import { passages } from "./bandATexts";
+import { laterParts } from "./bandAMore";
 
 // A fixed order is essential: answers on the device are stored as option indices.
-type Entry = {icon:string; name:string};
+export type Entry = {icon:string; name:string};
 const list=(icons:string,words:string):Entry[]=>words.split(" ").map((name,i)=>({name,icon:icons.split(" ")[i]}));
 const fruit=list("🍏 🍌 🍓 🍑 🍉 🍊 🍍 🍇 🍐","青蘋果 香蕉 草莓 桃子 西瓜 橘子 鳳梨 葡萄 梨子");
 const pets=list("🐈 🐇 🐕 🐢 🐹 🐦 🐁 🦆 🐓","貓 兔子 狗 烏龜 倉鼠 鳥 老鼠 鴨子 雞");
@@ -22,6 +23,11 @@ const clock=list("🕐 🕑 🕒 🕓 🕔 🕕 🕖 🕗 🕘 🕙 🕚 🕛","
 const doing=list("🏊 📖 🏃 🚴 🏄 🎨 🧗 🎤 💃","游泳 看書 跑步 騎腳踏車 衝浪 畫畫 攀岩 唱歌 跳舞");
 const veg=list("🥕 🍅 🥒 🌽 🥔 🧅 🍆 🥦 🍄","紅蘿蔔 番茄 小黃瓜 玉米 馬鈴薯 洋蔥 茄子 花椰菜 蘑菇");
 const work=list("👨‍⚕️ 👩‍🏫 👨‍🍳 👩‍🌾 👮 👩‍🚒 👨‍✈️ 👩‍🔧 👨‍🎨","醫生 老師 廚師 農夫 警察 消防員 飛行員 修理工 畫家");
+/** Themes for the small topic sets. */
+export const bandAThemes={
+  food:[fruit,food,snack,veg],animals:[pets,zoo],things:[clothes,pack],places:[travel,places],time:[clock],
+  hobbies:[sports,music,doing],home:[room,stationery],work:[work],colours:[colours],
+};
 const sizes=["一","兩","三","四","五","六","七","八","九","十"];
 const names=["小美","阿明","小安","小林","小文","小月","大華","小白","美玲"];
 const days="一二三四五六日";
@@ -75,6 +81,21 @@ function makePaper(n:number) {
       else {item.text=prompt;item.image=image;}
       target.push(item);
     };
+  }
+  function readTexts() {
+    const {story,extra,note,questions}=passages[n];
+    const words:string[]=[];
+    const paragraph=story.replace(/\[([^\]]+)\]/g,(_,word)=>"（"+words.push(word)+"）");
+    const bank=shuffle([...words,extra]);
+    words.forEach((word,i)=>reading.push({part:8,text:paragraph+"\n（"+(i+1)+"）＿＿",choices:bank,answer:bank.indexOf(word),clue:story.replace(/[\[\]]/g,"").split(/[。？！]/).find(s=>s.includes(word))+"。"}));
+    const notice=part(reading,9,5,4);
+    for(const [question,options,clue] of questions) notice(note+"\n\n"+question,options.split("|"),clue);
+  }
+  // Tests 11 to 15 use their own sentences. The order of every step above stays fixed for older answers.
+  if(n>=9) {
+    laterParts({n:n-9,pick,trio,person,day,part,number,
+      banks:{fruit,pets,zoo,food,snack,clothes,travel,places,sports,music,stationery,room,pack,colours,clock,doing,veg,work}},{listening,reading,mini},readTexts);
+    return {listening,reading,mini};
   }
   const spoken=part(listening,1,10),describe=part(reading,6,15);
   const picture=(add:typeof spoken, bank:Entry[],offset:number,phrase:(x:string)=>string)=>{
@@ -195,13 +216,7 @@ function makePaper(n:number) {
   gap("男孩在＿＿。",trio(doing,5).map(x=>x.name),"男孩旁邊的圖表示"+name(doing,5)+"。",scene);
   gap("圖裡有＿＿隻"+name(pets,3)+"。",[sizes[count-1],sizes[count],sizes[count+1]],"每一個動物圖案代表一隻。",scene);
   gap("這些動物正在＿＿。",["睡覺","吃飯","跑步"],"旁邊的符號表示正在睡覺。",scene);
-  const {story,extra,note,questions}=passages[n];
-  const words:string[]=[];
-  const paragraph=story.replace(/\[([^\]]+)\]/g,(_,word)=>"（"+words.push(word)+"）");
-  const bank=shuffle([...words,extra]);
-  words.forEach((word,i)=>reading.push({part:8,text:paragraph+"\n（"+(i+1)+"）＿＿",choices:bank,answer:bank.indexOf(word),clue:story.replace(/[\[\]]/g,"").split(/[。？！]/).find(s=>s.includes(word))+"。"}));
-  const notice=part(reading,9,5,4);
-  for(const [question,options,clue] of questions) notice(note+"\n\n"+question,options.split("|"),clue);
+  readTexts();
 
   const hear=part(mini,2,5),see=part(mini,5,5);
   match(hear,zoo,3,"動物園裡你最想看什麼？我最想看@。");

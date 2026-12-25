@@ -207,6 +207,10 @@ async function main(){
  }
  if(process.env.LIST)return;
  const ids=process.argv.slice(2);
+ if(ids.length===1 && ids[0]==="--missing"){
+   ids.splice(0,1,...films.filter(f=>!fs.existsSync(path.join(out,f.id+".mp4"))).map(f=>f.id));
+   if(!ids.length)return;
+ }
  const queue=films.filter(f=>!ids.length||ids.includes(f.id));
  if(!queue.length||ids.length&&queue.length!==ids.length)throw Error("Check the requested unit IDs");
  fs.mkdirSync(out,{recursive:true});

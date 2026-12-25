@@ -1,5 +1,7 @@
-import Activities from "../components/Activities";
-import AnswerSound from "../components/AnswerSound";
+import Activities, { ActivityDialog, type Kegiatan } from "../components/Activities";
+import Misi from "../components/Misi";
+import { catatMisi, sisaMadu, type Tugas } from "../lib/misi";
+import { SoundButton } from "../components/SoundPanel";
 import type { ModeMandarin } from "../components/KelasMandarin";
 import MandarinVoice from "../components/MandarinVoice";
 import { lazy, Suspense, useEffect, useState, type ButtonHTMLAttributes } from "react";
@@ -13,6 +15,7 @@ import {
   hariTampil,
   jalurDari,
   selesaikanSimpul,
+  simpulKini,
   sisaMsHati,
   soalLatihanHati,
   soalUjian,
@@ -22,7 +25,8 @@ import {
   type Unit,
 } from "../lib/jalur";
 import MathPractice from "./Beranda";
-import type { Kelas, Mapel, Progres, Soal, PengaturanSesi } from "../types";
+import { RUMPUN, SAINS, isSains, rumpunDari, type Rumpun } from "../lib/mapel";
+import type { Huruf, Kelas, Mapel, Progres, Sains, Soal, PengaturanSesi } from "../types";
 
 const KelasMandarin = lazy(() => import("../components/KelasMandarin"));
 
@@ -38,11 +42,11 @@ export interface SesiJalur {
 }
 
 const KELAS: Kelas[] = [1, 2, 3, 4, 5, 6];
-const MAPEL: Mapel[] = ["mtk", "eng", "zh"];
-const IKON_MAPEL: Record<Mapel, [string, string]> = {
+const IKON_MAPEL: Record<Rumpun, [string, string]> = {
   mtk: ["±", "text-orange-600"],
   eng: ["Aa", "text-blue-600"],
   zh: ["文", "text-rose-700"],
+  sains: ["⚛", "text-emerald-700"],
 };
 export default function Jalur({
   progres,
@@ -53,6 +57,7 @@ export default function Jalur({
   onMulai,
   batasUnit,
   onLangganan,
+  onJawabKebun,
 }: {
   progres: Progres;
   kelasAwal: Kelas;
@@ -66,14 +71,18 @@ export default function Jalur({
   /** mode coba gratis: hanya topik sampai nomor ini yang terbuka */
   batasUnit?: number;
   onLangganan?: () => void;
+  /** jawaban Kebun Harian untuk dashboard guru */
+  onJawabKebun?: (soal: Soal, pilihan: Huruf, benar: boolean) => void;
 }) {
   const { t } = useBahasa();
   const j = jalurDari(progres);
   const [kelas, setKelas] = useState<Kelas>(j.kelas ?? kelasAwal);
   const [mapel, setMapel] = useState<Mapel>(practiceStart ? "mtk" : j.mapel ?? "mtk");
   const [mode, setMode] = useState<ModeMandarin | "map" | "practice" | "sets">(practiceStart ? settings.mode==="paket" ? "sets" : "practice" : "map");
+  const [sainsKini, setSainsKini] = useState<Sains>(isSains(j.mapel) ? j.mapel : "bio");
   const [units, setUnits] = useState<Unit[] | null>(null);
   const [hatiHabis, setHatiHabis] = useState(false);
+  const [kegiatan, setKegiatan] = useState<Kegiatan | null>(null);
   useEffect(() => {
     let batal = false;
     setUnits(null);
@@ -94,10 +103,12 @@ export default function Jalur({
     if (m === mapel) return;
     setUnits(null);
     setMapel(m);
+    if (isSains(m)) setSainsKini(m);
     setMode("map");
     ubah((p) => ubahJalur(p, (x) => ({ ...x, mapel: m })));
   };
 
+  const sains = isSains(mapel);
   const hari = hariTampil(j);
   const menitHati = Math.ceil(sisaMsHati(j) / 60000);
 
@@ -120,6 +131,20 @@ export default function Jalur({
         total: u.simpul.length,
       },
     });
+  };
+
+  // Misi hari ini: setiap langkah langsung membuka kegiatannya.
+  const pilihTugas = (tugas: Tugas) => {
+    if (tugas === "kebun") return setKegiatan("daily");
+    if (tugas === "jelajah") return sains ? setKegiatan("lab") : mapel === "mtk" ? setKegiatan("find") : setMode("stories");
+    const terbuka = units?.slice(0, batasUnit) ?? [];
+    const kini = simpulKini(terbuka, j);
+    const unit = terbuka.find((u) => u.simpul.some((s) => s.id === kini)) ?? terbuka[terbuka.length - 1];
+    if (!unit) return;
+    const simpul = unit.simpul.find((s) => s.id === kini);
+    // Peti dibuka murid sendiri di peta. Kalau semua sudah selesai, ulangi satu pelajaran.
+    if (simpul?.jenis === "peti") return document.querySelector(".map-card")?.scrollIntoView({ block: "start" });
+    mulai(unit, simpul ?? unit.simpul[0]);
   };
 
   const latihanHati = () => {
@@ -147,7 +172,7 @@ export default function Jalur({
             </select>
             <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-redup" aria-hidden="true">▾</span>
           </label>
-          <AnswerSound />
+          <SoundButton />
           <span className="flex items-center gap-1 text-base font-extrabold text-[#EA580C]" title={t.jalurHari}>
             <IkonApi mati={!hari} className="h-6 w-6" />
             <span className={hari ? "" : "text-[#94A3B8]"}>{hari}</span>
@@ -155,7 +180,7 @@ export default function Jalur({
           </span>
           <span className="flex items-center gap-1 text-base font-extrabold text-[#B7791F]" title={t.jalurMadu}>
             <IkonMadu className="h-6 w-6" />
-            {j.madu}
+            {sisaMadu(progres)}
             <span className="sr-only">{t.jalurMadu}</span>
           </span>
           <button
@@ -170,14 +195,14 @@ export default function Jalur({
             <span className="sr-only">{t.jalurHati}</span>
           </button>
         </div>
-        <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#F1F5F9] p-1" role="group" aria-label={t.mapelLabel}>
-          {MAPEL.map((m) => (
+        <div className="grid grid-cols-4 gap-1 rounded-xl bg-[#F1F5F9] p-1" role="group" aria-label={t.mapelLabel}>
+          {RUMPUN.map((m) => (
             <button
               key={m}
               type="button"
-              aria-pressed={mapel === m}
-              onClick={() => gantiMapel(m)}
-              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-sm font-extrabold transition-colors ${mapel === m ? "bg-white text-[#2563EB] shadow-[0_2px_0_#E2E8F0]" : "text-redup hover:text-tinta"}`}
+              aria-pressed={rumpunDari(mapel) === m}
+              onClick={() => rumpunDari(mapel) !== m && gantiMapel(m === "sains" ? sainsKini : m)}
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-sm font-extrabold transition-colors ${rumpunDari(mapel) === m ? "bg-white text-[#2563EB] shadow-[0_2px_0_#E2E8F0]" : "text-redup hover:text-tinta"}`}
             >
               <span aria-hidden="true" className={IKON_MAPEL[m][1]}>{IKON_MAPEL[m][0]}</span>
               {t.mapelTab[m]}
@@ -186,6 +211,15 @@ export default function Jalur({
         </div>
       </div>
 
+      {sains && (
+        <div className="chinese-tabs science-tabs" role="group" aria-label={t.mapelTab.sains}>
+          {SAINS.map((m, i) => (
+            <button type="button" key={m} aria-pressed={mapel === m} onClick={() => gantiMapel(m)}>
+              <span aria-hidden="true">{["🌿", "🧪", "🚀"][i]}</span>{t.mapelTab[m]}
+            </button>
+          ))}
+        </div>
+      )}
       {mapel==="mtk" && (
         <div className="chinese-tabs math-tabs" role="group" aria-label={t.mapelTab.mtk}>
           {(["map","practice","sets"] as const).map((id,i)=>
@@ -222,7 +256,7 @@ export default function Jalur({
             trial={!!batasUnit} onLangganan={onLangganan}
             finish={(id) => ubah((p) => {
               const field=mapel==="eng"?"englishMedia":"mandarin";
-              return {...p,[field]:{...p[field],[id]:1}};
+              return catatMisi({...p,[field]:{...p[field],[id]:1}}, "jelajah");
             })} />
         </Suspense>
       )}
@@ -230,12 +264,13 @@ export default function Jalur({
 
       {mode === "map" && units && units.length > 0 && (
         <>
+          <Misi progress={progres} grade={kelas} subject={mapel} update={ubah} onPilih={pilihTugas} onRumah={() => setKegiatan("home")} />
           <Peta key={mapel + kelas} units={units} j={j} batasUnit={batasUnit} onMulai={mulai} onLangganan={onLangganan}
             stars={progres.theoryStars ?? {}} watched={progres.filmsWatched ?? {}} explored={progres.theoryRead ?? {}}
             mark={(id,kind)=>ubah(p=>p[kind]?.[id]?p:{
               ...p,[kind]:{...p[kind],[id]:true},activities:(p.activities??0)+1,
             })}>
-            <Activities subject={mapel} grade={kelas} progress={progres} update={ubah} limit={batasUnit} />
+            <Activities subject={mapel} progress={progres} onOpen={setKegiatan} />
           </Peta>
           {batasUnit && units.length > batasUnit && (
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3 rounded-2xl bg-[#FFF7E0] p-4 text-center text-sm font-bold text-[#854209]">
@@ -249,6 +284,7 @@ export default function Jalur({
         </>
       )}
 
+      <ActivityDialog key={kelas} subject={mapel} activity={kegiatan} onClose={() => setKegiatan(null)} grade={kelas} progress={progres} update={ubah} limit={batasUnit} onJawab={onJawabKebun} />
       {hatiHabis && (
         <Dialog judul={j.hati <= 0 ? t.hatiHabis : t.hatiLatihJudul} onTutup={() => setHatiHabis(false)}>
           <div className="flex items-center gap-3">

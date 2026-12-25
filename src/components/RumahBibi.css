@@ -1,0 +1,34 @@
+.rumah-bibi .bee-row p { font-size:15px; line-height:1.35 }
+.madu-saku { display:flex; align-items:center; gap:5px; flex-shrink:0; padding:6px 12px; border-radius:14px; color:#8a5205; background:#fff3cd; font-size:18px; font-variant-numeric:tabular-nums }
+.taman { position:relative; height:clamp(270px,42dvh,340px); margin:12px 0 18px; border-radius:22px; overflow:hidden; background:linear-gradient(#9ddcff,#e6f7ff 70%); transition:background .4s; user-select:none; -webkit-user-select:none }
+.taman.malam { background:linear-gradient(#1c2a63,#5561a8 75%) }
+.taman-latar { position:absolute; inset:0; width:100%; height:100% }
+.hiasan { position:absolute; width:74px; height:74px; margin:-37px 0 0 -37px; padding:3px; border-radius:18px; touch-action:none; cursor:grab }
+.hiasan svg { width:100%; height:100%; pointer-events:none; filter:drop-shadow(0 3px 2px #1b3d3a30) }
+.hiasan.pelangi { width:128px; height:128px; margin:-64px 0 0 -64px }
+.hiasan.bendera { width:108px; height:108px; margin:-54px 0 0 -54px }
+.hiasan.kupu,.hiasan.lampion { width:58px; height:58px; margin:-29px 0 0 -29px }
+.hiasan[aria-pressed=true] { outline:3px dashed #fff; background:#ffffff40 }
+.hiasan.digeser { cursor:grabbing; transform:scale(1.12) }
+.langit { position:absolute; z-index:120; top:8px; left:8px; width:44px; height:44px; border-radius:14px; background:#ffffffd9; font-size:21px }
+.bibi-rumah { position:absolute; z-index:110; left:6%; top:38%; pointer-events:none }
+.bibi-rumah p { position:absolute; left:58px; bottom:44px; width:190px; padding:8px 11px; border-radius:15px 15px 15px 3px; background:#fff; color:#173461; font-size:14px; line-height:1.3; box-shadow:0 3px 9px #17346126 }
+.rumah-bibi h3 { font-size:19px }
+.rak { display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:9px; margin-top:10px }
+.rak button { display:flex; flex-direction:column; align-items:center; gap:3px; padding:9px 4px; border:2px solid #dce8f3; border-radius:17px; background:#fff; font-size:13px; font-weight:850; line-height:1.15; text-align:center }
+.rak svg { width:46px; height:46px }
+.rak small svg { width:16px; height:16px }
+.rak button > span { flex:1; display:grid; place-items:center }
+.rak small { display:flex; align-items:center; gap:3px; color:#5b6d84; font-size:13px; font-weight:850 }
+.rak button:not(.milik):not(.bisa) > svg { opacity:.5 }
+.rak .bisa { border-color:#f4c652; background:#fffaeb }
+.rak .bisa small { color:#8a5205 }
+.rak .milik small { color:#0f6b46 }
+.rak [aria-pressed=true] { outline:3px solid var(--accent); outline-offset:1px }
+.bee-main:disabled { opacity:.75; filter:grayscale(.55) }
+@media(prefers-reduced-motion:no-preference) {
+  .taman .putar { transform-box:view-box; transform-origin:40px 32px; animation:putar-kincir 7s linear infinite }
+  .taman .bintang:nth-child(odd) { animation:kedip 2.6s ease-in-out infinite }
+}
+@keyframes putar-kincir { to { transform:rotate(1turn) } }
+@keyframes kedip { 50% { opacity:.35 } }

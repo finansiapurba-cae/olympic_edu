@@ -15,6 +15,8 @@ try {
   const { mandarin } = await vite.ssrLoadModule("/src/data/bank/mandarin.ts");
   const { vocabulary } = await vite.ssrLoadModule("/src/data/bank/kosakata.ts");
   const { planRace, labels, scoreRound, lookup, wordHint, arithmetic } = await vite.ssrLoadModule("/src/lib/bibi.ts");
+  const { RUMPUN, SAINS, AWALAN, isSains, mapelRumpun } = await vite.ssrLoadModule("/src/lib/mapel.ts");
+  const { selangSeling } = await vite.ssrLoadModule("/src/lib/util.ts");
   const { mathTip, problemTip } = await vite.ssrLoadModule("/src/lib/bibiTips.ts");
   assert.match(arithmetic("What is 17 + 89?", "en"), /106$/);
   assert.match(arithmetic("9 − 12", "en"), /9 − 12 = -3/);
@@ -33,6 +35,8 @@ try {
   const { mini } = await vite.ssrLoadModule("/src/data/tocfl.ts");
   const { readBook, score, tocflTests } = await vite.ssrLoadModule("/src/lib/papers.ts");
   const { pickReview, answerHistory, unlocked, water } = await vite.ssrLoadModule("/src/lib/garden.ts");
+  const { jawabKebun, catatMisi, misiHari, bukaHadiah, sisaMadu, TUGAS } = await vite.ssrLoadModule("/src/lib/misi.ts");
+  const { HIASAN, beli, taruh, simpanHiasan, rumahDari } = await vite.ssrLoadModule("/src/lib/rumah.ts");
   const { mistakes } = await vite.ssrLoadModule("/src/data/mistakes.ts");
   const { blooms } = await vite.ssrLoadModule("/src/data/characters.ts");
   const { resetPractice, practiceKey, bandASelectionKey, englishKey, englishSelectionKey } = await vite.ssrLoadModule("/src/lib/practice.ts");
@@ -45,7 +49,7 @@ try {
   const material = new Set();
   let total = 0;
   for(const [exam,tests] of Object.entries(englishTests)) {
-    assert.equal(tests.length,10);
+    assert.equal(tests.length,15);
     const attempts = new Set();
     for(const [index,sections] of tests.entries()) {
       const name=exam+" Test "+(index+1);
@@ -109,7 +113,7 @@ try {
       }
     }
   }
-  console.log("Checked 20 English papers,",total,"tasks and 20 mini tests.");
+  console.log("Checked 30 English papers,",total,"tasks and 30 mini tests.");
   const readings = (await vite.ssrLoadModule("/src/data/pinyin.json")).default;
   assert.equal(readings["半途而廢"], "bàn tú ér fèi");
   assert.equal(readings["這件事只做了一半就放棄，真是半途而廢。"],
@@ -216,25 +220,55 @@ try {
   const record = (n,right)=>{p.review=answerHistory(p,"K1-001",right,day(n)); return p.review["K1-001"].stage;};
   assert.deepEqual([record(0,false),record(0,true),record(1,true),record(3,true),record(4,true),record(10,true),record(11,true),record(12,false)],[0,0,1,1,2,2,3,0]);
   for (let g=1;g<=6;g++){
-    const pools = await Promise.all(["mtk","eng","zh"].map(async subject=>{
+    const pools = await Promise.all(RUMPUN.map(async group=>selangSeling(await Promise.all(mapelRumpun(group).map(async subject=>{
       const units = susunJalur(g,await muatSoal(g,subject));
       assert.deepEqual(unlocked(units,progresBaru()),units[0].soal);
       return unlocked(units,progresBaru(),1);
-    }));
+    })))));
+    // Every subject has a card each day, and two of the four have a second one.
+    const fair = cards => assert.deepEqual(pools.map(pool=>cards.filter(q=>pool.includes(q)).length).sort(),[1,1,2,2]);
     const fresh = pickReview(progresBaru(),day(0),pools);
-    for (const pool of pools) assert.equal(fresh.filter(q=>pool.includes(q)).length,2);
+    fair(fresh);
+    // The old three-subject mix still gives two cards each.
+    for (const pool of pools.slice(0,3)) assert.equal(pickReview(progresBaru(),day(0),pools.slice(0,3)).filter(q=>pool.includes(q)).length,2);
     for (const right of [false,true]) {
       let student=progresBaru();
       for(const q of pools.flat().slice(0,7)) student.review=answerHistory(student,q.id,right,day(0));
       const cards = pickReview(student,day(1),pools);
       assert.deepEqual(cards,pickReview(student,day(1),pools));
       assert.equal(new Set(cards).size,6);
-      assert(cards.filter(q=>student.review[q.id]).length>=(right?2:3));
+      // Mistakes come back the next day; correct answers rest while there is something new.
+      if(!right) assert(cards.filter(q=>student.review[q.id]).length>=3);
+      else fair(cards);
       for(const [i,q] of cards.entries()) student=water(student,g,day(1),cards,i,q.kunci);
       assert.equal(student.daily[g].blooms,1);
       assert.equal(water(student,g,day(1),cards,5,"A"),student);
       assert.equal(student.totalDijawab,0);
     }
+    // Two weeks of perfect answers: all four subjects every day, mostly new questions.
+    let learner=progresBaru(), repeats=0;
+    const shown=pools.map(()=>0), sciences=new Set();
+    for(let n=0;n<14;n++) {
+      const cards=pickReview(learner,day(n),pools);
+      assert.equal(new Set(cards).size,6);
+      fair(cards);
+      pools.forEach((pool,i)=>shown[i]+=cards.filter(q=>pool.includes(q)).length);
+      for(const q of cards) if(isSains(q.mapel)) sciences.add(q.mapel);
+      if(n<3) repeats+=cards.filter(q=>learner.review?.[q.id]).length;
+      for(const [i,q] of cards.entries()) learner=jawabKebun(learner,g,day(n),cards,i,q.kunci);
+      assert.equal(learner.totalDijawab,6*(n+1));
+      assert.equal(learner.jalur.madu,10*(n+1));
+    }
+    // Repeats in the first three days only happen when a first topic has fewer than six questions.
+    if(pools.every(pool=>pool.length>=6)) assert.equal(repeats,0,"grade "+g);
+    assert(shown.every(n=>Math.abs(n-21)<=2),"grade "+g+" "+shown);
+    assert.equal(sciences.size,3);
+    // A wrong answer joins the mistake list, and answering twice counts once.
+    const cards=pickReview(progresBaru(),day(0),pools);
+    const other="ABCD".split("").find(h=>h!==cards[0].kunci);
+    const slip=jawabKebun(progresBaru(),g,day(0),cards,0,other);
+    assert.deepEqual(slip.salahIds,[cards[0].id]);
+    assert.equal(jawabKebun(slip,g,day(0),cards,0,cards[0].kunci),slip);
     for(const lang of ["id","en","zh"]) {
       const cases = mistakes(g,lang);
       assert.equal(new Set(cases.map(c=>c.index)).size,3);
@@ -257,6 +291,26 @@ try {
       }
     }
   }
+  {
+    let kid=progresBaru();
+    assert.equal(bukaHadiah(kid,"2026-12-25"),kid);
+    for(const task of TUGAS) { kid=catatMisi(kid,task,"2026-12-25"); assert.equal(catatMisi(kid,task,"2026-12-25"),kid); }
+    kid=bukaHadiah(kid,"2026-12-25");
+    assert.equal(sisaMadu(kid),15);
+    assert.equal(bukaHadiah(kid,"2026-12-25"),kid);
+    assert.deepEqual(misiHari(kid,"2026-12-26").selesai,[]);
+    assert.equal(new Set(HIASAN.map(h=>h.id)).size,12);
+    assert.equal(beli(kid,"jamur"),kid);
+    kid={...kid,jalur:{...kid.jalur,madu:25}};
+    const home=beli(kid,"jamur");
+    assert.equal(sisaMadu(home),5);
+    assert.equal(home.jalur.madu,25);
+    assert.equal(beli(home,"jamur"),home);
+    assert.deepEqual(rumahDari(taruh(home,"jamur",200,-5)).taruh.jamur,[94,6]);
+    assert.equal(taruh(home,"roket",5,5),home);
+    assert(!rumahDari(simpanHiasan(home,"jamur")).taruh.jamur && rumahDari(simpanHiasan(home,"jamur")).punya.includes("jamur"));
+  }
+  console.log("Checked the daily mission, its gift and Bibi's home.");
   console.log("Checked review intervals, daily progress, 18 math cases in three languages, character recipes, mini questions and answer migration.");
   const { storyFrame, genres } = await vite.ssrLoadModule("/src/data/stories.ts");
   const { chineseStories } = await vite.ssrLoadModule("/src/data/chineseStories.ts");
@@ -308,7 +362,7 @@ try {
   assert.deepEqual(alarm.filter(p => p.meaning).map(p => p.text), ["鬧鐘","響","了","我","立刻","離開","溫暖","的","被窩"]);
   console.log("Checked word translations and pinyin in", sentences.length, "Chinese prompts and examples.");
   const bandAReadings=(await vite.ssrLoadModule("/src/data/bandAPinyin.json")).default;
-  assert.equal(tocflTests.length,10);
+  assert.equal(tocflTests.length,15);
   const allSheets = new Set();
   for (const [index,form] of tocflTests.entries()) for(const [key,section] of Object.entries(form)) {
     assert.equal(section.length,key==="mini"?10:50);
@@ -334,6 +388,45 @@ try {
       else assert(q.text || q.image);
       if (q.spokenOptions) assert(q.choices.every((choice)=>q.audio.includes(choice)));
     }
+  }
+  const { englishTopics } = await vite.ssrLoadModule("/src/data/englishSets.ts");
+  const { bandATopics } = await vite.ssrLoadModule("/src/data/bandASets.ts");
+  let smallSets = 0;
+  for(const [exam,topics] of Object.entries({...englishTopics,tocfl:bandATopics})) {
+    const used=new Set();
+    assert(topics.length>=8);
+    assert.equal(new Set(topics.map(t=>t.id)).size,topics.length);
+    for(const topic of topics) {
+      assert(topic.title.id && topic.title.en && topic.title.zh && topic.sets.length>=3,exam+" "+topic.id+" "+topic.sets.length);
+      for(const set of topic.sets) {
+        smallSets++;
+        assert(set.items.length>=3 && set.items.length<=10,exam+" "+topic.id+" "+set.title+" "+set.items.length);
+        for(const item of set.items) {assert(!used.has(item)); used.add(item);}
+      }
+    }
+    // Everything except long writing tasks can be practised in a small set.
+    if(exam!=="tocfl") for(const q of englishTests[exam].flatMap(t=>t.flatMap(s=>s.items)))
+      assert(used.has(q) || (!q.answers && !q.seconds),exam+" "+q.group);
+    console.log(exam,topics.map(t=>t.id+" "+t.sets.length).join(", "));
+  }
+  console.log("Checked",smallSets,"small topic sets.");
+  {
+    const { readVolume, setVolume, voiceGain, effectGain, followVolume, VOLUME_AWAL } = await vite.ssrLoadModule("/src/lib/volume.ts");
+    assert.deepEqual(readVolume(null), VOLUME_AWAL);
+    assert(VOLUME_AWAL.voice < 94 && VOLUME_AWAL.effects < 46);
+    assert.equal(readVolume(null, "off").effects, 0);
+    assert.deepEqual(readVolume('{"voice":250,"effects":-4,"muted":true}'), {voice:100, effects:0, muted:true});
+    for (const broken of ["", "null", "[]", "{", '{"voice":"loud"}']) assert.deepEqual(readVolume(broken), VOLUME_AWAL, broken);
+    const video = {volume:1, muted:false}, stop = followVolume(video);
+    assert.equal(video.volume, .55);
+    setVolume({voice:20});
+    assert.equal(video.volume, .2);
+    setVolume({muted:true});
+    assert(video.muted && voiceGain() === 0 && effectGain() === 0);
+    setVolume({muted:false});
+    assert(!video.muted && voiceGain() === .2 && effectGain() === .3);
+    stop(); setVolume({voice:90});
+    assert.equal(video.volume, .2);
   }
   for (const sound of ["tap", "retry", "correct"]) assert(statSync("public/sounds/"+sound+".mp3").size > 0);
   const books = [...englishStories, ...chineseStories];
@@ -376,7 +469,7 @@ try {
     assert.equal(pages[0], 0);
     assert(pages.every((time,i)=>Number.isFinite(time) && (!i || time > pages[i-1])),file);
   }
-  console.log("Checked 1,000 Band A questions and 100 mini questions, sound effects, 50 stories,", frames.size, "illustrated lines and four narration tracks.");
+  console.log("Checked 1,500 Band A questions and 150 mini questions, sound effects, 50 stories,", frames.size, "illustrated lines and four narration tracks.");
   const ids = new Set();
   const nodes = new Set();
   const { mathModels } = await vite.ssrLoadModule("/src/data/theoryMath.ts");
@@ -392,7 +485,7 @@ try {
       const bank = await muatSoal(grade, subject);
       if (subject === "zh") {
         assert.deepEqual(bank, mandarin(grade));
-        assert.equal(bank.length, 90);
+        assert.equal(bank.length, 110);
       }
       for (const question of bank) {
         assert.equal(question.kelas, grade);
@@ -433,8 +526,9 @@ try {
       const units = susunJalur(grade, bank);
       const original=susunJalur(grade,bank.filter(q=>!q.extension));
       assert.deepEqual(units.slice(0,original.length),original);
-      assert.equal(units.length,original.length+3);
-      assert(units.slice(-3).every(u=>u.soal.length===10 && u.simpul.length===4));
+      const added=subject==="mtk"?6:5;
+      assert.equal(units.length,original.length+added);
+      assert(units.slice(-added).every(u=>u.soal.length===10 && u.simpul.length===4));
       if (subject === "zh") assert.equal(units.length, vocabulary[grade].length);
       for (const unit of units) {
         const name = unit.topik[0].en;
@@ -443,6 +537,7 @@ try {
         assert(unit.simpul.length >= 4 && unit.simpul.length <= 6, unit.id+" map size "+unit.simpul.length);
         assert(statSync(`public/theory/${unit.id}.mp4`).size > 10000, unit.id);
         const plan = filmPlan(unit, subject);
+        if (plan.cards) assert(plan.cards.every(c=>c.picture && c.term && c.gap!==c.sentence), unit.id);
         for (const lang of ["en","id","zh"]) {
           const { cuts, answer, choices } = filmScript(plan, lang);
           assert.equal(cuts.length, cutCount, unit.id);
@@ -529,6 +624,78 @@ try {
     }
   }
   console.log(`Checked ${theoryTopics.size} topic films and activities, ${examples} examples and all three interface languages.`);
+  // Science: three topics per branch and grade, each with five clues and five everyday questions.
+  const { scienceTopics } = await vite.ssrLoadModule("/src/data/bank/science/index.ts");
+  const { scienceIdeas } = await vite.ssrLoadModule("/src/data/bank/science/ideas.ts");
+  const { experimentFor } = await vite.ssrLoadModule("/src/data/experiments.ts");
+  const scienceNames = new Set(), leaks = [], labs = new Set();
+  let scienceQuestions = 0;
+  for (const subject of SAINS) for (let grade = 1; grade <= 6; grade++) {
+    const bank = await muatSoal(grade, subject);
+    const topics = scienceTopics(subject, grade);
+    assert.equal(topics.length, 3);
+    assert.equal(bank.length, 30);
+    scienceQuestions += bank.length;
+    for (const { name, concepts } of topics) {
+      assert(!scienceNames.has(name.en), name.en);
+      scienceNames.add(name.en);
+      assert.equal(concepts.length, 5, name.en);
+      for (const lang of ["id", "en", "zh"]) {
+        assert(name[lang] && scienceIdeas[name.en][lang], name.en);
+        for (const part of ["term", "clue", "ask"]) assert.equal(new Set(concepts.map(c => c[part][lang])).size, 5, name.en);
+        for (const c of concepts) for (const part of ["clue", "ask"]) {
+          const text = c[part][lang].toLowerCase(), term = c.term[lang].toLowerCase();
+          if (lang === "zh" ? text.replace(/磁鐵|金屬/g, "").includes(term) : ` ${text.replace(/[^\p{L}\d]+/gu, " ")} `.includes(` ${term} `)) leaks.push([name.en, lang, part, term, text].join(" | "));
+        }
+        for (const c of concepts) assert(!/\p{Script=Han}/u.test(c.term.id + c.term.en + c.clue.id + c.clue.en + c.ask.id + c.ask.en));
+      }
+    }
+    const letters = bank.map(q => q.kunci);
+    for (const h of labels) assert(letters.filter(x => x === h).length >= 5, subject + grade + " " + letters.join(""));
+    for (const q of bank) {
+      assert(!ids.has(q.id), q.id);
+      ids.add(q.id);
+      assert.equal(mapelDariId(q.id), subject);
+      const concept = topics.flatMap(t => t.concepts).filter(c => q.teks.en.pembahasan[0] === `${c.emoji} ${c.term.en}: ${c.clue.en}`);
+      assert.equal(concept.length, 1, q.id);
+      for (const lang of ["id", "en", "zh"]) {
+        const { pertanyaan, pilihan, pembahasan } = q.teks[lang];
+        assert(pilihan[q.kunci].endsWith(concept[0].term[lang]) && pertanyaan && pembahasan.every(Boolean));
+        assert.equal(new Set(Object.values(pilihan)).size, 4, q.id);
+        assert.equal(problemTip(q, lang), scienceIdeas[q.topik.en][lang]);
+      }
+    }
+    const units = susunJalur(grade, bank);
+    assert.deepEqual(units.map(u => u.topik[0].en), topics.map(t => t.name.en));
+    let path = jalurBaru();
+    for (const unit of units) {
+      assert(unit.id.startsWith(AWALAN[subject] + grade + "-"));
+      theoryTopics.add(unit.id);
+      assert.deepEqual(unit.simpul.map(s => s.soal.length), [5, 5, 0, 10]);
+      for (const step of unit.simpul) {
+        assert(!nodes.has(step.id));
+        nodes.add(step.id);
+        assert.equal(simpulKini(units, path), step.id);
+        path = selesaikanSimpul(path, step.id, 10);
+      }
+    }
+    const learner = catatJawaban(progresBaru(), bank[0], true, "jalur", "");
+    assert.deepEqual(learner.perKelas[AWALAN[subject] + grade], { dijawab: 1, benar: 1 });
+    assert(learner.review[bank[0].id]);
+    const lab = experimentFor(subject, grade);
+    labs.add(lab);
+    for (const r of [0, 1]) assert(lab.items.filter(x => x.result === r).length >= 5, lab.id);
+    assert.equal(new Set(lab.items.map(x => x.name.en)).size, lab.items.length);
+    for (const row of [lab.question, ...lab.results.flatMap(r => [r.label, r.why]), ...lab.items.flatMap(x => [x.name, ...(x.note ? [x.note] : [])])])
+      assert(row.id && row.en && row.zh, lab.id);
+  }
+  assert.deepEqual(leaks, [], "Questions that contain their own answer");
+  assert.equal(scienceNames.size, 54);
+  assert.equal(Object.keys(scienceIdeas).length, 54);
+  assert.equal(labs.size, 9);
+  examples += scienceNames.size * 5;
+  console.log("Checked", scienceQuestions, "science questions in", scienceNames.size, "topics and", labs.size, "experiments.");
+  console.log(`Checked ${theoryTopics.size} topics including science, ${examples} examples and all three interface languages.`);
   console.log(`Checked ${ids.size} unique questions and ${nodes.size} steps across six grades, including English.`);
 } finally {
   await vite.close();

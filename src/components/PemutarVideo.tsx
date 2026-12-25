@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useBahasa } from "../i18n";
 import { alamatVideo, sampulVideo } from "../data/video";
+import { mediaRef } from "../lib/volume";
 import Ikon from "./Ikon";
 
 /** Video pembahasan layar penuh (tegak, seperti video HP). */
@@ -24,6 +25,7 @@ export default function PemutarVideo({ soalId, onTutup }: { soalId: string; onTu
       </button>
       <video
         key={bahasa}
+        ref={mediaRef}
         src={alamatVideo(soalId, bahasa)}
         poster={sampulVideo(soalId)}
         controls

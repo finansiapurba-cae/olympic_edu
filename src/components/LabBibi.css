@@ -1,0 +1,62 @@
+.uji h3 { font:600 23px/1.25 "Fredoka Variable","Nunito Variable",sans-serif; text-align:center; color:#173461 }
+.uji-panggung {
+  position:relative; height:196px; margin:14px 0 10px; overflow:hidden; border-radius:24px;
+  background:linear-gradient(#e9f8ff,#fffdf0 74%,#d9b98a 74%,#c9a472);
+}
+.uji-benda { position:absolute; left:50%; top:44%; font-size:62px; line-height:1; transform:translate(-50%,-50%); transition:transform .8s cubic-bezier(.3,1.3,.6,1),top .9s ease-in,opacity 1s,left .7s; animation:uji-datang .4s ease-out }
+.uji-nama { text-align:center; font-size:21px; font-weight:900; color:#173461 }
+.uji-pilihan { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px }
+.uji-pilihan button {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:84px; padding:9px 6px;
+  font-size:17px; line-height:1.2; font-weight:900; color:#173461; background:#fff;
+  border:2px solid #cfe3d8; border-radius:20px; box-shadow:0 4px #cfe3d8;
+}
+.uji-pilihan button span { font-size:28px; line-height:1.15 }
+.uji-pilihan button:enabled:active { transform:translateY(3px); box-shadow:0 1px #cfe3d8 }
+.uji-pilihan .tepat { background:#e2fdec; color:#106347; border-color:#3ace8a; box-shadow:0 4px #3ace8a }
+.uji-pilihan .meleset { background:#fff0f2; color:#a31e4a; border-color:#e8506e; box-shadow:none }
+.uji-pilihan .redup { opacity:.55; box-shadow:none }
+.uji .bee-reveal { margin-top:14px }
+
+/* sorting: the thing hops to the side of its group */
+[data-scene=sort][data-result="0"] .uji-benda { left:25% }
+[data-scene=sort][data-result="1"] .uji-benda { left:75% }
+
+/* water tank, cup and cabbage juice */
+.uji-air { position:absolute; left:13%; right:13%; bottom:13%; height:62%; border:4px solid #fff; border-top:0; border-radius:0 0 22px 22px; background:#5db9ecb0; box-shadow:0 0 0 2px #7fb6d6; transition:background 1s }
+[data-scene=cup] .uji-air { left:29%; right:29% }
+[data-scene=acid] .uji-air { left:29%; right:29%; background:#8b55b8d0 }
+:is([data-scene=tank],[data-scene=cup],[data-scene=acid]) .uji-benda { top:22%; font-size:52px }
+[data-scene=tank][data-result="0"] .uji-benda { top:29%; animation:uji-apung 1.8s .6s ease-in-out infinite alternate }
+[data-scene=tank][data-result="1"] .uji-benda { top:70% }
+[data-scene=cup][data-result] .uji-benda { top:62% }
+[data-scene=cup][data-result="0"] .uji-benda { opacity:0; transform:translate(-50%,-50%) scale(.2); transition-delay:0s,0s,.5s,0s }
+[data-scene=cup][data-result="0"] .uji-air { background:#7cc7eecc }
+[data-scene=acid][data-result] .uji-benda { top:58%; font-size:42px }
+[data-scene=acid][data-result="0"] .uji-air { background:#f0569ce0 }
+[data-scene=acid][data-result="1"] .uji-air { background:#26a69ae0 }
+
+/* magnet above, bulb circuit around the thing */
+.uji-magnet { position:absolute; left:50%; top:3%; font-size:54px; line-height:1; transform:translateX(-50%) rotate(135deg) }
+[data-scene=magnet] .uji-benda { top:70%; font-size:52px }
+[data-scene=magnet][data-result="0"] .uji-benda { top:46% }
+[data-scene=magnet][data-result="1"] .uji-benda { animation:uji-diam .4s }
+.uji-kabel { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:#c4563f; stroke-width:3; stroke-linejoin:round }
+.uji-lampu { position:absolute; left:50%; top:4%; font-size:58px; line-height:1; transform:translateX(-50%); filter:grayscale(1) brightness(.75); transition:filter .5s .3s }
+.uji-baterai { position:absolute; left:12%; top:50%; font-size:32px; line-height:1; transform:translate(-50%,-50%) }
+[data-scene=bulb] .uji-benda { top:80%; font-size:48px }
+[data-scene=bulb][data-result="0"] .uji-lampu { filter:drop-shadow(0 0 16px #ffc928) drop-shadow(0 0 30px #ffd95c) }
+
+.uji-akhir { text-align:center }
+.uji-akhir > p { margin:8px 0 16px; font-weight:800; color:#476383 }
+.uji-hasil { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+.uji-hasil section { padding:12px 8px; border-radius:20px; background:var(--tint,#e5f7ec) }
+.uji-hasil strong { font-weight:900; color:#173461 }
+.uji-hasil li { display:flex; flex-direction:column; align-items:center; margin-top:10px; font-size:15px; line-height:1.25; font-weight:800; color:#34506f }
+.uji-hasil li span { font-size:34px; line-height:1.2 }
+.uji-akhir .uji-aman { margin-top:14px; padding:11px; border-radius:16px; font-size:15px; background:#fff3cd; color:#7a4306 }
+.uji-akhir .bee-main { margin-top:16px }
+@keyframes uji-datang { from { transform:translate(-50%,-50%) scale(.3) rotate(-20deg) } }
+@keyframes uji-apung { to { transform:translate(-50%,-38%) rotate(5deg) } }
+@keyframes uji-diam { 25%,75% { transform:translate(-56%,-50%) } 50% { transform:translate(-44%,-50%) } }
+@media(prefers-reduced-motion:reduce) { .uji * { animation:none!important; transition:none!important } }
