@@ -58,6 +58,15 @@ try {
       }
     }
   }
+  const { chineseIdeas } = await server.ssrLoadModule("/src/data/theoryLanguage.ts");
+  // The grass radical in the fruit lesson is spoken as 草.
+  table.set("艹","cǎo");
+  customPinyin({ "数数一":"shǔ shu yī", "参加":"cān jiā", "短短地":"duǎn duǎn de" });
+  for (const idea of Object.values(chineseIdeas)) {
+    for (const tip of Object.values(idea)) {
+      for (const phrase of tip.match(/\p{Script=Han}+/gu) ?? []) add(phrase);
+    }
+  }
   for (const story of chineseStories) {
     add(story.title[2]);
     for (const line of story.lines) add(line[2]);

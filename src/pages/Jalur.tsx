@@ -28,6 +28,7 @@ import MathPractice from "./Beranda";
 import type { Huruf, Kelas, Mapel, Progres, Soal, PengaturanSesi } from "../types";
 
 const KelasMandarin = lazy(() => import("../components/KelasMandarin"));
+const Theory = lazy(() => import("./Theory"));
 
 export interface SesiJalur {
   jenis: "pelajaran" | "ujian" | "hati";
@@ -48,6 +49,7 @@ const IKON_MAPEL: Record<Mapel, [string, string]> = {
   zh: ["文", "text-rose-700"],
 };
 export default function Jalur({
+  theory, topicLink, switchView,
   progres,
   kelasAwal,
   practiceStart, settings, onPractice, onFeedback,
@@ -58,6 +60,9 @@ export default function Jalur({
   onLangganan,
   onJawabKebun,
 }: {
+  theory: boolean;
+  topicLink?: string;
+  switchView: (id: string) => void;
   progres: Progres;
   kelasAwal: Kelas;
   practiceStart:boolean;
@@ -91,12 +96,15 @@ export default function Jalur({
   }, [kelas, mapel]);
 
   const gantiKelas = (k: Kelas) => {
+    if (k === kelas) return;
+    setUnits(null);
     setKelas(k);
     ubah((p) => ubahJalur(p, (x) => ({ ...x, kelas: k })));
   };
 
   const gantiMapel = (m: Mapel) => {
     if (m === mapel) return;
+    setUnits(null);
     setMapel(m);
     setMode("map");
     ubah((p) => ubahJalur(p, (x) => ({ ...x, mapel: m })));
@@ -148,7 +156,7 @@ export default function Jalur({
 
   return (
     <main className="mx-auto w-full max-w-6xl px-3 pb-14 sm:px-6 sm:pb-6">
-      <div className="map-toolbar mt-2 sm:mt-4">
+      <div className="map-toolbar mt-2 sm:mt-4" data-theory={theory}>
         <div className="flex items-center justify-between gap-3 sm:gap-6">
           <label className="relative">
             <span className="sr-only">{t.akunKelas}</span>
@@ -166,7 +174,7 @@ export default function Jalur({
             <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-redup" aria-hidden="true">▾</span>
           </label>
           <AnswerSound />
-          <span className="flex items-center gap-1 text-base font-extrabold text-[#EA580C]" title={t.jalurHari}>
+          {!theory && <><span className="flex items-center gap-1 text-base font-extrabold text-[#EA580C]" title={t.jalurHari}>
             <IkonApi mati={!hari} className="h-6 w-6" />
             <span className={hari ? "" : "text-[#94A3B8]"}>{hari}</span>
             <span className="sr-only">{t.jalurHari}</span>
@@ -186,7 +194,7 @@ export default function Jalur({
             <IkonHati kosong={j.hati <= 0} className="h-6 w-6" />
             {j.hati}
             <span className="sr-only">{t.jalurHati}</span>
-          </button>
+          </button></>}
         </div>
         <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#F1F5F9] p-1" role="group" aria-label={t.mapelLabel}>
           {MAPEL.map((m) => (
@@ -204,6 +212,15 @@ export default function Jalur({
         </div>
       </div>
 
+      {theory && (!units ? <p className="py-10 text-center">{t.jalurMemuat}</p> :
+        <Suspense fallback={<p className="py-10 text-center">{t.jalurMemuat}</p>}>
+          <Theory key={mapel+kelas} units={units} subject={mapel} topicLink={topicLink} onMap={switchView}
+            stars={progres.theoryStars ?? {}} limit={batasUnit} subscribe={onLangganan}
+            earn={id=>ubah(p=>p.theoryStars?.[id] ? p : {
+              ...p, theoryStars:{...p.theoryStars,[id]:true}, activities:(p.activities ?? 0)+1,
+            })} />
+        </Suspense>)}
+      {!theory && <>
       {mapel==="mtk" && (
         <div className="chinese-tabs math-tabs" role="group" aria-label={t.mapelTab.mtk}>
           {(["map","practice","sets"] as const).map((id,i)=>
@@ -249,7 +266,8 @@ export default function Jalur({
       {mode === "map" && units && units.length > 0 && (
         <>
           <Misi progress={progres} grade={kelas} subject={mapel} update={ubah} onPilih={pilihTugas} onRumah={() => setKegiatan("home")} />
-          <Peta key={mapel + kelas} units={units} j={j} batasUnit={batasUnit} onMulai={mulai} onLangganan={onLangganan}>
+          <Peta key={mapel + kelas} units={units} j={j} batasUnit={batasUnit} onMulai={mulai} onLangganan={onLangganan}
+            topicLink={topicLink} onTheory={switchView}>
             <Activities subject={mapel} progress={progres} onOpen={setKegiatan} />
           </Peta>
           {batasUnit && units.length > batasUnit && (
@@ -265,7 +283,7 @@ export default function Jalur({
       )}
 
       <ActivityDialog key={kelas} activity={kegiatan} onClose={() => setKegiatan(null)} grade={kelas} progress={progres} update={ubah} limit={batasUnit} onJawab={onJawabKebun} />
-
+      </>}
       {hatiHabis && (
         <Dialog judul={j.hati <= 0 ? t.hatiHabis : t.hatiLatihJudul} onTutup={() => setHatiHabis(false)}>
           <div className="flex items-center gap-3">
