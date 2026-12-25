@@ -28,13 +28,6 @@ export default function SoundPanel() {
   const toast = useRef<HTMLDivElement>(null);
   const sample = useRef<number>();
   const [notice, setNotice] = useState(false);
-  // Some phones do not let a website change how loud speech is.
-  const [fixed] = useState(() => {
-    if (typeof Audio === "undefined") return false;
-    const probe = new Audio();
-    probe.volume = .5;
-    return probe.volume !== .5;
-  });
   useEffect(() => {
     const open = () => { if (!dialog.current?.open) dialog.current?.showModal(); };
     openers.add(open);
@@ -90,7 +83,6 @@ export default function SoundPanel() {
           </div>
         </div>;
       })}
-      {fixed && <div className="voice-note">{tr("Di perangkat ini, suara bicara juga mengikuti tombol volume di samping.", "On this device, the voice also follows the volume buttons on the side.", "在這台裝置上，語音大小也會跟著側邊的音量鍵。")}</div>}
       <button type="button" className="sound-mute" role="switch" aria-checked={volume.muted}
         onClick={() => { setVolume({ muted: !volume.muted }); if (!volumeNow().muted && effectGain()) hear("effects"); else if (bisa) window.speechSynthesis.cancel(); }}>
         <span aria-hidden="true">🔇</span>{tr("Matikan semua suara", "Mute all sounds", "全部靜音")}<i aria-hidden="true" />
