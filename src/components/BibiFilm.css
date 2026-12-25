@@ -1,0 +1,89 @@
+.bibi-film {
+  --accent:#1859ce;
+  --tint:#edf5ff;
+  --base:#103e9b;
+  margin:auto;
+  width:min(96vw,720px, max(490px, (100dvh - 335px)*1.66));
+  max-width:96vw;
+  max-height:96dvh;
+  overscroll-behavior:contain;
+  color:#17335b;
+  background:white;
+  border:0;
+  border-radius:24px;
+  padding:0;
+  box-shadow:0 16px 58px #0e214560;
+  font:750 16px/1.4 "Nunito Variable",sans-serif;
+}
+.bibi-film.film-eng {--accent:#6443d0;--tint:#f1eeff;--base:#432692}
+.bibi-film.film-zh {--accent:#b72d52;--tint:#ffeff3;--base:#91203b}
+.bibi-film::backdrop {background:#0d2049ae;backdrop-filter:blur(5px)}
+.bibi-film button {touch-action:manipulation}
+.bibi-film button:focus-visible {outline:3px solid #498bf5;outline-offset:2px}
+.bibi-film button:enabled:hover {filter:brightness(.95)}
+.bibi-film button:enabled:active {transform:translateY(2px)}
+.film-head,.film-captions>div,.film-controls,.film-steps,.film-predict {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:12px 20px;
+}
+.film-head small,.film-captions strong {color:var(--accent);font-weight:950}
+.film-head h2 {font:640 clamp(21px,4.8vw,29px)/1.15 "Fredoka Variable",sans-serif;overflow-wrap:anywhere}
+.film-head button,.film-controls button,.film-practice,.film-error button,.film-predict button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  min-width:44px;
+  min-height:44px;
+  border-radius:15px;
+  color:var(--accent);
+  background:var(--tint);
+  box-shadow:0 3px 0 #112d6025;
+  font-weight:950;
+  gap:8px;
+}
+.bibi-film svg {width:22px;height:22px}
+.film-screen {position:relative;background:var(--tint)}
+.film-screen video {width:100%;display:block;aspect-ratio:5/3}
+.film-screen>p,.film-error {position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.film-error {background:var(--tint);flex-wrap:wrap;gap:12px;align-content:center}
+.film-error p {width:100%;text-align:center}
+.film-error button {padding:6px 12px;background:white}
+.film-captions {padding:12px 20px 0}
+.film-captions>div {padding:0;margin-bottom:6px}
+.film-captions .reading-switch {margin:0;min-height:36px}
+.film-captions p {font-size:clamp(17px,3.3vw,21px);line-height:1.38;min-height:2.76em;overflow-wrap:anywhere}
+.film-captions .annotated,.film-predict .annotated {line-height:2}
+.film-captions small {color:#546784}
+.film-predict {flex-wrap:wrap;justify-content:center;gap:10px;padding-bottom:5px}
+.film-predict button {background:white;border:2px solid #dbe4f3;padding:6px 12px;max-width:100%;overflow-wrap:anywhere;font-size:18px}
+.film-predict button[data-wrong=true] {background:#fff1f1;border-color:#eca4a4;color:#ab2632}
+.film-predict p {width:100%;text-align:center;color:#ab2632}
+.film-practice {background:#076948;color:white;padding:9px 22px;box-shadow:0 4px #045138;margin:8px auto}
+.film-steps {padding-block:4px;gap:5px}
+.film-steps button {flex:1;padding:12px 0}
+.film-steps button::after {content:"";display:block;height:8px;background:#dfe6f1;border-radius:20px}
+.film-steps button[data-past=true]::after {background:var(--accent);opacity:.56}
+.film-steps button[aria-current]::after {background:var(--accent)}
+.film-controls {padding-block:0 20px}
+.film-controls button:first-child {font-size:26px}
+.film-controls button[aria-pressed=true],.film-controls .film-toggle {background:var(--accent);color:white;box-shadow:0 3px var(--base)}
+.film-controls .film-toggle {flex:1;line-height:1.2;padding:6px}
+.film-controls button:disabled {opacity:.45}
+@media(max-width:520px) {
+  .film-head,.film-captions,.film-controls,.film-steps,.film-predict {padding-inline:12px}
+  .film-head {padding-block:9px}
+  .film-controls {font-size:14px;gap:6px;padding-bottom:15px}
+  .film-predict {gap:7px}
+  .film-predict button {font-size:16px;padding:5px 8px}
+  .film-captions strong {font-size:14px}
+}
+@media(max-height:500px) and (orientation:landscape) {
+  .bibi-film[open] {display:grid;width:96vw;grid-template-columns:49% 51%;align-items:center}
+  .film-screen {grid-column:1;grid-row:1/8}
+  .film-controls,.film-head,.film-captions,.film-steps,.film-predict {grid-column:2;padding-inline:12px}
+  .film-captions p {font-size:16px}
+}

@@ -15,18 +15,31 @@ Olympic Edu is a learning app for grades 1–6. Students choose **Math**, **Engl
 3. For Chinese, open **Word cards** to hear each word. Flip a card for an example sentence. In lessons, pinyin starts on. After checking an answer, use the **Pinyin** switch on the [pink answer card](docs/pinyin-idiom.png) to show or hide readings above the word and its example sentence. On pronunciation questions, the choices reveal their readings only after you answer.
 4. Finish lessons to collect honey, open a chest, and unlock the topic test. Passing the test makes the flower bloom. You can replay a lesson without losing completed steps.
 
-There are 3,588 map questions across six grades. In Math, English and Chinese, each grade ends with six extra math topics, five English topics and five Chinese topics. Together they add 960 questions in 192 lessons, 96 honey chests and 96 topic tests. Existing lesson identifiers and completion records stay in place.
+There are 10,573 map questions across six grades. In Math, English and Chinese, each grade ends with six extra math topics, five English topics and five Chinese topics. Existing lesson identifiers and completion records stay in place.
 
-- In **Learn → Math**, use **Map** for guided lessons, [**Practice**](docs/math-practice.jpg) for random questions, timed simulations, retries and OSN challenges, or **Question sets** for the eight sets with 139 questions. The math bank contains 1,333 questions. Select a grade at the top of Learn.
-- **English** has 755 questions. The added topics pair listening and spelling with sentence completion.
+Each Math topic has 50 to 60 questions in five or six lessons, from easy to hard. A lesson has about ten questions: choose an answer, type a number, or decide whether Bibi is right. The topic test opens after two lessons and the honey chest. Passing it opens the next topic, and the remaining lessons stay open for more practice.
+
+- In **Learn → Math**, use **Map** for guided lessons or **Question sets** for the eight sets with 139 questions. **Mixed practice**, below the map, has [random questions](docs/math-practice.jpg), timed simulations, retries and OSN challenges. The math bank contains 8,498 questions. Select a grade at the top of Learn.
+- **English** has 875 questions. The added topics pair listening and spelling with sentence completion.
 - **Science** has 540 questions in 54 topics: three topics per grade in each of Biology, Chemistry and Physics. The first lesson of a topic matches five ideas to clues. The second uses them in everyday situations.
-- **Traditional Chinese** has 270 vocabulary cards and 540 exercises across 54 topics. Mandarin speech depends on the voices available on the device. Pinyin and transcripts are available for practice.
+- **Traditional Chinese** has 330 vocabulary cards and 660 exercises across 66 topics. Mandarin speech depends on the voices available on the device. Pinyin and transcripts are available for practice.
 
-Tap the [speaker button](docs/sound-panel.jpg) on the map, in Theory, in a lesson or in Exams to set how loud the app is. **Voice** covers words, stories and videos. **Sound effects** covers button taps and answer sounds. Each has its own slider, and one switch mutes everything. The app starts at 55% voice and 30% effects and remembers your choice on the device. iPhones and iPads ignore the volume of audio and video players, so the app mixes stories and videos itself there. Exam answers stay hidden until submission.
+Tap the [speaker button](docs/sound-panel.jpg) on the map, in a lesson or in Exams to set how loud the app is. **Voice** covers words, stories and videos. **Sound effects** covers button taps and answer sounds. Each has its own slider, and one switch mutes everything. The app starts at 55% voice and 30% effects and remembers your choice on the device. On iPhones and iPads the app mixes audio for stories and videos. The device's speech settings also affect Bibi’s narration. Exam answers stay hidden until submission.
 
-## Theory
+## Follow one path with Bibi
 
-Open **Theory** between Learn and Exams, or tap **Theory** on the map to explore that exact topic. Use **All topics** to switch ideas. **View map** takes you back to the matching part of the course. The first topic in each grade and subject is free.
+Choose a grade and subject under **Learn → Map**. The first topic of each grade and subject is free. In Math, English and Traditional Chinese, each topic begins with three optional stops.
+
+1. **Video** opens one of 286 animated explanations. Bibi demonstrates an example, then pauses for a prediction. Pick an answer, try again, or reveal the solution. Use the six chapter buttons to revisit a step, slow down the action or mute the voice. Captions stay on. Chinese examples include optional pinyin.
+2. **Theory** lets you change the example. Tap **Your turn** when you are ready to solve a puzzle.
+3. **Try it** goes straight to the puzzle. Solve it to earn a star, then choose **Practice** to open an available lesson.
+
+Tap **1** to go straight to the first set of questions. Check marks show which introductory stops you visited or finished. The numbered lessons, honey chests and topic tests still control the garden's progress.
+
+| [Watch Bibi subtract honey drops](docs/bibi-subtraction.jpg) | [Hear an English greeting](docs/bibi-greeting.jpg) | [Follow a sentence with pinyin](docs/bibi-mandarin.jpg) |
+| --- | --- | --- |
+
+Each animation has six four-second scenes. The app times the scenes to the selected device voice and waits for the learner's answer. The MP4 files contain the animation. The app supplies narration, captions and interactions during playback. When a device voice is unavailable, children can follow the captions.
 
 | [Honey Lab](docs/theory-math.jpg) | [Sky Studio](docs/theory-english.jpg) | [Lantern Garden](docs/theory-chinese.jpg) |
 | --- | --- | --- |
@@ -35,7 +48,7 @@ Open **Theory** between Learn and Exams, or tap **Theory** on the map to explore
 
 [Science](docs/theory-science.jpg) has 54 topics with five picture cards each. Tap a picture to read about it, then name the idea that fits a clue.
 
-Choose **Your turn** to try a challenge. **Hint** shows a worked example in Math or the complete sentence in a language activity. Each topic awards one star. Replays and retries leave hearts, map progress and lesson scores unchanged. The language activities use the voices installed on the device.
+**Hint** shows a worked example in Math or the complete sentence in a language activity. Each topic awards one star. Replays and retries leave hearts, map progress and lesson scores unchanged. The language activities use the voices installed on the device.
 
 ## English stories, videos and exam practice
 
@@ -142,7 +155,7 @@ Run `npm run dev` and open the URL printed by Vite, usually [localhost:5173](htt
 | `npm test` | Checks course IDs, answer choices, lesson order, tests, and progress across grades |
 | `npm run build` | Type-checks the app and builds the static site in `dist/` |
 | `npm run preview` | Serves the latest production build locally |
-| `npm run build:single` | Bundles app code and course data into `dist-single/index.html`. Keep the `video/` and `sounds/` folders beside it for media playback |
+| `npm run build:single` | Bundles app code and course data into `dist-single/index.html`. Keep the `theory/`, `video/` and `sounds/` folders beside it for media playback |
 | `npm run gen` | Regenerates and validates the math, question set, and English JSON files |
 
 Netlify uses `npm run build` and publishes `dist/`. Set environment variables before building. Use only a browser-safe publishable key for `VITE_SUPABASE_KEY`.
@@ -163,6 +176,16 @@ For a new map topic, use its English topic name to add the matching explanation 
 ### Science
 
 Edit [biology.ts](src/data/bank/science/biology.ts), [chemistry.ts](src/data/bank/science/chemistry.ts) or [physics.ts](src/data/bank/science/physics.ts). A line starting with `#` names a topic. The five lines below it hold a picture, a term, a clue and an everyday question, each in Indonesian, English and Traditional Chinese. Add a tip under the same English name in [ideas.ts](src/data/bank/science/ideas.ts). Questions, Theory cards and Bibi’s hints are built from these files. Add topics at the end of a grade so saved progress keeps matching. Experiments are in [experiments.ts](src/data/experiments.ts).
+
+### Render a Bibi video
+
+The app loads the selected video from [public/theory](public/theory) when a child opens it. For Math, English and Chinese, add the topic's examples or picture cues to [theoryFilm.ts](src/lib/theoryFilm.ts) and any new coaching lines to [filmScript.ts](src/lib/filmScript.ts). To render locally, install `@napi-rs/canvas` with `npm install --no-save --package-lock=false @napi-rs/canvas` and put FFmpeg with libx264 on your path. The renderer uses Arial Rounded MT Bold, Microsoft JhengHei and Segoe UI Emoji on Windows.
+
+- `node scripts/theory-films/render.cjs --missing` renders only missing clips.
+- `node scripts/theory-films/render.cjs K1-pengurangan` replaces the Grade 1 subtraction clip. Pass additional unit IDs separated by spaces to render more.
+- `node scripts/theory-films/render.cjs` regenerates the entire collection.
+
+Run `npm test` after rendering. It checks the file for each topic, all six chapters in every interface language, picture cues and the three possible answers.
 
 ### Traditional Chinese
 
@@ -186,6 +209,8 @@ q(2, "mudah", ["Penjumlahan", "Addition", "加法"], "B",
 ```
 
 Wrap math in dollar signs for KaTeX. An optional final argument holds a correction note in all three languages. Run `npm run gen`, review the regenerated files in `src/data/bank/`, then run `npm test` and `npm run build`.
+
+The map's extra Math questions are not stored in a file. [more.ts](src/data/bank/more.ts) works them out on the device from the same templates, plus [latihan.mjs](scripts/soal/latihan.mjs) and [mathTrails.ts](src/data/bank/mathTrails.ts). Learners' progress refers to these questions by ID, so changing a template also changes questions they have already answered. `npm test` stops when that happens. If the change is intended, run `node scripts/count-practice.mjs` and update `morePrints` in [check-courses.mjs](scripts/check-courses.mjs).
 
 ## Project guide
 

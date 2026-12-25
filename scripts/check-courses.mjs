@@ -479,6 +479,8 @@ try {
   const nodes = new Set();
   const { mathModels } = await vite.ssrLoadModule("/src/data/theoryMath.ts");
   const { englishLabs, chineseIdeas } = await vite.ssrLoadModule("/src/data/theoryLanguage.ts");
+  const { filmPlan, cutCount } = await vite.ssrLoadModule("/src/lib/theoryFilm.ts");
+  const { filmScript } = await vite.ssrLoadModule("/src/lib/filmScript.ts");
   const theoryTopics = new Set();
   let examples = 0;
   for (let grade = 1; grade <= 6; grade++) {
@@ -592,6 +594,18 @@ try {
         const name = unit.topik[0].en;
         assert(!theoryTopics.has(unit.id), unit.id);
         theoryTopics.add(unit.id);
+        assert(unit.simpul.length >= 4 && unit.simpul.length <= (subject === "mtk" ? 8 : 6), unit.id+" map size "+unit.simpul.length);
+        assert(statSync(`public/theory/${unit.id}.mp4`).size > 10000, unit.id);
+        const plan = filmPlan(unit, subject);
+        if (plan.cards) assert(plan.cards.every(c=>c.picture && c.term && c.gap!==c.sentence), unit.id);
+        for (const lang of ["en","id","zh"]) {
+          const { cuts, answer, choices } = filmScript(plan, lang);
+          assert.equal(cuts.length, cutCount, unit.id);
+          assert(cuts.every(lines=>lines.length && lines.every(line=>line.text.trim() &&
+            !/undefined|NaN/.test(line.text+(line.speech??"")))), unit.id);
+          assert.equal(new Set(choices).size, 3, unit.id+" choices "+choices);
+          assert(choices.includes(answer), unit.id);
+        }
         const idea = subject === "mtk" ? mathModels[name]?.idea : subject === "eng" ? englishLabs[name]?.idea : chineseIdeas[name];
         for (const locale of ["en","id","zh"]) assert(idea?.[locale]?.trim(), unit.id+" "+locale);
         if (subject === "mtk") {
@@ -669,6 +683,7 @@ try {
       assert.deepEqual(progress.perKelas[prefix + grade], { dijawab: 1, benar: 1 });
     }
   }
+  console.log(`Checked ${theoryTopics.size} topic films and activities, ${examples} examples and all three interface languages.`);
   // Science: three topics per branch and grade, each with five clues and five everyday questions.
   const { scienceTopics } = await vite.ssrLoadModule("/src/data/bank/science/index.ts");
   const { scienceIdeas } = await vite.ssrLoadModule("/src/data/bank/science/ideas.ts");
@@ -740,7 +755,7 @@ try {
   assert.equal(labs.size, 9);
   examples += scienceNames.size * 5;
   console.log("Checked", scienceQuestions, "science questions in", scienceNames.size, "topics and", labs.size, "experiments.");
-  console.log(`Checked ${theoryTopics.size} Theory topics, ${examples} examples and all three interface languages.`);
+  console.log(`Checked ${theoryTopics.size} topics including science, ${examples} examples and all three interface languages.`);
   console.log(`Checked ${ids.size} unique questions and ${nodes.size} steps across six grades, including English.`);
 } finally {
   await vite.close();

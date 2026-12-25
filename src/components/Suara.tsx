@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useBahasa } from "../i18n";
+import type { Bahasa } from "../types";
 import { chooseSpeaker, mandarinSettings, mandarinVoices, voicePreference } from "../lib/mandarinVoice";
 import { voiceGain } from "../lib/volume";
 
@@ -25,15 +26,11 @@ let lastText = "";
 let speakerTurn = -1;
 let speechId = 0;
 
-export function ucapkan(teks: string, pelan = false, chinese = false, onError?: () => void, turn?: number) {
-  if (!bisa) return;
-  const id = ++speechId;
+export function utterance(teks: string, lang: Bahasa, pelan: boolean, turn?: number) {
   const ss = window.speechSynthesis;
-  ss.cancel();
-  if (voiceIsOff()) return;
   const u = new SpeechSynthesisUtterance(teks);
-  u.lang = chinese ? "zh-TW" : "en-US";
-  if (chinese) {
+  u.lang = lang === "zh" ? "zh-TW" : lang === "id" ? "id-ID" : "en-US";
+  if (lang === "zh") {
     const settings = voicePreference();
     const voices = mandarinVoices(ss.getVoices());
     if (turn === undefined && lastText !== teks) {
@@ -47,11 +44,21 @@ export function ucapkan(teks: string, pelan = false, chinese = false, onError?: 
     }
     Object.assign(u, mandarinSettings(teks, pelan, settings.tone));
   } else {
-    const v = suaraInggris();
+    const v = lang === "id" ? ss.getVoices().find(v => /^id([-_]|$)/i.test(v.lang)) : suaraInggris();
     if (v) u.voice = v;
     u.rate = pelan ? 0.55 : 0.9;
   }
   u.volume = voiceGain();
+  return u;
+}
+
+export function ucapkan(teks: string, pelan = false, chinese = false, onError?: () => void, turn?: number) {
+  if (!bisa) return;
+  const id = ++speechId;
+  const ss = window.speechSynthesis;
+  ss.cancel();
+  if (voiceIsOff()) return;
+  const u = utterance(teks, chinese ? "zh" : "en", pelan, turn);
   u.onerror = (e) => {
     if (id === speechId && !["interrupted", "canceled"].includes(e.error)) onError?.();
   };

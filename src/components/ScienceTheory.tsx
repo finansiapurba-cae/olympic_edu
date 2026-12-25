@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useBahasa } from "../i18n";
 import { scienceTopics } from "../data/bank/science";
 import { scienceIdeas } from "../data/bank/science/ideas";
@@ -11,11 +11,11 @@ import Ikon from "./Ikon";
 import Lebah from "./Lebah";
 
 /** Explore five picture cards, then match one of them to its clue. */
-export default function ScienceTheory({ unit, subject, star, replay, earn, onMap, advance }: {
-  unit: Unit; subject: Sains; star: ReactNode; replay: boolean;
+export default function ScienceTheory({ unit, subject, star, replay, quick, earn, onMap, advance }: {
+  unit: Unit; subject: Sains; star: ReactNode; quick: boolean; replay: boolean;
   earn: () => void; onMap: () => void; advance?: () => void;
 }) {
-  const { bahasa, t } = useBahasa();
+  const { bahasa } = useBahasa();
   const tr = translate(bahasa);
   const topic = unit.topik[0].en;
   const { concepts } = scienceTopics(subject, unit.soal[0].kelas).find(x => x.name.en === topic)!;
@@ -41,6 +41,13 @@ export default function ScienceTheory({ unit, subject, star, replay, earn, onMap
     setChoices(acak([i, ...acak([0, 1, 2, 3, 4].filter(n => n !== i)).slice(0, 2)]));
     show();
   }
+  const initialized = useRef(false);
+  useEffect(() => {
+    if (quick && !initialized.current) {
+      initialized.current = true;
+      start();
+    }
+  }, [quick]);
   function pick(i: number) {
     answerSound(i === sample);
     if (i !== sample) return setWrong([...wrong, i]);
@@ -76,7 +83,7 @@ export default function ScienceTheory({ unit, subject, star, replay, earn, onMap
         {exercise ? <><button type="button" className="lab-soft" onClick={() => explore(sample)}>{tr("Kembali", "Go back", "返回")}</button>
           <button type="button" className="lab-main" aria-pressed={hint} onClick={() => setHint(!hint)}>{hint ? tr("Tutup petunjuk", "Hide hint", "收起提示") : tr("Petunjuk", "Hint", "提示")}</button></>
           : won ? <><button type="button" className="lab-soft" onClick={() => explore((sample + 1) % 5)}>{tr("Coba lagi", "Play again", "再玩一次")}</button>
-            <button type="button" className="lab-main" onClick={advance ?? onMap}>{advance ? t.sesudahTopik : map}<Ikon nama="maju"/></button></>
+            <button type="button" className="lab-main" onClick={advance ?? onMap}>{advance ? tr("Latihan","Practice","練習") : map}<Ikon nama="maju"/></button></>
           : <><button type="button" className="lab-soft" onClick={onMap}><Ikon nama="rumah"/>{map}</button>
             <button type="button" className="lab-main" onClick={start}>{turn}<Ikon nama="maju" tebal={3}/></button></>}
       </div>
