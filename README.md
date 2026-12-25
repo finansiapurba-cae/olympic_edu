@@ -1,6 +1,6 @@
 # Olympic Edu
 
-Olympic Edu is a learning app for grades 1–6. Students choose **Math**, **English**, or **Traditional Chinese**, follow a map of short lessons, and grow a flower for each topic they complete. The interface is available in Indonesian, English, and Traditional Chinese.
+Olympic Edu is a learning app for grades 1–6. Students choose **Math**, **English**, **Traditional Chinese**, or **Science** (Biology, Chemistry and Physics), follow a map of short lessons, and grow a flower for each topic they complete. The interface is available in Indonesian, English, and Traditional Chinese.
 
 [Open Olympic Edu](https://olympicedu.netlify.app/) · [Run locally](#run-locally) · [Add learning content](#add-learning-content)
 
@@ -15,10 +15,11 @@ Olympic Edu is a learning app for grades 1–6. Students choose **Math**, **Engl
 3. For Chinese, open **Word cards** to hear each word. Flip a card for an example sentence. In lessons, pinyin starts on. After checking an answer, use the **Pinyin** switch on the [pink answer card](docs/pinyin-idiom.png) to show or hide readings above the word and its example sentence. On pronunciation questions, the choices reveal their readings only after you answer.
 4. Finish lessons to collect honey, open a chest, and unlock the topic test. Passing the test makes the flower bloom. You can replay a lesson without losing completed steps.
 
-There are 3,048 map questions across six grades. Each grade ends with six extra math topics, five English topics and five Chinese topics. Together they add 960 questions in 192 lessons, 96 honey chests and 96 topic tests. Existing lesson identifiers and completion records stay in place.
+There are 3,588 map questions across six grades. In Math, English and Chinese, each grade ends with six extra math topics, five English topics and five Chinese topics. Together they add 960 questions in 192 lessons, 96 honey chests and 96 topic tests. Existing lesson identifiers and completion records stay in place.
 
 - In **Learn → Math**, use **Map** for guided lessons, [**Practice**](docs/math-practice.jpg) for random questions, timed simulations, retries and OSN challenges, or **Question sets** for the eight sets with 139 questions. The math bank contains 1,333 questions. Select a grade at the top of Learn.
 - **English** has 755 questions. The added topics pair listening and spelling with sentence completion.
+- **Science** has 540 questions in 54 topics: three topics per grade in each of Biology, Chemistry and Physics. The first lesson of a topic matches five ideas to clues. The second uses them in everyday situations.
 - **Traditional Chinese** has 270 vocabulary cards and 540 exercises across 54 topics. Mandarin speech depends on the voices available on the device. Pinyin and transcripts are available for practice.
 
 Use the speaker next to the grade selector to mute or restore sound effects. Buttons make a soft tap. Correct answers get a bubble pop. A soft squeak invites another try. This setting leaves spoken lessons, stories and listening exercises available. Exam answers stay hidden until submission.
@@ -31,6 +32,8 @@ Open **Theory** between Learn and Exams, or tap **Theory** on the map to explore
 | --- | --- | --- |
 | **142 Math topics** | **78 English topics** | **66 Traditional Chinese topics** |
 | Tap the board or move the slider. Watch the diagram or calculation change, then predict a missing result. | Pick a picture, listen to the sentence and tap words for translations. Put the words back in order. | Choose a word and hear it in a sentence. Switch pinyin on or off and solve the missing-word puzzle. |
+
+[Science](docs/theory-science.jpg) has 54 topics with five picture cards each. Tap a picture to read about it, then name the idea that fits a clue.
 
 Choose **Your turn** to try a challenge. **Hint** shows a worked example in Math or the complete sentence in a language activity. Each topic awards one star. Replays and retries leave hearts, map progress and lesson scores unchanged. The language activities use the voices installed on the device.
 
@@ -69,8 +72,9 @@ Only questions with an answer key contribute to the raw score. Written and spoke
 
 Below the lesson start button, choose an activity.
 
-- **Daily Garden** mixes six questions from unlocked topics. New learners start with two from each subject. The garden then mixes earlier mistakes, older successes, and previews. Missed items return after one day. Successful recalls move them to three days, then seven. Finish the set to water a flower. Each grade has its own collection, and taking a day off keeps your flowers intact.
+- **Daily Garden** mixes six questions from unlocked topics. Every subject appears each day, and two of the four have a second card. Subjects with waiting mistakes come first, and the others take turns. The garden then mixes earlier mistakes, older successes, and previews. Missed items return after one day. Successful recalls move them to three days, then seven. Finish the set to water a flower. Each grade has its own collection, and taking a day off keeps your flowers intact.
 - **Find Bibi’s Mistake** on the Math map has three cases per grade. Tap the incorrect step, choose a repair, and read why it works.
+- [**Bibi’s Lab**](docs/bibi-lab.jpg) on the Science map has nine experiments, one for each science in grades 1–2, 3–4 and 5–6. Guess whether something floats, dissolves or lights a bulb, then watch the result. Wrong guesses cost nothing.
 - **Character Garden** on the Chinese map has 12 Traditional characters. Pick a component, see the character bloom, and hear it in a sentence. These are visual building blocks for practice.
 
 | Daily review | Fix a step | Grow a character |
@@ -155,6 +159,10 @@ Use the **Pinyin** switch on flashcards, stories, videos, lessons, and practice 
 ## Add learning content
 
 For a new map topic, use its English topic name to add the matching explanation and examples in [theoryMath.ts](src/data/theoryMath.ts) or [theoryLanguage.ts](src/data/theoryLanguage.ts). Each Math model needs five distinct results. English activities split the example into a picture cue and word tiles. Traditional Chinese activities use the grade's vocabulary entries and sentence gaps. Run `npm run pinyin` and `npm test` to check coverage and readings.
+
+### Science
+
+Edit [biology.ts](src/data/bank/science/biology.ts), [chemistry.ts](src/data/bank/science/chemistry.ts) or [physics.ts](src/data/bank/science/physics.ts). A line starting with `#` names a topic. The five lines below it hold a picture, a term, a clue and an everyday question, each in Indonesian, English and Traditional Chinese. Add a tip under the same English name in [ideas.ts](src/data/bank/science/ideas.ts). Questions, Theory cards and Bibi’s hints are built from these files. Add topics at the end of a grade so saved progress keeps matching. Experiments are in [experiments.ts](src/data/experiments.ts).
 
 ### Traditional Chinese
 

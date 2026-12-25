@@ -1,4 +1,5 @@
 import type { Kelas, Progres, Soal, StatusJalur, Teks3, Tingkat } from "../types";
+import { AWALAN } from "./mapel";
 import { acak } from "./util";
 
 // Jalur belajar ala Duolingo: setiap topik di bank soal menjadi satu unit di jalur. Topik diurutkan dari yang
@@ -49,7 +50,7 @@ export function susunJalur(kelas: Kelas, bank: Soal[]): Unit[] {
     || rerata(a.soal) - rerata(b.soal) || a.urutan - b.urutan);
 
   return topik.map(([nama, g], i) => {
-    const id = `${g.soal[0].mapel === "zh" ? "C" : g.soal[0].mapel === "eng" ? "E" : "K"}${kelas}-${slug(nama)}`;
+    const id = `${AWALAN[g.soal[0].mapel ?? "mtk"] || "K"}${kelas}-${slug(nama)}`;
     const urut = [...g.soal].sort((a, b) => URUT_TINGKAT[a.tingkat] - URUT_TINGKAT[b.tingkat]);
     const banyak = Math.max(2, Math.round(urut.length / SOAL_PER_PELAJARAN));
     const pelajaran: Simpul[] = [];

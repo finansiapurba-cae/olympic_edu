@@ -2,6 +2,7 @@ import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import { HADIAH_MISI, TUGAS, bukaHadiah, misiHari, type Tugas } from "../lib/misi";
 import { tanggalLokal } from "../lib/jalur";
+import { isSains } from "../lib/mapel";
 import type { Kelas, Mapel, Progres } from "../types";
 import Bunga from "./Bunga";
 import Ikon from "./Ikon";
@@ -26,7 +27,7 @@ export default function Misi({ progress, grade, subject, update, onPilih, onRuma
   const nama: Record<Tugas, string> = {
     pelajaran: tr("Pelajaran", "Lesson", "課程"),
     kebun: tr("Kebun", "Garden", "花園"),
-    jelajah: subject === "mtk" ? tr("Detektif", "Detective", "偵探") : tr("Cerita", "Story", "故事"),
+    jelajah: isSains(subject) ? tr("Percobaan", "Experiment", "實驗") : subject === "mtk" ? tr("Detektif", "Detective", "偵探") : tr("Cerita", "Story", "故事"),
   };
   const judul = tr("Misi hari ini", "Today’s mission", "今日任務");
   return (
@@ -51,7 +52,7 @@ export default function Misi({ progress, grade, subject, update, onPilih, onRuma
               <button type="button" className={beres ? "beres" : ""} onClick={() => onPilih(x)}
                 aria-label={nama[x] + (beres ? " · " + tr("selesai", "done", "已完成") : "")}>
                 <span className="misi-ikon">{beres ? <Ikon nama="centang" tebal={3.5} /> : x === "kebun" ? <Bunga nomor={grade} selesai={siram} total={6} />
-                  : <Ikon nama={x === "pelajaran" ? "pencil" : subject === "mtk" ? "mata" : "buku"} tebal={2.5} />}</span>
+                  : <Ikon nama={x === "pelajaran" ? "pencil" : isSains(subject) ? "labu" : subject === "mtk" ? "mata" : "buku"} tebal={2.5} />}</span>
                 {nama[x]}
               </button>
             </li>;

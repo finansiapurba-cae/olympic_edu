@@ -15,6 +15,8 @@ try {
   const { mandarin } = await vite.ssrLoadModule("/src/data/bank/mandarin.ts");
   const { vocabulary } = await vite.ssrLoadModule("/src/data/bank/kosakata.ts");
   const { planRace, labels, scoreRound, lookup, wordHint, arithmetic } = await vite.ssrLoadModule("/src/lib/bibi.ts");
+  const { RUMPUN, SAINS, AWALAN, isSains, mapelRumpun } = await vite.ssrLoadModule("/src/lib/mapel.ts");
+  const { selangSeling } = await vite.ssrLoadModule("/src/lib/util.ts");
   const { mathTip, problemTip } = await vite.ssrLoadModule("/src/lib/bibiTips.ts");
   assert.match(arithmetic("What is 17 + 89?", "en"), /106$/);
   assert.match(arithmetic("9 − 12", "en"), /9 − 12 = -3/);
@@ -218,13 +220,17 @@ try {
   const record = (n,right)=>{p.review=answerHistory(p,"K1-001",right,day(n)); return p.review["K1-001"].stage;};
   assert.deepEqual([record(0,false),record(0,true),record(1,true),record(3,true),record(4,true),record(10,true),record(11,true),record(12,false)],[0,0,1,1,2,2,3,0]);
   for (let g=1;g<=6;g++){
-    const pools = await Promise.all(["mtk","eng","zh"].map(async subject=>{
+    const pools = await Promise.all(RUMPUN.map(async group=>selangSeling(await Promise.all(mapelRumpun(group).map(async subject=>{
       const units = susunJalur(g,await muatSoal(g,subject));
       assert.deepEqual(unlocked(units,progresBaru()),units[0].soal);
       return unlocked(units,progresBaru(),1);
-    }));
+    })))));
+    // Every subject has a card each day, and two of the four have a second one.
+    const fair = cards => assert.deepEqual(pools.map(pool=>cards.filter(q=>pool.includes(q)).length).sort(),[1,1,2,2]);
     const fresh = pickReview(progresBaru(),day(0),pools);
-    for (const pool of pools) assert.equal(fresh.filter(q=>pool.includes(q)).length,2);
+    fair(fresh);
+    // The old three-subject mix still gives two cards each.
+    for (const pool of pools.slice(0,3)) assert.equal(pickReview(progresBaru(),day(0),pools.slice(0,3)).filter(q=>pool.includes(q)).length,2);
     for (const right of [false,true]) {
       let student=progresBaru();
       for(const q of pools.flat().slice(0,7)) student.review=answerHistory(student,q.id,right,day(0));
@@ -233,25 +239,30 @@ try {
       assert.equal(new Set(cards).size,6);
       // Mistakes come back the next day; correct answers rest while there is something new.
       if(!right) assert(cards.filter(q=>student.review[q.id]).length>=3);
-      else for (const pool of pools) assert.equal(cards.filter(q=>pool.includes(q)).length,2);
+      else fair(cards);
       for(const [i,q] of cards.entries()) student=water(student,g,day(1),cards,i,q.kunci);
       assert.equal(student.daily[g].blooms,1);
       assert.equal(water(student,g,day(1),cards,5,"A"),student);
       assert.equal(student.totalDijawab,0);
     }
-    // Two weeks of perfect answers: all three subjects every day, mostly new questions.
+    // Two weeks of perfect answers: all four subjects every day, mostly new questions.
     let learner=progresBaru(), repeats=0;
+    const shown=pools.map(()=>0), sciences=new Set();
     for(let n=0;n<14;n++) {
       const cards=pickReview(learner,day(n),pools);
       assert.equal(new Set(cards).size,6);
-      for(const pool of pools) assert.equal(cards.filter(q=>pool.includes(q)).length,2);
+      fair(cards);
+      pools.forEach((pool,i)=>shown[i]+=cards.filter(q=>pool.includes(q)).length);
+      for(const q of cards) if(isSains(q.mapel)) sciences.add(q.mapel);
       if(n<3) repeats+=cards.filter(q=>learner.review?.[q.id]).length;
       for(const [i,q] of cards.entries()) learner=jawabKebun(learner,g,day(n),cards,i,q.kunci);
       assert.equal(learner.totalDijawab,6*(n+1));
       assert.equal(learner.jalur.madu,10*(n+1));
     }
     // Repeats in the first three days only happen when a first topic has fewer than six questions.
-    assert.equal(repeats,pools.reduce((n,pool)=>n+Math.max(0,6-pool.length),0),"grade "+g);
+    if(pools.every(pool=>pool.length>=6)) assert.equal(repeats,0,"grade "+g);
+    assert(shown.every(n=>Math.abs(n-21)<=2),"grade "+g+" "+shown);
+    assert.equal(sciences.size,3);
     // A wrong answer joins the mistake list, and answering twice counts once.
     const cards=pickReview(progresBaru(),day(0),pools);
     const other="ABCD".split("").find(h=>h!==cards[0].kunci);
@@ -580,6 +591,77 @@ try {
       assert.deepEqual(progress.perKelas[prefix + grade], { dijawab: 1, benar: 1 });
     }
   }
+  // Science: three topics per branch and grade, each with five clues and five everyday questions.
+  const { scienceTopics } = await vite.ssrLoadModule("/src/data/bank/science/index.ts");
+  const { scienceIdeas } = await vite.ssrLoadModule("/src/data/bank/science/ideas.ts");
+  const { experimentFor } = await vite.ssrLoadModule("/src/data/experiments.ts");
+  const scienceNames = new Set(), leaks = [], labs = new Set();
+  let scienceQuestions = 0;
+  for (const subject of SAINS) for (let grade = 1; grade <= 6; grade++) {
+    const bank = await muatSoal(grade, subject);
+    const topics = scienceTopics(subject, grade);
+    assert.equal(topics.length, 3);
+    assert.equal(bank.length, 30);
+    scienceQuestions += bank.length;
+    for (const { name, concepts } of topics) {
+      assert(!scienceNames.has(name.en), name.en);
+      scienceNames.add(name.en);
+      assert.equal(concepts.length, 5, name.en);
+      for (const lang of ["id", "en", "zh"]) {
+        assert(name[lang] && scienceIdeas[name.en][lang], name.en);
+        for (const part of ["term", "clue", "ask"]) assert.equal(new Set(concepts.map(c => c[part][lang])).size, 5, name.en);
+        for (const c of concepts) for (const part of ["clue", "ask"]) {
+          const text = c[part][lang].toLowerCase(), term = c.term[lang].toLowerCase();
+          if (lang === "zh" ? text.replace(/磁鐵|金屬/g, "").includes(term) : ` ${text.replace(/[^\p{L}\d]+/gu, " ")} `.includes(` ${term} `)) leaks.push([name.en, lang, part, term, text].join(" | "));
+        }
+        for (const c of concepts) assert(!/\p{Script=Han}/u.test(c.term.id + c.term.en + c.clue.id + c.clue.en + c.ask.id + c.ask.en));
+      }
+    }
+    const letters = bank.map(q => q.kunci);
+    for (const h of labels) assert(letters.filter(x => x === h).length >= 5, subject + grade + " " + letters.join(""));
+    for (const q of bank) {
+      assert(!ids.has(q.id), q.id);
+      ids.add(q.id);
+      assert.equal(mapelDariId(q.id), subject);
+      const concept = topics.flatMap(t => t.concepts).filter(c => q.teks.en.pembahasan[0] === `${c.emoji} ${c.term.en}: ${c.clue.en}`);
+      assert.equal(concept.length, 1, q.id);
+      for (const lang of ["id", "en", "zh"]) {
+        const { pertanyaan, pilihan, pembahasan } = q.teks[lang];
+        assert(pilihan[q.kunci].endsWith(concept[0].term[lang]) && pertanyaan && pembahasan.every(Boolean));
+        assert.equal(new Set(Object.values(pilihan)).size, 4, q.id);
+        assert.equal(problemTip(q, lang), scienceIdeas[q.topik.en][lang]);
+      }
+    }
+    const units = susunJalur(grade, bank);
+    assert.deepEqual(units.map(u => u.topik[0].en), topics.map(t => t.name.en));
+    let path = jalurBaru();
+    for (const unit of units) {
+      assert(unit.id.startsWith(AWALAN[subject] + grade + "-"));
+      theoryTopics.add(unit.id);
+      assert.deepEqual(unit.simpul.map(s => s.soal.length), [5, 5, 0, 10]);
+      for (const step of unit.simpul) {
+        assert(!nodes.has(step.id));
+        nodes.add(step.id);
+        assert.equal(simpulKini(units, path), step.id);
+        path = selesaikanSimpul(path, step.id, 10);
+      }
+    }
+    const learner = catatJawaban(progresBaru(), bank[0], true, "jalur", "");
+    assert.deepEqual(learner.perKelas[AWALAN[subject] + grade], { dijawab: 1, benar: 1 });
+    assert(learner.review[bank[0].id]);
+    const lab = experimentFor(subject, grade);
+    labs.add(lab);
+    for (const r of [0, 1]) assert(lab.items.filter(x => x.result === r).length >= 5, lab.id);
+    assert.equal(new Set(lab.items.map(x => x.name.en)).size, lab.items.length);
+    for (const row of [lab.question, ...lab.results.flatMap(r => [r.label, r.why]), ...lab.items.flatMap(x => [x.name, ...(x.note ? [x.note] : [])])])
+      assert(row.id && row.en && row.zh, lab.id);
+  }
+  assert.deepEqual(leaks, [], "Questions that contain their own answer");
+  assert.equal(scienceNames.size, 54);
+  assert.equal(Object.keys(scienceIdeas).length, 54);
+  assert.equal(labs.size, 9);
+  examples += scienceNames.size * 5;
+  console.log("Checked", scienceQuestions, "science questions in", scienceNames.size, "topics and", labs.size, "experiments.");
   console.log(`Checked ${theoryTopics.size} Theory topics, ${examples} examples and all three interface languages.`);
   console.log(`Checked ${ids.size} unique questions and ${nodes.size} steps across six grades, including English.`);
 } finally {

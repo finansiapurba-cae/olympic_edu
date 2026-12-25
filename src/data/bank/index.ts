@@ -2,6 +2,7 @@ import type { Kelas, Mapel, MetaBank, Paket, Soal } from "../../types";
 import metaJson from "./meta.json";
 import { englishTrails } from "./englishTrails";
 import { mathTrails } from "./mathTrails";
+import { AWALAN, isSains } from "../../lib/mapel";
 
 export const meta = structuredClone(metaJson) as MetaBank;
 const extra=new Map<string,Soal[]>();
@@ -55,14 +56,21 @@ export async function muatSoal(kelas: Kelas, mapel: Mapel = "mtk"): Promise<Soal
     cache.set(kunci, soal);
     return soal;
   }
+  if (isSains(mapel)) {
+    const { science } = await import("./science");
+    const soal = science(mapel, kelas);
+    cache.set(kunci, soal);
+    return soal;
+  }
   const mod = await (mapel === "eng" ? loadersInggris : loaders)[kelas]();
   const soal = [...(mod.default as Soal[]),...(extra.get(kunci)??[])];
   cache.set(kunci, soal);
   return soal;
 }
 
-/** Mata pelajaran sebuah soal dari id-nya (E1-001 = bahasa Inggris). */
-export const mapelDariId = (id: string): Mapel => /^C\d-/.test(id) ? "zh" : (/^E\d-/.test(id) ? "eng" : "mtk");
+/** Mata pelajaran sebuah soal dari id-nya (E1-001 = bahasa Inggris, B1-001 = biologi). */
+export const mapelDariId = (id: string): Mapel =>
+  (Object.keys(AWALAN) as Mapel[]).find((m) => AWALAN[m] && new RegExp(`^${AWALAN[m]}\\d-`).test(id)) ?? "mtk";
 
 export const KATEGORI_OSN = "OSN/KSN";
 

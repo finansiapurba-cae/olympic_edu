@@ -25,7 +25,8 @@ import {
   type Unit,
 } from "../lib/jalur";
 import MathPractice from "./Beranda";
-import type { Huruf, Kelas, Mapel, Progres, Soal, PengaturanSesi } from "../types";
+import { RUMPUN, SAINS, isSains, rumpunDari, type Rumpun } from "../lib/mapel";
+import type { Huruf, Kelas, Mapel, Progres, Sains, Soal, PengaturanSesi } from "../types";
 
 const KelasMandarin = lazy(() => import("../components/KelasMandarin"));
 const Theory = lazy(() => import("./Theory"));
@@ -42,11 +43,11 @@ export interface SesiJalur {
 }
 
 const KELAS: Kelas[] = [1, 2, 3, 4, 5, 6];
-const MAPEL: Mapel[] = ["mtk", "eng", "zh"];
-const IKON_MAPEL: Record<Mapel, [string, string]> = {
+const IKON_MAPEL: Record<Rumpun, [string, string]> = {
   mtk: ["±", "text-orange-600"],
   eng: ["Aa", "text-blue-600"],
   zh: ["文", "text-rose-700"],
+  sains: ["⚛", "text-emerald-700"],
 };
 export default function Jalur({
   theory, topicLink, switchView,
@@ -83,6 +84,7 @@ export default function Jalur({
   const [kelas, setKelas] = useState<Kelas>(j.kelas ?? kelasAwal);
   const [mapel, setMapel] = useState<Mapel>(practiceStart ? "mtk" : j.mapel ?? "mtk");
   const [mode, setMode] = useState<ModeMandarin | "map" | "practice" | "sets">(practiceStart ? settings.mode==="paket" ? "sets" : "practice" : "map");
+  const [sainsKini, setSainsKini] = useState<Sains>(isSains(j.mapel) ? j.mapel : "bio");
   const [units, setUnits] = useState<Unit[] | null>(null);
   const [hatiHabis, setHatiHabis] = useState(false);
   const [kegiatan, setKegiatan] = useState<Kegiatan | null>(null);
@@ -106,10 +108,12 @@ export default function Jalur({
     if (m === mapel) return;
     setUnits(null);
     setMapel(m);
+    if (isSains(m)) setSainsKini(m);
     setMode("map");
     ubah((p) => ubahJalur(p, (x) => ({ ...x, mapel: m })));
   };
 
+  const sains = isSains(mapel);
   const hari = hariTampil(j);
   const menitHati = Math.ceil(sisaMsHati(j) / 60000);
 
@@ -137,7 +141,7 @@ export default function Jalur({
   // Misi hari ini: setiap langkah langsung membuka kegiatannya.
   const pilihTugas = (tugas: Tugas) => {
     if (tugas === "kebun") return setKegiatan("daily");
-    if (tugas === "jelajah") return mapel === "mtk" ? setKegiatan("find") : setMode("stories");
+    if (tugas === "jelajah") return sains ? setKegiatan("lab") : mapel === "mtk" ? setKegiatan("find") : setMode("stories");
     const terbuka = units?.slice(0, batasUnit) ?? [];
     const kini = simpulKini(terbuka, j);
     const unit = terbuka.find((u) => u.simpul.some((s) => s.id === kini)) ?? terbuka[terbuka.length - 1];
@@ -196,14 +200,14 @@ export default function Jalur({
             <span className="sr-only">{t.jalurHati}</span>
           </button></>}
         </div>
-        <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#F1F5F9] p-1" role="group" aria-label={t.mapelLabel}>
-          {MAPEL.map((m) => (
+        <div className="grid grid-cols-4 gap-1 rounded-xl bg-[#F1F5F9] p-1" role="group" aria-label={t.mapelLabel}>
+          {RUMPUN.map((m) => (
             <button
               key={m}
               type="button"
-              aria-pressed={mapel === m}
-              onClick={() => gantiMapel(m)}
-              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-sm font-extrabold transition-colors ${mapel === m ? "bg-white text-[#2563EB] shadow-[0_2px_0_#E2E8F0]" : "text-redup hover:text-tinta"}`}
+              aria-pressed={rumpunDari(mapel) === m}
+              onClick={() => rumpunDari(mapel) !== m && gantiMapel(m === "sains" ? sainsKini : m)}
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-sm font-extrabold transition-colors ${rumpunDari(mapel) === m ? "bg-white text-[#2563EB] shadow-[0_2px_0_#E2E8F0]" : "text-redup hover:text-tinta"}`}
             >
               <span aria-hidden="true" className={IKON_MAPEL[m][1]}>{IKON_MAPEL[m][0]}</span>
               {t.mapelTab[m]}
@@ -212,6 +216,15 @@ export default function Jalur({
         </div>
       </div>
 
+      {sains && (
+        <div className="chinese-tabs science-tabs" role="group" aria-label={t.mapelTab.sains}>
+          {SAINS.map((m, i) => (
+            <button type="button" key={m} aria-pressed={mapel === m} onClick={() => gantiMapel(m)}>
+              <span aria-hidden="true">{["🌿", "🧪", "🚀"][i]}</span>{t.mapelTab[m]}
+            </button>
+          ))}
+        </div>
+      )}
       {theory && (!units ? <p className="py-10 text-center">{t.jalurMemuat}</p> :
         <Suspense fallback={<p className="py-10 text-center">{t.jalurMemuat}</p>}>
           <Theory key={mapel+kelas} units={units} subject={mapel} topicLink={topicLink} onMap={switchView}
@@ -282,7 +295,7 @@ export default function Jalur({
         </>
       )}
 
-      <ActivityDialog key={kelas} activity={kegiatan} onClose={() => setKegiatan(null)} grade={kelas} progress={progres} update={ubah} limit={batasUnit} onJawab={onJawabKebun} />
+      <ActivityDialog key={kelas} subject={mapel} activity={kegiatan} onClose={() => setKegiatan(null)} grade={kelas} progress={progres} update={ubah} limit={batasUnit} onJawab={onJawabKebun} />
       </>}
       {hatiHabis && (
         <Dialog judul={j.hati <= 0 ? t.hatiHabis : t.hatiLatihJudul} onTutup={() => setHatiHabis(false)}>

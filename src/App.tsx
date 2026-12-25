@@ -1,3 +1,4 @@
+import { isSains } from "./lib/mapel";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Navbar from "./components/Navbar";
 import type { ExamSection } from "./components/EnglishExam";
@@ -310,7 +311,7 @@ function Aplikasi({
   };
 
   return (
-    <div className={`world min-h-screen bg-gradient-to-b from-[#EEF4FF] via-halaman to-[#E6F4FF] font-sans text-tinta ${subject === "zh" ? "chinese" : subject === "eng" ? "english" : ""}`}>
+    <div className={`world min-h-screen bg-gradient-to-b from-[#EEF4FF] via-halaman to-[#E6F4FF] font-sans text-tinta ${subject === "zh" ? "chinese" : subject === "eng" ? "english" : isSains(subject) ? "science" : ""}`}>
       {/* Keep the language switch available when phone navigation moves to the bottom. */}
       {compactHeader && halaman !== "profil" && (
         <header className="mobile-heading flex sm:hidden">

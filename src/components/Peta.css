@@ -13,7 +13,7 @@
   border-radius: 20px;
   gap: 10px;
 }
-.map-toolbar [role=group] { width: min(56%,520px); grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.map-toolbar [role=group] { width: min(62%,620px); grid-template-columns: repeat(4, minmax(0, 1fr)) }
 .map-toolbar [aria-pressed] { padding: 8px 4px; font-size: 16px }
 .map-toolbar [aria-pressed] span { font-size: 18px; line-height: 1 }
 .world {
@@ -348,4 +348,18 @@
   .map-toolbar [aria-pressed] span { display:none }
   .map-toolbar [aria-pressed] { min-height:36px; padding-inline:1px }
   .chinese .step-info > div { min-width:0 }
+}
+.world.science {
+  --scene: url("../assets/lab-hills.svg");
+  --accent: #0e7a52;
+  --base: #0a5a3d;
+  --tint: #e5f7ec;
+  background: linear-gradient(#e2f7f4,#f3fbe6);
+}
+.world.science .map-toolbar [aria-pressed=true] { color:var(--accent) }
+.science-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); max-width:550px; margin:14px auto; background:white; box-shadow:0 3px #bfe3cf }
+.science-tabs button { color:var(--base); min-height:44px; line-height:1.2; padding:8px 4px }
+.science-tabs span { margin-right:5px }
+@media (max-width:550px) {
+  .map-toolbar:not([data-theory=true]) [aria-pressed] { flex-direction:column; gap:1px; font-size:13px; line-height:1.2 }
 }

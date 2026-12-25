@@ -27,7 +27,9 @@ export function unlocked(units: Unit[], p: Progres, limit?: number) {
   return pool;
 }
 
-// Two cards from every subject each day. Within a subject: due mistakes first, then
+// Six cards a day, shared between the subjects. With four subjects each gets one card and
+// two get a second: subjects with waiting mistakes first, then a different pair every day.
+// Within a subject: due mistakes first, then
 // one answer that has rested for a week, then something new. Yesterday's correct
 // answers only return when a small pool has nothing else. A subject with a third
 // due mistake may borrow one place from a subject that has none.
@@ -40,23 +42,29 @@ export function pickReview(p: Progres, today: string, pools: Soal[][]) {
     return record ? record.stage < gaps.length && elapsed(record.day, today) >= gaps[record.stage]
       : p.salahIds.includes(q.id);
   };
-  const share = Math.ceil(6 / Math.max(1, pools.length));
-  const decks = pools.map(pool => {
-    const due = pool.filter(isDue).sort(older);
+  const base = Math.floor(6 / Math.max(1, pools.length));
+  const waiting = pools.map(pool => pool.filter(isDue).sort(older));
+  const turn = (i: number) => (i + dayNumber(today)) % pools.length;
+  const bonus = pools.map((_,i) => i)
+    .sort((a,b) => Number(waiting[b].length > base) - Number(waiting[a].length > base) || turn(a) - turn(b))
+    .slice(0, 6 - base * pools.length);
+  const decks = pools.map((pool,i) => {
+    const share = base + Number(bonus.includes(i));
+    const due = waiting[i];
     const known = pool.filter(q => seen(q) && !isDue(q)).sort(older);
     const ready = known.filter(q => seen(q)!.stage === gaps.length && elapsed(seen(q)!.day, today) >= rested);
     const unseen = pool.filter(q => !seen(q) && !isDue(q));
     const start = dayNumber(today) % Math.max(1, unseen.length);
     const fresh = unseen.slice(start).concat(unseen.slice(0, start));
     const order = [...due.slice(0, share), ...ready.slice(0, 1), ...fresh, ...ready, ...known, ...due];
-    return {due, order: Array.from(new Set(order))};
+    return {due, share, order: Array.from(new Set(order))};
   });
-  const hands = decks.map(deck => deck.order.slice(0, share));
-  const giver = hands.findIndex((hand,i) => !decks[i].due.length && hand.length === share);
-  const taker = decks.findIndex(deck => deck.due.length > share);
+  const hands = decks.map(deck => deck.order.slice(0, deck.share));
+  const giver = hands.findIndex((hand,i) => !decks[i].due.length && hand.length === decks[i].share && hand.length > 1);
+  const taker = decks.findIndex(deck => deck.due.length > deck.share);
   if (giver >= 0 && taker >= 0) {
     hands[giver].pop();
-    hands[taker].push(decks[taker].due[share]);
+    hands[taker].push(decks[taker].due[decks[taker].share]);
   }
   // A short pool is topped up from the others so there are always six cards.
   const selected = new Set(hands.flat());

@@ -4,7 +4,9 @@ import { translate } from "../lib/bibi";
 import { mathTip } from "../lib/bibiTips";
 import { acak } from "../lib/util";
 import type { Unit } from "../lib/jalur";
+import { isSains } from "../lib/mapel";
 import type { Mapel } from "../types";
+import ScienceTheory from "../components/ScienceTheory";
 import { mathModels } from "../data/theoryMath";
 import { englishLabs, chineseIdeas } from "../data/theoryLanguage";
 import { vocabulary } from "../data/bank/kosakata";
@@ -68,6 +70,9 @@ export default function Theory({units,subject,stars,topicLink,limit=units.length
     mtk:tr("Lab Madu","Honey Lab","蜂蜜實驗室"),
     eng:tr("Studio Awan","Sky Studio","雲朵教室"),
     zh:tr("Taman Lampion","Lantern Garden","燈籠花園"),
+    bio:tr("Rumah Kaca","Greenhouse","溫室"),
+    kim:tr("Dapur Ramuan","Potion Kitchen","魔法廚房"),
+    fis:tr("Bengkel Roket","Rocket Workshop","火箭工坊"),
   }[subject];
   const topics=tr("Daftar topik","All topics","全部主題");
   const score=<span className="lab-score" aria-label={tr(`${count} bintang`,`${count} stars`,`${count} 顆星`)}><Star/>{count}/{units.length}</span>;
@@ -100,8 +105,10 @@ export default function Theory({units,subject,stars,topicLink,limit=units.length
           {next>=limit && next<units.length?<Ikon nama="kunci"/>:<Ikon nama="kembali" className="h-5 w-5 rotate-180" tebal={3}/>}
         </button>
       </div>
+      {isSains(subject) ? <ScienceTheory key={current.id} unit={current} subject={subject} star={<Star/>} replay={!!stars[current.id]}
+        earn={()=>earn(current.id)} onMap={()=>onMap(current.id)} advance={next<limit?()=>select(next):undefined}/> :
       <Activity key={current.id} unit={current} collected={!!stars[current.id]} subject={subject} pinyin={pinyin} toggle={()=>setPinyin(!pinyin)}
-        earn={()=>earn(current.id)} onMap={()=>onMap(current.id)} advance={next<limit?()=>select(next):undefined}/>
+        earn={()=>earn(current.id)} onMap={()=>onMap(current.id)} advance={next<limit?()=>select(next):undefined}/>}
     </section>
   </div>;
 }

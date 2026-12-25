@@ -1,3 +1,5 @@
+import { scienceIdeas } from "../data/bank/science/ideas";
+import { isSains } from "./mapel";
 import type { Bahasa, Soal } from "../types";
 import { translate } from "./bibi";
 
@@ -50,6 +52,7 @@ export function mathTip(topic: string, lang: Bahasa) {
 }
 
 export function problemTip(q: Soal, lang: Bahasa) {
+  if (isSains(q.mapel)) return scienceIdeas[q.topik.en][lang];
   const tr = translate(lang);
   const v = q.visual;
   if (v?.j === "hitung" && v.grup?.length === 1 && v.grup[0].coret) {

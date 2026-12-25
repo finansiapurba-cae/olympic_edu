@@ -1,3 +1,4 @@
+import { AWALAN } from "../lib/mapel";
 import { useState } from "react";
 import Dialog from "../components/Dialog";
 import Lipat from "../components/Lipat";
@@ -9,7 +10,7 @@ import { akurasi } from "../lib/progres";
 import { formatTanggal, pecahDurasi } from "../lib/util";
 import { meta } from "../data/bank";
 import { useBahasa } from "../i18n";
-import type { Progres, Tingkat } from "../types";
+import type { Mapel, Progres, Tingkat } from "../types";
 
 export default function Statistik({ progres, onReset, keBeranda }: { progres: Progres; onReset: () => void; keBeranda: () => void }) {
   const { t, bahasa, locale } = useBahasa();
@@ -102,13 +103,13 @@ export default function Statistik({ progres, onReset, keBeranda }: { progres: Pr
                 </tr>
               </thead>
               <tbody>
-                {[1, 2, 3, 4, 5, 6].flatMap((k) => ["", "C", "E"].map((prefix) => {
+                {[1, 2, 3, 4, 5, 6].flatMap((k) => (Object.entries(AWALAN) as [Mapel, string][]).map(([subject, prefix]) => {
                   const key = prefix + k;
                   if (prefix && !p.perKelas[key]) return null;
                   const h = p.perKelas[key] ?? { dijawab: 0, benar: 0 };
                   return (
                     <tr key={key} className="border-t border-garis">
-                      <td className="py-2 font-semibold">{t.kelasN(k)} · {prefix === "C" ? t.mapelZh : prefix === "E" ? t.mapelEng : t.mapelMtk}</td>
+                      <td className="py-2 font-semibold">{t.kelasN(k)} · {t.mapelTab[subject]}</td>
                       <td className="py-2">{h.dijawab}</td>
                       <td className="py-2">{h.benar}</td>
                       <td className="py-2">{h.dijawab ? `${akurasi(h.benar, h.dijawab)}%` : "–"}</td>
@@ -143,7 +144,7 @@ export default function Statistik({ progres, onReset, keBeranda }: { progres: Pr
                   <tr key={r.id} className="border-t border-garis">
                     <td className="py-2 pr-3 whitespace-nowrap">{formatTanggal(r.tanggal, locale)}</td>
                     <td className="py-2 pr-3">{r.kelas}</td>
-                    <td className="py-2 pr-3 whitespace-nowrap">{r.mode === "paket" ? (meta.paket.find((x) => x.id === r.paket)?.judul[bahasa] ?? t.modeNama.paket) : t.modeNama[r.mode]}{r.mapel === "eng" && ` · ${t.mapelEng}`}{r.mapel === "zh" && ` · ${t.mapelZh}`}</td>
+                    <td className="py-2 pr-3 whitespace-nowrap">{r.mode === "paket" ? (meta.paket.find((x) => x.id === r.paket)?.judul[bahasa] ?? t.modeNama.paket) : t.modeNama[r.mode]}{r.mapel && r.mapel !== "mtk" && ` · ${t.mapelTab[r.mapel]}`}</td>
                     <td className="py-2 pr-3">{t.tingkat[r.tingkat]}</td>
                     <td className="py-2 pr-3">{r.dijawab}</td>
                     <td className="py-2 pr-3 text-benar">{r.benar}</td>

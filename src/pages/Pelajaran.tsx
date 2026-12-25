@@ -206,7 +206,7 @@ export default function Pelajaran({
   const pendek = HURUF.every((h) => teks.pilihan[h].replace(/\$[^$]*\$/g, "xxxxx").length <= 14);
   const longChinese = soal.mapel === "zh" && HURUF.some(h => teks.pilihan[h].length >= 4);
   // Pilihan berupa gambar emoji (soal mendengarkan) ditampilkan besar.
-  const emoji = HURUF.every((h) => /^\p{Extended_Pictographic}/u.test(teks.pilihan[h]) && teks.pilihan[h].length <= 8);
+  const emoji = HURUF.every((h) => /^\p{Extended_Pictographic}/u.test(teks.pilihan[h]) && teks.pilihan[h].length <= 8 && !/\p{L}/u.test(teks.pilihan[h]));
   const persen = Math.round((beres / Math.max(1, total)) * 100);
   const ulangan = dicoba.includes(soal.id) && !diperiksa;
 

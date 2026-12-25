@@ -3,6 +3,8 @@ import { muatSoal } from "../data/bank";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import { pickReview, unlocked } from "../lib/garden";
+import { RUMPUN, mapelRumpun } from "../lib/mapel";
+import { selangSeling } from "../lib/util";
 import { MADU_KEBUN, jawabKebun } from "../lib/misi";
 import { susunJalur, tanggalLokal } from "../lib/jalur";
 import type { Huruf, Soal } from "../types";
@@ -25,9 +27,11 @@ export default function Daily({grade,limit,progress,update,onJawab}: ActivityPro
   useEffect(()=>{
     let active = true;
     const saved = initial.daily?.[grade];
-    Promise.all((["mtk","eng","zh"] as const).map(async subject=>{
-      const units = susunJalur(grade, await muatSoal(grade,subject));
-      return unlocked(units,initial,limit);
+    Promise.all(RUMPUN.map(async group=>{
+      const pools = await Promise.all(mapelRumpun(group).map(async subject=>
+        unlocked(susunJalur(grade, await muatSoal(grade,subject)),initial,limit)));
+      // Biology, chemistry and physics take turns inside the science pool.
+      return selangSeling(pools);
     })).then(pools=>{
       if (!active) return;
       if (saved?.day===day) {

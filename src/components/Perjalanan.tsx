@@ -2,13 +2,13 @@ import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import { tanggalLokal } from "../lib/jalur";
 import { akurasi } from "../lib/progres";
-import type { Mapel, Progres } from "../types";
+import { AWALAN, RUMPUN, mapelRumpun } from "../lib/mapel";
+import type { Progres } from "../types";
 import Bunga from "./Bunga";
 import Lebah from "./Lebah";
 import "./Perjalanan.css";
 
 const TINGKAT = [0, 25, 75, 150, 300, 500, 800, 1200, 1800, 2500];
-const AWALAN: Record<Mapel, string> = { mtk: "", eng: "E", zh: "C" };
 
 /** Tujuh hari terakhir: berapa soal yang dikerjakan tiap harinya. */
 function mingguIni(p: Progres) {
@@ -36,8 +36,8 @@ export default function Perjalanan({ progres: p, onMulai }: { progres: Progres; 
   const minggu = mingguIni(p);
   const aktif = minggu.filter((h) => h.soal).length;
   const nama = p.nama.trim();
-  const mapel = (["mtk", "eng", "zh"] as Mapel[]).map((m) => {
-    const h = [1, 2, 3, 4, 5, 6].map((k) => p.perKelas[AWALAN[m] + k]).filter(Boolean);
+  const mapel = RUMPUN.map((m) => {
+    const h = mapelRumpun(m).flatMap((x) => [1, 2, 3, 4, 5, 6].map((k) => p.perKelas[AWALAN[x] + k])).filter(Boolean);
     const dijawab = h.reduce((n, x) => n + x.dijawab, 0);
     return { m, dijawab, tepat: akurasi(h.reduce((n, x) => n + x.benar, 0), dijawab), tumbuh: dijawab ? Math.min(5, 1 + Math.floor(dijawab / 25)) : 0 };
   });
@@ -85,7 +85,7 @@ export default function Perjalanan({ progres: p, onMulai }: { progres: Progres; 
         <p>{minggu[6].soal ? tr("Sel hari ini sudah terisi madu!", "Today’s cell is full of honey!", "今天的蜂巢已經有蜂蜜了！") : tr("Satu pelajaran mengisi sel hari ini. Sel kosong tidak apa-apa.", "One lesson fills today’s cell. Empty cells are fine.", "完成一課就能填滿今天的格子，空格也沒關係。")}</p>
       </section>
 
-      <section aria-label={tr("Tiga bunga pelajaran", "Your three subject flowers", "三朵學科花")}>
+      <section aria-label={tr("Bunga pelajaranmu", "Your subject flowers", "你的學科花")}>
         <ul className="bunga-mapel">
           {mapel.map(({ m, dijawab, tepat, tumbuh }, i) => (
             <li key={m} className={m}>

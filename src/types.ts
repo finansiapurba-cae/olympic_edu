@@ -6,7 +6,9 @@ export type ModeSesi = "latihan" | "simulasi" | "ulang" | "osn" | "paket" | "jal
 
 export type Bahasa = "id" | "en" | "zh";
 /** English remains readable for historical reports. */
-export type Mapel = "mtk" | "zh" | "eng";
+export type Mapel = "mtk" | "zh" | "eng" | Sains;
+/** Biology, chemistry and physics share the Science tab. */
+export type Sains = "bio" | "kim" | "fis";
 export type Teks3 = Record<Bahasa, string>;
 
 export interface TeksSoal {
@@ -36,7 +38,7 @@ export interface Soal {
   koreksi?: Teks3;
   /** gambar bantu soal */
   visual?: SpesVisual;
-  mapel?: "eng" | "zh";
+  mapel?: Exclude<Mapel, "mtk">;
   /** Further topics are appended after the original map for returning learners. */
   extension?: boolean;
   suara?: string;

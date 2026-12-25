@@ -214,7 +214,7 @@
   .map-toolbar[data-theory=true] [role=group] {gap:1px;padding:2px}
   .map-toolbar[data-theory=true] select {font-size:12px;padding-left:5px;padding-right:17px}
   .map-toolbar[data-theory=true] [role=switch] {width:34px}
-  :lang(id) .map-toolbar[data-theory=true] [role=group] {grid-template-columns:1.32fr .82fr 1.1fr}
+  :lang(id) .map-toolbar[data-theory=true] [role=group] {grid-template-columns:1.36fr .9fr 1.16fr .72fr}
 }
 @media(max-width:365px) {
   .map-toolbar[data-theory=true] {padding-inline:4px;gap:2px}
@@ -225,3 +225,9 @@
   .theory * {animation:none!important; transition:none!important}
   .lab-activity[data-won=true] .lab-scene::after {display:none}
 }
+.science .lab-board {box-shadow:0 0 0 3px #86cfae,0 8px 0 #3f9a74,0 16px 28px #1845743b,inset 0 0 26px #e5cb8538}
+.science .lab-examples button {font-size:28px;min-width:60px}
+@media(max-width:620px) {.science .lab-examples {gap:7px}.science .lab-examples button {min-width:50px;padding-inline:4px;font-size:25px}}
+.science .lab-choices {flex-direction:column;align-items:stretch;max-width:420px;margin:0 auto}
+.lab-concept b {display:block;color:var(--base);font-size:1.12em}
+.lab-concept span {display:block;font:750 clamp(17px,2vw,21px)/1.4 "Nunito Variable",sans-serif}
