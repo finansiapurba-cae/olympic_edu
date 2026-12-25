@@ -23,7 +23,7 @@ export default {
 2: `
 # Cara hewan bergerak|How animals move|動物怎麼移動
 🦅|Terbang|Flying|飛|Bergerak di udara dengan sayap.|Moving through the air with wings.|用翅膀在空中移動。|Elang mengepakkan sayap di atas gunung. Bagaimana ia bergerak?|An eagle beats its wings above the mountain. How is it moving?|老鷹在山頂上拍動翅膀。牠怎麼移動？
-🐟|Berenang|Swimming|游|Bergerak di dalam air dengan sirip atau kaki.|Moving through water with fins or legs.|用鰭或腳在水中移動。|Ikan menggerakkan siripnya ke kiri dan kanan. Apa yang ia lakukan?|A fish moves its fins from side to side. What is it doing?|魚左右擺動魚鰭。牠在做什麼？
+🐟|Berenang|Swimming|游|Bergerak di dalam air dengan sirip atau kaki.|Moving through water with fins or legs.|用鰭或腳在水中移動。|Ikan menggerakkan ekornya ke kiri dan kanan. Apa yang ia lakukan?|A fish moves its tail from side to side. What is it doing?|魚左右擺動尾巴。牠在做什麼？
 🐸|Melompat|Jumping|跳|Mendorong tubuh ke atas dengan kaki belakang yang kuat.|Pushing up with strong back legs.|用強壯的後腿把身體往上推。|Katak berpindah dari satu batu ke batu lain sekaligus. Bagaimana caranya?|A frog gets from one stone to the next in one go. How?|青蛙一下子就從一塊石頭到另一塊石頭。牠怎麼做到的？
 🐍|Melata|Slithering|爬行|Meliukkan badan di tanah tanpa kaki.|Bending the body along the ground without legs.|沒有腳，彎著身體在地上前進。|Ular tidak punya kaki, tetapi bisa maju di pasir. Bagaimana?|A snake has no legs but still moves across the sand. How?|蛇沒有腳，卻能在沙地上前進。牠怎麼移動？
 🐎|Berlari|Running|跑|Bergerak cepat di darat dengan kaki.|Moving fast on land with legs.|用腳在陸地上快速移動。|Kuda berpacu di padang rumput. Bagaimana ia bergerak?|A horse races across the grass on its four legs. How does it move?|馬用四條腿在草原上比賽。牠怎麼移動？
@@ -34,7 +34,7 @@ export default {
 ☀️|Cahaya|Light|光|Dibutuhkan tumbuhan hijau untuk membuat makanannya.|Green plants need it to make their own food.|綠色植物用它來製造養分。|Tanaman di dalam lemari gelap menjadi pucat. Apa yang kurang?|A plant in a dark cupboard turns pale. What is missing?|放在黑暗櫃子裡的植物變得很蒼白。它缺少什麼？
 🏠|Tempat berlindung|Shelter|住所|Melindungi dari hujan, panas, dan bahaya.|It protects from rain, heat and danger.|可以躲避雨、炎熱和危險。|Badai datang dan rusa masuk ke gua. Apa yang ia cari?|A storm comes and a deer goes into a cave. What is it looking for?|暴風雨來了，鹿走進山洞。牠在找什麼？
 # Kebiasaan sehat|Healthy habits|健康的習慣
-🧼|Mencuci tangan|Washing hands|洗手|Membuang kuman dengan sabun dan air.|It removes germs with soap and water.|用肥皂和水把細菌洗掉。|Kamu baru bermain tanah dan mau makan. Apa yang dilakukan dulu?|You have played in the mud and want to eat. What should you do first?|你剛玩完泥土，想吃東西。應該先做什麼？
+🧼|Mencuci tangan|Washing hands|洗手|Membuang kuman dengan sabun dan air.|It removes germs with soap and water.|用肥皂和水把病菌洗掉。|Kamu baru bermain tanah dan mau makan. Apa yang dilakukan dulu?|You have played in the mud and want to eat. What should you do first?|你剛玩完泥土，想吃東西。應該先做什麼？
 🪥|Menggosok gigi|Brushing teeth|刷牙|Menjaga gigi bersih dan tidak berlubang.|It keeps teeth clean and free of holes.|讓牙齒乾淨，不會蛀牙。|Sisa cokelat menempel di gigi sebelum tidur. Apa yang perlu dilakukan?|Bits of chocolate stick to your teeth at bedtime. What should you do?|睡覺前，牙齒上還黏著巧克力。應該做什麼？
 😴|Tidur cukup|Getting enough sleep|睡眠充足|Mengistirahatkan tubuh dan otak di malam hari.|It rests your body and brain at night.|晚上讓身體和大腦休息。|Tono menguap terus di kelas karena begadang. Apa yang ia butuhkan?|Tono stayed up late and keeps yawning in class. What does he need?|小東昨天熬夜，上課一直打哈欠。他需要什麼？
 🏃|Berolahraga|Exercising|運動|Menguatkan otot dan jantung dengan bergerak.|It makes muscles and heart strong by moving.|多活動，讓肌肉和心臟更強壯。|Lina bersepeda dan bermain bola setiap minggu. Kebiasaan apa ini?|Lina cycles and plays football every week. Which habit is this?|小麗每週騎車和踢球。這是什麼習慣？
@@ -90,7 +90,7 @@ export default {
 # Rantai makanan|Food chains|食物鏈
 🌾|Produsen|Producer|生產者|Membuat makanannya sendiri dari cahaya matahari.|It makes its own food from sunlight.|用陽光自己製造養分。|Rumput → belalang → katak. Apa peran rumput?|Grass → grasshopper → frog. What is the role of the grass?|草 → 蚱蜢 → 青蛙。草是什麼角色？
 🐄|Herbivora|Herbivore|草食動物|Hewan yang hanya makan tumbuhan.|An animal that eats only plants.|只吃植物的動物。|Sapi dan kelinci makan rumput saja. Termasuk apa?|Cows and rabbits eat only plants. What are they?|牛和兔子只吃植物。牠們是什麼？
-🦁|Karnivora|Carnivore|肉食動物|Hewan yang makan hewan lain.|An animal that eats other animals.|吃其他動物的動物。|Singa punya taring tajam dan memakan zebra. Termasuk apa?|A lion has sharp teeth and eats zebras. What is it?|獅子有尖牙，會吃斑馬。牠是什麼？
+🦁|Karnivora|Carnivore|肉食動物|Hewan yang makanannya terutama hewan lain.|An animal that eats mainly other animals.|主要吃其他動物的動物。|Singa punya taring tajam dan memakan zebra. Termasuk apa?|A lion has sharp teeth and eats zebras. What is it?|獅子有尖牙，會吃斑馬。牠是什麼？
 🐻|Omnivora|Omnivore|雜食動物|Hewan yang makan tumbuhan dan hewan.|An animal that eats both plants and animals.|植物和動物都吃的動物。|Ayam makan biji dan juga cacing. Termasuk apa?|A hen eats seeds and also worms. What is it?|雞吃種子，也吃蟲。牠是什麼？
 🍄|Pengurai|Decomposer|分解者|Mengubah sisa makhluk mati menjadi zat di tanah.|It breaks down dead things into the soil.|把死掉的生物分解回到土壤。|Daun gugur lama-lama hancur karena jamur. Apa peran jamur?|Fallen leaves slowly break down because of fungi. What is the role of fungi?|落葉因為真菌慢慢腐爛。真菌是什麼角色？
 # Dapur tumbuhan|How plants make food|植物的廚房

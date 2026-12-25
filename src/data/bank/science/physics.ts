@@ -2,7 +2,7 @@
 export default {
 1: `
 # Benda bergerak|How things move|物體怎麼動
-🛒|Mendorong|Pushing|推|Membuat benda menjauh darimu.|Making something move away from you.|讓東西離開你。|Kamu menggerakkan troli belanja ke depan. Apa yang kamu lakukan?|You move a shopping cart forwards, away from you. What are you doing?|你讓購物車往前走。你在做什麼？
+🛒|Mendorong|Pushing|推|Membuat benda menjauh darimu.|Making something move away from you.|讓東西離開你。|Kamu menggerakkan troli belanja ke depan, menjauh darimu. Apa yang kamu lakukan?|You move a shopping cart forwards, away from you. What are you doing?|你讓購物車往前走，離開你。你在做什麼？
 🪢|Menarik|Pulling|拉|Membuat benda mendekat kepadamu.|Making something come towards you.|讓東西靠近你。|Dua tim memegang tali dan membuatnya mendekat. Apa yang mereka lakukan?|Two teams hold a rope and try to bring it to their side. What are they doing?|兩隊抓著繩子，想讓它靠近自己。他們在做什麼？
 ⚽|Menggelinding|Rolling|滾|Berputar sambil berpindah, seperti bola.|Turning over and over while moving along, like a ball.|一邊轉一邊前進，像球一樣。|Kelereng bergerak di lantai sambil berputar. Gerak apa ini?|A marble turns over and over across the floor. How does it move?|彈珠在地板上一邊轉一邊前進。這是什麼動作？
 🛝|Meluncur|Sliding|滑|Bergerak di permukaan tanpa berputar.|Moving along a surface without turning.|不轉動，貼著表面移動。|Kamu turun dari perosotan sambil duduk. Gerak apa ini?|You sit on a sheet of cardboard and go down a grassy hill. How do you move?|你坐在紙板上，從草坡上下來。這是什麼動作？
@@ -112,7 +112,7 @@ export default {
 📅|Revolusi Bumi|Earth's orbit|地球公轉|Bumi mengelilingi Matahari sekitar 365 hari.|The Earth travels around the Sun in about 365 days.|地球繞太陽一圈，大約 365 天。|Gerak Bumi apa yang lamanya satu tahun?|Which movement of the Earth takes one year?|地球的哪一種運動需要一年？
 🌑|Gerhana Matahari|Solar eclipse|日食|Bulan berada di antara Matahari dan Bumi.|The Moon moves between the Sun and the Earth.|月球走到太陽和地球中間。|Siang hari mendadak gelap karena Bulan menutupi Matahari. Peristiwa apa?|Daytime turns dark because the Moon covers the Sun. What is it?|白天突然變暗，因為月球遮住太陽。這是什麼現象？
 🌕|Gerhana Bulan|Lunar eclipse|月食|Bumi berada di antara Matahari dan Bulan.|The Earth is between the Sun and the Moon.|地球在太陽和月球中間。|Bulan purnama menjadi kemerahan karena masuk bayangan Bumi. Peristiwa apa?|The full Moon turns reddish in the Earth's shadow. What is it?|滿月進入地球的影子，變成暗紅色。這是什麼現象？
-🏖️|Pasang surut|Tides|潮汐|Naik turunnya air laut karena tarikan Bulan.|The sea rises and falls because the Moon pulls on it.|月球的引力讓海水上升和下降。|Istana pasirmu di pantai terendam sore hari, padahal tidak hujan. Karena apa?|Your sandcastle is under water by the afternoon, with no rain. Why?|沒有下雨，沙堡下午卻被海水淹沒。這是因為什麼？
+🏖️|Pasang surut|Tides|潮汐|Naik turunnya air laut, terutama karena tarikan Bulan.|The sea rises and falls, mainly because the Moon pulls on it.|海水上升和下降，主要是因為月球的引力。|Istana pasirmu di pantai terendam sore hari, padahal tidak hujan. Karena apa?|Your sandcastle is under water by the afternoon, with no rain. Why?|沒有下雨，沙堡下午卻被海水淹沒。這是因為什麼？
 # Sumber energi|Energy sources|能源
 🌞|Energi surya|Solar power|太陽能|Panel mengubah cahaya matahari menjadi listrik.|Panels turn sunlight into electricity.|用面板把陽光變成電。|Panel di atap menghasilkan listrik saat hari cerah. Sumber energinya apa?|Panels on the roof make electricity on bright days. What is the energy source?|屋頂的面板在晴天發電。這是什麼能源？
 🌬️|Energi angin|Wind power|風力|Kincir berputar oleh udara yang bergerak.|Turbines are turned by moving air.|流動的空氣推動風車。|Kincir raksasa di pantai berputar dan menghasilkan listrik. Sumber energinya apa?|Giant turbines on the coast turn and make electricity. What is the energy source?|海邊的大風車轉動發電。這是什麼能源？

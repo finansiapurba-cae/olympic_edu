@@ -31,11 +31,63 @@ export function setVolume(next: Partial<Volume>) {
 export const voiceGain = () => current.muted ? 0 : current.voice / 100;
 export const effectGain = () => current.muted ? 0 : current.effects / 100;
 
+let context: AudioContext | undefined;
+/** The app's one audio mixer. Browsers only start it after a tap, so every call tries to wake it. */
+export function mixer() {
+  if (typeof AudioContext === "undefined" || location.protocol === "file:") return;
+  context ??= new AudioContext();
+  if (context.state !== "running") void context.resume().catch(() => {});
+  return context;
+}
+
+// iPhones and iPads ignore the volume of an audio or video element. They accept the
+// new value and put the old one back a moment later, so the check has to wait.
+// Speech follows its own volume there and needs no help.
+let locked = false;
+if (typeof Audio !== "undefined") {
+  const probe = new Audio();
+  try { locked = probe.matches(":volume-locked"); } catch { /* Not a WebKit browser. */ }
+  probe.volume = .5;
+  setTimeout(() => { locked ||= probe.volume !== .5; }, 60);
+}
+export const volumeLocked = () => locked;
+
 /** Keeps a story, recording or video at the chosen loudness. Returns a clean-up function. */
 export function followVolume(el: HTMLMediaElement) {
-  const apply = () => { el.volume = voiceGain(); el.muted = voiceGain() === 0; };
+  let gain: GainNode | undefined;
+  const apply = () => {
+    const loud = voiceGain();
+    el.muted = loud === 0;
+    if (gain) gain.gain.value = loud;
+    else el.volume = loud;
+  };
+  // Where the element's own volume is locked, its sound goes through the mixer instead.
+  // This waits until the mixer runs, because a sleeping mixer would silence the story.
+  const connect = () => {
+    if (!locked) return;
+    const mix = mixer();
+    const join = () => {
+      const source = el.currentSrc || el.src;
+      if (gain || !mix || mix.state !== "running" || !source || new URL(source, location.href).origin !== location.origin) return;
+      try {
+        const node = mix.createGain();
+        mix.createMediaElementSource(el).connect(node);
+        node.connect(mix.destination);
+        gain = node;
+        apply();
+      } catch { /* It keeps playing at the phone's own volume. */ }
+    };
+    if (mix?.state === "running") join();
+    else void mix?.resume().then(join).catch(() => {});
+  };
   apply();
-  return onVolume(apply);
+  el.addEventListener?.("play", connect);
+  const stop = onVolume(apply);
+  return () => {
+    stop();
+    el.removeEventListener?.("play", connect);
+    gain?.disconnect();
+  };
 }
 /** The same, as a React ref callback for elements that come and go. */
 const following = new WeakMap<HTMLMediaElement, true>();

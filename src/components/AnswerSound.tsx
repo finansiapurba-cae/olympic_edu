@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { effectGain, onVolume } from "../lib/volume";
+import { effectGain, mixer, onVolume, volumeLocked } from "../lib/volume";
 
 type Effect = "tap" | "correct" | "retry";
 const strength: Record<Effect, number> = { tap: .75, correct: 1, retry: 1 };
@@ -8,7 +8,6 @@ let answered = false;
 
 // iPhones ignore the volume of an audio element, so effects go through a gain node.
 // Older browsers and local files use a normal audio element instead.
-let context: AudioContext | undefined;
 let gain: GainNode | undefined;
 let playing: AudioBufferSourceNode | undefined;
 let fallback: HTMLAudioElement | undefined;
@@ -24,15 +23,13 @@ function playElement(name: Effect) {
 
 export function playEffect(name: Effect) {
   if (!effectGain()) return;
-  if (typeof AudioContext === "undefined" || location.protocol === "file:") return playElement(name);
   try {
-    if (!context) {
-      context = new AudioContext();
-      gain = context.createGain();
-      gain.connect(context.destination);
+    const ctx = mixer();
+    if (!ctx) return playElement(name);
+    if (!gain) {
+      gain = ctx.createGain();
+      gain.connect(ctx.destination);
     }
-    const ctx = context;
-    if (ctx.state !== "running") void ctx.resume().catch(() => {});
     const asked = performance.now();
     (buffers[name] ??= fetch(address(name)).then(r => {
       if (!r.ok) throw Error("Sound unavailable");
@@ -59,7 +56,10 @@ export function answerSound(correct: boolean) {
 export function useTapSounds() {
   useEffect(() => {
     // Give the answer handler priority over the ordinary button sound.
-    const before = () => { answered = false; };
+    const before = () => {
+      answered = false;
+      if (volumeLocked()) mixer(); // Wakes it during a tap, ready for the next story.
+    };
     const after = (event: MouseEvent) => {
       if (answered || document.querySelector(".record.live")) return;
       const path = event.composedPath().filter((el): el is Element => el instanceof Element);
