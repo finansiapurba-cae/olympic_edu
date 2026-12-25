@@ -47,7 +47,7 @@ try {
   const material = new Set();
   let total = 0;
   for(const [exam,tests] of Object.entries(englishTests)) {
-    assert.equal(tests.length,10);
+    assert.equal(tests.length,15);
     const attempts = new Set();
     for(const [index,sections] of tests.entries()) {
       const name=exam+" Test "+(index+1);
@@ -111,7 +111,7 @@ try {
       }
     }
   }
-  console.log("Checked 20 English papers,",total,"tasks and 20 mini tests.");
+  console.log("Checked 30 English papers,",total,"tasks and 30 mini tests.");
   const readings = (await vite.ssrLoadModule("/src/data/pinyin.json")).default;
   assert.equal(readings["半途而廢"], "bàn tú ér fèi");
   assert.equal(readings["這件事只做了一半就放棄，真是半途而廢。"],
@@ -351,7 +351,7 @@ try {
   assert.deepEqual(alarm.filter(p => p.meaning).map(p => p.text), ["鬧鐘","響","了","我","立刻","離開","溫暖","的","被窩"]);
   console.log("Checked word translations and pinyin in", sentences.length, "Chinese prompts and examples.");
   const bandAReadings=(await vite.ssrLoadModule("/src/data/bandAPinyin.json")).default;
-  assert.equal(tocflTests.length,10);
+  assert.equal(tocflTests.length,15);
   const allSheets = new Set();
   for (const [index,form] of tocflTests.entries()) for(const [key,section] of Object.entries(form)) {
     assert.equal(section.length,key==="mini"?10:50);
@@ -378,6 +378,27 @@ try {
       if (q.spokenOptions) assert(q.choices.every((choice)=>q.audio.includes(choice)));
     }
   }
+  const { englishTopics } = await vite.ssrLoadModule("/src/data/englishSets.ts");
+  const { bandATopics } = await vite.ssrLoadModule("/src/data/bandASets.ts");
+  let smallSets = 0;
+  for(const [exam,topics] of Object.entries({...englishTopics,tocfl:bandATopics})) {
+    const used=new Set();
+    assert(topics.length>=8);
+    assert.equal(new Set(topics.map(t=>t.id)).size,topics.length);
+    for(const topic of topics) {
+      assert(topic.title.id && topic.title.en && topic.title.zh && topic.sets.length>=3,exam+" "+topic.id+" "+topic.sets.length);
+      for(const set of topic.sets) {
+        smallSets++;
+        assert(set.items.length>=3 && set.items.length<=10,exam+" "+topic.id+" "+set.title+" "+set.items.length);
+        for(const item of set.items) {assert(!used.has(item)); used.add(item);}
+      }
+    }
+    // Everything except long writing tasks can be practised in a small set.
+    if(exam!=="tocfl") for(const q of englishTests[exam].flatMap(t=>t.flatMap(s=>s.items)))
+      assert(used.has(q) || (!q.answers && !q.seconds),exam+" "+q.group);
+    console.log(exam,topics.map(t=>t.id+" "+t.sets.length).join(", "));
+  }
+  console.log("Checked",smallSets,"small topic sets.");
   for (const sound of ["tap", "retry", "correct"]) assert(statSync("public/sounds/"+sound+".mp3").size > 0);
   const books = [...englishStories, ...chineseStories];
   const frames = new Set();
@@ -419,7 +440,7 @@ try {
     assert.equal(pages[0], 0);
     assert(pages.every((time,i)=>Number.isFinite(time) && (!i || time > pages[i-1])),file);
   }
-  console.log("Checked 1,000 Band A questions and 100 mini questions, sound effects, 50 stories,", frames.size, "illustrated lines and four narration tracks.");
+  console.log("Checked 1,500 Band A questions and 150 mini questions, sound effects, 50 stories,", frames.size, "illustrated lines and four narration tracks.");
   const ids = new Set();
   const nodes = new Set();
   for (let grade = 1; grade <= 6; grade++) {
@@ -429,7 +450,7 @@ try {
       const bank = await muatSoal(grade, subject);
       if (subject === "zh") {
         assert.deepEqual(bank, mandarin(grade));
-        assert.equal(bank.length, 90);
+        assert.equal(bank.length, 110);
       }
       for (const question of bank) {
         assert.equal(question.kelas, grade);
@@ -470,8 +491,9 @@ try {
       const units = susunJalur(grade, bank);
       const original=susunJalur(grade,bank.filter(q=>!q.extension));
       assert.deepEqual(units.slice(0,original.length),original);
-      assert.equal(units.length,original.length+3);
-      assert(units.slice(-3).every(u=>u.soal.length===10 && u.simpul.length===4));
+      const added=subject==="mtk"?6:5;
+      assert.equal(units.length,original.length+added);
+      assert(units.slice(-added).every(u=>u.soal.length===10 && u.simpul.length===4));
       if (subject === "zh") assert.equal(units.length, vocabulary[grade].length);
       for (const unit of units) {
         if (subject !== "eng") {

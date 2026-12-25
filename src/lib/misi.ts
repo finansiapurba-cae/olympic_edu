@@ -34,7 +34,7 @@ export function bukaHadiah(p: Progres, hari = tanggalLokal()): Progres {
 export function jawabKebun(p: Progres, kelas: Kelas, hari: string, soal: Soal[], i: number, pilihan: Huruf): Progres {
   const w = water(p, kelas, hari, soal, i, pilihan);
   if (w === p) return p;
-  const n = { ...catatJawaban(p, soal[i], pilihan === soal[i].kunci, "ulang", ""), daily: w.daily, activities: w.activities };
+  const n = { ...catatJawaban(p, soal[i], pilihan === soal[i].kunci, "ulang", ""), daily: w.daily, review: w.review, activities: w.activities };
   return i === soal.length - 1 ? catatMisi(tambahMadu(ubahJalur(n, catatHari), MADU_KEBUN), "kebun") : n;
 }
 

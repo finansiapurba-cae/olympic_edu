@@ -15,7 +15,7 @@ Olympic Edu is a learning app for grades 1–6. Students choose **Math**, **Engl
 3. For Chinese, open **Word cards** to hear each word. Flip a card for an example sentence. In lessons, pinyin starts on. After checking an answer, use the **Pinyin** switch on the [pink answer card](docs/pinyin-idiom.png) to show or hide readings above the word and its example sentence. On pronunciation questions, the choices reveal their readings only after you answer.
 4. Finish lessons to collect honey, open a chest, and unlock the topic test. Passing the test makes the flower bloom. You can replay a lesson without losing completed steps.
 
-There are 2,628 map questions across six grades. Each subject has three extra topics at the end of each grade. Together they add 540 questions in 108 lessons, 54 honey chests and 54 topic tests. Existing lesson identifiers and completion records stay in place.
+There are 3,048 map questions across six grades. Each grade ends with six extra math topics, five English topics and five Chinese topics. Together they add 960 questions in 192 lessons, 96 honey chests and 96 topic tests. Existing lesson identifiers and completion records stay in place.
 
 - In **Learn → Math**, use **Map** for guided lessons, [**Practice**](docs/math-practice.jpg) for random questions, timed simulations, retries and OSN challenges, or **Question sets** for the eight sets with 139 questions. The math bank contains 1,333 questions. Select a grade at the top of Learn.
 - **English** has 755 questions. The added topics pair listening and spelling with sentence completion.
@@ -39,7 +39,9 @@ The English **Videos** tab has 27 original cartoon adventures. In [**Balloon res
 
 Open [**Exams**](docs/english-exams.jpg) in the main menu. On a phone, use the [**TOEFL iBT**](docs/toefl.jpg) and [**IELTS Academic**](docs/ielts-sections.jpg) tabs to switch exams. On larger screens, both appear side by side. No grade selection is needed.
 
-Use the numbered buttons to choose **Test 1–10** for either exam. Each paper has its own passages, listening scripts, writing tasks and speaking prompts. Try a free ten-minute mini test with ten tasks drawn from that paper. Subscribers can take the four full sections in order or practise one at a time.
+**Topic sets** opens first: small sets of 3–10 questions grouped by topic, with no timer, an answer after every question and up to three stars. They reuse the questions of the full tests. TOCFL has them too. Without a subscription the first set of every topic is free.
+
+Select **Full tests**, then use the numbered buttons to choose **Test 1–15** for either exam. Each paper has its own passages, listening scripts, writing tasks and speaking prompts. Try a free ten-minute mini test with ten tasks drawn from that paper. Subscribers can take the four full sections in order or practise one at a time.
 
 Each section has a countdown, an answer sheet and flags for review. Time keeps running when you leave. Tap **Exams** again, select the paper and choose **Resume** or **Review**. The app saves each learner's attempts on this device, separately for each paper and section. Attempts from the original three papers keep their test numbers. Retaking a section replaces only that attempt.
 
@@ -89,7 +91,7 @@ Select **Chinese** in Learn. See [the same passage with pinyin on](docs/pinyin.j
 - **Videos** opens a separate library of 30 Mandarin adventures. In [**The lost star**](docs/clip.jpg), help Bunny greet a star at sunrise, at noon and before bed in a lantern garden. This first adventure is free. The other 29 clips have scene-specific questions and endings. Toggle pinyin, replay a scene, or tap a highlighted word for its pronunciation and meaning.
 - **Voice** opens beside the Chinese tabs or in the video library. Choose **Man**, **Woman** or **Both** and try the **Warm** and **Calm** styles. Both alternates speakers for new lines and keeps the same speaker on a scene replay. The app prefers Taiwan Mandarin. If the browser does not identify a male or female voice, use the device list to preview available voices. A single voice works on its own. This device remembers your choice for Chinese lessons, stories, videos, Bibi and listening practice.
 - Each **Mini TOCFL** has five listening and five reading questions that are separate from its full paper. Its eight-minute timer pauses when you leave. Review the answers, earn up to three stars, or try again.
-- In **Learn → Chinese → TOCFL**, choose from 10 original, unofficial Band A practice papers. Existing work is under Test 1. Complete listening and reading separately. An attempt stays in this browser under the current account or guest profile. The clock continues while you are away. Retaking a section replaces that section’s last result. Pinyin or transcript help marks an attempt as assisted.
+- In **Learn → Chinese → TOCFL**, practise small topic sets, or select **Full tests** and choose from 15 original, unofficial Band A practice papers. Existing work is under Test 1. Complete listening and reading separately. An attempt stays in this browser under the current account or guest profile. The clock continues while you are away. Retaking a section replaces that section’s last result. Pinyin or transcript help marks an attempt as assisted.
 
 | Speaking practice | Interactive video | Mini TOCFL |
 | --- | --- | --- |

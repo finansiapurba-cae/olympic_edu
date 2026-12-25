@@ -6,6 +6,8 @@ import TombolSuara from "./Suara";
 import { tocflTests, readBook, score as paperScore, sections, type Section, type Attempt, type RecordBook } from "../lib/papers";
 import { bandASelectionKey, practiceKey } from "../lib/practice";
 import { PaperPicker, usePaperIndex } from "./PaperPicker";
+import BandASets from "./BandASets";
+import { ModeSwitch } from "./TopicSets";
 import examReadings from "../data/bandAPinyin.json";
 
 const dictionary:Record<string,string>=examReadings;
@@ -17,7 +19,11 @@ function load(key:string, index:number): RecordBook {
 type Props={storageKey:string; trial?:boolean; onLangganan?:()=>void};
 export default function Tocfl(props:Props) {
   const [testIndex,select]=usePaperIndex(bandASelectionKey(props.storageKey),tocflTests.length);
-  return <BandAPaper key={practiceKey(props.storageKey,testIndex)} {...props} testIndex={testIndex} select={select} />;
+  const [small,setSmall]=useState(true);
+  return <>
+    <ModeSwitch small={small} change={setSmall}/>
+    {small ? <BandASets {...props}/> : <BandAPaper key={practiceKey(props.storageKey,testIndex)} {...props} testIndex={testIndex} select={select} />}
+  </>;
 }
 
 function BandAPaper({storageKey,trial,onLangganan,testIndex,select}:Props & {testIndex:number;select:(i:number)=>void}) {

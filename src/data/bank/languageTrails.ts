@@ -27,6 +27,20 @@ export const languageTrails:Record<Kelas,Trail[]>={
       ["天空","tiān kōng","langit","sky","鳥在＿飛。","Planes fly high in the ___."],
       ["晚上","wǎn shang","malam","evening","我每天＿八點睡覺。","We eat dinner in the ___."],
     ]],
+    ["Pesta ulang tahun","Birthday party","生日派對",[
+      ["蛋糕","dàn gāo","kue ulang tahun","cake","生日的時候，我們吃＿。","We light candles on the birthday ___."],
+      ["糖果","táng guǒ","permen","candy","＿很甜，不要吃太多。","The sweet ___ is wrapped in shiny paper."],
+      ["禮物","lǐ wù","hadiah","gift","我打開朋友送的＿。","Open the ___ in the box."],
+      ["蠟燭","là zhú","lilin","candle","許願以後吹＿。","Make a wish and blow out the ___."],
+      ["朋友","péng yǒu","teman","friend","我和好＿一起玩。","My best ___ plays with me every day."],
+    ]],
+    ["Di kebun","In the garden","花園裡",[
+      ["花","huā","bunga","flower","這朵紅色的＿很香。","Smell the pretty red ___."],
+      ["樹","shù","pohon","tree","小鳥在＿上唱歌。","The bird sits on a branch of the ___."],
+      ["草","cǎo","rumput","grass","小羊在吃綠色的＿。","The sheep eats green ___."],
+      ["蝴蝶","hú dié","kupu-kupu","butterfly","＿有漂亮的翅膀。","A ___ has colourful wings."],
+      ["葉子","yè zi","daun","leaf","秋天，黃色的＿掉下來。","A yellow ___ falls from the branch."],
+    ]],
   ],
   2:[
     ["Di laut","Ocean life","海洋生物",[
@@ -49,6 +63,20 @@ export const languageTrails:Record<Kelas,Trail[]>={
       ["母雞","mǔ jī","ayam betina","hen","＿每天生一個蛋。","The ___ lays an egg."],
       ["乳牛","rǔ niú","sapi perah","cow","我們喝的牛奶來自＿。","We get milk from a dairy ___."],
       ["豬","zhū","babi","pig","小＿喜歡在泥裡玩。","The pink ___ has a curly tail."],
+    ]],
+    ["Taman bermain","At the playground","遊樂場",[
+      ["溜滑梯","liū huá tī","perosotan","slide","我從高高的＿滑下來。","Climb the ladder and go down the ___."],
+      ["鞦韆","qiū qiān","ayunan","swing","她坐在＿上，盪得很高。","Push me high on the ___."],
+      ["沙坑","shā kēng","kotak pasir","sandbox","弟弟在＿裡挖沙子。","Dig in the sand in the ___."],
+      ["水壺","shuǐ hú","botol minum","bottle","口渴了，拿＿喝水。","Drink some water from your ___."],
+      ["長椅","cháng yǐ","bangku","bench","奶奶坐在＿上休息。","Grandma sits on the ___ to rest."],
+    ]],
+    ["Jalan ke kebun binatang","A day at the zoo","動物園一日遊",[
+      ["獅子","shī zi","singa","lion","＿的叫聲很大。","The ___ has a big mane and a loud roar."],
+      ["大象","dà xiàng","gajah","elephant","＿有長長的鼻子。","The ___ picks up food with its long trunk."],
+      ["猴子","hóu zi","monyet","monkey","＿在樹上吃香蕉。","The ___ eats a banana in the tree."],
+      ["熊貓","xióng māo","panda","panda","黑白的＿愛吃竹子。","The black and white ___ eats bamboo."],
+      ["長頸鹿","cháng jǐng lù","jerapah","giraffe","＿的脖子很長。","The ___ has a very long neck."],
     ]],
   ],
   3:[
@@ -73,6 +101,20 @@ export const languageTrails:Record<Kelas,Trail[]>={
       ["藥局","yào jú","apotek","pharmacy","我在＿買藥。","We collect medicine at the ___."],
       ["車站","chē zhàn","stasiun","station","我在＿等火車。","Wait for the train at the ___."],
     ]],
+    ["Hari membuat kue","Baking day","烘焙日",[
+      ["麵粉","miàn fěn","tepung","flour","做麵包要用白色的＿。","Mix white ___ with water to make bread."],
+      ["糖","táng","gula","sugar","想要甜一點，就多加＿。","Add ___ to make it sweet."],
+      ["奶油","nǎi yóu","mentega","butter","把黃色的＿抹在麵包上。","Spread yellow ___ on the bread."],
+      ["烤箱","kǎo xiāng","oven","oven","把蛋糕放進＿裡烤。","Bake the cake in the hot ___."],
+      ["食譜","shí pǔ","resep","recipe","照著＿一步一步做。","Read each step of the ___ before you cook."],
+    ]],
+    ["Ke dokter","At the doctor","看醫生",[
+      ["發燒","fā shāo","demam","fever","我頭很熱，好像＿了。","His head is hot because he has a ___."],
+      ["咳嗽","ké sou","batuk","cough","他喉嚨痛，一直＿。","Cover your mouth when you ___."],
+      ["藥","yào","obat","medicine","醫生說飯後要吃＿。","Take this ___ after your meal."],
+      ["護士","hù shì","perawat","nurse","親切的＿幫我量身高。","The kind ___ helps the doctor."],
+      ["體溫計","tǐ wēn jì","termometer","thermometer","媽媽用＿量體溫。","Use a ___ to check your temperature."],
+    ]],
   ],
   4:[
     ["Panggung musik","Music rehearsal","音樂排練",[
@@ -95,6 +137,20 @@ export const languageTrails:Record<Kelas,Trail[]>={
       ["包裹","bāo guǒ","paket","parcel","我收到一個很重的＿。","The box wrapped for delivery is a ___."],
       ["重量","zhòng liàng","berat","weight","把箱子放上去量＿。","The scales show the ___ in kilograms."],
       ["收件人","shōu jiàn rén","penerima","recipient","收到信的人叫＿。","The person who receives a letter is its ___."],
+    ]],
+    ["Perjalanan antariksa","Space trip","太空旅行",[
+      ["太空人","tài kōng rén","astronaut","astronaut","＿穿上太空衣走出去。","The ___ wears a special suit in space."],
+      ["火箭","huǒ jiàn","roket","rocket","＿從地面飛向太空。","The ___ takes off with fire and smoke."],
+      ["行星","xíng xīng","planet","planet","木星是最大的＿。","Mars is a red ___."],
+      ["地球","dì qiú","bumi","Earth","我們都住在＿上。","We all live on ___."],
+      ["望遠鏡","wàng yuǎn jìng","teleskop","telescope","用＿可以看到遠方的星星。","Look at distant stars through a ___."],
+    ]],
+    ["Hari olahraga","Sports day","運動會",[
+      ["隊長","duì zhǎng","kapten","captain","＿帶領隊友上場。","The ___ leads the team."],
+      ["比賽","bǐ sài","pertandingan","match","今天有一場籃球＿。","Our team won the football ___."],
+      ["獎牌","jiǎng pái","medali","medal","他把金色的＿掛在脖子上。","She wears a gold ___ around her neck."],
+      ["裁判","cái pàn","wasit","referee","＿吹哨子，比賽開始。","The ___ blows a whistle."],
+      ["冠軍","guàn jūn","juara","champion","跑得最快的人是＿。","The winner of the final is the ___."],
     ]],
   ],
   5:[
@@ -119,6 +175,20 @@ export const languageTrails:Record<Kelas,Trail[]>={
       ["海報","hǎi bào","poster","poster","牆上貼了一張活動＿。","A large ___ on the wall advertises the event."],
       ["志工","zhì gōng","sukarelawan","volunteer","他來幫忙，不收錢，是一位＿。","A ___ helps without being paid."],
     ]],
+    ["Energi di sekitar kita","Energy around us","身邊的能源",[
+      ["電池","diàn chí","baterai","battery","遙控器沒電了，要換＿。","Put a new ___ in the toy."],
+      ["太陽能","tài yáng néng","tenaga surya","solar power","屋頂的板子用＿發電。","Panels on the roof turn sunlight into ___."],
+      ["風車","fēng chē","kincir angin","windmill","風一吹，＿就轉動。","The wind turns the arms of the ___."],
+      ["燃料","rán liào","bahan bakar","fuel","汽油是汽車的＿。","The car stopped because it ran out of ___."],
+      ["能源","néng yuán","energi","energy","關燈可以節省＿。","Turn off the lights to save ___."],
+    ]],
+    ["Bengkel penemu","Inventor's workshop","發明工作坊",[
+      ["發明","fā míng","penemuan","invention","電燈是很重要的＿。","The light bulb was a famous ___."],
+      ["設計","shè jì","rancangan","design","動手以前，先畫出＿圖。","Draw your ___ on paper before you build."],
+      ["工具","gōng jù","alat","tool","錘子是一種＿。","A hammer is a useful ___."],
+      ["材料","cái liào","bahan","material","木頭和鐵都是＿。","Wood is a strong building ___."],
+      ["模型","mó xíng","model","model","先做一個小＿來試試看。","Build a small ___ of the bridge first."],
+    ]],
   ],
   6:[
     ["Debat kelas","Class debate","課堂辯論",[
@@ -141,6 +211,20 @@ export const languageTrails:Record<Kelas,Trail[]>={
       ["假設","jiǎ shè","hipotesis","hypothesis","實驗前先提出一個可以驗證的＿。","A testable proposed explanation is a ___."],
       ["結果","jié guǒ","hasil","result","比賽結束才知道最後的＿。","The outcome of the experiment is its ___."],
       ["誤差","wù chā","galat","error","測量值和真正的數字之間有一點＿。","The difference between a measured value and the true value is the measurement ___."],
+    ]],
+    ["Pintar mengatur uang","Money sense","聰明理財",[
+      ["儲蓄","chǔ xù","tabungan","savings","每個月存一點錢是好的＿習慣。","Put some money into your ___ every month."],
+      ["利息","lì xī","bunga bank","interest","把錢存在銀行可以得到＿。","The bank pays ___ on the money you keep there."],
+      ["收入","shōu rù","pendapatan","income","爸爸每個月的薪水是家裡的＿。","Her monthly ___ comes from her job."],
+      ["支出","zhī chū","pengeluaran","expense","房租是每個月最大的＿。","Rent is our biggest monthly ___."],
+      ["價格","jià gé","harga","price","買東西以前先比較＿。","Check the ___ on the label before you buy."],
+    ]],
+    ["Kehidupan digital","Digital life","數位生活",[
+      ["密碼","mì mǎ","kata sandi","password","不要把＿告訴別人。","Type your secret ___ to log in."],
+      ["隱私","yǐn sī","privasi","privacy","不公開住址，保護自己的＿。","Protect your ___ by not sharing your address."],
+      ["網路","wǎng lù","internet","internet","我在＿上查資料。","Search for facts on the ___."],
+      ["訊息","xùn xī","pesan","message","朋友傳來一則＿。","Send a short ___ to your friend."],
+      ["軟體","ruǎn tǐ","perangkat lunak","software","電腦要安裝新的＿。","Install the new ___ on your computer."],
     ]],
   ],
 };
