@@ -110,6 +110,10 @@ export interface Progres {
   review?: Record<string, { day: string; stage: number }>;
   daily?: Partial<Record<Kelas, { day: string; ids: string[]; picks: Huruf[]; blooms: number }>>;
   discoveries?: Record<string, true>;
+  /** misi hari ini: langkah yang sudah selesai dan hadiah yang sudah dibuka */
+  misi?: { hari: string; selesai: string[]; hadiah?: boolean };
+  /** Rumah Bibi: madu yang sudah dipakai, hiasan milik murid, dan letaknya (persen) */
+  rumah?: { dipakai: number; punya: string[]; taruh: Record<string, [number, number]>; malam?: boolean };
   mandarin?: Record<string, number>;
   englishMedia?: Record<string, number>;
   versi: 1;

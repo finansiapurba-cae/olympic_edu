@@ -27,34 +27,51 @@ export function unlocked(units: Unit[], p: Progres, limit?: number) {
   return pool;
 }
 
-// Prefer three due mistakes, two older successes and one preview. Rotate fresh
-// cards across all unlocked subjects so a first visit has two of each.
+// Two cards from every subject each day. Within a subject: due mistakes first, then
+// one answer that has rested for a week, then something new. Yesterday's correct
+// answers only return when a small pool has nothing else. A subject with a third
+// due mistake may borrow one place from a subject that has none.
+const rested = 7;
 export function pickReview(p: Progres, today: string, pools: Soal[][]) {
-  const all = pools.flat();
   const seen = (q: Soal) => p.review?.[q.id];
   const older = (a: Soal,b: Soal) => (seen(a)?.day ?? "").localeCompare(seen(b)?.day ?? "");
-  const due = all.filter(q => {
+  const isDue = (q: Soal) => {
     const record = seen(q);
     return record ? record.stage < gaps.length && elapsed(record.day, today) >= gaps[record.stage]
       : p.salahIds.includes(q.id);
-  }).sort(older);
-  const known = all.filter(q => seen(q)?.stage === gaps.length).sort(older);
+  };
+  const share = Math.ceil(6 / Math.max(1, pools.length));
   const decks = pools.map(pool => {
-    const fresh = pool.filter(q => !seen(q) && !p.salahIds.includes(q.id));
-    const start = dayNumber(today) % Math.max(1, fresh.length);
-    return fresh.slice(start).concat(fresh.slice(0, start));
+    const due = pool.filter(isDue).sort(older);
+    const known = pool.filter(q => seen(q) && !isDue(q)).sort(older);
+    const ready = known.filter(q => seen(q)!.stage === gaps.length && elapsed(seen(q)!.day, today) >= rested);
+    const unseen = pool.filter(q => !seen(q) && !isDue(q));
+    const start = dayNumber(today) % Math.max(1, unseen.length);
+    const fresh = unseen.slice(start).concat(unseen.slice(0, start));
+    const order = [...due.slice(0, share), ...ready.slice(0, 1), ...fresh, ...ready, ...known, ...due];
+    return {due, order: Array.from(new Set(order))};
   });
-  const previews = Array.from({length:6}, (_,i) => decks.flatMap(deck => deck.slice(i,i+1))).flat();
-  const selected = new Set<Soal>();
-  for (const q of [...due.slice(0,3), ...known.slice(0,2), ...previews.slice(0,1), ...known, ...previews, ...due, ...all]) {
+  const hands = decks.map(deck => deck.order.slice(0, share));
+  const giver = hands.findIndex((hand,i) => !decks[i].due.length && hand.length === share);
+  const taker = decks.findIndex(deck => deck.due.length > share);
+  if (giver >= 0 && taker >= 0) {
+    hands[giver].pop();
+    hands[taker].push(decks[taker].due[share]);
+  }
+  // A short pool is topped up from the others so there are always six cards.
+  const selected = new Set(hands.flat());
+  for (const q of decks.flatMap(deck => deck.order)) {
+    if (selected.size >= 6) break;
     selected.add(q);
-    if (selected.size === 6) break;
   }
   const mixed: Soal[] = [];
-  while (selected.size) {
+  while (selected.size && mixed.length < 6) {
     const options = Array.from(selected);
     const previous = mixed[mixed.length - 1];
-    const q = options.find(q => !previous || (q.mapel ?? "mtk") !== (previous.mapel ?? "mtk")) ?? options[0];
+    const left = (q: Soal) => options.filter(o => (o.mapel ?? "mtk") === (q.mapel ?? "mtk")).length;
+    const next = options.filter(q => !previous || (q.mapel ?? "mtk") !== (previous.mapel ?? "mtk"));
+    // Always continue with the subject that has most cards left, so none pile up at the end.
+    const q = (next.length ? next : options).reduce((best, item) => left(item) > left(best) ? item : best);
     selected.delete(q);
     mixed.push(q);
   }

@@ -33,6 +33,8 @@ try {
   const { mini } = await vite.ssrLoadModule("/src/data/tocfl.ts");
   const { readBook, score, tocflTests } = await vite.ssrLoadModule("/src/lib/papers.ts");
   const { pickReview, answerHistory, unlocked, water } = await vite.ssrLoadModule("/src/lib/garden.ts");
+  const { jawabKebun, catatMisi, misiHari, bukaHadiah, sisaMadu, TUGAS } = await vite.ssrLoadModule("/src/lib/misi.ts");
+  const { HIASAN, beli, taruh, simpanHiasan, rumahDari } = await vite.ssrLoadModule("/src/lib/rumah.ts");
   const { mistakes } = await vite.ssrLoadModule("/src/data/mistakes.ts");
   const { blooms } = await vite.ssrLoadModule("/src/data/characters.ts");
   const { resetPractice, practiceKey, bandASelectionKey, englishKey, englishSelectionKey } = await vite.ssrLoadModule("/src/lib/practice.ts");
@@ -229,12 +231,33 @@ try {
       const cards = pickReview(student,day(1),pools);
       assert.deepEqual(cards,pickReview(student,day(1),pools));
       assert.equal(new Set(cards).size,6);
-      assert(cards.filter(q=>student.review[q.id]).length>=(right?2:3));
+      // Mistakes come back the next day; correct answers rest while there is something new.
+      if(!right) assert(cards.filter(q=>student.review[q.id]).length>=3);
+      else for (const pool of pools) assert.equal(cards.filter(q=>pool.includes(q)).length,2);
       for(const [i,q] of cards.entries()) student=water(student,g,day(1),cards,i,q.kunci);
       assert.equal(student.daily[g].blooms,1);
       assert.equal(water(student,g,day(1),cards,5,"A"),student);
       assert.equal(student.totalDijawab,0);
     }
+    // Two weeks of perfect answers: all three subjects every day, mostly new questions.
+    let learner=progresBaru(), repeats=0;
+    for(let n=0;n<14;n++) {
+      const cards=pickReview(learner,day(n),pools);
+      assert.equal(new Set(cards).size,6);
+      for(const pool of pools) assert.equal(cards.filter(q=>pool.includes(q)).length,2);
+      if(n<3) repeats+=cards.filter(q=>learner.review?.[q.id]).length;
+      for(const [i,q] of cards.entries()) learner=jawabKebun(learner,g,day(n),cards,i,q.kunci);
+      assert.equal(learner.totalDijawab,6*(n+1));
+      assert.equal(learner.jalur.madu,10*(n+1));
+    }
+    // Repeats in the first three days only happen when a first topic has fewer than six questions.
+    assert.equal(repeats,pools.reduce((n,pool)=>n+Math.max(0,6-pool.length),0),"grade "+g);
+    // A wrong answer joins the mistake list, and answering twice counts once.
+    const cards=pickReview(progresBaru(),day(0),pools);
+    const other="ABCD".split("").find(h=>h!==cards[0].kunci);
+    const slip=jawabKebun(progresBaru(),g,day(0),cards,0,other);
+    assert.deepEqual(slip.salahIds,[cards[0].id]);
+    assert.equal(jawabKebun(slip,g,day(0),cards,0,cards[0].kunci),slip);
     for(const lang of ["id","en","zh"]) {
       const cases = mistakes(g,lang);
       assert.equal(new Set(cases.map(c=>c.index)).size,3);
@@ -257,6 +280,26 @@ try {
       }
     }
   }
+  {
+    let kid=progresBaru();
+    assert.equal(bukaHadiah(kid,"2026-12-25"),kid);
+    for(const task of TUGAS) { kid=catatMisi(kid,task,"2026-12-25"); assert.equal(catatMisi(kid,task,"2026-12-25"),kid); }
+    kid=bukaHadiah(kid,"2026-12-25");
+    assert.equal(sisaMadu(kid),15);
+    assert.equal(bukaHadiah(kid,"2026-12-25"),kid);
+    assert.deepEqual(misiHari(kid,"2026-12-26").selesai,[]);
+    assert.equal(new Set(HIASAN.map(h=>h.id)).size,12);
+    assert.equal(beli(kid,"jamur"),kid);
+    kid={...kid,jalur:{...kid.jalur,madu:25}};
+    const home=beli(kid,"jamur");
+    assert.equal(sisaMadu(home),5);
+    assert.equal(home.jalur.madu,25);
+    assert.equal(beli(home,"jamur"),home);
+    assert.deepEqual(rumahDari(taruh(home,"jamur",200,-5)).taruh.jamur,[94,6]);
+    assert.equal(taruh(home,"roket",5,5),home);
+    assert(!rumahDari(simpanHiasan(home,"jamur")).taruh.jamur && rumahDari(simpanHiasan(home,"jamur")).punya.includes("jamur"));
+  }
+  console.log("Checked the daily mission, its gift and Bibi's home.");
   console.log("Checked review intervals, daily progress, 18 math cases in three languages, character recipes, mini questions and answer migration.");
   const { storyFrame, genres } = await vite.ssrLoadModule("/src/data/stories.ts");
   const { chineseStories } = await vite.ssrLoadModule("/src/data/chineseStories.ts");

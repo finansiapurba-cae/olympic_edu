@@ -12,6 +12,7 @@ import PemutarVideo from "../components/PemutarVideo";
 import Lebah, { IkonApi, IkonHati } from "../components/Lebah";
 import { punyaVideo } from "../data/video";
 import { useBahasa } from "../i18n";
+import { catatMisi } from "../lib/misi";
 import { BATAS_SALAH_UJIAN, MADU, catatHari, hariTampil, jalurDari, kurangiHati, selesaikanSimpul, tambahHati, ubahJalur } from "../lib/jalur";
 import { akurasi, catatJawaban, simpanSesi } from "../lib/progres";
 import { kirimHasil } from "../lib/kirimHasil";
@@ -145,6 +146,7 @@ export default function Pelajaran({
       };
       ubah((p) => {
         let n = ubahJalur(p, (x) => (jenis === "selesai" && sesi.simpulId ? selesaikanSimpul(x, sesi.simpulId, madu) : catatHari(x)));
+        if (jenis === "selesai" && sesi.simpulId) n = catatMisi(n, "pelajaran");
         if (dijawab) n = simpanSesi(n, r);
         return n;
       });

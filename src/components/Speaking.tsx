@@ -47,6 +47,9 @@ export default function Speaking({line,limit=15,oral=false,english=false,onRecor
     };
   },[]);
   useEffect(()=>()=>{if(url) URL.revokeObjectURL(url);},[url]);
+  // The fixed page buttons can cover a new clip on a phone.
+  const clip = useRef<HTMLDivElement>(null);
+  useEffect(()=>{if(url) clip.current?.scrollIntoView({block:"center"});},[url]);
 
   async function record() {
     const id = ++request.current;
@@ -133,7 +136,7 @@ export default function Speaking({line,limit=15,oral=false,english=false,onRecor
     </div>
     {(!supported || phase==="failed") && <p role="status">{tr("Mikrofon tidak tersedia. Tetap bisa membaca dengan lantang.",
       "Microphone unavailable. You can still read aloud and continue.", "無法使用麥克風。可以直接朗讀並繼續。")}</p>}
-    {url && <div className="my-voice">
+    {url && <div className="my-voice" ref={clip}>
       <audio controls controlsList="nodownload" ref={player} src={url} onPlay={()=>{narration?.stop(); window.speechSynthesis?.cancel();}}
         aria-label={tr("Suaraku","My recording","我的錄音")}/>
       <button className="soft" onClick={()=>setUrl("")}>{tr("Hapus","Delete","刪除")}</button>
