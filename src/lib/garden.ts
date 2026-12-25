@@ -1,5 +1,5 @@
 import type { Huruf, Kelas, Progres, Soal } from "../types";
-import { tanggalLokal, type Unit } from "./jalur";
+import { jalurBaru, lulus, tanggalLokal, type Unit } from "./jalur";
 
 const gaps = [1, 3, 7];
 // Compare local calendar dates, including across daylight saving changes.
@@ -22,7 +22,7 @@ export function unlocked(units: Unit[], p: Progres, limit?: number) {
   const pool: Soal[] = [];
   for (const unit of units.slice(0, limit)) {
     pool.push(...unit.soal);
-    if (!unit.simpul.every(s => p.jalur?.selesai[s.id])) break;
+    if (!lulus(unit, p.jalur ?? jalurBaru())) break;
   }
   return pool;
 }

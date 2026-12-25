@@ -1,4 +1,4 @@
-import type { Kelas, Progres, Soal, StatusJalur, Teks3, Tingkat } from "../types";
+import type { Bahasa, Huruf, Kelas, Progres, Soal, StatusJalur, Teks3, Tingkat } from "../types";
 import { AWALAN } from "./mapel";
 import { acak } from "./util";
 
@@ -13,6 +13,8 @@ export const SOAL_UJIAN = 8;
 export const BATAS_SALAH_UJIAN = 3;
 export const MADU = { pelajaran: 10, sempurna: 5, ulangi: 5, ujian: 20, peti: 20 };
 const SOAL_PER_PELAJARAN = 5;
+/** Topik dengan latihan tambahan memakai pelajaran yang lebih panjang. */
+const SOAL_PELAJARAN_PANJANG = 10;
 const UNIT_PER_BAGIAN = 4;
 
 export type JenisSimpul = "pelajaran" | "peti" | "ujian";
@@ -44,7 +46,11 @@ export function susunJalur(kelas: Kelas, bank: Soal[]): Unit[] {
     perTopik.get(k)!.soal.push(s);
   }
   // Topik yang rata-rata soalnya lebih mudah muncul lebih dulu.
-  const rerata = (xs: Soal[]) => xs.reduce((n, s) => n + URUT_TINGKAT[s.tingkat], 0) / xs.length;
+  // Latihan tambahan tidak ikut dihitung, supaya urutan topik murid lama tidak berubah.
+  const rerata = (xs: Soal[]) => {
+    const asli = xs.filter((s) => !s.more);
+    return asli.reduce((n, s) => n + URUT_TINGKAT[s.tingkat], 0) / asli.length;
+  };
   const topik = [...perTopik.entries()].sort(([, a], [, b]) =>
     Number(!!a.soal[0].extension) - Number(!!b.soal[0].extension)
     || rerata(a.soal) - rerata(b.soal) || a.urutan - b.urutan);
@@ -52,7 +58,7 @@ export function susunJalur(kelas: Kelas, bank: Soal[]): Unit[] {
   return topik.map(([nama, g], i) => {
     const id = `${AWALAN[g.soal[0].mapel ?? "mtk"] || "K"}${kelas}-${slug(nama)}`;
     const urut = [...g.soal].sort((a, b) => URUT_TINGKAT[a.tingkat] - URUT_TINGKAT[b.tingkat]);
-    const banyak = Math.max(2, Math.round(urut.length / SOAL_PER_PELAJARAN));
+    const banyak = Math.max(2, Math.round(urut.length / (g.soal.some((s) => s.more) ? SOAL_PELAJARAN_PANJANG : SOAL_PER_PELAJARAN)));
     const pelajaran: Simpul[] = [];
     for (let p = 0; p < banyak; p++) {
       const dari = Math.round((p * urut.length) / banyak);
@@ -71,14 +77,60 @@ export const soalUjian = (u: Unit) => acak(u.soal).slice(0, SOAL_UJIAN);
 
 export const semuaSimpul = (units: Unit[]) => units.flatMap((u) => u.simpul);
 
-/** Simpul pertama yang belum selesai (yang sedang dikerjakan). Semua selesai: null. */
+/** Topik lulus bila ujiannya selesai. Pelajaran yang tersisa tetap terbuka sebagai latihan tambahan. */
+export const lulus = (u: Unit, j: StatusJalur) => !!j.selesai[u.simpul[u.simpul.length - 1].id];
+
+/** Langkah selesai untuk bunga topik: topik yang lulus selalu mekar penuh. */
+export const tumbuh = (u: Unit, j: StatusJalur) =>
+  lulus(u, j) ? u.simpul.length : u.simpul.filter((s) => j.selesai[s.id]).length;
+
+/** Simpul berikutnya: yang pertama belum selesai di topik yang belum lulus, lalu latihan yang tersisa. Semua selesai: null. */
 export function simpulKini(units: Unit[], j: StatusJalur): string | null {
-  return semuaSimpul(units).find((s) => !j.selesai[s.id])?.id ?? null;
+  const topik = units.find((u) => !lulus(u, j));
+  return (topik ? topik.simpul : semuaSimpul(units)).find((s) => !j.selesai[s.id])?.id ?? null;
 }
 
-export function statusSimpul(units: Unit[], j: StatusJalur, id: string): "selesai" | "kini" | "terkunci" {
-  if (j.selesai[id]) return "selesai";
-  return simpulKini(units, j) === id ? "kini" : "terkunci";
+export type StatusSimpul = "selesai" | "kini" | "terbuka" | "terkunci";
+/** Ujian terbuka setelah dua pelajaran pertama dan peti, jadi murid yang sudah paham boleh maju lebih cepat. */
+const LANGKAH_AWAL = 3;
+export function statusSimpul(u: Unit, s: Simpul, j: StatusJalur, kini: string | null): StatusSimpul {
+  if (j.selesai[s.id]) return "selesai";
+  if (s.id === kini) return "kini";
+  if (lulus(u, j)) return "terbuka";
+  const ujianSiap = s.jenis === "ujian" && u.simpul.some((x) => x.id === kini)
+    && u.simpul.slice(0, LANGKAH_AWAL).every((x) => j.selesai[x.id]);
+  return ujianSiap ? "terbuka" : "terkunci";
+}
+
+// ---------- Bentuk soal di pelajaran ----------
+
+/** pilih: empat pilihan. ketik: tulis angkanya. tebak: jawaban Bibi benar atau salah? */
+export type Bentuk = "pilih" | "ketik" | "tebak";
+const ANGKA = /^(\d{1,5})(\s?[^\d\s$.,/:][^\d$]*)?$/;
+
+/** Angka dan satuan jawaban yang bisa diketik, kalau semua pilihan berupa angka dengan satuan yang sama. */
+export function jawabanAngka(s: Soal, bahasa: Bahasa) {
+  const cocok = Object.values(s.teks[bahasa].pilihan).map((x) => ANGKA.exec(x));
+  if (!cocok.every((m) => m && (m[2] ?? "") === (cocok[0]![2] ?? ""))) return null;
+  // "Manakah ..." bisa punya beberapa jawaban benar kalau pilihannya tidak terlihat.
+  if (/\b(which|of these|smallest|largest|closest)\b/i.test(s.teks.en.pertanyaan)) return null;
+  const [, angka, satuan = ""] = ANGKA.exec(s.teks[bahasa].pilihan[s.kunci])!;
+  return { angka, satuan: satuan.trim() };
+}
+
+/** Bentuk soal menurut urutannya di pelajaran Matematika. Soal yang diulang selalu memakai pilihan biasa. */
+export function bentukSoal(s: Soal, urutan: number, total: number): Bentuk {
+  if ((s.mapel ?? "mtk") !== "mtk" || total < 8 || urutan >= total) return "pilih";
+  if (urutan % 5 === 2) return "tebak";
+  if (urutan % 5 === 4 || urutan === 6) return (["id", "en", "zh"] as const).every((b) => jawabanAngka(s, b)) ? "ketik" : "pilih";
+  return "pilih";
+}
+
+/** Jawaban Bibi untuk soal tebak: kira-kira setengahnya benar, dan selalu sama untuk soal yang sama. */
+export function tebakanBibi(s: Soal): Huruf {
+  const n = [...s.id].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const lain = (["A", "B", "C", "D"] as const).filter((h) => h !== s.kunci);
+  return n % 2 ? s.kunci : lain[(n >>> 3) % 3];
 }
 
 // ---------- Status pemain: hati, madu, hari beruntun ----------

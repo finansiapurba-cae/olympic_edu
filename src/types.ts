@@ -41,6 +41,8 @@ export interface Soal {
   mapel?: Exclude<Mapel, "mtk">;
   /** Further topics are appended after the original map for returning learners. */
   extension?: boolean;
+  /** Extra practice for the map, worked out on the device (src/data/bank/more.ts). */
+  more?: boolean;
   suara?: string;
   /** suara baru boleh diputar setelah jawaban diperiksa (agar tidak membocorkan jawaban) */
   suaraAkhir?: boolean;

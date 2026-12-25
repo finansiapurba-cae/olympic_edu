@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { statSync } from "node:fs";
+import katex from "katex";
 import { createServer } from "vite";
+
+// Fingerprints of the extra Math practice (src/data/bank/more.ts), by grade.
+const morePrints = { 1: "7428cc3aa252", 2: "ed49515eb7e1", 3: "1baaa1f28fc9", 4: "2f2d96f9d5e3", 5: "b5877e287621", 6: "293ccf6633be" };
 
 // Load the same TypeScript modules and lazy JSON imports used by the browser.
 const vite = await createServer({
@@ -9,8 +14,8 @@ const vite = await createServer({
   appType: "custom",
 });
 try {
-  const { muatSoal, mapelDariId } = await vite.ssrLoadModule("/src/data/bank/index.ts");
-  const { susunJalur, jalurBaru, selesaikanSimpul, simpulKini, soalUjian } = await vite.ssrLoadModule("/src/lib/jalur.ts");
+  const { muatSoal, mapelDariId, meta } = await vite.ssrLoadModule("/src/data/bank/index.ts");
+  const { susunJalur, jalurBaru, selesaikanSimpul, simpulKini, soalUjian, statusSimpul, lulus, tumbuh, bentukSoal, jawabanAngka, tebakanBibi } = await vite.ssrLoadModule("/src/lib/jalur.ts");
   const { progresBaru, catatJawaban } = await vite.ssrLoadModule("/src/lib/progres.ts");
   const { mandarin } = await vite.ssrLoadModule("/src/data/bank/mandarin.ts");
   const { vocabulary } = await vite.ssrLoadModule("/src/data/bank/kosakata.ts");
@@ -526,7 +531,62 @@ try {
       assert.deepEqual(units.slice(0,original.length),original);
       const added=subject==="mtk"?6:5;
       assert.equal(units.length,original.length+added);
-      assert(units.slice(-added).every(u=>u.soal.length===10 && u.simpul.length===4));
+      if (subject !== "mtk") assert(units.slice(-added).every(u=>u.soal.length===10 && u.simpul.length===4));
+      else {
+        const more = bank.filter(q => q.more);
+        // Saved progress points at these ids, so the same id must always mean the same question.
+        const print = createHash("sha256").update(JSON.stringify(more.map(q => [q.id, q.kunci, q.teks.id.pertanyaan, q.teks.id.pilihan[q.kunci]]))).digest("hex").slice(0, 12);
+        assert.equal(print, morePrints[grade], "extra Math practice changed in grade " + grade);
+        assert.equal(meta.kelas[grade].total, bank.length, "run node scripts/count-practice.mjs");
+        for (const row of meta.kelas[grade].topik) assert.equal(row.jumlah, bank.filter(q => q.topik.id === row.nama.id).length, row.nama.id);
+        const texts = new Set(bank.filter(q => !q.more).map(q => q.teks.id.pertanyaan));
+        for (const q of more) {
+          assert(!texts.has(q.teks.id.pertanyaan), q.id);
+          texts.add(q.teks.id.pertanyaan);
+          for (const lang of ["id", "en", "zh"]) {
+            const { pertanyaan, pilihan, pembahasan } = q.teks[lang];
+            assert.equal(new Set(Object.values(pilihan)).size, 4, q.id);
+            for (const s of [pertanyaan, ...Object.values(pilihan), ...pembahasan]) {
+              assert(s.trim(), q.id);
+              assert.doesNotMatch(s, /NaN|undefined|Infinity|\[object/, q.id);
+              const parts = s.split("$");
+              assert(parts.length % 2, q.id);
+              parts.forEach((x, i) => i % 2 && katex.renderToString(x, { throwOnError: true }));
+            }
+          }
+        }
+        // Topics keep their order and every old step id, so earlier progress still fits.
+        const before = susunJalur(grade, bank.filter(q => !q.more));
+        assert.deepEqual(units.map(u => u.id), before.map(u => u.id));
+        for (const [i, u] of units.entries()) {
+          const steps = new Set(u.simpul.map(s => s.id));
+          assert(before[i].simpul.every(s => steps.has(s.id)), u.id);
+          assert(u.soal.length >= 50 && u.simpul.length >= 7, u.id);
+          for (const s of u.simpul.filter(s => s.jenis === "pelajaran")) {
+            assert(s.soal.length >= 9 && s.soal.length <= 11, s.id);
+            const kinds = s.soal.map((q, n) => bentukSoal(q, n, s.soal.length));
+            assert.equal(kinds.filter(k => k === "tebak").length, 2, s.id);
+            s.soal.forEach((q, n) => {
+              assert(labels.includes(tebakanBibi(q)));
+              if (kinds[n] === "ketik") for (const lang of ["id", "en", "zh"]) {
+                assert(q.teks[lang].pilihan[q.kunci].startsWith(jawabanAngka(q, lang).angka), q.id);
+              }
+            });
+          }
+        }
+        // A learner who finished the old, shorter topic is not sent back or locked out.
+        const done = { ...jalurBaru(), selesai: Object.fromEntries(before[0].simpul.map(s => [s.id, 1])) };
+        assert(lulus(units[0], done) && tumbuh(units[0], done) === units[0].simpul.length);
+        const next = simpulKini(units, done);
+        assert.equal(next, units[1].simpul[0].id);
+        assert.equal(statusSimpul(units[0], units[0].simpul.find(s => !done.selesai[s.id]), done, next), "terbuka");
+        assert.equal(statusSimpul(units[1], units[1].simpul[1], done, next), "terkunci");
+        // The topic test opens early, after two lessons and the chest.
+        const early = { ...jalurBaru(), selesai: Object.fromEntries(units[0].simpul.slice(0, 3).map(s => [s.id, 1])) };
+        const test = units[0].simpul.at(-1);
+        assert.equal(statusSimpul(units[0], test, early, simpulKini(units, early)), "terbuka");
+        assert.equal(statusSimpul(units[0], test, jalurBaru(), simpulKini(units, jalurBaru())), "terkunci");
+      }
       if (subject === "zh") assert.equal(units.length, vocabulary[grade].length);
       for (const unit of units) {
         const name = unit.topik[0].en;
@@ -589,7 +649,7 @@ try {
           }
         }
         const lessons = unit.simpul.filter((s) => s.jenis === "pelajaran");
-        assert(lessons.length >= 2 && lessons.length <= 4);
+        assert(lessons.length >= 2 && lessons.length <= (subject === "mtk" ? 6 : 4));
         if (subject === "zh") {
           assert.deepEqual(lessons.map((s) => s.soal.length), [5, 5]);
           assert(lessons[0].soal.every((q) => !q.suaraAkhir));

@@ -4,7 +4,7 @@ import { catatMisi, sisaMadu, type Tugas } from "../lib/misi";
 import { SoundButton } from "../components/SoundPanel";
 import type { ModeMandarin } from "../components/KelasMandarin";
 import MandarinVoice from "../components/MandarinVoice";
-import { lazy, Suspense, useEffect, useState, type ButtonHTMLAttributes } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ButtonHTMLAttributes } from "react";
 import Dialog from "../components/Dialog";
 import Peta from "../components/Peta";
 import { IkonApi, IkonHati, IkonMadu } from "../components/Lebah";
@@ -14,6 +14,7 @@ import {
   MADU,
   hariTampil,
   jalurDari,
+  lulus,
   selesaikanSimpul,
   simpulKini,
   sisaMsHati,
@@ -24,6 +25,8 @@ import {
   type Simpul,
   type Unit,
 } from "../lib/jalur";
+import Lipat from "../components/Lipat";
+import { translate } from "../lib/bibi";
 import MathPractice from "./Beranda";
 import { RUMPUN, SAINS, isSains, rumpunDari, type Rumpun } from "../lib/mapel";
 import type { Huruf, Kelas, Mapel, Progres, Sains, Soal, PengaturanSesi } from "../types";
@@ -79,11 +82,12 @@ export default function Jalur({
   /** jawaban Kebun Harian untuk dashboard guru */
   onJawabKebun?: (soal: Soal, pilihan: Huruf, benar: boolean) => void;
 }) {
-  const { t } = useBahasa();
+  const { t, bahasa } = useBahasa();
+  const tr = translate(bahasa);
   const j = jalurDari(progres);
   const [kelas, setKelas] = useState<Kelas>(j.kelas ?? kelasAwal);
   const [mapel, setMapel] = useState<Mapel>(practiceStart ? "mtk" : j.mapel ?? "mtk");
-  const [mode, setMode] = useState<ModeMandarin | "map" | "practice" | "sets">(practiceStart ? settings.mode==="paket" ? "sets" : "practice" : "map");
+  const [mode, setMode] = useState<ModeMandarin | "map" | "sets">(practiceStart && settings.mode==="paket" ? "sets" : "map");
   const [sainsKini, setSainsKini] = useState<Sains>(isSains(j.mapel) ? j.mapel : "bio");
   const [units, setUnits] = useState<Unit[] | null>(null);
   const [hatiHabis, setHatiHabis] = useState(false);
@@ -96,6 +100,15 @@ export default function Jalur({
       batal = true;
     };
   }, [kelas, mapel]);
+
+  // Kembali dari latihan campuran: buka lagi bagian itu di bawah peta.
+  const campuran = useRef<HTMLElement>(null);
+  const keCampuran = useRef(practiceStart && settings.mode !== "paket");
+  useEffect(() => {
+    if (!units || !keCampuran.current) return;
+    keCampuran.current = false;
+    campuran.current?.scrollIntoView({ block: "start" });
+  }, [units]);
 
   const gantiKelas = (k: Kelas) => {
     if (k === kelas) return;
@@ -132,7 +145,7 @@ export default function Jalur({
       topik: u.topik,
       bunga: j.selesai[s.id] ? undefined : {
         nomor: u.nomor,
-        selesai: u.simpul.filter((x) => j.selesai[x.id]).length + 1,
+        selesai: s.jenis === "ujian" || lulus(u, j) ? u.simpul.length : u.simpul.filter((x) => j.selesai[x.id]).length + 1,
         total: u.simpul.length,
       },
     });
@@ -236,14 +249,14 @@ export default function Jalur({
       {!theory && <>
       {mapel==="mtk" && (
         <div className="chinese-tabs math-tabs" role="group" aria-label={t.mapelTab.mtk}>
-          {(["map","practice","sets"] as const).map((id,i)=>
+          {(["map","sets"] as const).map((id,i)=>
             <button type="button" key={id} aria-pressed={mode===id} onClick={()=>setMode(id)}>
-              {[t.mandarinTabs[0],t.menuLatihan,t.paketJudul][i]}
+              {[t.mandarinTabs[0],t.paketJudul][i]}
             </button>)}
         </div>
       )}
-      {mapel==="mtk" && (mode==="practice" || mode==="sets") &&
-        <MathPractice kelas={kelas} sets={mode==="sets"} trial={!!batasUnit} progres={progres} awal={settings}
+      {mapel==="mtk" && mode==="sets" &&
+        <MathPractice kelas={kelas} sets trial={!!batasUnit} progres={progres} awal={settings}
           onMulai={batasUnit ? ()=>onLangganan?.() : onPractice} onMasukan={onFeedback} />}
       {mapel === "zh" && (
         <div className="chinese-tools">
@@ -263,7 +276,7 @@ export default function Jalur({
             <button key={id} aria-pressed={mode===id} onClick={()=>setMode(id)}>{t.mandarinTabs[i]}</button>)}
         </div>
       )}
-      {mode !== "map" && mode !== "practice" && mode !== "sets" && (mapel === "zh" || mapel === "eng") && (
+      {mode !== "map" && mode !== "sets" && (mapel === "zh" || mapel === "eng") && (
         <Suspense fallback={<p className="py-10 text-center">{t.jalurMemuat}</p>}>
           <KelasMandarin key={mapel+mode} mode={mode} english={mapel==="eng"} storageKey={storageKey}
             completed={(mapel==="eng"?progres.englishMedia:progres.mandarin) ?? {}}
@@ -289,8 +302,17 @@ export default function Jalur({
               <button type="button" className="rounded-xl bg-amber-300 px-4 py-2 font-black" onClick={onLangganan}>{t.jalurBerlangganan}</button>
             </div>
           )}
-          {!batasUnit && units.every((u) => u.simpul.every((s) => j.selesai[s.id])) && (
+          {!batasUnit && units.every((u) => lulus(u, j)) && (
             <p className="mt-5 rounded-2xl bg-[#FFF7E0] p-4 text-center font-semibold text-[#92400E]">{t.jalurTamat}</p>
+          )}
+          {mapel === "mtk" && (
+            <section ref={campuran} className="mt-5 scroll-mt-3">
+              <Lipat awal={practiceStart && settings.mode !== "paket"} judul={tr("Latihan campuran", "Mixed practice", "綜合練習")}
+                keterangan={tr("Soal acak dari semua topik, simulasi waktu, dan ulangi yang salah.", "Random questions from every topic, timed runs and retries.", "所有主題的隨機題、計時挑戰，以及重做錯題。")}>
+                <MathPractice kelas={kelas} sets={false} trial={!!batasUnit} progres={progres} awal={settings}
+                  onMulai={batasUnit ? () => onLangganan?.() : onPractice} onMasukan={onFeedback} />
+              </Lipat>
+            </section>
           )}
         </>
       )}

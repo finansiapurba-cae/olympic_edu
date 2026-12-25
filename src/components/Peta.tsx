@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useBahasa } from "../i18n";
-import { BATAS_SALAH_UJIAN, MADU, SOAL_UJIAN, simpulKini, type Simpul, type Unit } from "../lib/jalur";
+import { BATAS_SALAH_UJIAN, MADU, SOAL_UJIAN, lulus, simpulKini, statusSimpul, tumbuh, type Simpul, type Unit } from "../lib/jalur";
 import type { StatusJalur } from "../types";
 import KartuKata from "./KartuKata";
 import Bibi from "./Bibi";
@@ -10,8 +10,15 @@ import Ikon from "./Ikon";
 import Lebah, { IkonMadu } from "./Lebah";
 import "./Peta.css";
 
-// Dua baris berkelok, dari kiri atas ke kiri bawah. Koordinat dalam persen.
+// Baris berkelok, dari kiri atas. Koordinat dalam persen. Topik panjang memakai tiga baris.
 function posisi(jumlah: number) {
+  if (jumlah > 6) {
+    const baris = [Math.floor(jumlah / 3), Math.ceil(jumlah / 3), jumlah - Math.floor(jumlah / 3) - Math.ceil(jumlah / 3)];
+    // Baris pertama lebih pendek: sudut kanan atas milik Bibi.
+    const batas = [[14, 58], [84, 16], [16, 84]];
+    return baris.flatMap((n, b) => Array.from({ length: n }, (_, i) =>
+      [batas[b][0] + i * (batas[b][1] - batas[b][0]) / (n - 1), [18, 49, 80][b] + (i % 2 ? -5 : 3)]));
+  }
   const atas = Math.ceil(jumlah / 2);
   const bawah = jumlah - atas;
   return Array.from({ length: jumlah }, (_, i) => i < atas
@@ -37,21 +44,23 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
   });
   const [pilih, setPilih] = useState<string | null>(null);
   const kini = simpulKini(units, j);
-  const indeks = units.findIndex((u) => u.simpul.some((s) => s.id === kini));
+  // Topik yang lulus tetap terbuka, jadi topik aktif adalah yang pertama belum lulus.
+  const indeks = units.findIndex((u) => !lulus(u, j));
   const aktif = Math.min(indeks < 0 ? units.length - 1 : indeks, (batasUnit ?? units.length) - 1);
   const nomor = topik ?? aktif;
   const unit = units[nomor];
   const premium = (u: Unit) => u.nomor > (batasUnit ?? units.length);
   const status = (u: Unit, s: Simpul) =>
-    premium(u) ? "terkunci" : j.selesai[s.id] ? "selesai" : kini === s.id ? "kini" : "terkunci";
+    premium(u) ? "terkunci" : statusSimpul(u, s, j, kini);
   const langkah = unit.simpul;
-  const simpul = langkah.find((s) => s.id === pilih) ?? langkah.find((s) => s.id === kini) ?? langkah[0];
+  const simpul = langkah.find((s) => s.id === pilih) ?? langkah.find((s) => s.id === kini)
+    ?? langkah.find((s) => status(unit, s) === "terbuka") ?? langkah[0];
   const st = status(unit, simpul);
   const langsung = (s: Simpul) => s.jenis === "pelajaran" && status(unit, s) !== "terkunci";
   const available = !premium(unit) && nomor <= aktif;
   const titik = posisi(langkah.length);
   const bunga = units.map((u) => u.simpul.filter((s) => j.selesai[s.id]).length);
-  const mekar = units.filter((u, i) => bunga[i] === u.simpul.length).length;
+  const mekar = units.filter((u) => lulus(u, j)).length;
   const nama = (u: Unit) => u.topik.map((x) => x[bahasa]).join(" · ");
   const banyak = langkah.filter((s) => s.jenis === "pelajaran").length;
   const label = (s: Simpul) => s.jenis === "peti" ? t.jalurPeti : s.jenis === "ujian" ? t.jalurUjian : t.jalurPelajaran(s.nomor, banyak);
@@ -100,13 +109,13 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
         <div className="map-heading">
           <button type="button" aria-label={t.sebelumTopik} disabled={!nomor} onClick={() => lihat(nomor - 1)}><Ikon nama="kembali" tebal={3} /></button>
           <div>
-            <p>{t.jalurBagian(unit.bagian, unit.nomor)}</p>
+            <p>{t.jalurBagian(unit.bagian, unit.nomor)} · {t.jalurNSoal(unit.soal.length)}</p>
             <h1>{nama(unit)}</h1>
           </div>
           <button type="button" aria-label={t.sesudahTopik} disabled={nomor === units.length - 1} onClick={() => lihat(nomor + 1)}><Ikon nama="kembali" className="h-5 w-5 rotate-180" tebal={3} /></button>
         </div>
         <div className="map-stage">
-        <div className="landscape">
+        <div className="landscape" data-long={langkah.length > 6}>
           {!available && <Lebah ukuran={135} className="guide melayang" />}
           <svg className="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <polyline points={titik.map(([x,y]) => x + "," + y).join(" ")} fill="none" stroke="white" strokeWidth="6" strokeDasharray="5 13" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
@@ -180,7 +189,7 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
               lihat(i);
               peta.current?.scrollIntoView({block:"nearest"});
             }}>
-              <Bunga nomor={u.nomor} selesai={bunga[i]} total={u.simpul.length} />
+              <Bunga nomor={u.nomor} selesai={tumbuh(u, j)} total={u.simpul.length} />
               <span>
                 <strong>{u.nomor}. {nama(u)}</strong>
                 <span className="flex items-center gap-2">

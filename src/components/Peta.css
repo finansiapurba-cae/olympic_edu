@@ -76,6 +76,7 @@
   isolation: isolate;
   container-type: inline-size;
 }
+.landscape[data-long=true] { height: clamp(360px, 48vh, 470px) }
 .route { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 2px 0 #144bb52b) }
 .guide { position: absolute; width: 19%; top: 8%; right: 5%; filter: drop-shadow(0 5px 5px #24557e32) }
 .landscape li { position: absolute; transform: translate(-50%,-50%) }
@@ -117,6 +118,7 @@
   box-shadow: 0 2px 4px #16346c40, 0 0 0 2px var(--accent);
 }
 .landscape .kini { --tile: var(--accent); --edge: var(--base); color: white }
+.landscape .terbuka { --edge: var(--accent); color: var(--accent) }
 .landscape .selesai { --tile: #ffc32a; --edge: #e58517; color: #593307 }
 .landscape [data-selected=true]::before {
   content: "";
@@ -202,6 +204,7 @@
   .map-heading button { width: 35px; height: 35px; border-radius: 12px }
   .adventure h1, .adventure h2 { font-size: 22px }
   .landscape { height: clamp(204px, 29vh, 286px) }
+  .landscape[data-long=true] { height: clamp(270px, 38vh, 340px) }
   .step-info { display:grid; grid-template-columns:1fr auto; gap:9px; padding:14px 14px 16px; min-height:0 }
   .step-info h2 { font-size:17px }
   .step-info .cards-link { font-size:14px }
@@ -341,7 +344,7 @@
 .world.english .map-toolbar [aria-pressed=true] { color:var(--accent) }
 .english-tabs { grid-template-columns:repeat(3,1fr); max-width:520px; margin:14px auto; background:white; box-shadow:0 3px #cfc7ef }
 .english-tabs button { color:var(--base) }
-.math-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); max-width:550px; margin:14px auto; background:white; box-shadow:0 3px #c6daf4 }
+.math-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:460px; margin:14px auto; background:white; box-shadow:0 3px #c6daf4 }
 .math-tabs button { color:#1d4a8d; min-height:44px; line-height:1.2; padding:8px 4px }
 .math-tabs button[aria-pressed=true] { background:#1966e6 }
 @media (max-width:355px) {

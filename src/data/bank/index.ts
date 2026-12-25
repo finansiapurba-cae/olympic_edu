@@ -1,8 +1,9 @@
-import type { Kelas, Mapel, MetaBank, Paket, Soal } from "../../types";
+import type { Kelas, Mapel, MetaBank, Paket, Soal, Tingkat } from "../../types";
 import metaJson from "./meta.json";
 import { englishTrails } from "./englishTrails";
 import { mathTrails } from "./mathTrails";
 import { AWALAN, isSains } from "../../lib/mapel";
+import moreCounts from "./more.json";
 
 export const meta = structuredClone(metaJson) as MetaBank;
 const extra=new Map<string,Soal[]>();
@@ -19,6 +20,19 @@ for(const grade of [1,2,3,4,5,6] as const) {
       if(row) row.jumlah++;
       else m.topik.push({nama:topik,jumlah:1});
     }
+  }
+}
+
+// How many extra questions more.ts makes, so totals are known before a grade is loaded.
+for(const [grade,topics] of Object.entries(moreCounts as Record<string,Record<string,{tingkat:Partial<Record<Tingkat,number>>;kategori:Record<string,number>}>>)) {
+  const m=meta.kelas[grade];
+  for(const [name,{tingkat,kategori}] of Object.entries(topics)) {
+    let n=0;
+    for(const [k,v] of Object.entries(tingkat)) {m.tingkat[k as Tingkat]=(m.tingkat[k as Tingkat]??0)+v;n+=v;}
+    for(const [k,v] of Object.entries(kategori)) m.kategori[k]=(m.kategori[k]??0)+v;
+    m.total+=n;
+    const row=m.topik.find(x=>x.nama.id===name);
+    if(row) row.jumlah+=n;
   }
 }
 
@@ -64,6 +78,7 @@ export async function muatSoal(kelas: Kelas, mapel: Mapel = "mtk"): Promise<Soal
   }
   const mod = await (mapel === "eng" ? loadersInggris : loaders)[kelas]();
   const soal = [...(mod.default as Soal[]),...(extra.get(kunci)??[])];
+  if (mapel === "mtk") soal.push(...await (await import("./more")).morePractice(kelas, soal));
   cache.set(kunci, soal);
   return soal;
 }

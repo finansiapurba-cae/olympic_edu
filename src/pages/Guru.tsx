@@ -145,7 +145,9 @@ export default function Guru({ sesi, onSesi }: { sesi: Sesi; onSesi: (s: Sesi) =
   const aktif = new Set(jawaban.map((j) => j.user_id)).size;
   const fmtWaktu = (w: string | null) => (w ? new Date(w).toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "–");
   const teksSoal = (id: string) => soalMap.get(id)?.teks[bahasa];
-  const opsi = (id: string, h: string) => {
+  const opsi = (id: string, h: string): string => {
+    // Soal "benar atau salah": murid menolak jawaban Bibi yang benar. Jawaban yang diketik tampil apa adanya.
+    if (h.startsWith("≠")) return "≠ " + opsi(id, h.slice(1));
     const tx = teksSoal(id)?.pilihan[h as Huruf];
     return tx ? `${h}. ${tx}` : h;
   };

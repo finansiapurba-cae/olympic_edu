@@ -24,7 +24,7 @@ import { resetPractice } from "./lib/practice";
 import { ubahJalur } from "./lib/jalur";
 import { muatProgres, progresBaru, simpanProgres } from "./lib/progres";
 import { SHEET_URL } from "./lib/kirimHasil";
-import type { Huruf, PengaturanSesi, Progres, Soal } from "./types";
+import type { PengaturanSesi, Progres, Soal } from "./types";
 
 const ExamCenter = lazy(() => import("./components/EnglishExam"));
 
@@ -286,7 +286,7 @@ function Aplikasi({
   // Setiap jawaban murid yang masuk dengan akun dicatat untuk dashboard guru.
   const catatUntukGuru = (mode: string) =>
     sesi
-      ? (soal: Soal, pilihan: Huruf, benar: boolean) =>
+      ? (soal: Soal, pilihan: string, benar: boolean) =>
                   kirimJawaban(sesi, {
                     soal_id: soal.id,
                     soal_kelas: soal.kelas,
