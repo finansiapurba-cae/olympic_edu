@@ -1,10 +1,13 @@
-export const practiceKey = (learner: string) => "oe-band-a-v1:" + learner;
+export const bandACount = 10;
+export const practiceKey = (learner:string, index=0) => (index===0 ? "oe-band-a-v1:" : "oe-band-a-test"+(index+1)+":") + learner;
+export const bandASelectionKey = (learner:string) => "oe-band-a-selection:"+learner;
 export const englishKey = (learner:string, exam:"toefl"|"ielts") => "oe-"+exam+"-v1:"+learner;
 export const englishSelectionKey = (learner:string, exam:"toefl"|"ielts") => "oe-"+exam+"-selection:"+learner;
 
 export function resetPractice(learner: string) {
   try {
-    localStorage.removeItem(practiceKey(learner));
+    for(let i=0;i<bandACount;i++) localStorage.removeItem(practiceKey(learner,i));
+    localStorage.removeItem(bandASelectionKey(learner));
     localStorage.removeItem(englishKey(learner,"toefl"));
     localStorage.removeItem(englishKey(learner,"ielts"));
     localStorage.removeItem(englishSelectionKey(learner,"toefl"));

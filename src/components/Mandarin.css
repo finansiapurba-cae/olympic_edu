@@ -162,6 +162,8 @@
   .answer-grid { grid-template-columns: repeat(7,1fr) }
   .options button { font-size: 19px }
   .exam-list article { padding: 16px }
+  .mandarin.exam > p { margin:6px 0; font-size:14px; line-height:1.4 }
+  .mandarin.exam .exam-list { margin-top:14px }
   .exam .tools { gap: 8px }
   .mandarin { padding-bottom: 24px }
 }
@@ -170,6 +172,7 @@
 .mandarin .library-heading { scroll-margin-top:12px }
 /* On phones the bottom menu (MenuBawah, hidden from 640px) is fixed; keep page buttons above it. */
 @media(max-width:639px) {
+  .mandarin.exam .page-nav { width:100%; margin-inline:0; padding-inline:0 }
   .mandarin .page-nav {
     position: sticky;
     bottom: calc(env(safe-area-inset-bottom, 0px) + var(--menu-bawah, 76px));

@@ -15,7 +15,11 @@ Olympic Edu is a learning app for grades 1–6. Students choose **Math**, **Engl
 3. For Chinese, open **Word cards** to hear each word. Flip a card for an example sentence. In lessons, pinyin starts on. After checking an answer, use the **Pinyin** switch on the [pink answer card](docs/pinyin-idiom.png) to show or hide readings above the word and its example sentence. On pronunciation questions, the choices reveal their readings only after you answer.
 4. Finish lessons to collect honey, open a chest, and unlock the topic test. Passing the test makes the flower bloom. You can replay a lesson without losing completed steps.
 
-The math path includes 1,153 questions. The separate math practice area offers timed sessions, review of missed questions, and 139 questions in eight sets. Traditional Chinese has 180 vocabulary cards and 360 exercises across 36 topics. Mandarin audio uses the browser's speech synthesis and depends on device voices. All exercises can be answered without audio.
+There are 2,628 map questions across six grades. Each subject has three extra topics at the end of each grade. Together they add 540 questions in 108 lessons, 54 honey chests and 54 topic tests. Existing lesson identifiers and completion records stay in place.
+
+- In **Learn → Math**, use **Map** for guided lessons, [**Practice**](docs/math-practice.jpg) for random questions, timed simulations, retries and OSN challenges, or **Question sets** for the eight sets with 139 questions. The math bank contains 1,333 questions. Select a grade at the top of Learn.
+- **English** has 755 questions. The added topics pair listening and spelling with sentence completion.
+- **Traditional Chinese** has 270 vocabulary cards and 540 exercises across 54 topics. Mandarin speech depends on the voices available on the device. Pinyin and transcripts are available for practice.
 
 Use the speaker next to the grade selector to mute or restore sound effects. Buttons make a soft tap. Correct answers get a bubble pop. A soft squeak invites another try. This setting leaves spoken lessons, stories and listening exercises available. Exam answers stay hidden until submission.
 
@@ -35,18 +39,18 @@ The English **Videos** tab has 27 original cartoon adventures. In [**Balloon res
 
 Open [**Exams**](docs/english-exams.jpg) in the main menu. On a phone, use the [**TOEFL iBT**](docs/toefl.jpg) and [**IELTS Academic**](docs/ielts-sections.jpg) tabs to switch exams. On larger screens, both appear side by side. No grade selection is needed.
 
-Choose **Test 1**, **Test 2** or **Test 3** for either exam. Each paper has its own passages, listening scripts, writing tasks and speaking prompts. Try a free ten-minute mini test with ten tasks drawn from that paper. Subscribers can take the four full sections in order or practise one at a time.
+Use the numbered buttons to choose **Test 1–10** for either exam. Each paper has its own passages, listening scripts, writing tasks and speaking prompts. Try a free ten-minute mini test with ten tasks drawn from that paper. Subscribers can take the four full sections in order or practise one at a time.
 
-Each section has a countdown, an answer sheet and flags for review. Time keeps running when you leave. Tap **Exams** again, select the paper and choose **Resume** or **Review**. The app saves each learner's attempts on this device, separately for each paper and section. Earlier attempts are under **Test 1**. Retaking a section replaces only that attempt.
+Each section has a countdown, an answer sheet and flags for review. Time keeps running when you leave. Tap **Exams** again, select the paper and choose **Resume** or **Review**. The app saves each learner's attempts on this device, separately for each paper and section. Attempts from the original three papers keep their test numbers. Retaking a section replaces only that attempt.
 
 | Practice paper | Reading | Listening | Writing | Speaking |
 | --- | --- | --- | --- | --- |
 | TOEFL iBT | 50 items, 30 min | 47 items, 29 min | 12 tasks, 23 min | 11 tasks, 8 min |
 | IELTS Academic | 3 passages, 40 questions, 60 min | 4 parts, 40 questions, 30 min | Table report and essay, 60 min | 3 parts, 13 min |
 
-These original, unofficial papers use the [ETS task types and base times](https://www.eu.ets.org/toefl/test-takers/ibt/about/content.html?version=after-jan-2026) and [IELTS Academic format](https://ielts.org/take-a-test/test-types/ielts-academic-test/). TOEFL practice uses fixed questions. The official test adapts to the learner. Audio uses browser voices. Replaying a prompt or showing a transcript marks the attempt as assisted.
+The additional papers use recurring task formats and some shared study themes. Students practise with different answers and examples. These original, unofficial papers use the [ETS task types and base times](https://www.eu.ets.org/toefl/test-takers/ibt/about/content.html?version=after-jan-2026) and [IELTS Academic format](https://ielts.org/take-a-test/test-types/ielts-academic-test/). TOEFL practice uses fixed questions. The official test adapts to the learner. Audio uses browser voices. Replaying a prompt or showing a transcript marks the attempt as assisted.
 
-Only questions with an answer key contribute to the raw score. Written and spoken work includes self-review guidance. Recordings disappear when you leave a prompt. The app does not estimate an official score. Resetting progress clears all six English papers and TOCFL for the current learner.
+Only questions with an answer key contribute to the raw score. Written and spoken work includes self-review guidance. Recordings disappear when you leave a prompt. The app does not estimate an official score. Resetting progress clears the current learner’s attempts on all 20 English papers and all 10 TOCFL papers.
 
 ## Take a short challenge
 
@@ -84,14 +88,14 @@ Select **Chinese** in Learn. See [the same passage with pinyin on](docs/pinyin.j
 - **Speaking practice** is available on each story line. Listen at normal or slow speed, record up to 15 seconds, then play it back to compare tones. The app does not upload or grade your voice. Recordings stay in memory until you delete them, change lines, hide the tab, or leave the story. Recording requires microphone permission and a compatible browser on HTTPS or localhost. Reading still works without a microphone.
 - **Videos** opens a separate library of 30 Mandarin adventures. In [**The lost star**](docs/clip.jpg), help Bunny greet a star at sunrise, at noon and before bed in a lantern garden. This first adventure is free. The other 29 clips have scene-specific questions and endings. Toggle pinyin, replay a scene, or tap a highlighted word for its pronunciation and meaning.
 - **Voice** opens beside the Chinese tabs or in the video library. Choose **Man**, **Woman** or **Both** and try the **Warm** and **Calm** styles. Both alternates speakers for new lines and keeps the same speaker on a scene replay. The app prefers Taiwan Mandarin. If the browser does not identify a male or female voice, use the device list to preview available voices. A single voice works on its own. This device remembers your choice for Chinese lessons, stories, videos, Bibi and listening practice.
-- **Mini TOCFL** has five listening and five reading questions that are separate from the full paper. Its eight-minute timer pauses when you leave. Review the answers, earn up to three stars, or try again.
-- **TOCFL** has an original, unofficial Band A practice paper. Complete listening and reading separately. An attempt stays in this browser under the current account or guest profile. The clock continues while you are away. Retaking a section replaces that section’s last result. Pinyin or transcript help marks an attempt as assisted.
+- Each **Mini TOCFL** has five listening and five reading questions that are separate from its full paper. Its eight-minute timer pauses when you leave. Review the answers, earn up to three stars, or try again.
+- In **Learn → Chinese → TOCFL**, choose from 10 original, unofficial Band A practice papers. Existing work is under Test 1. Complete listening and reading separately. An attempt stays in this browser under the current account or guest profile. The clock continues while you are away. Retaking a section replaces that section’s last result. Pinyin or transcript help marks an attempt as assisted.
 
 | Speaking practice | Interactive video | Mini TOCFL |
 | --- | --- | --- |
 | ![Record and compare a story line](docs/speaking.jpg) | ![Video checkpoint](docs/clip.jpg) | ![Mini TOCFL and full sections](docs/mini.jpg) |
 
-The practice paper uses the [published Band A listening sample](https://tocfl.edu.tw/tocfl/assets/files/mock/ls_mock3_test_BandA_en_t.pdf) and [reading sample](https://tocfl.edu.tw/tocfl/assets/files/mock/rd_mock3_test_BandA_en_t.pdf) for section timing and length. Listening has 50 questions in 50 minutes. Reading has 50 questions in 60 minutes. The question types follow the [listening guide](https://tocfl.edu.tw/tocfl/index.php/test/listening/list/4) and [reading guide](https://tocfl.edu.tw/tocfl/index.php/test/reading/list/4).
+The practice papers use the [published Band A listening sample](https://tocfl.edu.tw/tocfl/assets/files/mock/ls_mock3_test_BandA_en_t.pdf) and [reading sample](https://tocfl.edu.tw/tocfl/assets/files/mock/rd_mock3_test_BandA_en_t.pdf) for section timing and length. Listening has 50 questions in 50 minutes. Reading has 50 questions in 60 minutes. The question types follow the [listening guide](https://tocfl.edu.tw/tocfl/index.php/test/listening/list/4) and [reading guide](https://tocfl.edu.tw/tocfl/index.php/test/reading/list/4).
 
 Olympic Edu uses pictograms, device speech, manual navigation, and optional replays. Scores count correct answers. There is no official certification, scaled score, or adaptive testing. Visit the [official TOCFL practice site](https://tocfl.edu.tw/tocfl/index.php/exam/test/page/1) for exam materials.
 
@@ -133,7 +137,7 @@ Use the **Pinyin** switch on flashcards, stories, videos, lessons, and practice 
 - Guest progress stays in the current browser. When account mode is enabled, an administrator creates student accounts. Signed-in progress also syncs to Supabase.
 - Teachers can review answers, inspect common mistakes, read feedback, and export Excel reports. See the [account setup guide](supabase/PANDUAN.md) and [database schema](supabase/setup.sql).
 - If `VITE_SHEET_URL` is configured, completed sessions can also send summaries to a teacher's Google Sheet. See the [Google Sheets setup guide](google-sheet/PANDUAN.md).
-- **Reset progress** clears the active learner’s saved progress, including garden activities and all three TOCFL attempts on this device. Other learners’ records are kept.
+- **Reset progress** clears the active learner’s saved progress, including garden activities and all saved TOEFL, IELTS and TOCFL attempts on this device. Other learners’ records are kept.
 
 ## Add learning content
 
@@ -174,7 +178,7 @@ Wrap math in dollar signs for KaTeX. An optional final argument holds a correcti
 | [KelasMandarin.tsx](src/components/KelasMandarin.tsx), [adventures.ts](src/data/adventures.ts) and [AdventurePlayer.tsx](src/components/AdventurePlayer.tsx) | Illustrated readers and interactive episodes. English adventures start at ID 101. Chinese IDs 0–29 preserve earlier progress. Chinese clips 1–29 load from `public/video`. The other adventures animate in the browser. |
 | [English books](src/data/englishStories.ts) and [Traditional Chinese books](src/data/chineseStories.ts) | Titles and lines are ordered by Indonesian, English and Traditional Chinese. Keep book IDs stable for completion records. Run `npm run pinyin` after changing Chinese text. |
 | [BibiChat.tsx](src/components/BibiChat.tsx), [BibiRace.tsx](src/components/BibiRace.tsx) and [bibi.ts](src/lib/bibi.ts) | Tutor prompts, vocabulary lookup, arithmetic, and opponent scoring |
-| [Tocfl.tsx](src/components/Tocfl.tsx) and [tocfl.ts](src/data/tocfl.ts) | Timed practice, original questions, and answer review |
+| [Tocfl.tsx](src/components/Tocfl.tsx) and [bandAForms.ts](src/data/bandAForms.ts) | Timed practice, original questions, and answer review |
 | [jalur.ts](src/lib/jalur.ts) and [progres.ts](src/lib/progres.ts) | Unlocks, hearts, streaks, rewards, and answer history |
 | [Beranda.tsx](src/pages/Beranda.tsx) and [Latihan.tsx](src/pages/Latihan.tsx) | Math practice, timed challenges, and question sets |
 | [Statistik.tsx](src/pages/Statistik.tsx) and [Guru.tsx](src/pages/Guru.tsx) | Student statistics and teacher reports |

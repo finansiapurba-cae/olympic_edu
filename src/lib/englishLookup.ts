@@ -1,7 +1,13 @@
 import { englishMeanings } from "../data/englishMeanings";
+import { languageTrails } from "../data/bank/languageTrails";
 import type { WordPart } from "./wordLookup";
 
 const dictionary = new Map(Object.entries(englishMeanings));
+for(const topics of Object.values(languageTrails)) {
+  for(const [,,,words] of topics) for(const [zh,,id,en] of words) {
+    if(!dictionary.has(en)) dictionary.set(en,[id,zh]);
+  }
+}
 const maxWords = Math.max(...Array.from(dictionary.keys(), key => key.split(" ").length));
 
 // Search only adjacent words. Never match across punctuation, a gap, or a line break.

@@ -1,4 +1,5 @@
 import type { Kelas } from "../../types";
+import { languageTrails } from "./languageTrails";
 
 // Hanzi, pinyin, Indonesian, English, and a sentence with one missing word.
 type Word = [string, string, string, string, string];
@@ -270,3 +271,9 @@ export const vocabulary: Record<Kelas, Topic[]> = {
     ]],
   ],
 };
+
+for (const grade of Object.keys(vocabulary).map(Number) as Kelas[]) {
+  for (const [id,en,zh,words] of languageTrails[grade]) {
+    vocabulary[grade].push([id,en,zh,words.map(([word,py,id,en,gap])=>[word,py,id,en,gap])]);
+  }
+}

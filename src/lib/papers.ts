@@ -1,7 +1,8 @@
 import { listening, reading, mini } from "../data/tocfl";
+import { bandAForms } from "../data/bandAForms";
 
 export const sections = ["mini", "listening", "reading"] as const;
-export const papers = {mini, listening, reading};
+export const tocflTests = [{mini, listening, reading},...bandAForms];
 export type Section = typeof sections[number];
 export type Attempt = {
   end: number;
@@ -14,7 +15,8 @@ export type Attempt = {
 };
 export type RecordBook = Partial<Record<Section, Attempt>>;
 
-export function readBook(saved: RecordBook, now: number): RecordBook {
+export function readBook(saved: RecordBook, now: number, testIndex=0): RecordBook {
+  const papers=tocflTests[testIndex];
   const book: RecordBook = {};
   for (const section of sections) {
     const entry = saved?.[section];
@@ -36,6 +38,6 @@ export function readBook(saved: RecordBook, now: number): RecordBook {
   return book;
 }
 
-export function score(attempt: Attempt, section: Section) {
-  return papers[section].filter((q,i) => q.answer === attempt.answers[i]).length;
+export function score(attempt: Attempt, section: Section, testIndex=0) {
+  return tocflTests[testIndex][section].filter((q,i) => q.answer === attempt.answers[i]).length;
 }

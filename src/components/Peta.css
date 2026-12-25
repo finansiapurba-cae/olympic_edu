@@ -336,6 +336,9 @@
 .world.english .map-toolbar [aria-pressed=true] { color:var(--accent) }
 .english-tabs { grid-template-columns:repeat(3,1fr); max-width:520px; margin:14px auto; background:white; box-shadow:0 3px #cfc7ef }
 .english-tabs button { color:var(--base) }
+.math-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); max-width:550px; margin:14px auto; background:white; box-shadow:0 3px #c6daf4 }
+.math-tabs button { color:#1d4a8d; min-height:44px; line-height:1.2; padding:8px 4px }
+.math-tabs button[aria-pressed=true] { background:#1966e6 }
 @media (max-width:355px) {
   .map-toolbar [aria-pressed] span { display:none }
   .map-toolbar [aria-pressed] { min-height:36px; padding-inline:1px }

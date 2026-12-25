@@ -13,6 +13,8 @@ customPinyin({
   "长出粉红色":"zhǎng chū fěn hóng sè", "看得更远":"kàn de gèng yuǎn",
   "跑得快":"pǎo de kuài", "开心地坐":"kāi xīn de zuò", "一口一口":"yì kǒu yì kǒu",
   "包子":"bāo zi", "锅子":"guō zi", "鞋子":"xié zi", "梯子":"tī zi", "别吃喔":"bié chī o",
+  "风筝":"fēng zhēng", "裙子":"qún zi", "月亮":"yuè liang", "星星":"xīng xing",
+  "晚上":"wǎn shang", "帐篷":"zhàng peng", "湖泊":"hú pō", "古迹":"gǔ jī",
 });
 const table = new Map();
 const add = (text) => {
@@ -70,19 +72,32 @@ try {
   const { films } = await server.ssrLoadModule("/src/data/films.ts");
   for (const film of films) film.words.forEach(add);
   table.set("鞋子", "xié zi");
-  for (const [text, reading] of table) {
-    const characters = text.match(/\p{Script=Han}/gu);
-    const syllables = reading.match(/\p{Script=Latin}+/gu);
-    if (!characters?.length || characters.length !== syllables?.length) {
-      throw Error("Unaligned reading for " + text);
+  function writeReadings(file) {
+    for (const [text, reading] of table) {
+      const characters = text.match(/\p{Script=Han}/gu);
+      const syllables = reading.match(/\p{Script=Latin}+/gu);
+      if (!characters?.length || characters.length !== syllables?.length) {
+        throw Error("Unaligned reading for " + text);
+      }
+    }
+    const json = JSON.stringify(Object.fromEntries(table), null, 2) + "\n";
+    if (process.argv.includes("--check")) {
+      if (readFileSync(file, "utf8").replaceAll("\r\n", "\n") !== json) throw Error("Run npm run pinyin to refresh " + file);
+    } else writeFileSync(file, json);
+    console.log(table.size, "pinyin entries in", file);
+  }
+  writeReadings("src/data/pinyin.json");
+  // Keep exam-only readings out of the main lesson bundle.
+  customPinyin({ "明天还我":"míng tiān huán wǒ", "他得":"tā děi", "我得":"wǒ děi", "只留":"zhǐ liú", "只看到":"zhǐ kàn dào", "只有":"zhǐ yǒu", "只要":"zhǐ yào", "只卖":"zhǐ mài", "只送":"zhǐ sòng" });
+  const base=new Set(table.keys());
+  const { bandAForms } = await server.ssrLoadModule("/src/data/bandAForms.ts");
+  for (const form of bandAForms) {
+    for (const q of [...form.listening,...form.reading,...form.mini]) {
+      [q.audio,q.text,q.clue,...q.choices].forEach(add);
     }
   }
-  const file = "src/data/pinyin.json";
-  const json = JSON.stringify(Object.fromEntries(table), null, 2) + "\n";
-  if (process.argv.includes("--check")) {
-    if (readFileSync(file, "utf8").replaceAll("\r\n", "\n") !== json) throw Error("Run npm run pinyin to refresh " + file);
-  } else writeFileSync(file, json);
-  console.log(table.size, "pinyin entries");
+  for(const key of base) table.delete(key);
+  writeReadings("src/data/bandAPinyin.json");
 } finally {
   await server.close();
 }

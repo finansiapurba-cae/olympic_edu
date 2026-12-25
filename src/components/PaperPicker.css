@@ -1,0 +1,16 @@
+.mandarin.exam { --ink:#a82d56; --wash:#fff0f4; --edge:#ffd2df }
+.paper-picker {
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); padding:7px; gap:5px; margin-bottom:14px;
+  background:var(--wash); border-radius:17px; color:var(--ink)
+}
+.mandarin .paper-picker { margin:16px 0 0; max-width:570px }
+.paper-picker-title { grid-column:1/-1; font-weight:900; font-size:15px; margin:1px 6px 3px }
+.exam-card .paper-picker button,.mandarin .paper-picker button {
+  display:grid; place-items:center; min-height:44px; padding:6px 2px; font-size:17px; font-weight:900;
+  text-align:center; border-radius:12px; color:var(--ink); background:white; box-shadow:0 2px var(--edge);
+  border:2px solid transparent; font-variant-numeric:tabular-nums
+}
+.paper-picker button:enabled:hover { border-color:var(--edge) }
+.exam-card .paper-picker button[aria-pressed=true],.mandarin .paper-picker button[aria-pressed=true] {
+  background:var(--ink); color:white; box-shadow:0 2px var(--deep,var(--ink))
+}

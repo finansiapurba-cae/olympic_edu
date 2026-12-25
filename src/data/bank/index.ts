@@ -1,7 +1,25 @@
 import type { Kelas, Mapel, MetaBank, Paket, Soal } from "../../types";
 import metaJson from "./meta.json";
+import { englishTrails } from "./englishTrails";
+import { mathTrails } from "./mathTrails";
 
-export const meta = metaJson as MetaBank;
+export const meta = structuredClone(metaJson) as MetaBank;
+const extra=new Map<string,Soal[]>();
+for(const grade of [1,2,3,4,5,6] as const) {
+  for(const subject of ["mtk","eng"] as const) {
+    const bank=subject==="mtk"?mathTrails(grade):englishTrails(grade);
+    const m=(subject==="mtk"?meta.kelas:meta.inggris)[grade];
+    extra.set(subject+"-"+grade,bank);
+    for(const {tingkat,kategori,topik} of bank) {
+      m.total++;
+      m.tingkat[tingkat]=(m.tingkat[tingkat]??0)+1;
+      m.kategori[kategori]=(m.kategori[kategori]??0)+1;
+      const row=m.topik.find(x=>x.nama.id===topik.id);
+      if(row) row.jumlah++;
+      else m.topik.push({nama:topik,jumlah:1});
+    }
+  }
+}
 
 // Setiap kelas dimuat terpisah agar bank soal bisa tumbuh sampai ribuan soal
 // tanpa memperlambat halaman awal. Tambah soal: edit scripts/soal/kelasN.mjs lalu `npm run gen`,
@@ -38,7 +56,7 @@ export async function muatSoal(kelas: Kelas, mapel: Mapel = "mtk"): Promise<Soal
     return soal;
   }
   const mod = await (mapel === "eng" ? loadersInggris : loaders)[kelas]();
-  const soal = mod.default as Soal[];
+  const soal = [...(mod.default as Soal[]),...(extra.get(kunci)??[])];
   cache.set(kunci, soal);
   return soal;
 }

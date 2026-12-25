@@ -21,7 +21,8 @@ import {
   type Simpul,
   type Unit,
 } from "../lib/jalur";
-import type { Kelas, Mapel, Progres, Soal } from "../types";
+import MathPractice from "./Beranda";
+import type { Kelas, Mapel, Progres, Soal, PengaturanSesi } from "../types";
 
 const KelasMandarin = lazy(() => import("../components/KelasMandarin"));
 
@@ -46,6 +47,7 @@ const IKON_MAPEL: Record<Mapel, [string, string]> = {
 export default function Jalur({
   progres,
   kelasAwal,
+  practiceStart, settings, onPractice, onFeedback,
   storageKey,
   ubah,
   onMulai,
@@ -54,6 +56,10 @@ export default function Jalur({
 }: {
   progres: Progres;
   kelasAwal: Kelas;
+  practiceStart:boolean;
+  settings:PengaturanSesi;
+  onPractice:(s:PengaturanSesi)=>void;
+  onFeedback?:()=>void;
   storageKey: string;
   ubah: (fn: (p: Progres) => Progres) => void;
   onMulai: (s: SesiJalur) => void;
@@ -64,8 +70,8 @@ export default function Jalur({
   const { t } = useBahasa();
   const j = jalurDari(progres);
   const [kelas, setKelas] = useState<Kelas>(j.kelas ?? kelasAwal);
-  const [mapel, setMapel] = useState<Mapel>(j.mapel ?? "mtk");
-  const [mode, setMode] = useState<ModeMandarin | "map">("map");
+  const [mapel, setMapel] = useState<Mapel>(practiceStart ? "mtk" : j.mapel ?? "mtk");
+  const [mode, setMode] = useState<ModeMandarin | "map" | "practice" | "sets">(practiceStart ? settings.mode==="paket" ? "sets" : "practice" : "map");
   const [units, setUnits] = useState<Unit[] | null>(null);
   const [hatiHabis, setHatiHabis] = useState(false);
   useEffect(() => {
@@ -177,6 +183,17 @@ export default function Jalur({
         </div>
       </div>
 
+      {mapel==="mtk" && (
+        <div className="chinese-tabs math-tabs" role="group" aria-label={t.mapelTab.mtk}>
+          {(["map","practice","sets"] as const).map((id,i)=>
+            <button type="button" key={id} aria-pressed={mode===id} onClick={()=>setMode(id)}>
+              {[t.mandarinTabs[0],t.menuLatihan,t.paketJudul][i]}
+            </button>)}
+        </div>
+      )}
+      {mapel==="mtk" && (mode==="practice" || mode==="sets") &&
+        <MathPractice kelas={kelas} sets={mode==="sets"} trial={!!batasUnit} progres={progres} awal={settings}
+          onMulai={batasUnit ? ()=>onLangganan?.() : onPractice} onMasukan={onFeedback} />}
       {mapel === "zh" && (
         <div className="chinese-tools">
           <div className="chinese-tabs" role="group" aria-label={t.mapelZh}>
@@ -195,7 +212,7 @@ export default function Jalur({
             <button key={id} aria-pressed={mode===id} onClick={()=>setMode(id)}>{t.mandarinTabs[i]}</button>)}
         </div>
       )}
-      {mode !== "map" && (mapel === "zh" || mapel === "eng") && (
+      {mode !== "map" && mode !== "practice" && mode !== "sets" && (mapel === "zh" || mapel === "eng") && (
         <Suspense fallback={<p className="py-10 text-center">{t.jalurMemuat}</p>}>
           <KelasMandarin key={mapel+mode} mode={mode} english={mapel==="eng"} storageKey={storageKey}
             completed={(mapel==="eng"?progres.englishMedia:progres.mandarin) ?? {}}

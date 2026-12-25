@@ -8,6 +8,7 @@ import Speaking from "./Speaking";
 import Ikon from "./Ikon";
 import { bisa } from "./Suara";
 import "./EnglishExam.css";
+import { PaperPicker, usePaperIndex } from "./PaperPicker";
 
 type Attempt = { end:number; at:number; answers:string[]; flags:number[]; heard:string[]; assisted:boolean; submitted:boolean };
 type Book = Record<string,Attempt>;
@@ -84,17 +85,7 @@ function EnglishExam({exam,learner,trial,subscribe,selected,choose}: Props & {
   const title=titles[exam];
   const tests=englishTests[exam];
   const selectionKey=englishSelectionKey(learner,exam);
-  const [testIndex,setTestIndex]=useState(()=>{
-    try {
-      const index=Number(localStorage.getItem(selectionKey));
-      return Number.isInteger(index) && tests[index] ? index : 0;
-    } catch {return 0;}
-  });
-  const chooseTest=(index:number)=>{
-    setTestIndex(index);
-    try {localStorage.setItem(selectionKey,String(index));}
-    catch { /* The choice still works until the page closes. */ }
-  };
+  const [testIndex,chooseTest]=usePaperIndex(selectionKey,tests.length);
   const testLabel=(index:number)=>tr("Tes ","Test ","試卷 ")+(index+1);
   const sections=tests[testIndex];
   const papers=testSections(exam,testIndex);
@@ -166,10 +157,7 @@ function EnglishExam({exam,learner,trial,subscribe,selected,choose}: Props & {
         </div>
         <Ikon nama={exam==="toefl"?"buku":"bola"} className="exam-art" tebal={1.6}/>
       </div>
-      <div className="paper-picker" role="group" aria-label={title+" · "+tr("Pilih tes","Choose a test","選擇試卷")}>
-        {tests.map((_,index)=><button key={index} type="button" onClick={()=>chooseTest(index)}
-          aria-pressed={index===testIndex}>{testLabel(index)}</button>)}
-      </div>
+      <PaperPicker title={title} index={testIndex} count={tests.length} select={chooseTest} />
       {warning}
       {sectionRow(papers[papers.length-1])}
       <div className="exam-section-label">

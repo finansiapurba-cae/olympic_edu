@@ -37,6 +37,8 @@ export interface Soal {
   /** gambar bantu soal */
   visual?: SpesVisual;
   mapel?: "eng" | "zh";
+  /** Further topics are appended after the original map for returning learners. */
+  extension?: boolean;
   suara?: string;
   /** suara baru boleh diputar setelah jawaban diperiksa (agar tidak membocorkan jawaban) */
   suaraAkhir?: boolean;

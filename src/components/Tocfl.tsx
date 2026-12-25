@@ -3,20 +3,31 @@ import { useEffect, useRef, useState } from "react";
 import { useBahasa } from "../i18n";
 import TombolSuara from "./Suara";
 
-import { papers, readBook, score, sections, type Section, type Attempt, type RecordBook } from "../lib/papers";
-import { practiceKey } from "../lib/practice";
+import { tocflTests, readBook, score as paperScore, sections, type Section, type Attempt, type RecordBook } from "../lib/papers";
+import { bandASelectionKey, practiceKey } from "../lib/practice";
+import { PaperPicker, usePaperIndex } from "./PaperPicker";
+import examReadings from "../data/bandAPinyin.json";
 
-function load(key: string): RecordBook {
-  try { return readBook(JSON.parse(localStorage.getItem(key) ?? "{}"), Date.now()); }
+const dictionary:Record<string,string>=examReadings;
+function load(key:string, index:number): RecordBook {
+  try { return readBook(JSON.parse(localStorage.getItem(key) ?? "{}"), Date.now(),index); }
   catch { return {}; }
 }
 
-export default function Tocfl({storageKey,trial,onLangganan}:{storageKey:string; trial?:boolean; onLangganan?:()=>void}) {
+type Props={storageKey:string; trial?:boolean; onLangganan?:()=>void};
+export default function Tocfl(props:Props) {
+  const [testIndex,select]=usePaperIndex(bandASelectionKey(props.storageKey),tocflTests.length);
+  return <BandAPaper key={practiceKey(props.storageKey,testIndex)} {...props} testIndex={testIndex} select={select} />;
+}
+
+function BandAPaper({storageKey,trial,onLangganan,testIndex,select}:Props & {testIndex:number;select:(i:number)=>void}) {
   const { bahasa, t } = useBahasa();
   const tr = (id:string,en:string,zh:string) => ({id,en,zh})[bahasa];
-  const key = practiceKey(storageKey);
+  const key = practiceKey(storageKey,testIndex);
+  const papers=tocflTests[testIndex];
+  const score=(a:Attempt,s:Section)=>paperScore(a,s,testIndex);
   const paper = useRef<HTMLDivElement>(null);
-  const [book, setBook] = useState(() => load(key));
+  const [book, setBook] = useState(() => load(key,testIndex));
   const [section, setSection] = useState<Section | null>(null);
   const [now,setNow] = useState(Date.now);
   const [confirm,setConfirm] = useState(false);
@@ -98,6 +109,7 @@ export default function Tocfl({storageKey,trial,onLangganan}:{storageKey:string;
         "Original, unofficial practice. Using pinyin or a transcript marks the attempt as assisted.",
         "自編模擬題，成績僅供練習。開啟拼音或文字稿將標記為輔助練習。")}</p>
       <p>{reminder}</p>
+      <PaperPicker title="TOCFL" index={testIndex} count={tocflTests.length} select={select} />
       {warning}
       <div className="exam-list">
         {sections.map(s=>{
@@ -128,6 +140,7 @@ export default function Tocfl({storageKey,trial,onLangganan}:{storageKey:string;
   const a=book[section]!;
   const items=papers[section];
   const i=a.index, q=items[i], picked=a.answers[i];
+  const prompt=q.text || q.audio || "";
   const left=section==="mini" ? a.remaining ?? 0 : Math.max(0, Math.ceil((a.end-now)/1000));
   const answered=a.answers.filter(x=>x>=0).length;
   const update=(patch:Partial<Attempt>)=>{
@@ -149,7 +162,7 @@ export default function Tocfl({storageKey,trial,onLangganan}:{storageKey:string;
     <section className="mandarin exam">
       <div ref={paper} className="library-heading">
         <button className="soft" onClick={()=>{ if (a.submitted || section==="mini" || window.confirm(reminder)) setSection(null); }}>← TOCFL</button>
-        <strong>{label(section)} · {a.submitted ? <>{score(a,section)}/{items.length} {section==="mini" && stars(a)}</> : answered+"/"+items.length+" "+tr("dijawab","answered","已作答")}</strong>
+        <strong>{tr("Tes ","Test ","試卷 ")}{testIndex+1} · {label(section)} · {a.submitted ? <>{score(a,section)}/{items.length} {section==="mini" && stars(a)}</> : answered+"/"+items.length+" "+tr("dijawab","answered","已作答")}</strong>
         {!a.submitted && <strong className="tabular-nums">{Math.floor(left/60)}:{String(left%60).padStart(2,"0")}</strong>}
       </div>
       {warning}
@@ -173,20 +186,20 @@ export default function Tocfl({storageKey,trial,onLangganan}:{storageKey:string;
             }} />
           </div>
           {(q.text || (q.audio && (hints || showText || a.submitted))) && (
-            <p className="prompt"><Pinyin text={q.text || q.audio || ""} show={hints} /></p>
+            <p className="prompt"><Pinyin text={prompt} reading={dictionary[prompt]} show={hints} /></p>
           )}
           <div className="options">
             {q.choices.map((answer,n)=>(
               <button key={n} disabled={a.submitted} aria-pressed={n===picked}
                 className={a.submitted && n===q.answer ? "right" : a.submitted && n===picked ? "wrong" : ""}
                 onClick={()=>update({answers:a.answers.map((x,k)=>k===i?n:x)})}>
-                <b>{letters[n]}{q.spokenOptions && " · "+(n+1)}</b> {(!q.spokenOptions || showText || a.submitted || hints) && <Pinyin text={answer} show={hints} />}
+                <b>{letters[n]}{q.spokenOptions && " · "+(n+1)}</b> {(!q.spokenOptions || showText || a.submitted || hints) && <Pinyin text={answer} reading={dictionary[answer]} show={hints} />}
               </button>
             ))}
           </div>
           {a.submitted && <div className="review" role="status">
             <strong>{picked<0 ? tr("Kosong","Unanswered","未作答") : picked===q.answer ? "✓" : "✗ "+letters[picked]} · {tr("Jawaban","Answer","答案")} {letters[q.answer]}</strong>
-            <p><Pinyin text={q.clue} show={hints} /></p>
+            <p><Pinyin text={q.clue} reading={dictionary[q.clue]} show={hints} /></p>
           </div>}
           <div className="tools page-nav mt-5">
             <button className="soft" disabled={i===0} onClick={()=>jump(i-1)}>← {tr("Sebelumnya","Previous","上一題")}</button>

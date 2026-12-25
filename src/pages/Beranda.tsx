@@ -2,7 +2,6 @@ import { useState } from "react";
 import Lipat from "../components/Lipat";
 import Tombol from "../components/Tombol";
 import BarKemajuan from "../components/BarKemajuan";
-import SampulLebah from "../components/SampulLebah";
 import Ikon, { type NamaIkon } from "../components/Ikon";
 import { meta, KATEGORI_OSN } from "../data/bank";
 import { useBahasa } from "../i18n";
@@ -24,12 +23,10 @@ const DURASI = [10, 15, 20, 30, 45, 60];
 const TOTAL_BANK = KELAS.reduce((s, k) => s + meta.kelas[k].total, 0);
 const TOTAL_PAKET = meta.paket.reduce((s, p) => s + p.total, 0);
 
-const gulirKe = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
-export default function Beranda({ progres, awal, onMulai, onMasukan }: { progres: Progres; awal: PengaturanSesi; onMulai: (s: PengaturanSesi) => void; onMasukan?: () => void }) {
+export default function MathPractice({ kelas, sets, trial, progres, awal, onMulai, onMasukan }: { kelas:Kelas; sets:boolean; trial:boolean; progres: Progres; awal: PengaturanSesi; onMulai: (s: PengaturanSesi) => void; onMasukan?: () => void }) {
   const { t, bahasa, locale } = useBahasa();
-  const [kelas, setKelas] = useState<Kelas>(awal.kelas);
-  const [kategori, setKategori] = useState<KategoriPaket>("indonesia");
+  const [kategori, setKategori] = useState<KategoriPaket>(meta.paket.find(p=>p.id===awal.paket)?.kategori ?? "indonesia");
   const [tingkat, setTingkat] = useState<PilihanTingkat>(awal.tingkat);
   const [pakaiTimer, setPakaiTimer] = useState(awal.mode === "simulasi");
   const [durasi, setDurasi] = useState(awal.durasiMenit);
@@ -55,45 +52,18 @@ export default function Beranda({ progres, awal, onMulai, onMasukan }: { progres
   const nLanjutan = lanjutan ? progres.sudahDikerjakan[`paket-${lanjutan.id}`]?.length ?? 0 : 0;
 
   return (
-    <>
-      {/* HP: sapaan ala aplikasi. Layar lebar: sampul lebah. */}
-      <section className="bg-gradient-to-br from-[#1E3A8A] via-[#2563EB] to-[#0EA5E9] px-4 pb-16 text-white sm:hidden" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 20px)" }}>
-        <div className="mb-4 flex items-center gap-2.5">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#0F1B33] text-xl font-extrabold text-[#F2B53A]" aria-hidden="true">
-            Σ
-          </span>
-          <span className="text-base font-extrabold tracking-tight">Olympic Edu</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="min-w-0 flex-1">
-            <p className="text-sm text-[#DBEAFE]">{t.sapaHalo}</p>
-            <p className="truncate text-xl font-extrabold">{progres.nama || "Olympic Edu"}</p>
-          </div>
-          {onMasukan && (
-            <button type="button" onClick={onMasukan} aria-label={t.masukanJudul} className="grid h-11 w-11 place-items-center rounded-2xl bg-white/15">
-              <Ikon nama="pesan" className="h-[22px] w-[22px]" />
-            </button>
-          )}
-        </div>
-        <div className="mt-4 grid grid-cols-3 gap-2.5">
-          {[
-            [String(progres.skor), t.poinMadu],
-            [String(progres.streak), t.hariBeruntun],
-            [`${akurasi(progres.totalBenar, progres.totalDijawab)}%`, t.ketepatanKecil],
-          ].map(([v, k]) => (
-            <div key={k} className="rounded-2xl bg-white/15 p-3">
-              <p className="text-2xl font-extrabold tabular-nums">{v}</p>
-              <p className="text-xs text-[#DBEAFE]">{k}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-      <div className="hidden sm:block">
-        <SampulLebah onMulai={() => gulirKe("pilih-latihan")} onPaket={() => gulirKe("paket-olimpiade")} jumlahSoal={TOTAL_BANK} jumlahPaket={TOTAL_PAKET} />
+    <div className="mx-auto max-w-3xl pb-8">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 font-extrabold text-tinta shadow-kartu">
+        <span>{trial ? "🔒 " : ""}{sets ? t.nSoal(TOTAL_PAKET) : t.kelasN(kelas)}
+          {trial && <button type="button" onClick={()=>mulai(mode)} className="ml-2 rounded-xl bg-blue-50 px-3 py-2 text-sm text-blue-700">{t.jalurBerlangganan}</button>}
+        </span>
+        <span className="text-sm text-redup">{progres.skor} {t.poinMadu} · {progres.streak} {t.hariBeruntun} · {akurasi(progres.totalBenar,progres.totalDijawab)}%</span>
+        {onMasukan && <button type="button" onClick={onMasukan} aria-label={t.masukanJudul} className="rounded-xl bg-blue-50 p-2 text-blue-700">
+          <Ikon nama="pesan" className="h-5 w-5" />
+        </button>}
       </div>
-      <main className="mx-auto w-full max-w-3xl px-4 pb-8 pt-0 sm:px-6 sm:pb-12 sm:pt-6">
-        {lanjutan && (
-          <section className="relative z-10 -mt-11 mb-5 grid gap-3 rounded-3xl bg-white p-5 shadow-kartu sm:mt-0">
+        {sets && lanjutan && (
+          <section className="mb-5 grid gap-3 rounded-3xl bg-white p-5 shadow-kartu sm:mt-0">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-[#B7791F]">{t.lanjutkanLabel}</p>
@@ -111,33 +81,12 @@ export default function Beranda({ progres, awal, onMulai, onMasukan }: { progres
             </Tombol>
           </section>
         )}
-        <section id="pilih-latihan" className={`scroll-mt-4 rounded-3xl bg-white p-5 shadow-kartu sm:p-10 ${lanjutan ? "" : "relative z-10 -mt-11 sm:mt-0"}`}>
-          <p className="hidden bg-gradient-to-r from-[#1E40AF] to-[#0EA5E9] bg-clip-text text-xs font-bold uppercase tracking-[0.18em] text-transparent sm:inline-block">{t.eyebrow}</p>
-          <h2 className="text-balance text-xl font-extrabold leading-tight text-tinta sm:mt-3 sm:text-4xl">
-            <span className="sm:hidden">{t.latihanAcak}</span>
-            <span className="hidden sm:inline">{t.judul}</span>
-          </h2>
-          <p className="mt-3 hidden max-w-prose text-base leading-relaxed text-redup sm:block">{t.intro}</p>
-
-          <div className="mt-5 grid gap-6 sm:mt-8">
-            <fieldset>
-              <legend className="mb-2 block text-sm font-semibold text-tinta">{t.kelas}</legend>
-              <div className="grid grid-cols-6 gap-2">
-                {KELAS.map((k) => (
-                  <label
-                    key={k}
-                    title={`${t.kelasN(k)} · ${t.nSoal(meta.kelas[k].total)}`}
-                    className={`grid h-12 cursor-pointer place-items-center rounded-2xl text-lg font-extrabold transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-utama/25 ${
-                      kelas === k ? "bg-[#1E40AF] text-white shadow-[0_8px_18px_-10px_rgba(30,64,175,.9)]" : "border-[1.5px] border-[#CBD5E1] bg-white text-tinta hover:border-utama/50"
-                    }`}
-                  >
-                    <input type="radio" name="kelas" value={k} checked={kelas === k} onChange={() => setKelas(k)} className="sr-only" />
-                    {k}
-                  </label>
-                ))}
-              </div>
+        {!sets && <section id="pilih-latihan" className="rounded-3xl bg-white p-5 shadow-kartu sm:p-8">
+          <h2 className="text-2xl font-extrabold text-tinta">{t.latihanAcak}</h2>
+          <div className="mt-3 grid gap-6">
+            <div>
               <p className="mt-2 text-sm text-redup">{t.tersedia(m.total, kelas, m.tingkat.mudah ?? 0, m.tingkat.sedang ?? 0, m.tingkat.sulit ?? 0)}</p>
-            </fieldset>
+            </div>
 
             <fieldset>
               <legend className="mb-2 block text-sm font-semibold text-tinta">{t.tingkatKesulitan}</legend>
@@ -215,10 +164,10 @@ export default function Beranda({ progres, awal, onMulai, onMasukan }: { progres
               {!salah && <p className="-mt-1 text-center text-xs text-redup">{t.belumAdaSalah(kelas)}</p>}
             </div>
           </div>
-        </section>
+        </section>}
 
-        {meta.paket.length > 0 && (
-          <section id="paket-olimpiade" className="mt-6 scroll-mt-4 rounded-3xl border-2 border-[#38BDF8]/30 bg-white p-6 shadow-kartu sm:p-8">
+        {sets && meta.paket.length > 0 && (
+          <section id="paket-olimpiade" className="scroll-mt-4 rounded-3xl border-2 border-[#38BDF8]/30 bg-white p-4 shadow-kartu sm:p-8">
             <div className="flex items-start gap-3">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#1E40AF] to-[#38BDF8] text-xl font-extrabold text-white" aria-hidden="true">
                 ⬢
@@ -236,7 +185,7 @@ export default function Beranda({ progres, awal, onMulai, onMasukan }: { progres
                   role="tab"
                   aria-selected={kategori === k}
                   onClick={() => setKategori(k)}
-                  className={`flex flex-col items-start gap-2 rounded-2xl p-3 text-left text-[13px] font-extrabold leading-tight transition sm:flex-row sm:items-center sm:text-sm ${WARNA_KATEGORI[k][0]} ${kategori === k ? `ring-2 ${WARNA_KATEGORI[k][1]}` : "opacity-80 hover:opacity-100"}`}
+                  className={`flex min-w-0 flex-col items-start gap-2 rounded-2xl px-2 py-3 text-left text-xs [overflow-wrap:anywhere] font-extrabold leading-tight transition sm:flex-row sm:items-center sm:text-sm ${WARNA_KATEGORI[k][0]} ${kategori === k ? `ring-2 ${WARNA_KATEGORI[k][1]}` : "opacity-80 hover:opacity-100"}`}
                 >
                   <Ikon nama={IKON_KATEGORI[k]} className="h-6 w-6 shrink-0" />
                   {t.kategoriPaket[k][0]}
@@ -322,7 +271,6 @@ export default function Beranda({ progres, awal, onMulai, onMasukan }: { progres
             <p className="mt-1 text-redup">{t.sumberIsi(new Date(meta.dibuat).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }))}</p>
           </Lipat>
         </div>
-      </main>
-    </>
+    </div>
   );
 }

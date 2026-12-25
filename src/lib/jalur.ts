@@ -44,7 +44,9 @@ export function susunJalur(kelas: Kelas, bank: Soal[]): Unit[] {
   }
   // Topik yang rata-rata soalnya lebih mudah muncul lebih dulu.
   const rerata = (xs: Soal[]) => xs.reduce((n, s) => n + URUT_TINGKAT[s.tingkat], 0) / xs.length;
-  const topik = [...perTopik.entries()].sort(([, a], [, b]) => rerata(a.soal) - rerata(b.soal) || a.urutan - b.urutan);
+  const topik = [...perTopik.entries()].sort(([, a], [, b]) =>
+    Number(!!a.soal[0].extension) - Number(!!b.soal[0].extension)
+    || rerata(a.soal) - rerata(b.soal) || a.urutan - b.urutan);
 
   return topik.map(([nama, g], i) => {
     const id = `${g.soal[0].mapel === "zh" ? "C" : g.soal[0].mapel === "eng" ? "E" : "K"}${kelas}-${slug(nama)}`;

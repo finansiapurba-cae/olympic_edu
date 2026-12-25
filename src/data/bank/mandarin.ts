@@ -1,5 +1,6 @@
 import type { Huruf, Kelas, Soal, TeksSoal } from "../../types";
 import { vocabulary } from "./kosakata";
+import { languageTrails } from "./languageTrails";
 
 // Keep option order reproducible so teacher reports can reconstruct A–D from an ID.
 function options(words: string[], answer: string, seed: number) {
@@ -31,6 +32,7 @@ export function mandarin(kelas: Kelas): Soal[] {
         return {
           id: `C${kelas}-${String(number).padStart(3, "0")}`,
           kelas, mapel: "zh", kategori: "繁體中文", topik: { id, en, zh },
+          extension:languageTrails[kelas].some(([title])=>title===id),
           tingkat: context ? "sedang" : "mudah",
           kunci, suara: context ? example : word, suaraAkhir: context,
           teks: {

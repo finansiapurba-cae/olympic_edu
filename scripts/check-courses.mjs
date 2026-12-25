@@ -31,11 +31,11 @@ try {
   assert.equal(lookup("cat", greetings), undefined);
   const { reading, listening } = await vite.ssrLoadModule("/src/data/tocfl.ts");
   const { mini } = await vite.ssrLoadModule("/src/data/tocfl.ts");
-  const { readBook, score } = await vite.ssrLoadModule("/src/lib/papers.ts");
+  const { readBook, score, tocflTests } = await vite.ssrLoadModule("/src/lib/papers.ts");
   const { pickReview, answerHistory, unlocked, water } = await vite.ssrLoadModule("/src/lib/garden.ts");
   const { mistakes } = await vite.ssrLoadModule("/src/data/mistakes.ts");
   const { blooms } = await vite.ssrLoadModule("/src/data/characters.ts");
-  const { resetPractice, practiceKey, englishKey, englishSelectionKey } = await vite.ssrLoadModule("/src/lib/practice.ts");
+  const { resetPractice, practiceKey, bandASelectionKey, englishKey, englishSelectionKey } = await vite.ssrLoadModule("/src/lib/practice.ts");
   const { englishTests, testSections, attemptId } = await vite.ssrLoadModule("/src/data/englishTests.ts");
   const { match, words } = await vite.ssrLoadModule("/src/data/englishPaper.ts");
   const layouts = {
@@ -45,7 +45,7 @@ try {
   const material = new Set();
   let total = 0;
   for(const [exam,tests] of Object.entries(englishTests)) {
-    assert.equal(tests.length,3);
+    assert.equal(tests.length,10);
     const attempts = new Set();
     for(const [index,sections] of tests.entries()) {
       const name=exam+" Test "+(index+1);
@@ -68,6 +68,11 @@ try {
         assert.equal(audio.size,4);
         assert(words([...passages].join(" "))>=2000,name);
         for(const text of audio) assert.equal(sections[0].items.filter(q=>q.audio===text).length,10);
+        if(index>=3) for(const q of [...readingItems,...sections[0].items]) {
+          if(q.options) continue;
+          const source=(q.passage || q.audio).toLowerCase();
+          assert(q.answers.some(answer=>source.includes(answer.toLowerCase())),name+" "+q.prompt+" "+q.answers);
+        }
       } else if(index>0) {
         assert.equal(passages.size,7);
         assert.equal(audio.size,23);
@@ -104,7 +109,7 @@ try {
       }
     }
   }
-  console.log("Checked six English papers,",total,"tasks and six independent mini tests.");
+  console.log("Checked 20 English papers,",total,"tasks and 20 mini tests.");
   const readings = (await vite.ssrLoadModule("/src/data/pinyin.json")).default;
   assert.equal(readings["半途而廢"], "bàn tú ér fèi");
   assert.equal(readings["這件事只做了一半就放棄，真是半途而廢。"],
@@ -176,7 +181,7 @@ try {
     assert(b.options.includes(b.add) && b.sentence.includes(b.flower));
     for(const word of [b.seed,...b.options,b.flower,b.sentence]) assert(readings[word], word);
   }
-  const keys = new Set([practiceKey("student"),practiceKey("other"),englishKey("student","toefl"),englishKey("student","ielts"),englishKey("other","ielts"),
+  const keys = new Set([practiceKey("student"),practiceKey("student",9),bandASelectionKey("student"),practiceKey("other"),englishKey("student","toefl"),englishKey("student","ielts"),englishKey("other","ielts"),
     englishSelectionKey("student","toefl"),englishSelectionKey("student","ielts"),englishSelectionKey("other","toefl")]);
   globalThis.localStorage = {removeItem:key=>keys.delete(key)};
   resetPractice("student");
@@ -302,13 +307,30 @@ try {
   assert.deepEqual(alarm[0], {text:"鬧鐘", reading:"nào zhōng", meaning:["jam weker", "alarm clock"]});
   assert.deepEqual(alarm.filter(p => p.meaning).map(p => p.text), ["鬧鐘","響","了","我","立刻","離開","溫暖","的","被窩"]);
   console.log("Checked word translations and pinyin in", sentences.length, "Chinese prompts and examples.");
-  for (const section of [listening,reading]) {
-    assert.equal(section.length,50);
+  const bandAReadings=(await vite.ssrLoadModule("/src/data/bandAPinyin.json")).default;
+  assert.equal(tocflTests.length,10);
+  const allSheets = new Set();
+  for (const [index,form] of tocflTests.entries()) for(const [key,section] of Object.entries(form)) {
+    assert.equal(section.length,key==="mini"?10:50);
+    const signature=section.map(q=>q.text||q.audio||q.image).join("|");
+    assert(!allSheets.has(signature));
+    allSheets.add(signature);
+    const attempt={answers:section.map(q=>q.answer),layout:2,index:4,end:5000,remaining:50,submitted:false,assisted:true};
+    const saved=readBook({[key]:attempt},1000,index);
+    assert.equal(score(saved[key],key,index),section.length);
+    assert.equal(readBook(saved,5001,index)[key].submitted,key!=="mini");
+    if(key==="mini") {
+      for(const item of section) assert(![...form.listening,...form.reading].some(q=>(q.text||q.audio)===(item.text||item.audio)));
+    }
+    for (const part of new Set(section.map(q=>q.part))) checkSlots(section.filter(q=>q.part===part));
     for (const q of section) {
       assert(q.choices[q.answer] && q.clue);
       assert.equal(q.choices.length,q.part===8 ? 6 : [4,9].includes(q.part) ? 4 : 3);
       assert.equal(new Set(q.choices).size, q.choices.length);
-      if (section === listening) assert(q.audio);
+      for(const text of [q.text,q.audio,...q.choices,q.clue]) {
+        if(text && /\p{Script=Han}/u.test(text)) assert(bandAReadings[text] || readings[text],text);
+      }
+      if (key==="listening" || (key==="mini" && section.indexOf(q)<5)) assert(q.audio);
       else assert(q.text || q.image);
       if (q.spokenOptions) assert(q.choices.every((choice)=>q.audio.includes(choice)));
     }
@@ -354,7 +376,7 @@ try {
     assert.equal(pages[0], 0);
     assert(pages.every((time,i)=>Number.isFinite(time) && (!i || time > pages[i-1])),file);
   }
-  console.log("Checked 100 Band A questions, sound effects, 50 stories,", frames.size, "illustrated lines and four narration tracks.");
+  console.log("Checked 1,000 Band A questions and 100 mini questions, sound effects, 50 stories,", frames.size, "illustrated lines and four narration tracks.");
   const ids = new Set();
   const nodes = new Set();
   for (let grade = 1; grade <= 6; grade++) {
@@ -364,11 +386,17 @@ try {
       const bank = await muatSoal(grade, subject);
       if (subject === "zh") {
         assert.deepEqual(bank, mandarin(grade));
-        assert.equal(bank.length, 60);
+        assert.equal(bank.length, 90);
       }
       for (const question of bank) {
         assert.equal(question.kelas, grade);
         assert.equal(mapelDariId(question.id), subject);
+        if(question.extension) for(const locale of ["id","en","zh"]) {
+          const { pertanyaan,pilihan,pembahasan }=question.teks[locale];
+          assert(pertanyaan && pembahasan.length && pilihan[question.kunci],question.id);
+          assert.equal(new Set(Object.values(pilihan)).size,4,question.id);
+          if(subject==="mtk") assert(pembahasan[0].includes(pilihan[question.kunci]));
+        }
         assert(!ids.has(question.id), question.id);
         ids.add(question.id);
         if (subject === "eng") {
@@ -397,6 +425,10 @@ try {
       }
       progress = catatJawaban(progress, bank[0], true, "ulang", "");
       const units = susunJalur(grade, bank);
+      const original=susunJalur(grade,bank.filter(q=>!q.extension));
+      assert.deepEqual(units.slice(0,original.length),original);
+      assert.equal(units.length,original.length+3);
+      assert(units.slice(-3).every(u=>u.soal.length===10 && u.simpul.length===4));
       if (subject === "zh") assert.equal(units.length, vocabulary[grade].length);
       for (const unit of units) {
         if (subject !== "eng") {

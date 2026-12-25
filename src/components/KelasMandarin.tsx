@@ -1,6 +1,6 @@
 import { Pinyin, PinyinSwitch } from "./Pinyin";
 import WordSentence, { WordHint } from "./WordSentence";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useBahasa } from "../i18n";
 import { genres, storyFrame, type Genre, type Story, type Triple } from "../data/stories";
 import { englishStories } from "../data/englishStories";
@@ -13,8 +13,9 @@ import MandarinVoice from "./MandarinVoice";
 import AdventurePlayer, { moviePath } from "./AdventurePlayer";
 import Cartoon from "./Cartoon";
 import { mandarinAdventures, englishAdventures } from "../data/adventures";
-import Tocfl from "./Tocfl";
 import "./Mandarin.css";
+
+const Tocfl=lazy(()=>import("./Tocfl"));
 
 export type ModeMandarin = "stories" | "video" | "tocfl";
 type Props = {
@@ -55,7 +56,9 @@ export default function KelasMandarin({mode,storageKey,completed,finish,trial,on
     }
   },[index]);
   const subscribe = tr("BERLANGGANAN","SUBSCRIBE","訂閱");
-  if (mode === "tocfl") return <Tocfl storageKey={storageKey} trial={trial} onLangganan={onLangganan} />;
+  if (mode === "tocfl") return <Suspense fallback={<p className="py-10 text-center">{tr("Memuat…","Loading…","載入中…")}</p>}>
+    <Tocfl storageKey={storageKey} trial={trial} onLangganan={onLangganan} />
+  </Suspense>;
   const video = mode === "video";
   const coverId = (i: number) => video ? "movie-" + films[i].id : "story-" + stories[i].id;
   const title = video ? tr("Petualangan kartun","Cartoon adventures","動畫大冒險") : tr("Perpustakaan cerita","Story library","故事書房");
