@@ -107,6 +107,8 @@ export interface Hitungan {
 
 export interface Progres {
   theoryStars?: Record<string, true>;
+  filmsWatched?: Record<string, true>;
+  theoryRead?: Record<string, true>;
   activities?: number;
   review?: Record<string, { day: string; stage: number }>;
   daily?: Partial<Record<Kelas, { day: string; ids: string[]; picks: Huruf[]; blooms: number }>>;

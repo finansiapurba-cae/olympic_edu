@@ -72,7 +72,7 @@
 .landscape {
   position: relative;
   background: var(--scene) center / 100% 100%;
-  height: clamp(300px, 41vh, 420px);
+  height: clamp(366px, 46vh, 444px);
   isolation: isolate;
   container-type: inline-size;
 }
@@ -116,6 +116,32 @@
   background: white;
   box-shadow: 0 2px 4px #16346c40, 0 0 0 2px var(--accent);
 }
+.adventure .map-stage .guide { top: 3%; width: clamp(58px,18%,110px); right: 5% }
+.landscape .path-extra {
+  width: clamp(48px,11cqw,66px);
+  color: white;
+  border: 3px solid white;
+  background: linear-gradient(#ffffff18,transparent),var(--tile);
+}
+.landscape .path-extra > svg { width: 65%; height: 65% }
+.landscape .watch { --tile:#7140d7; --edge:#44209a }
+.landscape .theory { --tile:#077d68; --edge:#074d46 }
+.landscape .try { --tile:#ef810b; --edge:#af4b03 }
+.landscape .path-extra b {
+  position: absolute;
+  top: calc(100% + 6px);
+  padding: 3px 9px;
+  border-radius: 17px;
+  color: #173563;
+  background: white;
+  box-shadow: 0 3px 0 #133e702b;
+  font: 950 clamp(12px,2.5cqw,16px)/1.16 "Nunito Variable",sans-serif;
+  white-space: nowrap;
+}
+.landscape .path-extra span { top:-6px; bottom:auto; right:-6px; width:44%; box-shadow:0 0 0 2px white }
+.landscape .path-extra[data-done=true] span { background:#08704c }
+.landscape .path-extra[data-locked=true] { --tile:#8298ae; --edge:#617895 }
+.path-loading { position:fixed; z-index:100; inset:0; display:grid; place-items:center; background:#10254f99; color:white; font-weight:900 }
 .landscape .kini { --tile: var(--accent); --edge: var(--base); color: white }
 .landscape .selesai { --tile: #ffc32a; --edge: #e58517; color: #593307 }
 .landscape [data-selected=true]::before {
@@ -201,7 +227,7 @@
   .map-heading p { font-size: 10px }
   .map-heading button { width: 35px; height: 35px; border-radius: 12px }
   .adventure h1, .adventure h2 { font-size: 22px }
-  .landscape { height: clamp(204px, 29vh, 286px) }
+  .landscape { height: clamp(302px, 39vh, 354px) }
   .step-info { display:grid; grid-template-columns:1fr auto; gap:9px; padding:14px 14px 16px; min-height:0 }
   .step-info h2 { font-size:17px }
   .step-info .cards-link { font-size:14px }
@@ -221,11 +247,6 @@
 
 .cards-link { display: flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 900; font-size: 15px }
 .cards-link:hover { text-decoration: underline }
-.step-info .theory-link { background:var(--tint); color:var(--base); min-height:42px; padding:8px 14px; border-radius:14px; justify-content:center }
-@media(max-width:700px) {
-  .step-info .theory-link + .cards-link { grid-column:2; justify-content:center; min-height:40px }
-  .step-info:has(.theory-link + .cards-link) > div:first-child { grid-row:span 2 }
-}
 .word-cards { margin: auto; width: min(410px, 92vw); border-radius: 24px; padding: 22px; color: #19335a }
 .word-cards::backdrop { background: #11274d99 }
 .word-cards .word {

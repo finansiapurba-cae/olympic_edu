@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { translate } from "../lib/bibi";
 import { useBahasa } from "../i18n";
 import { BATAS_SALAH_UJIAN, MADU, SOAL_UJIAN, simpulKini, type Simpul, type Unit } from "../lib/jalur";
 import type { StatusJalur } from "../types";
@@ -10,19 +11,27 @@ import Ikon from "./Ikon";
 import Lebah, { IkonMadu } from "./Lebah";
 import "./Peta.css";
 
-// Dua baris berkelok, dari kiri atas ke kiri bawah. Koordinat dalam persen.
+const Theory = lazy(() => import("../pages/Theory"));
+const BibiFilm = lazy(() => import("./BibiFilm"));
+type Stop = "watch" | "theory" | "try";
+
+// Keep the introduction clear of Bibi, then wind back across two rows.
 function posisi(jumlah: number) {
-  const atas = Math.ceil(jumlah / 2);
-  const bawah = jumlah - atas;
-  return Array.from({ length: jumlah }, (_, i) => i < atas
-    ? [16 + i * 46 / (atas - 1), i % 2 ? 20 : 33]
-    : [82 - (i - atas) * 53 / (bawah - 1), (i - atas) % 2 ? 78 : 65]
-  );
+  const intro = [[13, 17], [37, 14], [61, 17]];
+  const middle = Math.floor(jumlah / 2);
+  const bottom = jumlah - middle;
+  return [
+    ...intro,
+    ...Array.from({length:middle}, (_,i) => [83-i*(middle===2?36:31), i===1?52:48]),
+    ...Array.from({length:bottom}, (_,i) => [18+i*63/(bottom-1), i===1?82:78]),
+  ];
 }
 
-export default function Peta({ units, j, batasUnit, onMulai, onLangganan, children, topicLink, onTheory }: {
-  topicLink?: string;
-  onTheory: (id: string) => void;
+export default function Peta({ units, j, batasUnit, onMulai, onLangganan, children, stars, watched, explored, mark }: {
+  stars: Record<string,true>;
+  watched: Record<string,true>;
+  explored: Record<string,true>;
+  mark: (id:string, kind:"theoryStars"|"theoryRead"|"filmsWatched")=>void;
   children?: ReactNode;
   units: Unit[];
   j: StatusJalur;
@@ -31,10 +40,10 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
   onLangganan?: () => void;
 }) {
   const { t, bahasa } = useBahasa();
-  const [topik, setTopik] = useState<number | null>(() => {
-    const index = units.findIndex(u => u.id === topicLink);
-    return index < 0 ? null : index;
-  });
+  const tr = translate(bahasa);
+  const [topik, setTopik] = useState<number | null>(null);
+  const [open, setOpen] = useState<Stop | null>(null);
+  const [pinyin, setPinyin] = useState(true);
   const [pilih, setPilih] = useState<string | null>(null);
   const kini = simpulKini(units, j);
   const indeks = units.findIndex((u) => u.simpul.some((s) => s.id === kini));
@@ -50,6 +59,25 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
   const langsung = (s: Simpul) => s.jenis === "pelajaran" && status(unit, s) !== "terkunci";
   const available = !premium(unit) && nomor <= aktif;
   const titik = posisi(langkah.length);
+  const route = titik.map(([x,y],i) => {
+    if (!i) return `M${x} ${y}`;
+    const [prev,top] = titik[i-1];
+    const mid = (prev+x)/2;
+    if(i===3) return `C${x-7} ${top} ${x} ${y-12} ${x} ${y}`;
+    if(y>70 && top<70) return `C${x+3} ${top} ${x-12} ${y-9} ${x} ${y}`;
+    return `C${mid} ${top} ${mid} ${y} ${x} ${y}`;
+  }).join(" ");
+  const extras = [
+    {kind:"watch", title:tr("Video Bibi","Watch Bibi","看比比教學"), text:tr("Video","Video","影片"), done:watched[unit.id]},
+    {kind:"theory", title:t.menuTeori, text:t.menuTeori, done:explored[unit.id]},
+    {kind:"try", title:tr("Tantangan singkat","Quick challenge","小挑戰"), text:tr("Coba","Try it","試試"), done:stars[unit.id]},
+  ] as const;
+  const enter = (kind:Stop) => {
+    if (premium(unit)) return onLangganan?.();
+    if (kind==="theory") mark(unit.id,"theoryRead");
+    setOpen(kind);
+  };
+  const practice = langkah.find(s=>s.id===kini && langsung(s)) ?? langkah.find(langsung);
   const bunga = units.map((u) => u.simpul.filter((s) => j.selesai[s.id]).length);
   const mekar = units.filter((u, i) => bunga[i] === u.simpul.length).length;
   const nama = (u: Unit) => u.topik.map((x) => x[bahasa]).join(" · ");
@@ -109,11 +137,29 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
         <div className="landscape">
           {!available && <Lebah ukuran={135} className="guide melayang" />}
           <svg className="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <polyline points={titik.map(([x,y]) => x + "," + y).join(" ")} fill="none" stroke="white" strokeWidth="6" strokeDasharray="5 13" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            <path d={route} fill="none" stroke="#437bbe33" strokeWidth="12" vectorEffect="non-scaling-stroke" />
+            <path d={route} fill="none" stroke="white" strokeWidth="6" strokeDasharray="5 13" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           </svg>
           <ol>
+            {extras.map(({kind,text,title,done},i) => (
+              <li key={kind} style={{left:titik[i][0]+"%",top:titik[i][1]+"%"}}>
+                <button type="button" className={"path-extra "+kind} onClick={()=>enter(kind)}
+                  aria-label={title} title={title} data-done={!!done} data-locked={premium(unit)}>
+                  {kind==="watch" ? <svg viewBox="0 0 40 40" aria-hidden="true">
+                    <rect x="1" y="6" width="38" height="28" rx="8" fill="white"/>
+                    <path d="M16 13Q15 13 15 15V25Q15 28 18 26L27 21Q29 20 27 19L18 14Z" fill="var(--tile)"/>
+                  </svg> : kind==="theory" ? <Ikon nama="buku" tebal={2.5}/> :
+                    <svg viewBox="0 0 40 40" aria-hidden="true">
+                      <path d="M19 4Q20 2 22 5L26 14 36 15Q39 15 37 18L30 25 31 35Q31 38 28 36L20 32 11 36Q8 37 9 34L10 25 3 18Q1 15 4 15L14 14Z" stroke="white" strokeWidth="3" strokeLinejoin="round" fill="#ffda49"/>
+                      <path d="M14 21L18 25 26 17" stroke="#ad5100" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>}
+                  <b>{text}</b>
+                  {(premium(unit)||done) && <span><Ikon nama={premium(unit)?"kunci":"centang"} tebal={3}/></span>}
+                </button>
+              </li>
+            ))}
             {langkah.map((s, i) => (
-              <li key={s.id} style={{ left: titik[i][0] + "%", top: titik[i][1] + "%" }}>
+              <li key={s.id} style={{ left: titik[i+extras.length][0] + "%", top: titik[i+extras.length][1] + "%" }}>
                 <button type="button" onClick={() => pilihLangkah(s)} aria-label={label(s)}
                   aria-pressed={langsung(s) ? undefined : s.id === simpul.id} data-selected={s.id === simpul.id}
                   aria-current={status(unit, s) === "kini" ? "step" : undefined} className={status(unit, s)}>
@@ -153,9 +199,6 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
               <span className="lesson-reward"><IkonMadu />+{st === "selesai" ? MADU.ulangi : MADU.pelajaran} {t.jalurMadu}</span>
             )}</p>
           </div>
-          {!premium(unit) && <button type="button" className="cards-link theory-link" onClick={()=>onTheory(unit.id)}>
-            <Ikon nama="buku" /> {t.menuTeori}
-          </button>}
           {available && unit.soal[0].mapel === "zh" && (
             <KartuKata key={unit.id} words={unit.soal.filter((s) => !s.suaraAkhir)} />
           )}
@@ -193,6 +236,14 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
           ))}
         </div>
       </div>
+      {open && <Suspense fallback={<div className="path-loading" role="status">{t.jalurMemuat}</div>}>
+        {open==="watch" ?
+          <BibiFilm unit={unit} subject={unit.soal[0].mapel??"mtk"} pinyin={pinyin} toggle={()=>setPinyin(!pinyin)}
+            close={()=>setOpen(null)} watched={()=>mark(unit.id,"filmsWatched")} practice={()=>enter("theory")}/> :
+          <Theory unit={unit} quick={open==="try"} collected={!!stars[unit.id]} pinyin={pinyin} toggle={()=>setPinyin(!pinyin)}
+            onMap={()=>setOpen(null)} earn={()=>mark(unit.id,"theoryStars")} watched={()=>mark(unit.id,"filmsWatched")}
+            advance={practice?()=>{setOpen(null);buka(practice)}:undefined}/>}
+      </Suspense>}
     </div>
   );
 }

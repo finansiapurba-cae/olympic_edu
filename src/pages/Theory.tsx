@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import { mathTip } from "../lib/bibiTips";
@@ -17,16 +17,7 @@ import Lebah from "../components/Lebah";
 import Ikon from "../components/Ikon";
 import "./Theory.css";
 
-interface TheoryProps {
-  units: Unit[];
-  subject: Mapel;
-  stars: Record<string,true>;
-  topicLink?: string;
-  limit?: number;
-  subscribe?: () => void;
-  earn: (id:string) => void;
-  onMap: (id:string) => void;
-}
+const BibiFilm = lazy(()=>import("../components/BibiFilm"));
 
 function Star({filled=true}:{filled?:boolean}){
   return <svg aria-hidden="true" viewBox="0 0 48 48" className="lab-star">
@@ -36,74 +27,43 @@ function Star({filled=true}:{filled?:boolean}){
   </svg>
 }
 
-export default function Theory({units,subject,stars,topicLink,limit=units.length,subscribe,earn,onMap}:TheoryProps) {
+interface TheoryProps {
+  unit:Unit;
+  quick:boolean;
+  collected:boolean;
+  onMap:()=>void;
+  earn:()=>void;
+  watched:()=>void;
+  advance?:()=>void;
+  pinyin:boolean;
+  toggle:()=>void;
+}
+
+export default function Theory({unit,quick,collected,onMap,earn,watched,advance,pinyin,toggle}:TheoryProps){
+  const dialog=useRef<HTMLDialogElement>(null);
   const {t,bahasa}=useBahasa();
   const tr=translate(bahasa);
-  const [index,setIndex]=useState(()=>{
-    const linked=units.findIndex(u=>u.id===topicLink);
-    if(linked>=0 && linked<limit) return linked;
-    return Math.max(0,units.findIndex((u,i)=>i<limit&&!stars[u.id]));
-  });
-  const [open,setOpen]=useState(false);
-  const [pinyin,setPinyin]=useState(true);
-  const current=units[index];
-  const count=units.filter(u=>stars[u.id]).length;
-  const list=useRef<HTMLDivElement>(null);
-  const root=useRef<HTMLDivElement>(null);
-  const title=useRef<HTMLHeadingElement>(null);
-  useEffect(()=>{
-    const item=list.current?.querySelector<HTMLButtonElement>('[aria-current="step"]');
-    if(item && list.current) list.current.scrollTop=item.offsetTop-(list.current.clientHeight-item.offsetHeight)/2;
-  },[index,open]);
-  function select(i:number){
-    if(i>=limit){subscribe?.();return}
-    setOpen(false);
-    setIndex(i);
-    requestAnimationFrame(()=>{
-      title.current?.focus({preventScroll:true});
-      if((root.current?.getBoundingClientRect().top??0)<0) root.current?.scrollIntoView({block:"start"});
-    });
-  }
-  const heading={
-    mtk:tr("Lab Madu","Honey Lab","蜂蜜實驗室"),
-    eng:tr("Studio Awan","Sky Studio","雲朵教室"),
-    zh:tr("Taman Lampion","Lantern Garden","燈籠花園"),
-  }[subject];
-  const topics=tr("Daftar topik","All topics","全部主題");
-  const score=<span className="lab-score" aria-label={tr(`${count} bintang`,`${count} stars`,`${count} 顆星`)}><Star/>{count}/{units.length}</span>;
-  const next=index+1;
-  return <div className="theory" ref={root}>
-    <aside className="lab-shelf" data-open={open}>
-      <div className="lab-top">
-        <h2>{topics}</h2>
-        <button type="button" aria-controls="lab-topics" aria-expanded={open} onClick={()=>setOpen(!open)}>
-          <Ikon nama="buku"/>{topics}<Ikon nama="turun"/>
-        </button>
-        {score}
-      </div>
-      <div className="lab-progress"><div style={{width:(100*count/units.length)+"%"}}/></div>
-      <div id="lab-topics" className="lab-list" ref={list}>
-        {units.map((unit,i)=><button key={unit.id} type="button" aria-current={index===i?"step":undefined} onClick={()=>select(i)}>
-          <b>{i+1}</b><span>{unit.topik[0][bahasa]}</span>
-          {i>=limit?<><Ikon nama="kunci"/><span className="sr-only">{t.jalurBerlangganan}</span></>:<Star filled={!!stars[unit.id]}/>}
-        </button>)}
-      </div>
-    </aside>
-    <section className="lab-book">
+  useLayoutEffect(()=>{
+    const node=dialog.current!;
+    const previous=document.body.style.overflow;
+    document.body.style.overflow="hidden";
+    node.showModal();
+    return ()=>{node.close();document.body.style.overflow=previous};
+  },[]);
+  return <dialog ref={dialog} className="theory" aria-labelledby="theory-heading"
+    onCancel={event=>{event.preventDefault();onMap()}}>
+    <div className="lab-book">
       <div className="lab-heading">
-        <button type="button" disabled={!index} aria-label={t.sebelumTopik} onClick={()=>select(index-1)}><Ikon nama="kembali" tebal={3}/></button>
         <div>
-          <small>{heading} · {index+1}/{units.length}</small>
-          <h1 tabIndex={-1} ref={title}>{current.topik[0][bahasa]}{stars[current.id]&&<Star/>}</h1>
+          <small>{quick?tr("Tantangan singkat","Quick challenge","小挑戰"):t.menuTeori}</small>
+          <h2 id="theory-heading">{unit.topik[0][bahasa]}{collected&&<Star/>}</h2>
         </div>
-        <button type="button" disabled={next===units.length} aria-label={next>=limit?t.jalurBerlangganan:t.sesudahTopik} onClick={()=>select(next)}>
-          {next>=limit && next<units.length?<Ikon nama="kunci"/>:<Ikon nama="kembali" className="h-5 w-5 rotate-180" tebal={3}/>}
-        </button>
+        <button type="button" aria-label={tr("Kembali ke peta","Back to map","回到地圖")} onClick={onMap}><Ikon nama="silang" tebal={3}/></button>
       </div>
-      <Activity key={current.id} unit={current} collected={!!stars[current.id]} subject={subject} pinyin={pinyin} toggle={()=>setPinyin(!pinyin)}
-        earn={()=>earn(current.id)} onMap={()=>onMap(current.id)} advance={next<limit?()=>select(next):undefined}/>
-    </section>
-  </div>;
+      <Activity unit={unit} collected={collected} subject={unit.soal[0].mapel??"mtk"} quick={quick}
+        pinyin={pinyin} toggle={toggle} earn={earn} onMap={onMap} advance={advance} watched={watched}/>
+    </div>
+  </dialog>;
 }
 
 function Listen({text,zh}:{text:string;zh:boolean}){
@@ -126,8 +86,8 @@ function Listen({text,zh}:{text:string;zh:boolean}){
   </div>;
 }
 
-function Activity({unit,collected,subject,pinyin,toggle,earn,onMap,advance}:{
-  unit:Unit;collected:boolean;subject:Mapel;pinyin:boolean;toggle:()=>void;earn:()=>void;onMap:()=>void;advance?:(()=>void);
+function Activity({quick,watched,unit,collected,subject,pinyin,toggle,earn,onMap,advance}:{
+  unit:Unit;quick:boolean;watched:()=>void;collected:boolean;subject:Mapel;pinyin:boolean;toggle:()=>void;earn:()=>void;onMap:()=>void;advance?:(()=>void);
 }) {
   const {bahasa,t}=useBahasa();
   const tr=translate(bahasa);
@@ -144,6 +104,7 @@ function Activity({unit,collected,subject,pinyin,toggle,earn,onMap,advance}:{
   const [built,setBuilt]=useState<number[]>([]);
   const [hint,setHint]=useState(false);
   const [replay,setReplay]=useState(collected);
+  const [watch,setWatch]=useState(false);
   const stage=useRef<HTMLDivElement>(null);
   const exercise=!!challenge && !won;
   const [cue,...tokens]=lesson?.lines[sample].split(" ")??[];
@@ -186,6 +147,13 @@ function Activity({unit,collected,subject,pinyin,toggle,earn,onMap,advance}:{
     }
     focusActivity();
   }
+  const opened=useRef(false);
+  useEffect(()=>{
+    if(quick&&!opened.current){
+      opened.current=true;
+      start();
+    }
+  },[quick]);
   function pick(i:number){
     const correct=lesson?tokens[i]===tokens[built.length]:i===sample;
     setWrong(correct?undefined:i);
@@ -212,10 +180,18 @@ function Activity({unit,collected,subject,pinyin,toggle,earn,onMap,advance}:{
   }
   return <div ref={stage} className="lab-activity" data-won={won}>
     <div className="lab-explain">
-      <Lebah ukuran={80}/>
+      {!challenge ? <button type="button" className="lab-watch" onClick={()=>{exampleVoice.current?.();setWatch(true)}}>
+        <Lebah ukuran={64}/>
+        <span aria-hidden="true">▶</span>
+        {tr("Tonton Bibi","Watch Bibi","看比比教學")}
+      </button> : <Lebah ukuran={80}/>}
       <p>{zh?idea.split(/(\p{Script=Han}+)/u).map((part,i)=>i%2?<Pinyin key={i} text={part} show={pinyin}/>:part):idea}</p>
       {zh&&<PinyinSwitch active={pinyin} toggle={toggle}/>}
     </div>
+    {watch&&<Suspense fallback={<p className="text-center">{t.jalurMemuat}</p>}>
+      <BibiFilm unit={unit} subject={subject} pinyin={pinyin} toggle={toggle}
+        watched={watched} close={()=>setWatch(false)} practice={()=>{setWatch(false);start()}}/>
+    </Suspense>}
     <div className="lab-scene">
       <div className="lab-board">
         {model?<div className="lab-numbers" aria-live="polite">
@@ -265,7 +241,7 @@ function Activity({unit,collected,subject,pinyin,toggle,earn,onMap,advance}:{
         {exercise?<><button type="button" className="lab-soft" onClick={()=>explore(sample)}>{tr("Kembali","Go back","返回")}</button>
           <button type="button" className="lab-main" aria-pressed={hint} onClick={()=>{setHint(!hint);focusActivity()}}>{hint?tr("Tutup petunjuk","Hide hint","收起提示"):hintLabel}</button></>:
         won?<><button type="button" className="lab-soft" onClick={()=>{setReplay(true);explore((sample+1)%(lesson?.lines.length??5))}}>{tr("Coba lagi","Play again","再玩一次")}</button>
-          <button type="button" className="lab-main" onClick={advance??onMap}>{advance?t.sesudahTopik:mapLabel}<Ikon nama="maju"/></button></>:
+          <button type="button" className="lab-main" onClick={advance??onMap}>{advance?tr("Latihan","Practice","練習"):mapLabel}<Ikon nama="maju"/></button></>:
         <><button type="button" className="lab-soft" onClick={onMap}><Ikon nama="rumah"/>{mapLabel}</button>
           <button type="button" className="lab-main" onClick={start}>{turn}<Ikon nama="maju" tebal={3}/></button></>}
       </div>
