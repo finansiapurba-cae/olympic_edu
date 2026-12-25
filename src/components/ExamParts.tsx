@@ -1,6 +1,8 @@
+import { voiceGain } from "../lib/volume";
+import { SoundButton } from "./SoundPanel";
 import { useEffect, useRef, useState } from "react";
 import type { Item } from "../data/englishPaper";
-import { bisa } from "./Suara";
+import { bisa, voiceIsOff } from "./Suara";
 
 export function Sentence({item,value,change,done}:{item:Item;value:string;change:(v:string)=>void;done:boolean}) {
   const pieces=item.pieces!;
@@ -28,6 +30,7 @@ export function AudioPrompt({item,first,last,done,heard,onPlay,onHelp,relaxed}: 
     const session=++run.current;
     ss.cancel();
     if(playing){setPlaying(false);return;}
+    if(voiceIsOff()) return;
     onPlay();
     setPlaying(true);
     setError(false);
@@ -43,6 +46,7 @@ export function AudioPrompt({item,first,last,done,heard,onPlay,onHelp,relaxed}: 
       if(v) u.voice=v;
       u.lang=v?.lang ?? "en-US";
       u.rate=.97;
+      u.volume=voiceGain();
       u.onend=()=>say(i+1);
       u.onerror=e=>{
         if(session!==run.current) return;
@@ -57,6 +61,7 @@ export function AudioPrompt({item,first,last,done,heard,onPlay,onHelp,relaxed}: 
     {last>first && <p>Listen for questions {first}–{last}. You can move between these questions while the audio plays.</p>}
     <div className="test-row">
       {bisa && <button onClick={toggle}>{playing?"■ Stop":heard?"↻ Replay":"▶ Listen"}</button>}
+      <SoundButton/>
       {(!done || relaxed) && <button className="subtle" onClick={()=>{if(!show)onHelp();setShow(!show)}}>{show?"Hide transcript":"Transcript"}</button>}
     </div>
     {(!bisa || error) && <p>Audio unavailable. Use the transcript to continue.</p>}

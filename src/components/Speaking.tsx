@@ -1,3 +1,4 @@
+import { mediaRef } from "../lib/volume";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
@@ -14,7 +15,7 @@ export default function Speaking({line,limit=15,oral=false,english=false,onRecor
   const [phase,setPhase] = useState<"idle"|"asking"|"live"|"processing"|"failed">("idle");
   const [url,setUrl] = useState("");
   const [seconds,setSeconds] = useState(limit);
-  const player = useRef<HTMLAudioElement>(null);
+  const player = useRef<HTMLAudioElement | null>(null);
   const capture = useRef<MediaRecorder>();
   const timer = useRef<number>();
   const request = useRef(0);
@@ -137,7 +138,7 @@ export default function Speaking({line,limit=15,oral=false,english=false,onRecor
     {(!supported || phase==="failed") && <p role="status">{tr("Mikrofon tidak tersedia. Tetap bisa membaca dengan lantang.",
       "Microphone unavailable. You can still read aloud and continue.", "無法使用麥克風。可以直接朗讀並繼續。")}</p>}
     {url && <div className="my-voice" ref={clip}>
-      <audio controls controlsList="nodownload" ref={player} src={url} onPlay={()=>{narration?.stop(); window.speechSynthesis?.cancel();}}
+      <audio controls controlsList="nodownload" ref={el=>{player.current=el; mediaRef(el);}} src={url} onPlay={()=>{narration?.stop(); window.speechSynthesis?.cancel();}}
         aria-label={tr("Suaraku","My recording","我的錄音")}/>
       <button className="soft" onClick={()=>setUrl("")}>{tr("Hapus","Delete","刪除")}</button>
     </div>}

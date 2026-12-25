@@ -1,4 +1,5 @@
 import { answerSound } from "../components/AnswerSound";
+import { SoundButton } from "../components/SoundPanel";
 import { Pinyin, PinyinSwitch } from "../components/Pinyin";
 import WordSentence, { WordHint } from "../components/WordSentence";
 import EnglishPrompt, { EnglishAnswer } from "../components/EnglishPrompt";
@@ -221,6 +222,7 @@ export default function Pelajaran({
         <div className="h-4 flex-1 overflow-hidden rounded-full bg-[#E5E7EB]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={persen}>
           <div className="h-full rounded-full bg-[#F2B53A] shadow-[inset_0_-4px_0_rgba(0,0,0,0.08)] transition-[width] duration-500" style={{ width: `${persen}%` }} />
         </div>
+        <SoundButton />
         {sesi.jenis === "ujian" ? (
           <span className="flex shrink-0 gap-0.5" aria-label={`${BATAS_SALAH_UJIAN - salahUjian}`}>
             {Array.from({ length: BATAS_SALAH_UJIAN }, (_, i) => (

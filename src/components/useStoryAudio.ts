@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { followVolume } from "../lib/volume";
 import type { StoryTrack } from "../data/stories";
 
 type Mode = "idle" | "line" | "story" | "paused";
@@ -43,6 +44,7 @@ export function useStoryAudio(track: StoryTrack | undefined, page: number, turnP
     if (!track || typeof Audio === "undefined") return;
     const audio = new Audio();
     player.current = audio;
+    const unfollow = followVolume(audio);
     const url = import.meta.env.BASE_URL + "sounds/stories/" + track.file + ".mp3";
     const controller = new AbortController();
     const fail = () => {
@@ -72,6 +74,7 @@ export function useStoryAudio(track: StoryTrack | undefined, page: number, turnP
       document.removeEventListener("visibilitychange", hide);
       window.removeEventListener("pagehide", stop);
       controller.abort();
+      unfollow();
       pending.current = undefined;
       audio.onerror = null;
       audio.pause();

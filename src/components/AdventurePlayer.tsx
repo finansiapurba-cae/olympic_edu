@@ -1,3 +1,4 @@
+import { mediaRef } from "../lib/volume";
 import { useEffect, useRef, useState } from "react";
 import type { Adventure } from "../data/adventures";
 import { useBahasa } from "../i18n";
@@ -18,7 +19,7 @@ export default function AdventurePlayer({film,english,onFinish}:{
 }) {
   const { bahasa } = useBahasa();
   const tr = translate(bahasa);
-  const video = useRef<HTMLVideoElement>(null);
+  const video = useRef<HTMLVideoElement | null>(null);
   const cursor = useRef(0);
   const [time, setTime] = useState(0);
   const [phase, setPhase] = useState<Phase>("ready");
@@ -118,7 +119,7 @@ export default function AdventurePlayer({film,english,onFinish}:{
     <div className="adventure-screen">
       <div className="movie-frame">
         {animated ? <Cartoon film={film} scene={scene} seconds={time} route={route} win={correct}/> :
-          <video ref={video} playsInline preload="metadata" poster={moviePath(film.id)+".jpg"} src={src}
+          <video ref={el=>{video.current=el; mediaRef(el);}} playsInline preload="metadata" poster={moviePath(film.id)+".jpg"} src={src}
             onEnded={checkpoint} onError={()=>setError(true)} aria-label={tr(...film.title)} />}
         {!animated && <span className="movie-caption">{quiz || done?"?":term(scene)}</span>}
         {correct && <div className="win-stars" aria-hidden="true">✦ ★ ✦</div>}

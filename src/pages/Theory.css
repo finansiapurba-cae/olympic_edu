@@ -213,7 +213,7 @@
   .map-toolbar[data-theory=true] [aria-pressed] {font-size:clamp(11px,3.25vw,14px);line-height:1.15}
   .map-toolbar[data-theory=true] [role=group] {gap:1px;padding:2px}
   .map-toolbar[data-theory=true] select {font-size:12px;padding-left:5px;padding-right:17px}
-  .map-toolbar[data-theory=true] [role=switch] {width:34px}
+  .map-toolbar[data-theory=true] .sound-open {width:34px}
   :lang(id) .map-toolbar[data-theory=true] [role=group] {grid-template-columns:1.36fr .9fr 1.16fr .72fr}
 }
 @media(max-width:365px) {

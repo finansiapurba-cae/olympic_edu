@@ -1,3 +1,4 @@
+import { SoundButton } from "./SoundPanel";
 import { useEffect, useRef, useState } from "react";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
@@ -59,6 +60,7 @@ export default function ExamCenter({active,onSelect,...props}: Props & {
   }
   return <div className={active ? "exam-room-shell" : "language-exam exam-center"+(small?" small-sets":"")}>
     {!active && <header className="exam-intro">
+      <SoundButton className="exam-sound"/>
       <h1>{tr("Ujian Bahasa Inggris","English exams","英語考試")}</h1>
       <p>{tr("Latihan set kecil per topik tanpa batas waktu, atau coba tes lengkap.",
         "Try a small set on one topic with no timer, or take a full test.",

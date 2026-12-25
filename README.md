@@ -22,7 +22,7 @@ There are 3,588 map questions across six grades. In Math, English and Chinese, e
 - **Science** has 540 questions in 54 topics: three topics per grade in each of Biology, Chemistry and Physics. The first lesson of a topic matches five ideas to clues. The second uses them in everyday situations.
 - **Traditional Chinese** has 270 vocabulary cards and 540 exercises across 54 topics. Mandarin speech depends on the voices available on the device. Pinyin and transcripts are available for practice.
 
-Use the speaker next to the grade selector to mute or restore sound effects. Buttons make a soft tap. Correct answers get a bubble pop. A soft squeak invites another try. This setting leaves spoken lessons, stories and listening exercises available. Exam answers stay hidden until submission.
+Tap the [speaker button](docs/sound-panel.jpg) on the map, in Theory, in a lesson or in Exams to set how loud the app is. **Voice** covers words, stories and videos. **Sound effects** covers button taps and answer sounds. Each has its own slider, and one switch mutes everything. The app starts at 55% voice and 30% effects and remembers your choice on the device. Some phones only change speech with the volume buttons on the side. Exam answers stay hidden until submission.
 
 ## Theory
 

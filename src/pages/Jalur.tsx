@@ -1,7 +1,7 @@
 import Activities, { ActivityDialog, type Kegiatan } from "../components/Activities";
 import Misi from "../components/Misi";
 import { catatMisi, sisaMadu, type Tugas } from "../lib/misi";
-import AnswerSound from "../components/AnswerSound";
+import { SoundButton } from "../components/SoundPanel";
 import type { ModeMandarin } from "../components/KelasMandarin";
 import MandarinVoice from "../components/MandarinVoice";
 import { lazy, Suspense, useEffect, useState, type ButtonHTMLAttributes } from "react";
@@ -177,7 +177,7 @@ export default function Jalur({
             </select>
             <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-redup" aria-hidden="true">▾</span>
           </label>
-          <AnswerSound />
+          <SoundButton />
           {!theory && <><span className="flex items-center gap-1 text-base font-extrabold text-[#EA580C]" title={t.jalurHari}>
             <IkonApi mati={!hari} className="h-6 w-6" />
             <span className={hari ? "" : "text-[#94A3B8]"}>{hari}</span>

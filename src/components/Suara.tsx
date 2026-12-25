@@ -1,6 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useBahasa } from "../i18n";
 import { chooseSpeaker, mandarinSettings, mandarinVoices, voicePreference } from "../lib/mandarinVoice";
+import { voiceGain } from "../lib/volume";
+
+/** Told when someone asks to hear something while the voice is switched off. */
+const silentListeners = new Set<() => void>();
+export const onSilent = (fn: () => void) => { silentListeners.add(fn); return () => { silentListeners.delete(fn); }; };
+export const voiceIsOff = () => {
+  if (voiceGain()) return false;
+  silentListeners.forEach(fn => fn());
+  return true;
+};
 
 // Pengucapan kata/kalimat memakai suara bawaan browser (Web Speech API), tanpa file audio.
 export const bisa = typeof window !== "undefined" && !!window.speechSynthesis && typeof SpeechSynthesisUtterance !== "undefined";
@@ -20,6 +30,7 @@ export function ucapkan(teks: string, pelan = false, chinese = false, onError?: 
   const id = ++speechId;
   const ss = window.speechSynthesis;
   ss.cancel();
+  if (voiceIsOff()) return;
   const u = new SpeechSynthesisUtterance(teks);
   u.lang = chinese ? "zh-TW" : "en-US";
   if (chinese) {
@@ -40,6 +51,7 @@ export function ucapkan(teks: string, pelan = false, chinese = false, onError?: 
     if (v) u.voice = v;
     u.rate = pelan ? 0.55 : 0.9;
   }
+  u.volume = voiceGain();
   u.onerror = (e) => {
     if (id === speechId && !["interrupted", "canceled"].includes(e.error)) onError?.();
   };
@@ -67,7 +79,7 @@ export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPla
     if (!autoPlay) return;
     const scheduled = speechId;
     pending.current = window.setTimeout(() => {
-      if (scheduled === speechId) ucapkan(teks, false, chinese, () => setFailed(true));
+      if (scheduled === speechId && voiceGain()) ucapkan(teks, false, chinese, () => setFailed(true));
     }, 250);
     return () => window.clearTimeout(pending.current);
   }, [teks, chinese, autoPlay]);

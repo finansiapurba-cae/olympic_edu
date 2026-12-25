@@ -410,6 +410,24 @@ try {
     console.log(exam,topics.map(t=>t.id+" "+t.sets.length).join(", "));
   }
   console.log("Checked",smallSets,"small topic sets.");
+  {
+    const { readVolume, setVolume, voiceGain, effectGain, followVolume, VOLUME_AWAL } = await vite.ssrLoadModule("/src/lib/volume.ts");
+    assert.deepEqual(readVolume(null), VOLUME_AWAL);
+    assert(VOLUME_AWAL.voice < 94 && VOLUME_AWAL.effects < 46);
+    assert.equal(readVolume(null, "off").effects, 0);
+    assert.deepEqual(readVolume('{"voice":250,"effects":-4,"muted":true}'), {voice:100, effects:0, muted:true});
+    for (const broken of ["", "null", "[]", "{", '{"voice":"loud"}']) assert.deepEqual(readVolume(broken), VOLUME_AWAL, broken);
+    const video = {volume:1, muted:false}, stop = followVolume(video);
+    assert.equal(video.volume, .55);
+    setVolume({voice:20});
+    assert.equal(video.volume, .2);
+    setVolume({muted:true});
+    assert(video.muted && voiceGain() === 0 && effectGain() === 0);
+    setVolume({muted:false});
+    assert(!video.muted && voiceGain() === .2 && effectGain() === .3);
+    stop(); setVolume({voice:90});
+    assert.equal(video.volume, .2);
+  }
   for (const sound of ["tap", "retry", "correct"]) assert(statSync("public/sounds/"+sound+".mp3").size > 0);
   const books = [...englishStories, ...chineseStories];
   const frames = new Set();
