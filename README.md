@@ -23,6 +23,17 @@ There are 2,628 map questions across six grades. Each subject has three extra to
 
 Use the speaker next to the grade selector to mute or restore sound effects. Buttons make a soft tap. Correct answers get a bubble pop. A soft squeak invites another try. This setting leaves spoken lessons, stories and listening exercises available. Exam answers stay hidden until submission.
 
+## Theory
+
+Open **Theory** between Learn and Exams, or tap **Theory** on the map to explore that exact topic. Use **All topics** to switch ideas. **View map** takes you back to the matching part of the course. The first topic in each grade and subject is free.
+
+| [Honey Lab](docs/theory-math.jpg) | [Sky Studio](docs/theory-english.jpg) | [Lantern Garden](docs/theory-chinese.jpg) |
+| --- | --- | --- |
+| **124 Math topics** | **66 English topics** | **54 Traditional Chinese topics** |
+| Tap the board or move the slider. Watch the diagram or calculation change, then predict a missing result. | Pick a picture, listen to the sentence and tap words for translations. Put the words back in order. | Choose a word and hear it in a sentence. Switch pinyin on or off and solve the missing-word puzzle. |
+
+Choose **Your turn** to try a challenge. **Hint** shows a worked example in Math or the complete sentence in a language activity. Each topic awards one star. Replays and retries leave hearts, map progress and lesson scores unchanged. The language activities use the voices installed on the device.
+
 ## English stories, videos and exam practice
 
 Tap an underlined English word in a lesson, reading passage, story or video caption to hear it and see its meaning. With the interface set to **EN**, tapping [**backpack**](docs/english-word.jpg) shows both *ransel* and *背包*. Choose **ID** or **中文** to see just that language. Phrases such as *put on* stay together. Answer choices and timed exams do not open word cards.
@@ -140,6 +151,8 @@ Use the **Pinyin** switch on flashcards, stories, videos, lessons, and practice 
 - **Reset progress** clears the active learner’s saved progress, including garden activities and all saved TOEFL, IELTS and TOCFL attempts on this device. Other learners’ records are kept.
 
 ## Add learning content
+
+For a new map topic, use its English topic name to add the matching explanation and examples in [theoryMath.ts](src/data/theoryMath.ts) or [theoryLanguage.ts](src/data/theoryLanguage.ts). Each Math model needs five distinct results. English activities split the example into a picture cue and word tiles. Traditional Chinese activities use the grade's vocabulary entries and sentence gaps. Run `npm run pinyin` and `npm test` to check coverage and readings.
 
 ### Traditional Chinese
 

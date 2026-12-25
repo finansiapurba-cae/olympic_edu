@@ -20,7 +20,9 @@ function posisi(jumlah: number) {
   );
 }
 
-export default function Peta({ units, j, batasUnit, onMulai, onLangganan, children }: {
+export default function Peta({ units, j, batasUnit, onMulai, onLangganan, children, topicLink, onTheory }: {
+  topicLink?: string;
+  onTheory: (id: string) => void;
   children?: ReactNode;
   units: Unit[];
   j: StatusJalur;
@@ -29,7 +31,10 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
   onLangganan?: () => void;
 }) {
   const { t, bahasa } = useBahasa();
-  const [topik, setTopik] = useState<number | null>(null);
+  const [topik, setTopik] = useState<number | null>(() => {
+    const index = units.findIndex(u => u.id === topicLink);
+    return index < 0 ? null : index;
+  });
   const [pilih, setPilih] = useState<string | null>(null);
   const kini = simpulKini(units, j);
   const indeks = units.findIndex((u) => u.simpul.some((s) => s.id === kini));
@@ -148,6 +153,9 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
               <span className="lesson-reward"><IkonMadu />+{st === "selesai" ? MADU.ulangi : MADU.pelajaran} {t.jalurMadu}</span>
             )}</p>
           </div>
+          {!premium(unit) && <button type="button" className="cards-link theory-link" onClick={()=>onTheory(unit.id)}>
+            <Ikon nama="buku" /> {t.menuTeori}
+          </button>}
           {available && unit.soal[0].mapel === "zh" && (
             <KartuKata key={unit.id} words={unit.soal.filter((s) => !s.suaraAkhir)} />
           )}

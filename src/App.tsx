@@ -26,7 +26,7 @@ import type { Huruf, PengaturanSesi, Progres, Soal } from "./types";
 
 const ExamCenter = lazy(() => import("./components/EnglishExam"));
 
-type Halaman = "belajar" | "pelajaran" | "latihan" | "ujian" | "statistik" | "guru" | "profil";
+type Halaman = "belajar" | "teori" | "pelajaran" | "latihan" | "ujian" | "statistik" | "guru" | "profil";
 
 export default function App() {
   useTapSounds();
@@ -178,6 +178,7 @@ function Aplikasi({
   const [masukan, setMasukan] = useState<{ soalId?: string } | null>(null);
   const [halaman, setHalaman] = useState<Halaman>("belajar");
   const [practiceStart,setPracticeStart]=useState(false);
+  const [topicLink,setTopicLink]=useState<string>();
   const [examSection, setExamSection] = useState<ExamSection | null>(null);
   const [sesiJalur, setSesiJalur] = useState<SesiJalur | null>(null);
   // Menu Guru hanya muncul untuk akun yang terdaftar di tabel "guru" di Supabase.
@@ -265,6 +266,7 @@ function Aplikasi({
     // Mode coba: latihan bebas dan paket soal hanya untuk pelanggan.
     if (coba && (h === "latihan" || h === "profil")) return setLangganan(true);
     setExamSection(null);
+    setTopicLink(undefined);
     if(practice) ubah(p=>ubahJalur(p,j=>({...j,mapel:"mtk"})));
     setPracticeStart(practice);
     setHalaman(h);
@@ -275,9 +277,10 @@ function Aplikasi({
     kirimKeServer();
     onKeluar?.();
   };
-  const subject = halaman === "pelajaran" ? sesiJalur?.soal[0]?.mapel : halaman === "belajar" ? progres.jalur?.mapel : halaman === "ujian" ? "eng" : undefined;
+  const learning = halaman === "belajar" || halaman === "teori";
+  const subject = halaman === "pelajaran" ? sesiJalur?.soal[0]?.mapel : learning ? progres.jalur?.mapel : halaman === "ujian" ? "eng" : undefined;
   const sedangLatihan = halaman === "latihan" || halaman === "pelajaran";
-  const compactHeader = !!sesi || !!coba || sedangLatihan;
+  const compactHeader = !!sesi || !!coba || sedangLatihan || halaman === "teori";
   // Setiap jawaban murid yang masuk dengan akun dicatat untuk dashboard guru.
   const catatUntukGuru = (mode: string) =>
     sesi
@@ -329,7 +332,9 @@ function Aplikasi({
       </div>
       {sesi && halaman === "profil" && <div className="sm:hidden" style={{ height: "env(safe-area-inset-top, 0px)" }} aria-hidden="true" />}
       {gagalSimpan && <p className="bg-[#FEF3C7] px-4 py-2 text-center text-sm font-semibold text-[#92400E]">{t.akunGagalSimpan}</p>}
-      {halaman === "belajar" && <Jalur practiceStart={practiceStart} settings={pengaturan} onPractice={mulai}
+      {learning && <Jalur key={halaman} theory={halaman==="teori"} topicLink={topicLink}
+        switchView={id=>{pindah(halaman==="teori"?"belajar":"teori");setTopicLink(id)}}
+        practiceStart={practiceStart} settings={pengaturan} onPractice={mulai}
         onFeedback={sesi ? () => setMasukan({}) : undefined} storageKey={kunciSimpan ?? "local"} progres={progres} kelasAwal={sesi?.kelas ?? pengaturan.kelas} ubah={ubah} onMulai={mulaiJalur} batasUnit={coba ? 1 : undefined} onLangganan={() => setLangganan(true)} />}
       {halaman === "pelajaran" && sesiJalur && (
         <Pelajaran key={kunciSesi} sesi={sesiJalur} progres={progres} ubah={ubah} onKeluar={() => pindah("belajar")} onMulai={mulaiJalur} onJawab={catatUntukGuru("jalur")} />
@@ -368,7 +373,7 @@ function Aplikasi({
       {!sedangLatihan && <MenuBawah aktif={halaman as TujuanMenu} guru={guru} coba={coba} onPilih={pilihMenu} />}
 
       {halaman !== "pelajaran" && <footer className={`px-4 pt-4 text-center text-xs text-redup ${sedangLatihan ? "pb-10" : "pb-28 sm:pb-10"}`}>
-        <span className="font-semibold text-tinta">Olympic Edu</span> · {halaman === "ujian" ? t.footerUjian : SHEET_URL ? t.footerKirim : t.footer}
+        <span className="font-semibold text-tinta">Olympic Edu</span> · {halaman === "teori" ? t.footerTeori : halaman === "ujian" ? t.footerUjian : SHEET_URL ? t.footerKirim : t.footer}
       </footer>}
 
       {langganan && (

@@ -379,6 +379,10 @@ try {
   console.log("Checked 1,000 Band A questions and 100 mini questions, sound effects, 50 stories,", frames.size, "illustrated lines and four narration tracks.");
   const ids = new Set();
   const nodes = new Set();
+  const { mathModels } = await vite.ssrLoadModule("/src/data/theoryMath.ts");
+  const { englishLabs, chineseIdeas } = await vite.ssrLoadModule("/src/data/theoryLanguage.ts");
+  const theoryTopics = new Set();
+  let examples = 0;
   for (let grade = 1; grade <= 6; grade++) {
     let path = jalurBaru();
     let progress = progresBaru();
@@ -431,6 +435,41 @@ try {
       assert(units.slice(-3).every(u=>u.soal.length===10 && u.simpul.length===4));
       if (subject === "zh") assert.equal(units.length, vocabulary[grade].length);
       for (const unit of units) {
+        const name = unit.topik[0].en;
+        assert(!theoryTopics.has(unit.id), unit.id);
+        theoryTopics.add(unit.id);
+        const idea = subject === "mtk" ? mathModels[name]?.idea : subject === "eng" ? englishLabs[name]?.idea : chineseIdeas[name];
+        for (const locale of ["en","id","zh"]) assert(idea?.[locale]?.trim(), unit.id+" "+locale);
+        if (subject === "mtk") {
+          const trials = [1,2,3,4,5].map(mathModels[name].example);
+          assert.equal(new Set(trials.map(([,answer])=>String(answer))).size,5,name);
+          for (const [expression,answer,drawing] of trials) {
+            assert(expression && String(answer).length,name);
+            assert.doesNotMatch(expression+" "+answer,/NaN|undefined|Infinity/,name);
+            assert(drawing?.length,name);
+            if (typeof drawing === "string") assert.doesNotMatch(drawing,/NaN|undefined|Infinity/,name);
+            else assert(drawing.slice(1).every(Number.isFinite),name);
+          }
+          examples += trials.length;
+        } else if (subject === "eng") {
+          const lines = englishLabs[name].lines;
+          assert(lines.length>=3,name);
+          for (const line of lines) {
+            const [, ...tiles] = line.split(" ");
+            assert(tiles.length>=3 && tiles.every(Boolean),line);
+            checkEnglish(tiles.join(" "));
+          }
+          examples += lines.length;
+        } else {
+          const words = vocabulary[grade].find(([,title])=>title===name)[3];
+          assert.equal(new Set(words.map(w=>w[0])).size,5,name);
+          for (const tip of Object.values(idea)) {
+            for (const phrase of tip.match(/\p{Script=Han}+/gu) ?? []) {
+              assert.equal(readings[phrase]?.match(/\p{Script=Latin}+/gu)?.length,phrase.length,phrase);
+            }
+          }
+          examples += words.length;
+        }
         if (subject !== "eng") {
           for (const locale of ["id", "en", "zh"]) {
             if (subject === "mtk") {
@@ -476,6 +515,7 @@ try {
       assert.deepEqual(progress.perKelas[prefix + grade], { dijawab: 1, benar: 1 });
     }
   }
+  console.log(`Checked ${theoryTopics.size} Theory topics, ${examples} examples and all three interface languages.`);
   console.log(`Checked ${ids.size} unique questions and ${nodes.size} steps across six grades, including English.`);
 } finally {
   await vite.close();

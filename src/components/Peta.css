@@ -221,6 +221,11 @@
 
 .cards-link { display: flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 900; font-size: 15px }
 .cards-link:hover { text-decoration: underline }
+.step-info .theory-link { background:var(--tint); color:var(--base); min-height:42px; padding:8px 14px; border-radius:14px; justify-content:center }
+@media(max-width:700px) {
+  .step-info .theory-link + .cards-link { grid-column:2; justify-content:center; min-height:40px }
+  .step-info:has(.theory-link + .cards-link) > div:first-child { grid-row:span 2 }
+}
 .word-cards { margin: auto; width: min(410px, 92vw); border-radius: 24px; padding: 22px; color: #19335a }
 .word-cards::backdrop { background: #11274d99 }
 .word-cards .word {
