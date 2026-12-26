@@ -59,10 +59,10 @@ export default function BibiFilm({unit,subject,pinyin,toggle,close,practice,watc
   const playing=state==="playing", predicting=state==="predict", finished=state==="finished";
   const waiting=state==="error";
   const chapters=[
-    tr("Temukan idenya","Meet the idea","認識概念"),
-    tr("Perhatikan","Look closely","仔細看看"),
+    tr("Kenalan dulu","Meet the idea","認識概念"),
+    tr("Lihat baik-baik","Look closely","仔細看看"),
     tr("Ikuti Bibi","Follow Bibi","跟著比比"),
-    tr("Lihat hasilnya","See how it works","看看結果"),
+    tr("Ini hasilnya","See how it works","看看結果"),
     tr("Coba tebak","Make a guess","猜猜看"),
     tr("Jawabannya","The answer","揭曉答案")
   ];
@@ -196,13 +196,13 @@ export default function BibiFilm({unit,subject,pinyin,toggle,close,practice,watc
   return createPortal(<dialog ref={dialog} className={"bibi-film film-"+subject} aria-labelledby="film-title"
     onCancel={e=>{e.preventDefault();e.stopPropagation();close()}} data-no-tap>
     <div className="film-head">
-      <div><small>{tr("Belajar bersama Bibi","Learn with Bibi","跟比比一起學")}</small><h2 id="film-title">{unit.topik[0][bahasa]}</h2></div>
+      <div><small>{tr("Belajar bareng Bibi","Learn with Bibi","跟比比一起學")}</small><h2 id="film-title">{unit.topik[0][bahasa]}</h2></div>
       <button type="button" aria-label={tr("Tutup video","Close video","關閉影片")} onClick={close}><Ikon nama="silang" tebal={3}/></button>
     </div>
     <div className="film-screen">
       <video ref={track} playsInline muted preload="auto" aria-label={unit.topik[0][bahasa]}
         onError={()=>setState("error")}/>
-      {waiting||loading?<div className="film-error"><p role={waiting?"alert":"status"}>{waiting?tr("Video tidak dapat dimuat.","The video couldn’t load.","影片無法載入。"):t.jalurMemuat}</p>
+      {waiting||loading?<div className="film-error"><p role={waiting?"alert":"status"}>{waiting?tr("Videonya belum bisa dibuka.","The video couldn’t load.","影片無法載入。"):t.jalurMemuat}</p>
         <button type="button" onClick={()=>{setAttempt(n=>n+1);setLoading(true);jump(cut)}}>{tr("Coba lagi","Retry","重試")}</button>
         {waiting&&<button type="button" onClick={practice}>{tr("Latihan","Try the activity","試試練習")}</button>}
       </div>:null}
@@ -212,7 +212,7 @@ export default function BibiFilm({unit,subject,pinyin,toggle,close,practice,watc
         <div><strong>{cut+1}/{cutCount} · {chapters[cut]}</strong>
           {chinese&&<PinyinSwitch active={pinyin} toggle={toggle}/>}</div>
         <p aria-live="polite">{lines.map((line,i)=><span key={i}><Caption line={line} show={chinese&&pinyin}/>{" "}</span>)}</p>
-        {silent&&<small>{tr("Suara tidak tersedia. Ikuti teksnya.","Voice unavailable. Follow the captions.","語音無法使用，請看字幕。")}</small>}
+        {silent&&<small>{tr("Suaranya belum ada. Baca teksnya dulu, ya.","Voice unavailable. Follow the captions.","語音無法使用，請看字幕。")}</small>}
       </div>
       {predicting&&<div className="film-predict">
         {options.map(text=><button type="button" key={text} data-wrong={wrong===text} onClick={()=>pick(text)}>

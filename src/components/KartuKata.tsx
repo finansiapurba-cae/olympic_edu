@@ -1,3 +1,4 @@
+import { useReadingPreference } from "./ReadingPreference";
 import { Pinyin, PinyinSwitch } from "./Pinyin";
 import WordSentence from "./WordSentence";
 import { useRef, useState } from "react";
@@ -11,7 +12,7 @@ export default function KartuKata({ words }: { words: Soal[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
-  const [hints, setHints] = useState(true);
+  const {shown: hints, toggle: togglePinyin} = useReadingPreference();
   const [flipped, setFlipped] = useState(false);
   const word = words[index];
   const text = word.teks[bahasa];
@@ -36,7 +37,7 @@ export default function KartuKata({ words }: { words: Soal[] }) {
               <span>{word.topik[bahasa]} · {t.kartu} {index + 1}/{words.length}</span>
               <button type="button" className="rounded-full bg-slate-100 p-3" aria-label={t.tutupAkun} onClick={() => dialog.current?.close()}><Ikon nama="silang" /></button>
             </div>
-            <PinyinSwitch active={hints} toggle={()=>setHints(!hints)} />
+            <PinyinSwitch active={hints} toggle={togglePinyin} />
             <div className="word relative text-center">
               <button type="button" className="absolute inset-0 rounded-2xl" aria-label={t.balik} data-no-tap
                 onClick={() => {

@@ -175,11 +175,11 @@ function Activity({quick,watched,unit,collected,subject,pinyin,toggle,earn,onMap
   const mapLabel=tr("Lihat peta","View map","查看地圖");
   const turn=tr("Giliranmu","Your turn","換你試試");
   const tip=exercise?(math?tr("Pilih hasilnya.","Pick the missing result.","找出正確答案。"):zh?
-    tr("Isi bagian yang kosong.","Fill in the missing word.","找出空格中的詞。"):
-    tr("Susun kalimat dengan mengetuk kata.","Tap the words in sentence order.","依順序點選單字，組成句子。")):
-    math?tr("Ketuk papan atau geser untuk mengubah angka.","Tap the board or slide to change the numbers.","點選白板或滑動來改變數字。"):
-    zh?tr("Pilih kata lalu ketuk bagian kalimat untuk melihat artinya.","Pick a word, then tap the sentence to explore its meaning.","選一個詞，再點例句中的詞看解釋。"):
-    tr("Pilih gambar. Ketuk kata untuk mendengar dan melihat artinya.","Pick a picture. Tap any word to hear it and see its meaning.","選一張圖，再點選單字聽發音、看意思。");
+    tr("Yuk, isi yang kosong!","Fill in the missing word.","找出空格中的詞。"):
+    tr("Ketuk kata-katanya, susun jadi kalimat!","Tap the words in sentence order.","依順序點選單字，組成句子。")):
+    math?tr("Ketuk papannya atau geser, lihat angkanya berubah!","Tap the board or slide to change the numbers.","點選白板或滑動來改變數字。"):
+    zh?tr("Pilih katanya, lalu ketuk kalimatnya untuk tahu artinya.","Pick a word, then tap the sentence to explore its meaning.","選一個詞，再點例句中的詞看解釋。"):
+    tr("Pilih gambarnya. Ketuk katanya untuk dengar suara dan artinya.","Pick a picture. Tap any word to hear it and see its meaning.","選一張圖，再點選單字聽發音、看意思。");
   function option(i:number,label:ReactNode,disabled=false){
     return <button key={i} type="button" className="lab-option" data-wrong={i===wrong} disabled={disabled}
       onClick={()=>pick(i)}>{label}</button>;
@@ -220,7 +220,7 @@ function Activity({quick,watched,unit,collected,subject,pinyin,toggle,earn,onMap
     <div className="lab-play">
       {won?<div className="lab-victory" role="status">
         <Star/><div><b>{replay?tr("Hebat, kamu berhasil lagi!","You did it again!","又成功了！"):tr("Kamu dapat bintang!","You earned a star!","你獲得一顆星！")}</b>
-        <p>{tr("Coba contoh lain atau kembali ke peta.","Try another example or visit the map.","可以換個例子，或回到地圖。")}</p></div>
+        <p>{tr("Mau coba contoh lain, atau balik ke peta?","Try another example or visit the map.","可以換個例子，或回到地圖。")}</p></div>
       </div>:<>
         <p className="lab-instruction">{exercise&&<b>{turn} · </b>}{tip}</p>
         {challenge?<div className="lab-choices">
@@ -239,7 +239,7 @@ function Activity({quick,watched,unit,collected,subject,pinyin,toggle,earn,onMap
           <p>{mathTip(topic,bahasa)}</p>
           <span>{tr("Contoh lain","Another example","另一個例子")} · {worked[0]} {/[≈→…]$/.test(worked[0])?"":"="} {worked[1]}</span>
         </div>}
-        {wrong!==undefined&&<p className="lab-try" role="status">{tr("Coba lagi. Buka petunjuk jika perlu.","Try again. Use the hint if you need it.","再試一次，需要時可以看提示。")}</p>}
+        {wrong!==undefined&&<p className="lab-try" role="status">{tr("Coba lagi, yuk! Kalau bingung, buka petunjuknya.","Try again. Use the hint if you need it.","再試一次，需要時可以看提示。")}</p>}
       </>}
       <div className="lab-footer">
         {exercise?<><button type="button" className="lab-soft" onClick={()=>explore(sample)}>{tr("Kembali","Go back","返回")}</button>

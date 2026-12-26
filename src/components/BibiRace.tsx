@@ -1,3 +1,4 @@
+import { useReadingPreference } from "./ReadingPreference";
 import { useEffect, useRef, useState } from "react";
 import { useBahasa } from "../i18n";
 import { planRace, scoreRound, translate, type Round } from "../lib/bibi";
@@ -55,7 +56,7 @@ export default function BibiRace({ pool }: { pool: Soal[] }) {
   const { bahasa } = useBahasa();
   const tr = translate(bahasa);
   const [level, setLevel] = useState(0);
-  const [pinyin, setPinyin] = useState(true);
+  const {shown: pinyin, toggle: togglePinyin} = useReadingPreference();
   const [rounds, setRounds] = useState<Round[]>([]);
   const [results, setResults] = useState<Result[]>([]);
   const [i, setIndex] = useState(0);
@@ -88,7 +89,7 @@ export default function BibiRace({ pool }: { pool: Soal[] }) {
       {!rounds.length ? (
         <div className="race-lobby">
           <h3>{tr("Siap lepas landas?", "Ready for takeoff?", "準備起飛了嗎？")}</h3>
-          <p>{tr("5 soal. Jawaban benar bernilai 2 poin. Jika keduanya benar, yang tercepat mendapat 1 poin ekstra.",
+          <p>{tr("Ada 5 soal. Jawaban benar dapat 2 poin. Kalau sama-sama benar, yang tercepat dapat 1 poin lagi!",
             "Five questions. Each correct answer earns 2 points. When both are right, the faster player gets 1 extra point.",
             "共五題，答對得兩分。雙方都答對時，先答對的人多得一分。")}</p>
           <fieldset>
@@ -100,15 +101,15 @@ export default function BibiRace({ pool }: { pool: Soal[] }) {
                 </button>)}
             </div>
           </fieldset>
-          <p>{tr("Waktu hanya untuk Bibi. Kamu bebas berpikir tanpa kehilangan hati.", "Only Bibi has a timer. Take as long as you need. Your hearts are safe.", "只有 Bibi 要計時。你可以慢慢想，也不會扣愛心。")}</p>
-          {chinese && <p>{tr("Setelah menjawab, kamu bisa melihat cara membacanya.","After you answer, you can see how to pronounce the words.","作答後可查看詞語的讀音。")}</p>}
+          <p>{tr("Cuma Bibi yang dikejar waktu. Kamu santai saja, hatimu tidak berkurang.", "Only Bibi has a timer. Take as long as you need. Your hearts are safe.", "只有 Bibi 要計時。你可以慢慢想，也不會扣愛心。")}</p>
+          {chinese && <p>{tr("Cara bacanya muncul setelah kamu menjawab, ya.","After you answer, you can see how to pronounce the words.","作答後可查看詞語的讀音。")}</p>}
         </div>
       ) : finished ? (
         <div className="race-lobby">
           <h3 role="status">{you > bibi ? tr("🏆 Kamu menang!", "🏆 You won!", "🏆 你贏了！")
-            : you === bibi ? tr("🤝 Seri!", "🤝 It’s a tie!", "🤝 平手！") : tr("Bibi menang kali ini!", "Bibi won this time!", "這次 Bibi 贏了！")}</h3>
+            : you === bibi ? tr("🤝 Seri!", "🤝 It’s a tie!", "🤝 平手！") : tr("Kali ini Bibi yang menang!", "Bibi won this time!", "這次 Bibi 贏了！")}</h3>
           <p>{results.filter(r => r.you).length} / {rounds.length} {tr("benar", "correct", "題答對")} · {tr("Ketuk untuk meninjau", "Tap a round to review", "點選題目複習")}</p>
-          {chinese && <PinyinSwitch active={pinyin} toggle={() => setPinyin(!pinyin)} />}
+          {chinese && <PinyinSwitch active={pinyin} toggle={togglePinyin} />}
           {results.map((r,n) => <details key={n}>
             <summary>{r.you ? "✅" : "📝"} {tr("Soal","Round","題目")} {n+1} · +{r.you} / Bibi +{r.bibi}</summary>
             <BibiQuestion q={rounds[n].q} pick={r.pick} choose={() => {}} pinyin={pinyin} />
@@ -121,7 +122,7 @@ export default function BibiRace({ pool }: { pool: Soal[] }) {
       ) : <>
         <div className="bee-row">
           <strong>{tr("Soal","Round","題目")} {i + 1} / {rounds.length}</strong>
-          {chinese && result && <PinyinSwitch active={pinyin} toggle={() => setPinyin(!pinyin)} />}
+          {chinese && result && <PinyinSwitch active={pinyin} toggle={togglePinyin} />}
         </div>
         {result ? <div role="status" className="bee-tally">
           {tr("Kamu","You","你")} {result.pick} +{result.you} · Bibi {current.bot} +{result.bibi}

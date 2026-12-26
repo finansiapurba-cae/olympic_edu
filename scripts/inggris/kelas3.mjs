@@ -52,7 +52,7 @@ const ALASAN_HAVE = {
 
 export default [
   tButir(ANGKA, "mudah", [21, 34, 45, 56, 67, 78, 89, 92, 40, 15, 13, 30, 50, 71].map((n) => ({
-    q: [`Angka ${n} dalam bahasa Inggris adalah ...`, `How do we write ${n} in words?`, `${n} 的英文怎麼寫？`],
+    q: [`Angka ${n} bahasa Inggrisnya apa, ya?`, `How do we write ${n} in words?`, `${n} 的英文怎麼寫？`],
     a: kataAngka(n), x: [kataAngka(n % 10 ? (n % 10) * 10 + Math.floor(n / 10) : n + 1 > 100 ? 99 : n + 1), kataAngka(Math.max(1, n - 1)), kataAngka(n >= 20 && n < 100 ? (n % 10) + 10 : Math.min(99, n + 10))],
     why: [`${n} = "${kataAngka(n)}".`, `${n} = "${kataAngka(n)}".`, `${n} = "${kataAngka(n)}"。`],
   })), 6),
@@ -68,20 +68,20 @@ export default [
   })), 3),
 
   tButir(BULAN, "mudah", BULAN_EN.map((m, i) => ({
-    q: [`Bahasa Inggris dari bulan ${BULAN_ID[i]} adalah ...`, `Which is the ${KE[i]} month of the year?`, `「${BULAN_ZH[i]}」的英文是？`],
+    q: [`Bulan ${BULAN_ID[i]} bahasa Inggrisnya apa, ya?`, `Which is the ${KE[i]} month of the year?`, `「${BULAN_ZH[i]}」的英文是？`],
     a: m, x: [BULAN_EN[(i + 1) % 12], BULAN_EN[(i + 11) % 12], BULAN_EN[(i + 6) % 12]], why: [`${BULAN_ID[i]} = ${m}.`, `${m} is month number ${i + 1}.`, `${BULAN_ZH[i]} = ${m}。`],
   })), 6),
   tButir(BULAN, "sedang", BULAN_EN.map((m, i) => ({
-    q: [`Bulan sesudah ${m} adalah ...`, `Which month comes after ${m}?`, `${m} 的下一個月是？`],
+    q: [`Setelah ${m}, bulan apa, ya?`, `Which month comes after ${m}?`, `${m} 的下一個月是？`],
     a: BULAN_EN[(i + 1) % 12], x: [BULAN_EN[(i + 11) % 12], BULAN_EN[(i + 2) % 12], BULAN_EN[(i + 5) % 12]],
     why: [`${m} (${BULAN_ID[i]}) → ${BULAN_EN[(i + 1) % 12]} (${BULAN_ID[(i + 1) % 12]}).`, `${m} → ${BULAN_EN[(i + 1) % 12]}.`, `${m}（${BULAN_ZH[i]}）→ ${BULAN_EN[(i + 1) % 12]}（${BULAN_ZH[(i + 1) % 12]}）。`],
   })), 4),
   tButir(BULAN, "sulit", [
     { q: ["Hari Kemerdekaan Indonesia (17-8) ada di bulan ...", "Indonesia's Independence Day (17/8) is in ...", "印尼獨立紀念日（8月17日）在哪個月？"], a: "August", x: ["April", "October", "June"], e: "🇮🇩", why: ["Bulan ke-8 = Agustus = August.", "The 8th month is August.", "第 8 個月是八月 = August。"] },
     { q: ["Tahun baru dimulai pada bulan ...", "The new year starts in ...", "新年從哪個月開始？"], a: "January", x: ["December", "June", "March"], e: "🎆", why: ["Bulan pertama = Januari = January.", "The first month is January.", "第一個月是一月 = January。"] },
-    { q: ["Bulan terakhir dalam setahun adalah ...", "The last month of the year is ...", "一年的最後一個月是？"], a: "December", x: ["January", "November", "October"], e: "📅", why: ["Bulan ke-12 = Desember = December.", "The 12th month is December.", "第 12 個月是十二月 = December。"] },
+    { q: ["Bulan terakhir dalam setahun apa, ya?", "The last month of the year is ...", "一年的最後一個月是？"], a: "December", x: ["January", "November", "October"], e: "📅", why: ["Bulan ke-12 = Desember = December.", "The 12th month is December.", "第 12 個月是十二月 = December。"] },
     { q: ["Hari Kartini (21 April) ada di bulan ...", "Kartini Day (21 April) is in ...", "卡蒂妮節（4月21日）在哪個月？"], a: "April", x: ["August", "March", "May"], e: "👩", why: ["21 April → April.", "21 April → April.", "4月21日 → April。"] },
-    { q: ["Bulan yang paling pendek (28 atau 29 hari) adalah ...", "The shortest month (28 or 29 days) is ...", "最短的月份（28 或 29 天）是？"], a: "February", x: ["January", "November", "September"], e: "🗓️", why: ["Februari = February hanya 28/29 hari.", "February has only 28 or 29 days.", "二月（February）只有 28 或 29 天。"] },
+    { q: ["Bulan apa yang paling pendek (28 atau 29 hari)?", "The shortest month (28 or 29 days) is ...", "最短的月份（28 或 29 天）是？"], a: "February", x: ["January", "November", "September"], e: "🗓️", why: ["Februari = February hanya 28/29 hari.", "February has only 28 or 29 days.", "二月（February）只有 28 或 29 天。"] },
   ], 4),
 
   tGambar(RUMAH, rumah, 4),
@@ -93,7 +93,7 @@ export default [
     ["We watch TV in the ___.", "living room", ["bathroom", "garage", "garden"], "Kita menonton TV di ruang tamu", "We watch TV in the living room", "我們在客廳看電視"],
     ["Dad parks the car in the ___.", "garage", ["bedroom", "kitchen", "bathroom"], "Ayah memarkir mobil di garasi", "Dad parks the car in the garage", "爸爸把車停在車庫"],
     ["Flowers grow in the ___.", "garden", ["bathroom", "bedroom", "garage"], "Bunga tumbuh di kebun", "Flowers grow in the garden", "花長在花園裡"],
-  ].map(([s, a, x, id, en, zh]) => ({ q: [`Lengkapi: ${s}`, `Complete: ${s}`, `完成句子：${s}`], a, x, isi: s.replace("___", a), why: [`${id} = ${a}.`, `${en}.`, `${zh} = ${a}。`] })), 5),
+  ].map(([s, a, x, id, en, zh]) => ({ q: [`Yuk, lengkapi: ${s}`, `Complete: ${s}`, `完成句子：${s}`], a, x, isi: s.replace("___", a), why: [`${id} = ${a}.`, `${en}.`, `${zh} = ${a}。`] })), 5),
 
   tGambar(KERJA, kerja, 4),
   tInggris(KERJA, kerja, 3),
@@ -106,7 +106,7 @@ export default [
     ["A ___ puts out fires.", "firefighter", ["teacher", "singer", "farmer"], "Pemadam kebakaran memadamkan api", "A firefighter puts out fires", "消防員滅火"],
     ["A ___ fixes cars.", "mechanic", ["doctor", "painter", "teacher"], "Montir memperbaiki mobil", "A mechanic fixes cars", "技師修理汽車"],
     ["A ___ helps people and catches thieves.", "police officer", ["cook", "farmer", "singer"], "Polisi menangkap pencuri", "A police officer keeps us safe", "警察抓小偷"],
-  ].map(([s, a, x, id, en, zh]) => ({ q: [`Lengkapi: ${s}`, `Complete: ${s}`, `完成句子：${s}`], a, x, isi: s.replace("___", a), why: [`${id} = ${a}.`, `${en}.`, `${zh} = ${a}。`] })), 5),
+  ].map(([s, a, x, id, en, zh]) => ({ q: [`Yuk, lengkapi: ${s}`, `Complete: ${s}`, `完成句子：${s}`], a, x, isi: s.replace("___", a), why: [`${id} = ${a}.`, `${en}.`, `${zh} = ${a}。`] })), 5),
 
   tGambar(HARIAN, harian, 4),
   tDengar(HARIAN, harian, 3),
@@ -116,7 +116,7 @@ export default [
     ["I ___ at 9 o'clock at night.", "go to bed", ["wake up", "have breakfast", "go to school"], "pergi tidur jam 9 malam"],
     ["I ___ in the morning before school.", "have breakfast", ["go to bed", "have dinner", "watch the stars"], "sarapan pagi sebelum sekolah"],
     ["I ___ with soap and water.", "take a bath", ["read a book", "play football", "go to bed"], "mandi dengan sabun dan air"],
-  ].map(([s, a, x, id]) => ({ q: [`Lengkapi: ${s}`, `Complete: ${s}`, `完成句子：${s}`], a, x, isi: s.replace("___", a), why: [`Artinya: aku ${id}.`, `${s.replace("___", a)}`, `${s.replace("___", a)}`] })), 4),
+  ].map(([s, a, x, id]) => ({ q: [`Yuk, lengkapi: ${s}`, `Complete: ${s}`, `完成句子：${s}`], a, x, isi: s.replace("___", a), why: [`Artinya: aku ${id}.`, `${s.replace("___", a)}`, `${s.replace("___", a)}`] })), 4),
 
   tKalimat(BE, "mudah", (r) => {
     const [s, be, , id] = r.pick(SUBJ);

@@ -12,7 +12,7 @@ export function LoadPanel({ error = false, retry, label, close }: { error?: bool
   const [retried, setRetried] = useState(false);
   return <div className="mx-auto my-3 grid max-w-md justify-items-center gap-2 rounded-2xl bg-white p-4 text-center text-tinta shadow-kartu">
     <p role={error ? "alert" : "status"}>{error
-      ? tr("Bibi belum bisa membuka bagian ini. Periksa koneksimu, lalu coba lagi.", "Bibi couldn't open this yet. Check your connection and try again.", "嗶嗶暫時無法開啟這裡。請檢查網路後再試一次。")
+      ? tr("Bibi belum bisa membuka bagian ini. Cek internetnya dulu, lalu coba lagi, ya.", "Bibi couldn't open this yet. Check your connection and try again.", "嗶嗶暫時無法開啟這裡。請檢查網路後再試一次。")
       : label ?? t.jalurMemuat}</p>
     <button type="button" className={button} onClick={() => { setRetried(true); retry(); }}>{t.cobaLagi}</button>
     {error && retried && <button type="button" className="font-bold text-[#2563EB]" onClick={() => window.location.reload()}>
@@ -42,8 +42,8 @@ export class AppBoundary extends Component<{ children: ReactNode; home?: () => v
     const tr = translate(language.startsWith("zh") ? "zh" : language === "en" ? "en" : "id");
     return <main className="mx-auto my-8 grid max-w-md justify-items-center gap-4 rounded-3xl bg-white p-6 text-center text-tinta shadow-kartu">
       <Lebah ukuran={82} />
-      <h1 className="text-xl font-extrabold">{tr("Yuk, coba lagi bersama Bibi", "Let's try again with Bibi", "和嗶嗶一起再試一次吧")}</h1>
-      <p role="alert">{tr("Bagian ini belum bisa dibuka. Kamu bisa mencoba lagi atau kembali ke beranda.", "This part couldn't open. You can try again or go back home.", "這個部分暫時無法開啟。你可以再試一次，或回到首頁。")}</p>
+      <h1 className="text-xl font-extrabold">{tr("Yuk, coba lagi bareng Bibi", "Let's try again with Bibi", "和嗶嗶一起再試一次吧")}</h1>
+      <p role="alert">{tr("Bagian ini belum bisa dibuka. Coba lagi, atau balik ke beranda dulu.", "This part couldn't open. You can try again or go back home.", "這個部分暫時無法開啟。你可以再試一次，或回到首頁。")}</p>
       <button className={button} onClick={() => this.setState({ failed: false })}>{tr("Coba lagi", "Try again", "再試一次")}</button>
       <button className="font-bold text-[#2563EB]" onClick={() => {
         if (this.props.home) { this.props.home(); this.setState({ failed: false }); }

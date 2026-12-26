@@ -47,7 +47,7 @@ export function arithmetic(input: string, lang: Bahasa) {
   if (["+", "plus", "tambah", "加"].includes(op)) {
     const tens = b - b % 10;
     const hint = tens && b % 10
-      ? tr(`Tambah ${tens} dulu menjadi ${a + tens}, lalu tambah ${b % 10}.`, `Add ${tens} first to get ${a + tens}, then add ${b % 10}.`, `先加 ${tens} 得到 ${a + tens}，再加 ${b % 10}。`)
+      ? tr(`Tambah ${tens} dulu jadi ${a + tens}, baru tambah ${b % 10}.`, `Add ${tens} first to get ${a + tens}, then add ${b % 10}.`, `先加 ${tens} 得到 ${a + tens}，再加 ${b % 10}。`)
       : tr(`Mulai dari ${a}, maju ${b} langkah.`, `Start at ${a} and move ${b} steps to the right.`, `從 ${a} 開始，向右走 ${b} 步。`);
     return hint + `\n${a} + ${b} = ${a + b}`;
   }
@@ -61,9 +61,9 @@ export function arithmetic(input: string, lang: Bahasa) {
       : tr(`${n} kelompok, masing-masing ${group}.`, `Think of ${n} groups of ${group}.`, `有 ${n} 組，每組 ${group} 個。`);
     return hint + `\n${a} × ${b} = ${a * b}`;
   }
-  if (b === 0) return tr("Tidak bisa membagi dengan nol.", "Division by zero is undefined. Try a different divisor.", "不能除以零，請換一個除數。");
+  if (b === 0) return tr("Dibagi nol itu tidak bisa, ya.", "Division by zero is undefined. Try a different divisor.", "不能除以零，請換一個除數。");
   const quotient = Math.floor(a / b), rest = a % b;
-  return tr(`Bagikan ${a} ke dalam ${b} kelompok sama banyak.`, `Share ${a} equally among ${b} groups.`, `把 ${a} 平均分成 ${b} 組。`)
+  return tr(`Bagi ${a} jadi ${b} kelompok yang sama banyak.`, `Share ${a} equally among ${b} groups.`, `把 ${a} 平均分成 ${b} 組。`)
     + `\n${a} ÷ ${b} = ${quotient}` + (rest ? tr(" sisa ", " remainder ", " 餘 ") + rest : "")
     + `\n${quotient} × ${b} + ${rest} = ${a}`;
 }

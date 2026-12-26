@@ -363,6 +363,7 @@ try {
       for (const [word, , , , gap] of words) sentences.push(gap, gap.replace("＿", word));
     }
   }
+  sentences.push(...blooms.map(b => b.sentence));
   for (const text of sentences) {
     const parts = sentenceWords(text);
     assert.equal(parts.map(p => p.text).join(""), text);

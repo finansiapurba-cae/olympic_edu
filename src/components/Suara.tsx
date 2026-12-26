@@ -106,7 +106,7 @@ export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPla
   return (
     <ListenButtons play={play}>
       {failed && <p role="status" className="w-full text-sm text-redup">{fallback ?? (chinese ? t.tanpaSuara :
-        translate(bahasa)("Suara Inggris belum tersedia di perangkat ini.", "English audio is unavailable on this device.", "此裝置目前無法播放英文語音。"))}</p>}
+        translate(bahasa)("Suara Inggrisnya belum ada di perangkat ini.", "English audio is unavailable on this device.", "此裝置目前無法播放英文語音。"))}</p>}
       {tampilTeks && (
         <span lang="en" className="min-w-0 text-xl font-extrabold text-tinta">
             {tampilTeks}

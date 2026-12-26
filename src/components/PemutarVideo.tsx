@@ -35,7 +35,7 @@ export default function PemutarVideo({ soalId, onTutup }: { soalId: string; onTu
         <Ikon nama="silang" className="h-6 w-6" tebal={2.5} />
       </button>
       {failed ? <div role="alert" className="grid max-w-xs gap-3 rounded-2xl bg-white p-5 text-center">
-        <p>{tr("Video belum bisa diputar.", "The video couldn’t play.", "影片暫時無法播放。")}</p>
+        <p>{tr("Videonya belum bisa diputar.", "The video couldn’t play.", "影片暫時無法播放。")}</p>
         <button className="share-action" onClick={()=>{setFailed(false); setAttempt(i=>i+1);}}>{tr("Coba lagi", "Try again", "再試一次")}</button>
       </div> : <video
         key={bahasa + attempt}

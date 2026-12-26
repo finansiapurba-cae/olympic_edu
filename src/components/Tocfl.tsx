@@ -180,7 +180,7 @@ function BandAPaper({storageKey,trial,onLangganan,testIndex,select}:Props & {tes
           {q.image && <div className="picture">{q.image}</div>}
           {q.audio && <div className="tools">
             <TombolSuara key={i} chinese teks={q.audio} autoPlay={!a.submitted}
-              fallback={tr("Suara tidak tersedia. Gunakan teks bantuan.","Audio unavailable. Use transcript help.","無法播放，請使用文字提示。")} />
+              fallback={tr("Suaranya belum ada. Pakai teks bantuan, ya.","Audio unavailable. Use transcript help.","無法播放，請使用文字提示。")} />
             {!a.submitted && <button className="soft" aria-pressed={showText} onClick={()=>{
               setShowText(!showText); update({assisted:true});
             }}>{tr("Teks bantuan","Transcript help","文字提示")}</button>}

@@ -36,7 +36,7 @@ export const tGambar = (topik, kata, n = 4, tingkat = "mudah") =>
     const ada = kata.filter((x) => x.e);
     const w = r.pick(ada);
     return {
-      pertanyaan: t("Apa nama gambar ini dalam bahasa Inggris?", "What is this in English?", "圖中的東西，英文怎麼說？"),
+      pertanyaan: t("Gambar ini bahasa Inggrisnya apa, ya?", "What is this in English?", "圖中的東西，英文怎麼說？"),
       jawaban: w.en,
       salah: tiga(r, ada, w).map((x) => x.en),
       visual: { j: "gambar", e: [w.e] },
@@ -55,7 +55,7 @@ export const tArti = (topik, kata, n = 3, tingkat = "mudah") =>
     const lain = tiga(r, ada, w);
     const opsi = (x) => (lang === "id" ? x.id : lang === "en" ? x.e : x.zh);
     return {
-      pertanyaan: t(`Apa arti kata "${w.en}"?`, `Which picture shows "${w.en}"?`, `"${w.en}" 是什麼意思？`),
+      pertanyaan: t(`"${w.en}" artinya apa, ya?`, `Which picture shows "${w.en}"?`, `"${w.en}" 是什麼意思？`),
       jawaban: opsi(w),
       salah: lain.map(opsi),
       suara: w.en,
@@ -68,7 +68,7 @@ export const tInggris = (topik, kata, n = 3, tingkat = "mudah") =>
   T(KAT, topik, tingkat, (r, { t, lang }) => {
     const w = r.pick(kata.filter((x) => x.id !== x.en));
     return {
-      pertanyaan: t(`Bahasa Inggris dari "${w.id}" adalah ...`, w.e ? "Find the English word for this picture." : `Which word means "${w.en}"?`, `「${w.zh}」的英文是什麼？`),
+      pertanyaan: t(`"${w.id}" bahasa Inggrisnya apa, ya?`, w.e ? "Find the English word for this picture." : `Which word means "${w.en}"?`, `「${w.zh}」的英文是什麼？`),
       jawaban: w.en,
       salah: tiga(r, kata, w).map((x) => x.en),
       visual: lang === "en" && w.e ? { j: "gambar", e: [w.e] } : undefined,
@@ -84,7 +84,7 @@ export const tDengar = (topik, kata, n = 3, tingkat = "mudah") =>
     const ada = kata.filter((x) => x.e);
     const w = r.pick(ada);
     return {
-      pertanyaan: t("Dengarkan 🔊, lalu pilih gambar yang tepat.", "Listen 🔊 and choose the right picture.", "聽一聽 🔊，選出正確的圖。"),
+      pertanyaan: t("Dengarkan 🔊, lalu pilih gambarnya, ya.", "Listen 🔊 and choose the right picture.", "聽一聽 🔊，選出正確的圖。"),
       jawaban: w.e,
       salah: tiga(r, ada, w).map((x) => x.e),
       suara: w.en,
@@ -99,7 +99,7 @@ export const tEja = (topik, kata, n = 3, tingkat = "sedang") =>
     const w = r.pick(ada);
     const tanda = w.e ? ` ${w.e}` : "";
     return {
-      pertanyaan: t(`Ejaan bahasa Inggris yang benar untuk "${w.id}"${tanda} adalah ...`, w.e ? `Which spelling is correct for ${w.e}?` : `Which spelling of "${w.en}" is correct?`, `「${w.zh}」${tanda} 的正確英文拼寫是？`),
+      pertanyaan: t(`Tulisan bahasa Inggris yang benar untuk "${w.id}"${tanda} yang mana, ya?`, w.e ? `Which spelling is correct for ${w.e}?` : `Which spelling of "${w.en}" is correct?`, `「${w.zh}」${tanda} 的正確英文拼寫是？`),
       jawaban: w.en,
       salah: salahEja(r, w.en),
       suara: w.en,
@@ -152,7 +152,7 @@ export const tKalimat = (topik, tingkat, buat, n = 4) =>
     const k = buat(r);
     const penuh = k.s.replace("___", k.a);
     return {
-      pertanyaan: t(`Lengkapi kalimat: ${k.s}`, `Complete the sentence: ${k.s}`, `完成句子：${k.s}`),
+      pertanyaan: t(`Yuk, lengkapi kalimatnya: ${k.s}`, `Complete the sentence: ${k.s}`, `完成句子：${k.s}`),
       jawaban: k.a,
       salah: k.x,
       visual: k.e ? { j: "gambar", e: [].concat(k.e) } : k.v,

@@ -54,7 +54,7 @@ export default function RumahBibi({ progress, update }: ActivityProps) {
   return <>
     <div className="bee-scroll rumah-bibi">
       <div className="bee-row">
-        <p>{tr("Hias rumahku dengan madu dari belajar.", "Decorate my home with honey you earn by learning.", "用學習得到的蜂蜜佈置我的家。")}</p>
+        <p>{tr("Yuk, hias rumahku pakai madu hasil belajarmu!", "Decorate my home with honey you earn by learning.", "用學習得到的蜂蜜佈置我的家。")}</p>
         <strong className="madu-saku"><IkonMadu className="h-6 w-6" />{madu}<span className="sr-only">{t.jalurMadu}</span></strong>
       </div>
       <div ref={taman} className={`taman ${rumah.malam ? "malam" : ""}`} role="group" aria-label={tr("Taman Bibi. Pilih hiasan, lalu geser atau pakai tombol panah.", "Bibi’s garden. Choose a decoration, then drag it or use the arrow keys.", "Bibi 的花園。選擇裝飾後可拖曳或用方向鍵移動。")}>

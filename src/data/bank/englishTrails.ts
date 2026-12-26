@@ -22,7 +22,7 @@ export function englishTrails(kelas:Kelas):Soal[] {
         visual:context?undefined:{j:"gambar",e:answer.replace(/ /g,"").toUpperCase().split("").reverse()},
         teks:{
           en:content("Read the letters backwards. Which word do you hear?",answer),
-          id:content("Baca hurufnya dari belakang. Kata apa yang kamu dengar?",answer+" · "+meaning),
+          id:content("Coba baca hurufnya dari belakang. Jadi kata apa, ya?",answer+" · "+meaning),
           zh:content("從後往前讀字母。你聽到哪個詞？",answer+" · "+han),
         },
       };

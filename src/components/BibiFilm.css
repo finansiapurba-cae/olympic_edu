@@ -55,6 +55,9 @@
 .film-captions {padding:12px 20px 0}
 .film-captions>div {padding:0;margin-bottom:6px}
 .film-captions .reading-switch {margin:0;min-height:36px}
+/* On a narrow phone the pinyin tools move together to their own line. */
+.film-captions>div:has(.reading-tools) {flex-wrap:wrap}
+.film-captions>div:has(.reading-tools) strong {white-space:nowrap}
 .film-captions p {font-size:clamp(17px,3.3vw,21px);line-height:1.38;min-height:2.76em;overflow-wrap:anywhere}
 .film-captions .annotated,.film-predict .annotated {line-height:2}
 .film-captions small {color:#546784}

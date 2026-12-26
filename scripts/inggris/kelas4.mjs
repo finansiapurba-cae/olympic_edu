@@ -80,7 +80,7 @@ export default [
     ["It is ___. Wear your sunglasses!", "sunny", ["rainy", "stormy", "snowy"], "Cerah/terik → pakai kacamata hitam", "We wear sunglasses when it is sunny", "晴天要戴太陽眼鏡"],
     ["It is ___. Let's make a snowman!", "snowy", ["sunny", "rainy", "windy"], "Bersalju → membuat boneka salju", "We make a snowman when it is snowy", "下雪可以堆雪人"],
     ["There is thunder. It is ___.", "stormy", ["sunny", "foggy", "snowy"], "Ada petir → badai", "Thunder means it is stormy", "打雷表示暴風雨"],
-  ].map(([s, a, x, id, en, zh]) => ({ q: [`Lengkapi: ${s}`, `Complete: ${s}`, `完成句子：${s}`], a, x, isi: s.replace("___", a), why: [`${id} = ${a}.`, `${en}.`, `${zh} = ${a}。`] })), 5),
+  ].map(([s, a, x, id, en, zh]) => ({ q: [`Yuk, lengkapi: ${s}`, `Complete: ${s}`, `完成句子：${s}`], a, x, isi: s.replace("___", a), why: [`${id} = ${a}.`, `${en}.`, `${zh} = ${a}。`] })), 5),
 
   tGambar(TEMPAT, tempat, 4),
   tArti(TEMPAT, tempat, 3),
@@ -92,10 +92,10 @@ export default [
     ["We take a plane at the ___.", "airport", ["train station", "hotel", "market"], "Naik pesawat di bandara", "Planes leave from the airport", "我們在機場搭飛機"],
     ["We save money at the ___.", "bank", ["zoo", "library", "park"], "Menabung di bank", "We save money at the bank", "我們在銀行存錢"],
     ["Sick people go to the ___.", "hospital", ["hotel", "zoo", "park"], "Orang sakit pergi ke rumah sakit", "Sick people go to the hospital", "生病的人去醫院"],
-  ].map(([s, a, x, id, en, zh]) => ({ q: [`Lengkapi: ${s}`, `Complete: ${s}`, `完成句子：${s}`], a, x, isi: s.replace("___", a), why: [`${id} = ${a}.`, `${en}.`, `${zh} = ${a}。`] })), 5),
+  ].map(([s, a, x, id, en, zh]) => ({ q: [`Yuk, lengkapi: ${s}`, `Complete: ${s}`, `完成句子：${s}`], a, x, isi: s.replace("___", a), why: [`${id} = ${a}.`, `${en}.`, `${zh} = ${a}。`] })), 5),
 
   tButir(URUTAN, "mudah", KE.map((k, i) => ({
-    q: [`Bahasa Inggris dari "${KE_ID[i]}" adalah ...`, `How do we say "${i + 1}${["st", "nd", "rd"][i] ?? "th"}" in words?`, `「第${["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"][i]}」的英文是？`],
+    q: [`"${KE_ID[i]}" bahasa Inggrisnya apa, ya?`, `How do we say "${i + 1}${["st", "nd", "rd"][i] ?? "th"}" in words?`, `「第${["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"][i]}」的英文是？`],
     a: k, x: [KE[(i + 1) % 10], KE[(i + 9) % 10], kataAngka(i + 1)], why: [`${KE_ID[i]} = ${k} (${i + 1}${["st", "nd", "rd"][i] ?? "th"}).`, `Number ${i + 1} in a line is the ${k} (${i + 1}${["st", "nd", "rd"][i] ?? "th"}).`, `第 ${i + 1} = ${k}（${i + 1}${["st", "nd", "rd"][i] ?? "th"}）。`],
   })), 5),
   tKalimat(URUTAN, "sedang", (r) => {

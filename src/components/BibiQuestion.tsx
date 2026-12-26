@@ -3,7 +3,7 @@ import { useBahasa } from "../i18n";
 import { labels, translate } from "../lib/bibi";
 import type { Huruf, Soal } from "../types";
 import MathText from "./MathText";
-import { Pinyin } from "./Pinyin";
+import { Pinyin, readingAllowed } from "./Pinyin";
 import { ReadingPrompt } from "./ReadingPreference";
 import WordSentence from "./WordSentence";
 import EnglishPrompt, { EnglishAnswer } from "./EnglishPrompt";
@@ -71,7 +71,7 @@ export default function BibiQuestion({ q, choose, pinyin, pick, lookup = true }:
           return <button type="button" disabled={!!pick} className={correct ? "hit" : wrong ? "miss" : ""}
             key={h} onClick={() => {answerSound(h===q.kunci); choose(h);}}>
             <b>{h}</b>
-            {chinese ? <Pinyin text={text.pilihan[h]} show={pinyin && (!!q.suaraAkhir || !!pick)} /> : <MathText text={text.pilihan[h]} />}
+            {chinese ? <Pinyin text={text.pilihan[h]} show={pinyin && readingAllowed(q, bahasa, !!pick)} /> : <MathText text={text.pilihan[h]} />}
             {(correct || wrong) && <span aria-label={correct ? tr("Benar","Correct","答對") : tr("Salah","Incorrect","答錯")}>
               <Ikon nama={correct ? "centang" : "silang"} className="h-4 w-4" tebal={3} />
             </span>}

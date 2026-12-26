@@ -13,7 +13,7 @@ import "./WordSentence.css";
 type Selection = { index: number; button: HTMLButtonElement };
 
 function lookupHint(language: string) {
-  return language === "id" ? "Ketuk kata untuk mendengar dan melihat artinya" : language === "en" ? "Tap a word to hear it and see its meaning" : "點選詞語聽發音、看翻譯";
+  return language === "id" ? "Ketuk katanya untuk dengar suara dan artinya" : language === "en" ? "Tap a word to hear it and see its meaning" : "點選詞語聽發音、看翻譯";
 }
 
 export function WordHint() {
@@ -157,7 +157,7 @@ export default function WordSentence({ text, show = false, english = false, reco
           </button>
         </span>}
         {recording ? <span className="gloss-notice">{tr("Selesaikan rekaman dulu.", "Finish recording to listen.", "錄音結束後即可聆聽。")}</span> :
-          (!bisa || failed) && <span className="gloss-notice">{tr("Suara tidak tersedia di perangkat ini.", "Pronunciation unavailable on this device.", "此裝置無法播放發音。")}</span>}
+          (!bisa || failed) && <span className="gloss-notice">{tr("Suaranya belum ada di perangkat ini.", "Pronunciation unavailable on this device.", "此裝置無法播放發音。")}</span>}
       </span>, active.button.closest("dialog") ?? document.body
     )}
   </span>;

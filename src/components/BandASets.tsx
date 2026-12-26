@@ -21,7 +21,7 @@ function Question({item,value,checked,check}:QuestionProps<Item>) {
   const reveal=checked || show;
   return <div className="set-question mandarin-set">
     <div className="set-tools">
-      {item.audio && <TombolSuara chinese teks={item.audio} autoPlay fallback={tr("Suara tidak tersedia. Buka teksnya.","No audio available. Open the text.","無法播放，請打開文字。")}/>}
+      {item.audio && <TombolSuara chinese teks={item.audio} autoPlay fallback={tr("Suaranya belum ada. Baca teksnya dulu, ya.","No audio available. Open the text.","無法播放，請打開文字。")}/>}
       {item.audio && !checked && <button type="button" className="set-soft" aria-pressed={show} onClick={()=>setShow(!show)}>{tr("Teks","Text","文字")}</button>}
       <PinyinSwitch active={hints} toggle={()=>{pinyinOn=!hints;setHints(!hints);}}/>
     </div>

@@ -3,8 +3,13 @@ import { zhuyin } from "../lib/zhuyin";
 
 type Notation = "pinyin" | "zhuyin";
 const key = "oe-reading-notation";
-const ReadingContext = createContext<{notation: Notation; choose: (value: Notation) => void}>({
-  notation: "pinyin", choose: () => {},
+const shownKey = "oe-reading-shown";
+const ReadingContext = createContext<{
+  notation: Notation; choose: (value: Notation) => void;
+  /** One remembered choice for every learning screen. Exams keep their own, off by default. */
+  shown: boolean; toggle: () => void;
+}>({
+  notation: "pinyin", choose: () => {}, shown: true, toggle: () => {},
 });
 
 export function ReadingProvider({ children }: { children: ReactNode }) {
@@ -12,11 +17,19 @@ export function ReadingProvider({ children }: { children: ReactNode }) {
     try { return localStorage.getItem(key) === "zhuyin" ? "zhuyin" : "pinyin"; }
     catch { return "pinyin"; }
   });
+  const [shown, setShown] = useState(() => {
+    try { return localStorage.getItem(shownKey) !== "no"; }
+    catch { return true; }
+  });
+  function toggle() {
+    setShown(!shown);
+    try { localStorage.setItem(shownKey, shown ? "no" : "yes"); } catch { /* Kept for this visit. */ }
+  }
   function choose(value: Notation) {
     setNotation(value);
     try { localStorage.setItem(key, value); } catch { /* Available for this visit. */ }
   }
-  return <ReadingContext.Provider value={{notation, choose}}>{children}</ReadingContext.Provider>;
+  return <ReadingContext.Provider value={{notation, choose, shown, toggle}}>{children}</ReadingContext.Provider>;
 }
 
 export const useReadingPreference = () => useContext(ReadingContext);

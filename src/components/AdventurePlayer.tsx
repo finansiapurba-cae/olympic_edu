@@ -1,3 +1,4 @@
+import { useReadingPreference } from "./ReadingPreference";
 import { mediaRef } from "../lib/volume";
 import { loadMediaFile } from "../lib/mediaFile";
 import { LOAD_TIMEOUT_MS } from "../lib/loading";
@@ -27,7 +28,7 @@ export default function AdventurePlayer({film,english,onFinish}:{
   const [phase, setPhase] = useState<Phase>("ready");
   const [scene,setScene] = useState(0);
   const [route,setRoute] = useState(0);
-  const [pinyin,setPinyin] = useState(true);
+  const {shown: pinyin, toggle: togglePinyin} = useReadingPreference();
   const [picked,setPicked] = useState("");
   const [error,setError] = useState(false);
   const [src,setSrc] = useState<string>();
@@ -157,7 +158,7 @@ export default function AdventurePlayer({film,english,onFinish}:{
         <span className="earned" aria-label={progress+" / 3"}>{"★".repeat(progress)}{"☆".repeat(3-progress)}</span>
       </div>
       {error ? <div className="tools">
-        <p role="status">{tr("Video belum bisa diputar.", "The video could not play.", "影片暫時無法播放。")}</p>
+        <p role="status">{tr("Videonya belum bisa diputar.", "The video could not play.", "影片暫時無法播放。")}</p>
         <button type="button" className="soft" onClick={retry}>{tr("Coba lagi", "Try again", "再試一次")}</button>
       </div> :
         done ? <>
@@ -206,7 +207,7 @@ export default function AdventurePlayer({film,english,onFinish}:{
             </button>}
           </div>}
         </>}
-      {!english && <PinyinSwitch active={pinyin} toggle={()=>setPinyin(!pinyin)} />}
+      {!english && <PinyinSwitch active={pinyin} toggle={togglePinyin} />}
     </div>
   </article>;
 }

@@ -1012,4 +1012,13 @@ export const wordMeanings: Record<string, [string, string]> = {
   "頭": ["kepala","head"],
   "場": ["(kata satuan pertandingan)","(measure word for matches)"],
   "電燈": ["lampu listrik","electric light"],
+  // Example sentences in the Hanzi garden
+  "樹林": ["hutan kecil","woods"],
+  "明亮": ["terang","bright"],
+  "男孩": ["anak laki-laki","boy"],
+  "跑步": ["berlari","run, jog"],
+  "鳥鳴": ["kicau burung","birdsong"],
+  "小鹿": ["anak rusa","little deer"],
+  "夜空": ["langit malam","night sky"],
+  "岩石": ["batu besar","rock"],
 };

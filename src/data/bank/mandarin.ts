@@ -36,7 +36,7 @@ export function mandarin(kelas: Kelas): Soal[] {
           tingkat: context ? "sedang" : "mudah",
           kunci, suara: context ? example : word, suaraAkhir: context,
           teks: {
-            id: text(context ? `Lengkapi kalimat dengan kata yang berarti “${indonesia}”.\n${sentence}` : `Mana tulisan untuk “${indonesia}”?`, indonesia),
+            id: text(context ? `Yuk, lengkapi kalimatnya! Mana yang artinya “${indonesia}”?\n${sentence}` : `Yang mana tulisan Mandarinnya “${indonesia}”?`, indonesia),
             en: text(context ? `Fill the gap with the word for “${english}”.\n${sentence}` : `Which word means “${english}”?`, english),
             zh: text(context ? `選出適合填入空格的詞語。\n${sentence}` : `哪個詞的讀音是「${pinyin}」？`, ""),
           },

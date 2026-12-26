@@ -83,6 +83,6 @@ export default function QuestionReader({ question, auto, toggle, active = true }
   return <div className="question-reader">
     <button data-no-tap type="button" aria-label={label} title={label} onClick={play}><SpeakerIcon /></button>
     <label><input type="checkbox" checked={auto} onChange={toggle} /> {tr("Otomatis", "Auto-read", "自動朗讀")}</label>
-    {failed && <span role="status">{tr("Suara belum tersedia. Kamu tetap bisa membaca soal.", "Voice is unavailable. You can still read the question.", "目前無法播放語音，仍可閱讀題目。")}</span>}
+    {failed && <span role="status">{tr("Suaranya belum ada. Baca soalnya dulu, ya.", "Voice is unavailable. You can still read the question.", "目前無法播放語音，仍可閱讀題目。")}</span>}
   </div>;
 }

@@ -138,7 +138,7 @@ export default function Speaking({line,limit=15,oral=false,english=false,onRecor
     </button>}
     {narration && (narration.failed || narration.loading) && <>
       <p role="status">{narration.failed
-        ? tr("Audio cerita belum bisa diputar. Kamu bisa membaca atau mencoba suara perangkat.", "The story recording could not play. You can read along or try the device voice.", "故事錄音暫時無法播放。你可以自己閱讀，或使用裝置語音。")
+        ? tr("Suara ceritanya belum bisa diputar. Baca sendiri dulu, atau pakai suara perangkat.", "The story recording could not play. You can read along or try the device voice.", "故事錄音暫時無法播放。你可以自己閱讀，或使用裝置語音。")
         : tr("Menyiapkan audio cerita…", "Loading story audio…", "正在載入故事錄音…")}</p>
       <button type="button" className="soft" disabled={busy} onClick={narration.retry}>{tr("Coba lagi", "Try again", "再試一次")}</button>
     </>}
@@ -146,11 +146,11 @@ export default function Speaking({line,limit=15,oral=false,english=false,onRecor
   </div>}
   <section className="speaking">
     <strong>{tr("Latihan berbicara","Speaking practice","口說練習")}</strong>
-    <p>{oral ? tr("Putar ulang sebelum lanjut. Rekaman dihapus saat berpindah soal.","Listen back before moving on. Your recording is discarded when you leave this question.","請先聽自己的錄音。離開此題後錄音將刪除。") : english ?
-      tr("Dengar dan tirukan. Bandingkan pelafalanmu sebelum berpindah halaman dan rekaman dihapus.",
+    <p>{oral ? tr("Dengarkan dulu rekamanmu sebelum lanjut. Kalau pindah soal, rekamannya terhapus.","Listen back before moving on. Your recording is discarded when you leave this question.","請先聽自己的錄音。離開此題後錄音將刪除。") : english ?
+      tr("Dengarkan, lalu tirukan! Bandingkan suaramu dulu, soalnya rekaman terhapus kalau pindah halaman.",
         "Listen, repeat, then compare your pronunciation. Your clip disappears when you leave this line.",
         "聆聽、跟讀，再比較發音。離開這一句就會刪除錄音。") :
-      tr("Dengar, tirukan, lalu bandingkan nada. Rekaman tetap di sini dan dihapus saat pindah halaman.",
+      tr("Dengarkan, tirukan, lalu bandingkan nadanya. Rekamanmu cuma ada di sini dan terhapus kalau pindah halaman.",
       "Listen, repeat and compare tones. Your clip stays on this device and disappears when you leave the line.",
       "聆聽、跟讀，再比較聲調。錄音只留在本機，離開這一句就會刪除。")}</p>
     <div className="tools">
@@ -171,7 +171,7 @@ export default function Speaking({line,limit=15,oral=false,english=false,onRecor
         <button type="button" className="soft" onClick={() => cancelOrFail("idle")}>{tr("Batal","Cancel","取消")}</button>
       </>}
     </div>
-    {(!supported || phase==="failed") && <p role="status">{tr("Mikrofon tidak tersedia. Tetap bisa membaca dengan lantang.",
+    {(!supported || phase==="failed") && <p role="status">{tr("Mikrofonnya belum bisa dipakai. Baca keras-keras saja, yuk!",
       "Microphone unavailable. You can still read aloud and continue.", "無法使用麥克風。可以直接朗讀並繼續。")}</p>}
     {url && <div className="my-voice" ref={clip}>
       <audio controls controlsList="nodownload" ref={el=>{player.current=el; mediaRef(el);}} src={url} onPlay={()=>{narration?.stop(); window.speechSynthesis?.cancel();}}
