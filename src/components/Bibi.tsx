@@ -1,4 +1,5 @@
-import { lazy, Suspense, useRef, useState } from "react";
+import { loadScreen } from "./Recovery";
+import { useRef, useState } from "react";
 import { useBahasa } from "../i18n";
 import type { Soal } from "../types";
 import { translate } from "../lib/bibi";
@@ -6,8 +7,8 @@ import Lebah from "./Lebah";
 import Ikon from "./Ikon";
 import "./Bibi.css";
 
-const Chat = lazy(() => import("./BibiChat"));
-const Race = lazy(() => import("./BibiRace"));
+const Chat = loadScreen(() => import("./BibiChat"));
+const Race = loadScreen(() => import("./BibiRace"));
 
 export type BibiContext = {
   pool: Soal[];
@@ -53,10 +54,8 @@ export default function Bibi({ pool, words, lesson }: BibiContext) {
             <Ikon nama="silang" tebal={2.6} />
           </button>
         </header>
-        <Suspense fallback={<p className="p-5">{t.jalurMemuat}</p>}>
-          {mode === "chat" && <Chat pool={pool} words={words} lesson={lesson} />}
-          {mode === "race" && <Race pool={pool} />}
-        </Suspense>
+        {mode === "chat" && <Chat pool={pool} words={words} lesson={lesson} />}
+        {mode === "race" && <Race pool={pool} />}
       </dialog>
     </>
   );

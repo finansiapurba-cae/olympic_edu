@@ -1,7 +1,6 @@
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import { tanggalLokal } from "../lib/jalur";
-import { akurasi } from "../lib/progres";
 import { AWALAN, RUMPUN, mapelRumpun } from "../lib/mapel";
 import type { Progres } from "../types";
 import Bunga from "./Bunga";
@@ -39,7 +38,7 @@ export default function Perjalanan({ progres: p, onMulai }: { progres: Progres; 
   const mapel = RUMPUN.map((m) => {
     const h = mapelRumpun(m).flatMap((x) => [1, 2, 3, 4, 5, 6].map((k) => p.perKelas[AWALAN[x] + k])).filter(Boolean);
     const dijawab = h.reduce((n, x) => n + x.dijawab, 0);
-    return { m, dijawab, tepat: akurasi(h.reduce((n, x) => n + x.benar, 0), dijawab), tumbuh: dijawab ? Math.min(5, 1 + Math.floor(dijawab / 25)) : 0 };
+    return { m, dijawab, tumbuh: dijawab ? Math.min(5, 1 + Math.floor(dijawab / 25)) : 0 };
   });
   const pesan = !p.totalDijawab ? tr("Toples madumu masih kosong. Ayo isi bersama!", "Your honey jar is empty. Let’s fill it together!", "蜂蜜罐還是空的，一起來裝滿吧！")
     : p.salahIds.length ? tr("Soal yang sulit akan kutanam lagi di Kebun Harian.", "I’ll plant the tricky ones again in your Daily Garden.", "難題會再種進每日花園，下次再試！")
@@ -87,11 +86,11 @@ export default function Perjalanan({ progres: p, onMulai }: { progres: Progres; 
 
       <section aria-label={tr("Bunga pelajaranmu", "Your subject flowers", "你的學科花")}>
         <ul className="bunga-mapel">
-          {mapel.map(({ m, dijawab, tepat, tumbuh }, i) => (
+          {mapel.map(({ m, dijawab, tumbuh }, i) => (
             <li key={m} className={m}>
               <Bunga nomor={i + 1} selesai={tumbuh} total={5} />
               <strong>{t.mapelTab[m]}</strong>
-              <small>{dijawab ? <>{t.jalurNSoal(dijawab)}<br />{t.ketepatan} {tepat}%</> : tr("Menunggu disiram", "Waiting for water", "等待澆水")}</small>
+              <small>{dijawab ? tr("Bungamu mulai tumbuh!", "Your flower is growing!", "你的花長大了！") : tr("Menunggu disiram", "Waiting for water", "等待澆水")}</small>
             </li>
           ))}
         </ul>

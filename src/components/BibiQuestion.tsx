@@ -4,6 +4,7 @@ import { labels, translate } from "../lib/bibi";
 import type { Huruf, Soal } from "../types";
 import MathText from "./MathText";
 import { Pinyin } from "./Pinyin";
+import { ReadingPrompt } from "./ReadingPreference";
 import WordSentence from "./WordSentence";
 import EnglishPrompt, { EnglishAnswer } from "./EnglishPrompt";
 import Visualisasi from "./Visualisasi";
@@ -59,7 +60,7 @@ export default function BibiQuestion({ q, choose, pinyin, pick, lookup = true }:
       <div className="bee-prompt">
         {q.mapel === "eng" && lookup ? <EnglishPrompt question={q} checked={!!pick} /> :
           chinese && gap ? <>{instruction}<br/>{lookup ? <WordSentence text={gap} show={pinyin} /> :
-          <Pinyin text={gap} show={pinyin} />}</> : <MathText text={text.pertanyaan} />}
+          <Pinyin text={gap} show={pinyin} />}</> : chinese && bahasa === "zh" ? <ReadingPrompt text={text.pertanyaan} /> : <MathText text={text.pertanyaan} />}
         {!q.suaraAkhir && q.suara && <Speak text={q.suara} chinese={chinese} />}
       </div>
       {visual && <Visualisasi spes={visual} tampil={!!pick} lookup={lookup && q.mapel === "eng"} />}

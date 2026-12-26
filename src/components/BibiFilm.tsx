@@ -6,6 +6,7 @@ import type { Unit } from "../lib/jalur";
 import { cutCount, cutSeconds, filmPlan } from "../lib/theoryFilm";
 import { filmScript, type Line } from "../lib/filmScript";
 import { voiceGain, onVolume } from "../lib/volume";
+import { loadMediaFile, MEDIA_WAIT_MS } from "../lib/mediaFile";
 import { acak } from "../lib/util";
 import type { Mapel } from "../types";
 import { Pinyin, PinyinSwitch } from "./Pinyin";
@@ -109,27 +110,7 @@ export default function BibiFilm({unit,subject,pinyin,toggle,close,practice,watc
   useEffect(()=>{
     const video=track.current!;
     const source=import.meta.env.BASE_URL+"theory/"+unit.id+".mp4";
-    if(location.protocol==="file:"){
-      video.src=source;
-      return;
-    }
-    const controller=new AbortController();
-    let url="";
-    fetch(source,{signal:controller.signal})
-      .then(response=>{
-        if(!response.ok)throw new Error("Video "+response.status);
-        return response.blob();
-      })
-      .then(blob=>{
-        if(controller.signal.aborted)return;
-        url=URL.createObjectURL(blob);
-        video.src=url;
-      })
-      .catch(()=>{if(!controller.signal.aborted)setState("error")});
-    return ()=>{
-      controller.abort();
-      if(url)URL.revokeObjectURL(url);
-    };
+    return loadMediaFile(source, url=>{video.src=url}, ()=>setState("error"));
   },[unit.id,attempt]);
 
   // A clip may finish its movement before a slow voice finishes the line.
@@ -142,6 +123,7 @@ export default function BibiFilm({unit,subject,pinyin,toggle,close,practice,watc
     const start=cursor.current;
     let cancelled=false, pictureDone=false, voiceDone=!voiced, started=false, advanced=false;
     let frame=0, watch=0,loadTimer=0;
+    let lastTime=-1, lastProgress=performance.now();
     let voice:SpeechSynthesisUtterance|undefined;
     const estimate=queue.reduce((sum,line)=>sum+(line.lang==="zh"?line.text.length*.31:line.text.split(/\s+/).length*.4)+.15,0);
     function finish(){
@@ -176,6 +158,8 @@ export default function BibiFilm({unit,subject,pinyin,toggle,close,practice,watc
     }
     function step(){
       if(cancelled)return;
+      if(video.currentTime!==lastTime){lastTime=video.currentTime;lastProgress=performance.now()}
+      else if(performance.now()-lastProgress>MEDIA_WAIT_MS){setState("error");return}
       if(video.currentTime>=end-.065||video.ended){
         video.pause();pictureDone=true;finish();return;
       }
@@ -193,7 +177,7 @@ export default function BibiFilm({unit,subject,pinyin,toggle,close,practice,watc
       video.playbackRate=Math.max(.35,Math.min(1,cutSeconds/Math.max(1,estimate))*(slow?.7:1));
       video.play().then(ready,()=>{if(!cancelled){setLoading(false);setState("paused")}});
     }
-    loadTimer=window.setTimeout(()=>{if(!cancelled&&!started)setState("error")},20000);
+    loadTimer=window.setTimeout(()=>{if(!cancelled&&!started)setState("error")},MEDIA_WAIT_MS);
     if(video.readyState>=1) play();
     else video.addEventListener("loadedmetadata",play,{once:true});
     return ()=>{
@@ -218,10 +202,10 @@ export default function BibiFilm({unit,subject,pinyin,toggle,close,practice,watc
     <div className="film-screen">
       <video ref={track} playsInline muted preload="auto" aria-label={unit.topik[0][bahasa]}
         onError={()=>setState("error")}/>
-      {waiting?<div className="film-error"><p>{tr("Video tidak dapat dimuat.","The video couldn’t load.","影片無法載入。")}</p>
+      {waiting||loading?<div className="film-error"><p role={waiting?"alert":"status"}>{waiting?tr("Video tidak dapat dimuat.","The video couldn’t load.","影片無法載入。"):t.jalurMemuat}</p>
         <button type="button" onClick={()=>{setAttempt(n=>n+1);setLoading(true);jump(cut)}}>{tr("Coba lagi","Retry","重試")}</button>
-        <button type="button" onClick={practice}>{tr("Latihan","Try the activity","試試練習")}</button>
-      </div>:loading?<p role="status">{t.jalurMemuat}</p>:null}
+        {waiting&&<button type="button" onClick={practice}>{tr("Latihan","Try the activity","試試練習")}</button>}
+      </div>:null}
     </div>
     {!waiting&&<>
       <div className="film-captions">

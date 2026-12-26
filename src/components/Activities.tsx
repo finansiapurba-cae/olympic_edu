@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef } from "react";
+import { loadScreen } from "./Recovery";
+import { useEffect, useRef } from "react";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import { sisaMadu } from "../lib/misi";
@@ -11,10 +12,10 @@ import GambarHiasan from "./GambarHiasan";
 import Lebah from "./Lebah";
 import "./Activities.css";
 
-const Daily = lazy(() => import("./Daily"));
-const Discover = lazy(() => import("./Discover"));
-const LabBibi = lazy(() => import("./LabBibi"));
-const RumahBibi = lazy(() => import("./RumahBibi"));
+const Daily = loadScreen(() => import("./Daily"));
+const Discover = loadScreen(() => import("./Discover"));
+const LabBibi = loadScreen(() => import("./LabBibi"));
+const RumahBibi = loadScreen(() => import("./RumahBibi"));
 
 export type Kegiatan = "daily" | "find" | "grow" | "home" | "lab";
 
@@ -71,10 +72,8 @@ export function ActivityDialog({activity,subject,onClose,limit,onJawab,...props}
       <div><strong>{activity && titles[activity]}</strong>{activity!=="home" && <small>{t.jalurKelas(props.grade)}{activity==="lab" && " · "+t.mapelTab[subject]}</small>}</div>
       <button className="bibi-close" aria-label={t.tutupAkun} onClick={()=>modal.current?.close()}><Ikon nama="silang"/></button>
     </header>
-    <Suspense fallback={<p className="p-5">{t.jalurMemuat}</p>}>
-      {activity==="daily" ? <Daily {...props} limit={limit} onJawab={onJawab}/> : activity==="home" ? <RumahBibi {...props}/>
+    {activity==="daily" ? <Daily {...props} limit={limit} onJawab={onJawab}/> : activity==="home" ? <RumahBibi {...props}/>
         : activity==="lab" ? isSains(subject) && <LabBibi {...props} subject={subject}/>
         : activity && <Discover {...props} mode={activity}/>}
-    </Suspense>
   </dialog>;
 }

@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { LoadPanel } from "../components/Recovery";
+import { withDeadline } from "../lib/loading";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MathText from "../components/MathText";
 import Ikon from "../components/Ikon";
 import { mapelDariId, meta, muatPaket, muatSoal } from "../data/bank";
@@ -59,23 +61,27 @@ export default function Guru({ sesi, onSesi }: { sesi: Sesi; onSesi: (s: Sesi) =
   const [soalMap, setSoalMap] = useState<Map<string, Soal>>(new Map());
   const [mengekspor, setMengekspor] = useState(false);
 
+  const loadVersion = useRef(0);
   const muat = useCallback(async () => {
+    const run = ++loadVersion.current;
     setMemuat(true);
     setGalat("");
     try {
       const sejak = periode === "semua" ? null : new Date(Date.now() - Number(periode) * 86_400_000).toISOString();
-      const hasil = await ambilDataGuru(sesi, sejak);
+      const hasil = await withDeadline(ambilDataGuru(sesi, sejak));
+      if (run !== loadVersion.current) return;
       if (hasil.sesi !== sesi) onSesi(hasil.sesi);
       setData({ murid: hasil.murid, jawaban: hasil.jawaban, masukan: hasil.masukan });
     } catch {
-      setGalat(g.gagalMuat);
+      if (run === loadVersion.current) setGalat(g.gagalMuat);
     } finally {
-      setMemuat(false);
+      if (run === loadVersion.current) setMemuat(false);
     }
   }, [periode, sesi, onSesi, g.gagalMuat]);
 
   useEffect(() => {
     muat();
+    return () => { loadVersion.current++; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [periode]);
 
@@ -89,15 +95,17 @@ export default function Guru({ sesi, onSesi }: { sesi: Sesi; onSesi: (s: Sesi) =
       else if (j.soal_kelas >= 1 && j.soal_kelas <= 6) kelasPerlu.add(`${mapelDariId(j.soal_id)}-${j.soal_kelas}`);
     }
     if (!kelasPerlu.size && !paketPerlu.size) return;
-    (async () => {
+    let current = true;
+    withDeadline((async () => {
       const baru = new Map(soalMap);
       for (const km of kelasPerlu) {
         const [m, k] = km.split("-");
         for (const s of await muatSoal(Number(k) as Kelas, m as Mapel)) baru.set(s.id, s);
       }
       for (const p of paketPerlu) for (const s of (await muatPaket(p))?.soal ?? []) baru.set(s.id, s);
-      setSoalMap(baru);
-    })();
+      return baru;
+    })()).then(baru => { if (current) setSoalMap(baru); }, () => { if (current) setGalat(g.gagalMuat); });
+    return () => { current = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
 
@@ -156,7 +164,7 @@ export default function Guru({ sesi, onSesi }: { sesi: Sesi; onSesi: (s: Sesi) =
   const unduhExcel = async () => {
     setMengekspor(true);
     try {
-      const { default: writeXlsxFile } = await import("write-excel-file/browser");
+      const { default: writeXlsxFile } = await withDeadline(import("write-excel-file/browser"));
       const kepala = (xs: string[]) => xs.map((value) => ({ value, fontWeight: "bold" as const, backgroundColor: "#DBEAFE" }));
       const teksP = (id: string) => polos(teksSoal(id)?.pertanyaan ?? "");
       const opsiP = (id: string, h: string) => polos(opsi(id, h));
@@ -201,6 +209,8 @@ export default function Guru({ sesi, onSesi }: { sesi: Sesi; onSesi: (s: Sesi) =
       ];
       const tgl = new Date().toISOString().slice(0, 10);
       await writeXlsxFile(sheets).toFile(`olympic-edu-${tgl}.xlsx`);
+    } catch {
+      setGalat(g.gagalMuat);
     } finally {
       setMengekspor(false);
     }
@@ -218,7 +228,7 @@ export default function Guru({ sesi, onSesi }: { sesi: Sesi; onSesi: (s: Sesi) =
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={muat} disabled={memuat} className="h-11 rounded-xl border border-white/25 px-4 text-sm font-bold text-white hover:bg-white/10 disabled:opacity-50">
-            ↻ {memuat ? t.akunMenunggu : g.muatUlang}
+            ↻ {memuat ? t.akunMenunggu : galat ? t.cobaLagi : g.muatUlang}
           </button>
           <button type="button" onClick={unduhExcel} disabled={!data || mengekspor} className="flex h-11 items-center gap-2 rounded-xl bg-[#F2B53A] px-4 text-sm font-extrabold text-[#3B2600] hover:bg-[#F5C25A] disabled:opacity-50">
             <Ikon nama="unduh" className="h-[18px] w-[18px]" tebal={2.4} />
@@ -249,7 +259,7 @@ export default function Guru({ sesi, onSesi }: { sesi: Sesi; onSesi: (s: Sesi) =
         <input id="guru-cari" value={cari} onChange={(e) => setCari(e.target.value)} placeholder={g.cari} className="min-w-0 flex-1 rounded-lg border border-garis bg-white px-3 py-2 text-sm sm:max-w-xs" />
       </section>
 
-      {galat && <p className="mt-4 rounded-xl bg-salah-muda px-4 py-3 text-sm font-semibold text-salah">{galat}</p>}
+      {data && galat && <p className="mt-4 rounded-xl bg-salah-muda px-4 py-3 text-sm font-semibold text-salah">{galat}</p>}
 
       <section className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
@@ -274,7 +284,7 @@ export default function Guru({ sesi, onSesi }: { sesi: Sesi; onSesi: (s: Sesi) =
         ))}
       </div>
 
-      {!data && !galat && <p className="mt-6 text-sm text-redup">{t.akunMemuat}</p>}
+      {!data && <LoadPanel error={!!galat} label={t.akunMemuat} retry={muat} />}
 
       {data && tab === "murid" && (
         <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">

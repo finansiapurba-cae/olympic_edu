@@ -10,7 +10,7 @@ export const genres = {
   spooky: ["Seram ringan", "Spooky", "微恐怖"],
   nature: ["Alam", "Nature", "自然"],
   family: ["Keluarga", "Family", "家庭"],
-  romance: ["Romansa", "Romance", "愛情"],
+  romance: ["Kasih sayang", "Caring for others", "關愛"],
 } satisfies Record<string, Triple>;
 
 export type Genre = keyof typeof genres;

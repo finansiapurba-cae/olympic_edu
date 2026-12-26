@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useBahasa } from "../i18n";
+import { translate } from "../lib/bibi";
 import type { Bahasa } from "../types";
 import { chooseSpeaker, mandarinSettings, mandarinVoices, voicePreference } from "../lib/mandarinVoice";
 import { voiceGain } from "../lib/volume";
@@ -73,7 +74,7 @@ export function ucapkan(teks: string, pelan = false, chinese = false, onError?: 
 
 /** Tombol dengarkan + dengarkan pelan. Diputar otomatis sekali saat muncul. */
 export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPlay = true, fallback }: { teks: string; tampilTeks?: ReactNode; chinese?: boolean; autoPlay?: boolean; fallback?: string }) {
-  const { t } = useBahasa();
+  const { t, bahasa } = useBahasa();
   const [failed, setFailed] = useState(false);
   const pending = useRef<number>();
   function play(slow: boolean) {
@@ -104,7 +105,8 @@ export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPla
     );
   return (
     <ListenButtons play={play}>
-      {chinese && failed && <p role="status" className="w-full text-sm text-redup">{fallback ?? t.tanpaSuara}</p>}
+      {failed && <p role="status" className="w-full text-sm text-redup">{fallback ?? (chinese ? t.tanpaSuara :
+        translate(bahasa)("Suara Inggris belum tersedia di perangkat ini.", "English audio is unavailable on this device.", "此裝置目前無法播放英文語音。"))}</p>}
       {tampilTeks && (
         <span lang="en" className="min-w-0 text-xl font-extrabold text-tinta">
             {tampilTeks}

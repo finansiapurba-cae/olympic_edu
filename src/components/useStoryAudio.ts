@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { followVolume } from "../lib/volume";
 import type { StoryTrack } from "../data/stories";
+import { loadMediaFile } from "../lib/mediaFile";
+import { LOAD_TIMEOUT_MS } from "../lib/loading";
 
 type Mode = "idle" | "line" | "story" | "paused";
 export type StoryAudio = {
   mode: Mode;
+  failed: boolean;
+  loading: boolean;
+  retry: () => void;
   toggle: () => void;
   replay: (slow: boolean) => void;
   stop: () => void;
@@ -15,8 +20,12 @@ export function useStoryAudio(track: StoryTrack | undefined, page: number, turnP
   const pending = useRef<() => void>();
   const [mode, setMode] = useState<Mode>("idle");
   const [failed, setFailed] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
+  const playId = useRef(0);
 
   function stop() {
+    playId.current++;
     pending.current = undefined;
     player.current?.pause();
     setMode("idle");
@@ -30,65 +39,67 @@ export function useStoryAudio(track: StoryTrack | undefined, page: number, turnP
       pending.current = () => start(kind, from, slow);
       return;
     }
-    if (from !== undefined) audio.currentTime = from;
-    audio.playbackRate = slow ? .75 : 1;
-    void audio.play().catch(error => {
-      // A manual page turn can interrupt a pending play request.
-      if (audio !== player.current || error.name === "AbortError") return;
-      setMode("idle");
-      if (error.name !== "NotAllowedError") setFailed(true);
-    });
+    const id = ++playId.current;
+    try {
+      if (from !== undefined) audio.currentTime = from;
+      audio.playbackRate = slow ? .75 : 1;
+      void audio.play().catch(error => {
+        // A manual page turn can interrupt a pending play request.
+        if (audio !== player.current || id !== playId.current || error.name === "AbortError") return;
+        setMode("idle");
+        if (error.name !== "NotAllowedError") setFailed(true);
+      });
+    } catch {
+      stop();
+      setFailed(true);
+    }
   }
 
   useEffect(() => {
     if (!track || typeof Audio === "undefined") return;
     const audio = new Audio();
     player.current = audio;
+    setLoading(true);
+    setFailed(false);
     const unfollow = followVolume(audio);
     const url = import.meta.env.BASE_URL + "sounds/stories/" + track.file + ".mp3";
-    const controller = new AbortController();
     const fail = () => {
-      if (controller.signal.aborted) return;
+      if (player.current !== audio) return;
       stop();
+      setLoading(false);
       setFailed(true);
     };
     audio.onerror = fail;
     // Some static hosts ignore byte ranges. A local blob lets the player seek
     // precisely between sentences without downloading the story again.
-    let localUrl: string | undefined;
-    if (location.protocol === "file:") audio.src = url;
-    else fetch(url, {signal:controller.signal}).then(response => {
-      if (!response.ok) throw new Error("Story audio unavailable");
-      return response.blob();
-    }).then(blob => {
-      if (controller.signal.aborted) return;
-      localUrl = URL.createObjectURL(blob);
-      audio.src = localUrl;
+    const release = loadMediaFile(url, source => {
+      audio.src = source;
+      setLoading(false);
       pending.current?.();
       pending.current = undefined;
-    }).catch(fail);
+    }, fail);
     const hide = () => { if (document.hidden) stop(); };
     document.addEventListener("visibilitychange", hide);
     window.addEventListener("pagehide", stop);
     return () => {
       document.removeEventListener("visibilitychange", hide);
       window.removeEventListener("pagehide", stop);
-      controller.abort();
+      playId.current++;
       unfollow();
       pending.current = undefined;
       audio.onerror = null;
       audio.pause();
-      if (localUrl) URL.revokeObjectURL(localUrl);
+      release();
       player.current = undefined;
     };
-  }, [track]);
+  }, [track, attempt]);
 
   useEffect(() => {
     const audio = player.current;
     if (!audio || failed || !track || page >= track.pages.length) return;
     // Keep the original line-by-line autoplay until the learner chooses read-along.
     if (mode === "idle") start("line", track.pages[page]);
-  }, [page, track, failed]);
+  }, [page, track, failed, attempt]);
 
   useEffect(() => {
     const audio = player.current;
@@ -99,7 +110,17 @@ export function useStoryAudio(track: StoryTrack | undefined, page: number, turnP
       if (mode === "story") turnPage(track.pages.length);
     };
     // Check more often than timeupdate, which can miss a short pause on a phone.
+    let lastTime = audio.currentTime;
+    let lastProgress = performance.now();
     const timer = window.setInterval(() => {
+      if (pending.current || audio.currentTime !== lastTime) {
+        lastTime = audio.currentTime;
+        lastProgress = performance.now();
+      } else if (performance.now() - lastProgress >= LOAD_TIMEOUT_MS) {
+        stop();
+        setFailed(true);
+        return;
+      }
       if (audio.paused || audio.seeking || next === undefined || audio.currentTime < next) return;
       if (mode === "line") stop();
       else turnPage(page + 1);
@@ -111,12 +132,18 @@ export function useStoryAudio(track: StoryTrack | undefined, page: number, turnP
     };
   }, [mode, page, track, turnPage]);
 
-  if (!track || failed || typeof Audio === "undefined") return;
+  if (!track || typeof Audio === "undefined") return;
   return {
-    mode, stop,
+    mode, stop, failed, loading,
+    retry: () => {
+      stop();
+      setFailed(false);
+      setAttempt(n => n + 1);
+    },
     replay: (slow: boolean) => start("line", track.pages[page], slow),
     toggle: () => {
       if (mode === "story") {
+        playId.current++;
         pending.current = undefined;
         player.current?.pause();
         setMode("paused");

@@ -1,0 +1,88 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useBahasa } from "../i18n";
+import { translate } from "../lib/bibi";
+import { onVolume, voiceGain } from "../lib/volume";
+import type { Bahasa, Kelas, Soal } from "../types";
+import { bisa, SpeakerIcon, utterance, voiceIsOff } from "./Suara";
+
+export function useReadAloud(grade: Kelas) {
+  const key = "olympic.read-questions." + (grade <= 2 ? "junior" : "senior");
+  const [auto, setAuto] = useState(() => {
+    try {
+      const saved = localStorage.getItem(key);
+      return saved === null ? grade <= 2 : saved === "on";
+    } catch { return grade <= 2; }
+  });
+  function toggle() {
+    try { localStorage.setItem(key, auto ? "off" : "on"); } catch { /* Session only. */ }
+    setAuto(!auto);
+  }
+  return { auto, toggle };
+}
+
+function spoken(text: string, language: Bahasa) {
+  const tr = translate(language);
+  return text.replace(/\$/g, "").replace(/\\(?:times|cdot)/g, " × ").replace(/\\div/g, " ÷ ")
+    .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "$1 / $2")
+    .replace(/\\square|□|＿+|_{2,}/g, tr(" kotak kosong ", " blank ", " 空格 "))
+    .replace(/\\(?:text|mathrm)\{([^{}]*)\}/g, "$1");
+}
+
+/** English courses mix languages: hand English sentences and "quoted" words to an English voice. */
+function voices(question: Soal, bahasa: Bahasa): [string, Bahasa][] {
+  const lines = question.teks[bahasa].pertanyaan.split("\n").filter(Boolean);
+  if (question.mapel === "zh") return lines.map((line, i) => [line, i > 0 ? "zh" : bahasa]);
+  if (question.mapel !== "eng" || bahasa === "en") return lines.map(line => [line, bahasa]);
+  const english = question.teks.en.pertanyaan;
+  return lines.flatMap(line => english.split("\n").includes(line) ? [[line, "en"] as [string, Bahasa]]
+    : line.split(/("[^"]+")/).filter(part => /[\p{L}\d]/u.test(part))
+      .map((part): [string, Bahasa] => [part, part.startsWith('"') && english.includes(part) ? "en" : bahasa]));
+}
+
+/** Only pronounce the displayed prompt and its listening cue. Never queue the answer or explanation. */
+export default function QuestionReader({ question, auto, toggle, active = true }: {
+  question: Soal; auto: boolean; toggle: () => void; active?: boolean;
+}) {
+  const { bahasa } = useBahasa();
+  const tr = translate(bahasa);
+  const [failed, setFailed] = useState(false);
+  const reading = useRef(false);
+  const stop = useCallback(() => {
+    if (reading.current) {
+      reading.current = false;
+      window.speechSynthesis?.cancel();
+    }
+  }, []);
+  const play = useCallback(() => {
+    stop();
+    if (!bisa) return setFailed(true);
+    if (voiceIsOff()) return;
+    const synth = window.speechSynthesis;
+    const parts = voices(question, bahasa);
+    if (question.suara && !question.suaraAkhir) parts.push([question.suara, question.mapel === "zh" ? "zh" : "en"]);
+    synth.cancel();
+    reading.current = true;
+    setFailed(false);
+    parts.forEach(([line, language], index) => {
+      const speech = utterance(spoken(line, language), language, false);
+      speech.onerror = event => {
+        if (reading.current && !["interrupted", "canceled"].includes(event.error)) setFailed(true);
+      };
+      if (index === parts.length - 1) speech.onend = () => { reading.current = false; };
+      synth.speak(speech);
+    });
+  }, [bahasa, question, stop]);
+  useEffect(() => {
+    setFailed(false);
+    const timer = auto && active && voiceGain() ? window.setTimeout(play, 220) : undefined;
+    const unsubscribe = onVolume(() => { if (!voiceGain()) stop(); });
+    return () => { window.clearTimeout(timer); unsubscribe(); stop(); };
+  }, [auto, active, play, stop]);
+
+  const label = tr("Bacakan soal", "Read the question aloud", "朗讀題目");
+  return <div className="question-reader">
+    <button data-no-tap type="button" aria-label={label} title={label} onClick={play}><SpeakerIcon /></button>
+    <label><input type="checkbox" checked={auto} onChange={toggle} /> {tr("Otomatis", "Auto-read", "自動朗讀")}</label>
+    {failed && <span role="status">{tr("Suara belum tersedia. Kamu tetap bisa membaca soal.", "Voice is unavailable. You can still read the question.", "目前無法播放語音，仍可閱讀題目。")}</span>}
+  </div>;
+}

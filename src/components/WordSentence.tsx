@@ -6,6 +6,7 @@ import { englishWords } from "../lib/englishLookup";
 import { translate } from "../lib/bibi";
 import readings from "../data/pinyin.json";
 import { Pinyin } from "./Pinyin";
+import { ReadingText } from "./ReadingPreference";
 import { bisa, ucapkan, SpeakerIcon } from "./Suara";
 import "./WordSentence.css";
 
@@ -137,7 +138,7 @@ export default function WordSentence({ text, show = false, english = false, reco
       <span className={english ? "word-gloss english-gloss" : "word-gloss"} ref={card} id={id} role="status" data-no-tap>
         <span className="gloss-head">
           <strong lang={language}>{selected.text}</strong>
-          {!english && show && <span lang="zh-Latn">{selected.reading}</span>}
+          {!english && show && <ReadingText value={selected.reading} />}
           <button type="button" aria-label={close} onClick={() => {
             active.button.focus({preventScroll:true});
             setActive(undefined);

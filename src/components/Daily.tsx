@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { LoadPanel } from "./Recovery";
+import { useResource } from "../lib/loading";
+import { useCallback, useEffect, useState } from "react";
 import { muatSoal } from "../data/bank";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
@@ -6,7 +8,7 @@ import { pickReview, unlocked } from "../lib/garden";
 import { RUMPUN, mapelRumpun } from "../lib/mapel";
 import { selangSeling } from "../lib/util";
 import { MADU_KEBUN, jawabKebun } from "../lib/misi";
-import { susunJalur, tanggalLokal } from "../lib/jalur";
+import { gradeOneMathOrder, susunJalur, tanggalLokal } from "../lib/jalur";
 import type { Huruf, Soal } from "../types";
 import type { ActivityProps } from "./Activities";
 import BibiQuestion, { Explanation } from "./BibiQuestion";
@@ -17,35 +19,31 @@ export default function Daily({grade,limit,progress,update,onJawab}: ActivityPro
   const { t, bahasa } = useBahasa();
   const tr = translate(bahasa);
   const [day] = useState(()=>tanggalLokal());
-  const [cards,setCards] = useState<Soal[]>([]);
-  const [error,setError] = useState(false);
   const [pinyin,setPinyin] = useState(true);
   const session = progress.daily?.[grade];
   const picks = session?.day === day ? session.picks : [];
   const [i,setIndex] = useState(picks.length);
   const [initial] = useState(progress);
-  useEffect(()=>{
-    let active = true;
+  const loadCards = useCallback(async () => {
     const saved = initial.daily?.[grade];
-    Promise.all(RUMPUN.map(async group=>{
-      const pools = await Promise.all(mapelRumpun(group).map(async subject=>
-        unlocked(susunJalur(grade, await muatSoal(grade,subject)),initial,limit)));
-      // Biology, chemistry and physics take turns inside the science pool.
-      return selangSeling(pools);
-    })).then(pools=>{
-      if (!active) return;
-      if (saved?.day===day) {
-        const available = new Map(pools.flat().map(q=>[q.id,q]));
-        const questions = saved.ids.map(id=>available.get(id));
-        if (questions.length!==6 || questions.some(q=>!q)) return setError(true);
-        setCards(questions as Soal[]);
-      } else setCards(pickReview(initial,day,pools));
-    }).catch(()=>{ if (active) setError(true); });
-    return ()=>{ active=false; window.speechSynthesis?.cancel(); };
-  },[day,grade,limit,initial]);
-
-  if (error) return <p role="alert" className="p-5">{tr("Tutup dan coba lagi.","Close and try again.","請關閉後再試。")}</p>;
-  if (!cards.length) return <p className="p-5">{t.jalurMemuat}</p>;
+    const pools = await Promise.all(RUMPUN.map(async group => {
+      const subjects = await Promise.all(mapelRumpun(group).map(async subject =>
+        unlocked(susunJalur(grade, await muatSoal(grade, subject), gradeOneMathOrder(initial)), initial, limit)));
+      return selangSeling(subjects);
+    }));
+    if (saved?.day !== day) {
+      const picked = pickReview(initial, day, pools);
+      if (!picked.length) throw new Error("Empty review");
+      return picked;
+    }
+    const available = new Map(pools.flat().map(q => [q.id, q]));
+    const questions = saved.ids.map(id => available.get(id));
+    if (questions.length !== 6 || questions.some(q => !q)) throw new Error("Review questions unavailable");
+    return questions as Soal[];
+  }, [initial, grade, limit, day]);
+  const { value: cards, error, retry } = useResource(loadCards);
+  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  if (!cards) return <LoadPanel error={error} retry={retry} />;
   const q = cards[i];
   const pick = picks[i];
   const score = picks.filter((h,n)=>h===cards[n].kunci).length;

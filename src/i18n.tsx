@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Bahasa, KategoriPaket, ModeSesi, PilihanTingkat } from "./types";
 import type { GalatAkun, JenisMasukan } from "./lib/akun";
+import { htmlLang, localeForPath, parentCopy, publicPaths } from "./publicPages/copy";
+import { siteOrigin } from "./config/business";
 
 export type { Bahasa };
 export const BAHASA: { kode: Bahasa; label: string; nama: string; locale: string }[] = [
@@ -145,14 +147,14 @@ const id = {
   menuProfil: "Profil",
   menuBelajar: "Belajar",
   cobaGratis: "Coba gratis tanpa akun",
-  cobaIsi: "Coba Topik 1 di setiap kelas, satu cerita, satu video, dan Mini TOCFL.",
+  cobaIsi: "Coba topik pertama dan permainan Bahasa Inggris pertama di setiap kelas. Ada juga satu cerita Inggris, tiga cerita Mandarin, satu video Mandarin, dan Mini TOCFL.",
   cobaLabel: "Mode coba gratis",
   cobaBanner: (n: number) => `Topik 1 gratis untuk dicoba. Berlangganan untuk membuka ${n} topik lagi di kelas ini, plus semua paket soal.`,
   jalurPremium: "Topik ini untuk pelanggan. Berlangganan untuk membukanya.",
   jalurBerlangganan: "BERLANGGANAN",
   langJudul: "Buka semua topik",
   langIsi: "Akun Olympic Edu diberikan oleh admin. Chat admin untuk berlangganan, lalu masuk dengan username dan kata sandi yang kamu terima.",
-  langManfaat: ["Semua topik di kelas 1–6", "Paket soal Olimpiade Indonesia, Internasional, dan Standar", "Progres tersimpan di akun, bisa dibuka di HP mana saja", "Guru bisa melihat soal mana yang masih salah"],
+  langManfaat: ["Semua topik kelas 1–6 dan semua permainan Bahasa Inggris", "Paket soal Olimpiade Indonesia, Internasional, dan Standar", "Progres tersimpan di akun, bisa dibuka di HP mana saja", "Guru bisa melihat soal mana yang masih salah"],
   langWA: "Chat admin di WhatsApp",
   langPesanWA: "Halo admin Olympic Edu, saya mau berlangganan.",
   langSudahPunya: "Saya sudah punya akun",
@@ -164,10 +166,11 @@ const id = {
   mapelEng: "Bahasa Inggris",
   mapelZh: "Mandarin Tradisional",
   mapelTab: { mtk: "Matematika", eng: "Inggris", zh: "Mandarin", sains: "Sains", bio: "Biologi", kim: "Kimia", fis: "Fisika" },
+  englishGames: "Permainan",
   mandarinTabs: ["Peta", "Cerita", "Video", "TOCFL"],
   kartuKata: "Kartu kosakata",
   balik: "Balik kartu",
-  tanpaSuara: "Suara Mandarin tidak tersedia. Gunakan pinyin untuk membaca.",
+  tanpaSuara: "Suara Mandarin belum tersedia. Kamu tetap bisa membaca teksnya.",
   kartu: "Kartu",
   suaraDengar: "Dengarkan",
   suaraPelan: "Pelan",
@@ -204,6 +207,7 @@ const id = {
   pljTutupPembahasan: "TUTUP",
   pljVideo: "VIDEO",
   pljSoalBaru: "SOAL BARU",
+  cobaLagi: "Coba lagi",
   pljUlangSoal: "ULANGI SOAL",
   pljSelesai: "Pelajaran selesai!",
   pljUjianLulus: "Ujian topik lulus!",
@@ -506,14 +510,14 @@ const en: Kamus = {
   menuProfil: "Profile",
   menuBelajar: "Learn",
   cobaGratis: "Try free without an account",
-  cobaIsi: "Try Topic 1 in each grade, one story, one video and Mini TOCFL.",
+  cobaIsi: "Try the first topic and first English game in each grade, plus one English story, three Mandarin stories, one Mandarin video and Mini TOCFL.",
   cobaLabel: "Free trial",
   cobaBanner: (n: number) => `Topic 1 is free to try. Subscribe to unlock ${n} more topics in this grade, plus all question sets.`,
   jalurPremium: "This topic is for subscribers. Subscribe to unlock it.",
   jalurBerlangganan: "SUBSCRIBE",
   langJudul: "Unlock every topic",
   langIsi: "Olympic Edu accounts are given by the admin. Chat with the admin to subscribe, then sign in with the username and password you receive.",
-  langManfaat: ["Every topic in grades 1–6", "Indonesian, International and Standard question sets", "Progress saved to your account, on any phone", "Teachers can see which questions are still wrong"],
+  langManfaat: ["All topics in grades 1–6 and all English games", "Indonesian, International and Standard question sets", "Progress saved to your account, on any phone", "Teachers can see which questions are still wrong"],
   langWA: "Chat with admin on WhatsApp",
   langPesanWA: "Hello Olympic Edu admin, I would like to subscribe.",
   langSudahPunya: "I already have an account",
@@ -525,10 +529,11 @@ const en: Kamus = {
   mapelEng: "English",
   mapelZh: "Traditional Chinese",
   mapelTab: { mtk: "Math", eng: "English", zh: "Chinese", sains: "Science", bio: "Biology", kim: "Chemistry", fis: "Physics" },
+  englishGames: "Games",
   mandarinTabs: ["Map", "Stories", "Videos", "TOCFL"],
   kartuKata: "Word cards",
   balik: "Flip card",
-  tanpaSuara: "Mandarin audio unavailable. You can still use pinyin.",
+  tanpaSuara: "Mandarin audio is unavailable. You can still read the text.",
   kartu: "Card",
   suaraDengar: "Listen",
   suaraPelan: "Slow",
@@ -565,6 +570,7 @@ const en: Kamus = {
   pljTutupPembahasan: "CLOSE",
   pljVideo: "VIDEO",
   pljSoalBaru: "NEW QUESTION",
+  cobaLagi: "Try again",
   pljUlangSoal: "TRY AGAIN",
   pljSelesai: "Lesson complete!",
   pljUjianLulus: "Topic test passed!",
@@ -865,14 +871,14 @@ const zh: Kamus = {
   menuProfil: "我的",
   menuBelajar: "學習",
   cobaGratis: "免帳號免費試用",
-  cobaIsi: "免費體驗各年級的主題一、一篇故事、一部影片及 Mini TOCFL。",
+  cobaIsi: "各年級可免費體驗第一個主題和第一個英語遊戲，還可閱讀一篇英文故事、三篇中文故事，觀看一部中文影片，並試做 Mini TOCFL。",
   cobaLabel: "免費試用",
   cobaBanner: (n: number) => `主題 1 可免費試用。訂閱後可解鎖本年級另外 ${n} 個主題,以及所有題組。`,
   jalurPremium: "這個主題僅限訂閱者。訂閱即可解鎖。",
   jalurBerlangganan: "訂閱",
   langJudul: "解鎖所有主題",
   langIsi: "Olympic Edu 帳號由管理員提供。請聯絡管理員訂閱,再用收到的帳號和密碼登入。",
-  langManfaat: ["1–6 年級所有主題", "印尼、國際與標準題組", "進度存在帳號裡,任何手機都能打開", "老師能看到哪些題目還做錯"],
+  langManfaat: ["一至六年級的全部主題與所有英語遊戲", "印尼、國際與標準題組", "進度存在帳號裡,任何手機都能打開", "老師能看到哪些題目還做錯"],
   langWA: "用 WhatsApp 聯絡管理員",
   langPesanWA: "Halo admin Olympic Edu, saya mau berlangganan.",
   langSudahPunya: "我已經有帳號",
@@ -884,10 +890,11 @@ const zh: Kamus = {
   mapelEng: "英語",
   mapelZh: "繁體中文",
   mapelTab: { mtk: "數學", eng: "英語", zh: "中文", sains: "自然", bio: "生物", kim: "化學", fis: "物理" },
+  englishGames: "遊戲",
   mandarinTabs: ["地圖", "故事", "影片", "TOCFL"],
   kartuKata: "生字卡",
   balik: "翻面",
-  tanpaSuara: "無法播放國語語音，請參考拼音。",
+  tanpaSuara: "目前無法播放國語語音，仍可閱讀文字。",
   kartu: "字卡",
   suaraDengar: "聽一聽",
   suaraPelan: "慢速",
@@ -924,6 +931,7 @@ const zh: Kamus = {
   pljTutupPembahasan: "關閉",
   pljVideo: "影片",
   pljSoalBaru: "新題目",
+  cobaLagi: "再試一次",
   pljUlangSoal: "再試一次",
   pljSelesai: "課程完成!",
   pljUjianLulus: "主題測驗通過!",
@@ -1092,6 +1100,8 @@ const KAMUS: Record<Bahasa, Kamus> = { id, en, zh };
 const KUNCI = "kms-bahasa";
 
 function bahasaAwal(): Bahasa {
+  const requested = localeForPath(window.location.pathname);
+  if (requested !== "id") return requested;
   try {
     const s = localStorage.getItem(KUNCI);
     if (s === "id" || s === "en" || s === "zh") return s;
@@ -1117,7 +1127,19 @@ export function PenyediaBahasa({ children }: { children: ReactNode }) {
     } catch {
       /* tidak tersedia */
     }
-    document.documentElement.lang = bahasa === "zh" ? "zh-Hant" : bahasa;
+    document.documentElement.lang = htmlLang[bahasa];
+    if (window.location.protocol !== "file:" && /^\/(?:en\/|zh-hant\/)?(?:index\.html)?$/.test(window.location.pathname)) {
+      const path = publicPaths[bahasa];
+      const copy = parentCopy[bahasa];
+      if (window.location.pathname !== path) window.history.replaceState(null, "", path + window.location.search + window.location.hash);
+      document.title = copy.title;
+      document.querySelector('link[rel="canonical"]')?.setAttribute("href", siteOrigin + path);
+      document.querySelector('meta[name="description"]')?.setAttribute("content", copy.description);
+      document.querySelector('meta[property="og:url"]')?.setAttribute("content", siteOrigin + path);
+      document.querySelector('meta[property="og:title"]')?.setAttribute("content", copy.title);
+      document.querySelector('meta[property="og:description"]')?.setAttribute("content", copy.description);
+      document.querySelector('meta[property="og:locale"]')?.setAttribute("content", BAHASA.find(b => b.kode === bahasa)!.locale.replace("-", "_"));
+    }
   }, [bahasa]);
   const nilai = useMemo(() => ({ bahasa, setBahasa, t: KAMUS[bahasa], locale: BAHASA.find((b) => b.kode === bahasa)!.locale }), [bahasa]);
   return <Ctx.Provider value={nilai}>{children}</Ctx.Provider>;

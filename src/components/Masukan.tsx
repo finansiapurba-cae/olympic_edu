@@ -102,7 +102,7 @@ export default function Masukan({ sesi, soalId, halaman, onTutup }: { sesi: Sesi
           {t.batal}
         </Tombol>
         <Tombol onClick={kirim} disabled={proses}>
-          {proses ? t.akunMenunggu : t.masukanKirim}
+          {proses ? t.akunMenunggu : galat === t.masukanGagal ? t.cobaLagi : t.masukanKirim}
         </Tombol>
       </div>
     </Dialog>

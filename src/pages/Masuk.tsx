@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import Logo from "../components/Logo";
 import Dialog from "../components/Dialog";
 import bee from "../assets/bee.webp";
@@ -9,9 +9,10 @@ import LanguagePicker from "../components/LanguagePicker";
 import { useBahasa } from "../i18n";
 import { AkunError, masuk, simpanProfil, type Sesi } from "../lib/akun";
 import type { Kelas } from "../types";
-
-// Akun hanya dibuat oleh admin (lihat supabase/PANDUAN.md). Kontak ini ditampilkan untuk yang belum punya akun.
-export const KONTAK_ADMIN = "";
+import { Landing } from "../publicPages/PublicPages";
+import { parentCopy } from "../publicPages/copy";
+import { adminChat } from "../config/business";
+import { muatProgres } from "../lib/progres";
 
 const kolom = "h-[52px] w-full rounded-2xl border-[1.5px] border-[#CBD5E1] bg-white px-4 text-base font-medium text-tinta placeholder:text-redup/70 focus:border-utama focus:outline-none focus:ring-4 focus:ring-utama/15";
 
@@ -62,14 +63,30 @@ function Galat({ pesan }: { pesan: string }) {
   );
 }
 
-export default function Masuk({ onMasuk, onCoba }: { onMasuk: (s: Sesi) => void; onCoba?: () => void }) {
-  const { t } = useBahasa();
+export default function Masuk({ onMasuk, onCoba }: { onMasuk: (s: Sesi) => void; onCoba?: (grade?: Kelas) => void }) {
+  const { t, bahasa, setBahasa } = useBahasa();
+  const c = parentCopy[bahasa];
+  const [grade, setGrade] = useState<Kelas>(() => muatProgres("coba").jalur?.kelas ?? 1);
+  const [login, setLogin] = useState(() => window.location.hash === "#login");
   const [username, setUsername] = useState("");
   const [sandi, setSandi] = useState("");
-  const [bantuan, setBantuan] = useState(false);
   const [lihat, setLihat] = useState(false);
   const [galat, setGalat] = useState("");
   const [proses, setProses] = useState(false);
+  const passwordHelp = adminChat(c.passwordMessage);
+  const accountHelp = adminChat(c.accountMessage(grade));
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("start") === "trial") {
+      window.history.replaceState(null, "", window.location.pathname);
+      onCoba?.();
+    }
+  }, [onCoba]);
+
+  const closeLogin = useCallback(() => {
+    setLogin(false);
+    if (window.location.hash === "#login") window.history.replaceState(null, "", window.location.pathname);
+  }, []);
 
   const kirim = async (e: FormEvent) => {
     e.preventDefault();
@@ -77,7 +94,9 @@ export default function Masuk({ onMasuk, onCoba }: { onMasuk: (s: Sesi) => void;
     if (!username.trim() || !sandi) return setGalat(t.akunGalat.kosong);
     setProses(true);
     try {
-      onMasuk(await masuk(username, sandi));
+      const session = await masuk(username, sandi);
+      closeLogin();
+      onMasuk(session);
     } catch (err) {
       setGalat(t.akunGalat[err instanceof AkunError ? err.kode : "lain"]);
     } finally {
@@ -86,21 +105,22 @@ export default function Masuk({ onMasuk, onCoba }: { onMasuk: (s: Sesi) => void;
   };
 
   return (
-    <Bingkai>
-      <h1>{t.akunJudulMasuk} <span aria-hidden="true" className="wave">👋</span></h1>
+    <>
+      <Landing language={bahasa} grade={grade} onGrade={setGrade} onLanguage={setBahasa} onTrial={onCoba && (() => onCoba(grade))} onLogin={() => setLogin(true)} />
+      {login && <Dialog judul={t.akunMasuk} onTutup={proses ? undefined : closeLogin}>
       <p className="welcome-intro">{t.sapaMasuk}</p>
       <form className="login-form" onSubmit={kirim} noValidate>
         <label>
           {t.akunUsername}
           <span className="login-field">
             <Ikon nama="profil" />
-            <input value={username} placeholder={t.isiNama} onChange={(e) => setUsername(e.target.value.slice(0, 40))} autoComplete="username" autoCapitalize="none" spellCheck={false} name="username" />
+            <input data-dialog-focus value={username} placeholder={t.isiNama} onChange={(e) => setUsername(e.target.value.slice(0, 40))} autoComplete="username" autoCapitalize="none" spellCheck={false} name="username" />
           </span>
         </label>
         <div>
           <div className="flex items-center justify-between gap-2">
             <label htmlFor="sandi">{t.akunSandi}</label>
-            <button type="button" className="login-help" onClick={() => setBantuan(true)}>{t.lupa}</button>
+            {passwordHelp && <a className="login-help" href={passwordHelp} target="_blank" rel="noopener noreferrer">{t.lupa}</a>}
           </div>
           <div className="login-field">
             <Ikon nama="kunci" />
@@ -112,31 +132,19 @@ export default function Masuk({ onMasuk, onCoba }: { onMasuk: (s: Sesi) => void;
         </div>
         <Galat pesan={galat} />
         <button type="submit" disabled={proses} className="login-action">
-          {proses ? t.akunMenunggu : t.akunMasuk} <Ikon nama="maju" tebal={2.8} />
+          {proses ? t.akunMenunggu : galat === t.akunGalat.jaringan ? t.cobaLagi : t.akunMasuk} <Ikon nama="maju" tebal={2.8} />
         </button>
       </form>
 
-      {onCoba && (
-        <>
-          <div className="login-or">{t.atau}</div>
-          <button type="button" disabled={proses} onClick={onCoba} className="login-action trial">
-            <Ikon nama="roket" tebal={2.4} /> {t.cobaGratis}
-          </button>
-          <p className="trial-hint">{t.cobaIsi}</p>
-        </>
-      )}
-      <button type="button" onClick={() => setBantuan(true)} className="login-help account-help">
-        <Ikon nama="pesan" className="h-4 w-4" />{t.akunBelumPunya}
-      </button>
-      {bantuan && (
-        <Dialog judul={t.bantuanAkun} onTutup={() => setBantuan(false)}>
-          <p>{t.akunHubungiAdmin}</p>
-          <p className="mt-2 font-bold">{t.akunLupa}</p>
-          {KONTAK_ADMIN && <p className="mt-2 select-all font-bold text-utama">{KONTAK_ADMIN}</p>}
-          <button type="button" onClick={() => setBantuan(false)} className="login-action mt-5">{t.tutupAkun}</button>
-        </Dialog>
-      )}
-    </Bingkai>
+      <div className="mt-5 text-sm">
+        {accountHelp ? <a className="login-help" href={accountHelp} target="_blank" rel="noopener noreferrer">{t.akunBelumPunya}</a>
+          : <p className="font-bold">{t.akunBelumPunya} · {t.lupa}</p>}
+        <p>{c.accountHint}</p>
+        {!accountHelp && <p className="parent-unavailable">{c.noContact}</p>}
+      </div>
+      <button type="button" disabled={proses} onClick={closeLogin} className="mt-4 w-full rounded-xl p-2 font-bold text-utama">{t.tutupAkun}</button>
+      </Dialog>}
+    </>
   );
 }
 
@@ -185,7 +193,7 @@ export function LengkapiProfil({ sesi, onSelesai, onKeluar }: { sesi: Sesi; onSe
         </label>
         <Galat pesan={galat} />
         <Tombol type="submit" disabled={proses} className="h-14 w-full rounded-2xl text-[17px] font-extrabold">
-          {proses ? t.akunMenunggu : t.akunSimpanProfil}
+          {proses ? t.akunMenunggu : galat === t.akunGalat.jaringan ? t.cobaLagi : t.akunSimpanProfil}
         </Tombol>
       </form>
       <button type="button" onClick={onKeluar} className="mt-4 w-full text-center text-sm font-semibold text-redup hover:text-tinta">

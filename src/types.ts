@@ -110,6 +110,7 @@ export interface Hitungan {
 }
 
 export interface Progres {
+  gradeOneMathOrder?: "original" | "foundations";
   theoryStars?: Record<string, true>;
   filmsWatched?: Record<string, true>;
   theoryRead?: Record<string, true>;

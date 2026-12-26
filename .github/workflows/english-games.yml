@@ -1,0 +1,47 @@
+name: English games browser check
+
+on:
+  push:
+    branches: [codex/creative-upgrade]
+    paths:
+      - 'src/components/EnglishGames.*'
+      - 'src/components/EnglishJuniorGame.*'
+      - 'src/components/EnglishSeniorGame.*'
+      - 'src/data/englishSeniorGames.ts'
+      - 'src/data/adventures.ts'
+      - 'src/pages/Jalur.tsx'
+      - 'scripts/check-english-games.mjs'
+      - '.github/workflows/english-games.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install the browser driver outside the project
+        run: npm install --prefix "$RUNNER_TEMP/english-games" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Exercise all six grades at phone and desktop widths
+        env:
+          PLAYWRIGHT_PATH: ${{ runner.temp }}/english-games/node_modules/playwright-core
+        run: |
+          export CHROME_PATH="$(command -v google-chrome)"
+          node scripts/check-english-games.mjs
+      - name: Check the public branch site in isolated browser sessions
+        env:
+          BASE_URL: https://codex-creative-upgrade-olympic-edu.pucciedu21.workers.dev
+          PLAYWRIGHT_PATH: ${{ runner.temp }}/english-games/node_modules/playwright-core
+        run: |
+          export CHROME_PATH="$(command -v google-chrome)"
+          node scripts/check-english-games.mjs
