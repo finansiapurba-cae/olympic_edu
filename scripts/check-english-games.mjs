@@ -46,7 +46,7 @@ async function runViewport(browser, base, width, account) {
   await context.addInitScript(({ key, account }) => {
     if (!localStorage.getItem(key)) {
       localStorage.setItem(key, JSON.stringify({
-        versi: 1, skor: 13, englishMedia: { video101: 1, story0: 1 }, mandarin: { video0: 1 },
+        versi: 1, skor: 13, englishMedia: { video101: 1, stories0: 1 }, mandarin: { video0: 1 },
       }));
       if (account) localStorage.setItem("kms-sesi", JSON.stringify({
         id: "fixture-account", username: "fixture", nama: "Fixture", kelas: 1,
@@ -121,8 +121,19 @@ async function runViewport(browser, base, width, account) {
     assert.match(await page.locator(".eg-count").innerText(), /^0\/5 /);
     if (account) {
       assert.equal(await page.locator(".eg-locked").count(), 0);
-      await activate(game(104));
-      await visible(page.locator(".english-junior"));
+      for (const [index, firstId] of firstGames.entries()) {
+        await grade(index + 1);
+        await visible(game(firstId));
+        const cards = await page.locator(".eg-card").evaluateAll(buttons => buttons.map(b => b.id));
+        assert.equal(cards.length, counts[index]);
+        assert.equal(await page.locator(".eg-locked").count(), 0);
+        for (const card of cards) {
+          await tap("#" + card);
+          await visible(page.locator(index < 3 ? ".english-junior" : ".senior-game"));
+          await validateLayout();
+          await tap(".eg-back");
+        }
+      }
       assert.ok(routes.has("/rest/v1/progres"), "Signed-in session did not load account progress");
       return;
     }
@@ -165,7 +176,7 @@ async function runViewport(browser, base, width, account) {
     const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
     assert.equal(saved.skor, 13);
     assert.equal(saved.englishMedia.video101, 1);
-    assert.equal(saved.englishMedia.story0, 1);
+    assert.equal(saved.englishMedia.stories0, 1);
     assert.equal(saved.mandarin.video0, 1);
     for (const id of firstGames) assert.equal(saved.englishMedia["game" + id], 1);
     assert.equal(routes.size, 0, "Guest play unexpectedly contacted the account API");

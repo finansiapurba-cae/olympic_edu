@@ -38,3 +38,10 @@ jobs:
         run: |
           export CHROME_PATH="$(command -v google-chrome)"
           node scripts/check-english-games.mjs
+      - name: Check the public branch site in isolated browser sessions
+        env:
+          BASE_URL: https://codex-creative-upgrade-olympic-edu.pucciedu21.workers.dev
+          PLAYWRIGHT_PATH: ${{ runner.temp }}/english-games/node_modules/playwright-core
+        run: |
+          export CHROME_PATH="$(command -v google-chrome)"
+          node scripts/check-english-games.mjs
