@@ -6,11 +6,11 @@ Olympic Edu is a learning app for grades 1–6. Students choose **Math**, **Engl
 
 | Math meadow | English skyline | Traditional Chinese garden |
 | --- | --- | --- |
-| ![Math lesson path through a sunny meadow](docs/bibi-map.jpg) | ![English lesson path with Map, Stories and Videos](docs/english-tabs.jpg) | ![Traditional Chinese lesson path through a garden with cherry blossoms](docs/garden.jpg) |
+| ![Math lesson path through a sunny meadow](docs/bibi-map.jpg) | ![Earlier English lesson map with the book library](docs/english-tabs.jpg) | ![Traditional Chinese lesson path through a garden with cherry blossoms](docs/garden.jpg) |
 
 ## Try a lesson
 
-1. Choose **ID** (Bahasa Indonesia), **EN** (English), or **中文** (Traditional Chinese) by the globe, then select **Try free without an account**. Switch languages at the top of the screen at any time, even during a lesson. Your device remembers this setting separately from your subject and grade. The first topic of each subject is free in every grade. The trial also includes three Mandarin stories from different genres, one English story and the first video in each language subject, plus mini tests for TOCFL, TOEFL and IELTS. Subscribers can open the other stories, videos and full sections.
+1. Choose **ID** (Bahasa Indonesia), **EN** (English), or **中文** (Traditional Chinese) by the globe, then select **Try free without an account**. Switch languages at the top of the screen at any time, even during a lesson. Your device remembers this setting separately from your subject and grade. The first topic of each subject is free in every grade. The trial also opens the first English game in each grade, one English story, three Mandarin stories from different genres, one Mandarin video, and mini tests for TOCFL, TOEFL and IELTS. Subscribers can open the other games, stories, Mandarin videos and full test sections.
 2. Pick a subject and grade. Tap the lesson number with the play symbol to open its questions immediately. The honey beside the question count is the reward for finishing. Tap a completed lesson to practise again, or select a flowerpot to see another topic.
 3. For Chinese, open **Word cards** to hear each word. Flip a card for an example sentence. In lessons, pronunciation guides start on. Choose Pinyin or Zhuyin beside **Readings**. After checking an answer, use the switch on the [pink answer card](docs/pinyin-idiom.png) to show or hide readings above the word and its example sentence. On pronunciation questions, the choices reveal their readings only after you answer.
 4. Finish lessons to collect honey, open a chest, and unlock the topic test. Passing the test makes the flower bloom. You can replay a lesson without losing completed steps.
@@ -50,17 +50,17 @@ Each animation has six four-second scenes. The app times the scenes to the selec
 
 **Hint** shows a worked example in Math or the complete sentence in a language activity. Each topic awards one star. Replays and retries leave hearts, map progress and lesson scores unchanged. The language activities use the voices installed on the device.
 
-## English stories, videos and exam practice
+## English stories, games and exam practice
 
-Tap an underlined English word in a lesson, reading passage, story or video caption to hear it and see its meaning. With the interface set to **EN**, tapping [**backpack**](docs/english-word.jpg) shows both *ransel* and *背包*. Choose **ID** or **中文** to see just that language. Phrases such as *put on* stay together. Answer choices and timed exams do not open word cards.
+Tap an underlined English word in a lesson, reading passage or story to hear it and see its meaning. With the interface set to **EN**, tapping [**backpack**](docs/english-word.jpg) shows both *ransel* and *背包*. Choose **ID** or **中文** to see just that language. Phrases such as *put on* stay together. Answer choices and timed exams do not open word cards.
 
-In both language subjects, tap the word again or use **Listen** to replay it. Choose **Slow** to practise at a gentler pace. A lookup pauses read-along narration and video playback. Pronunciation uses the device’s English or Mandarin voices. The translation remains available when speech is unavailable or while you record your own voice.
+In both language subjects, tap the word again or use **Listen** to replay it. Choose **Slow** to practise at a gentler pace. A lookup pauses story narration or a Mandarin video. Pronunciation uses the device’s English or Mandarin voices. The translation remains available when speech is unavailable or while you record your own voice.
 
 Choose **English** in Learn, then open **Stories**. Browse 25 books by genre, from comedy to mystery. Each sentence has its own illustration. On [page six of The Fish Lunchbox](docs/fish-lunchbox.jpg), for example, you can see the sheet of paper inside the open box. Answer two questions at the end to earn a check mark. **Back** returns you to the same book and genre.
 
 The first four English books have prerecorded AI narration. **Listen to story** turns pages with the narrator and stops at the questions. Pause and resume at any time. The 21 shorter books use your device's voice for individual sentences, as do the four longer books if their recordings cannot load. Use the speaker to replay a sentence or the turtle to hear it more slowly. Recording your own voice stops the narrator.
 
-The English **Videos** tab has 27 original cartoon adventures. In [**Balloon rescue**](docs/balloon-rescue.jpg), help Fox chase a runaway balloon, then choose a cloud or a paper plane for the next two scenes. Other episodes take students from a bakery to a moon repair shop. The app animates these scenes as you play, so your choice changes the flight. Each ending includes three words to practise again. The first adventure is free. Earlier English progress remains saved separately from the new episodes.
+Under **Learn → English → Games**, choose a grade to see its games. There are 27 games across the six grades. The first game in each grade is free. Existing English adventure completion records remain in saved progress.
 
 ### English exams
 
@@ -223,7 +223,7 @@ The map's extra Math questions are not stored in a file. [more.ts](src/data/bank
 | [Activities.tsx](src/components/Activities.tsx) and [garden.ts](src/lib/garden.ts) | Daily practice and spaced review |
 | [Discover.tsx](src/components/Discover.tsx), [mistakes.ts](src/data/mistakes.ts) and [characters.ts](src/data/characters.ts) | Math puzzles and character recipes |
 | [Speaking.tsx](src/components/Speaking.tsx) | Local recording and playback |
-| [KelasMandarin.tsx](src/components/KelasMandarin.tsx), [adventures.ts](src/data/adventures.ts) and [AdventurePlayer.tsx](src/components/AdventurePlayer.tsx) | Illustrated readers and interactive episodes. English adventures start at ID 101. Chinese IDs 0–29 preserve earlier progress. Chinese clips 1–29 load from `public/video`. The other adventures animate in the browser. |
+| [KelasMandarin.tsx](src/components/KelasMandarin.tsx), [adventures.ts](src/data/adventures.ts) and [AdventurePlayer.tsx](src/components/AdventurePlayer.tsx) | Illustrated readers and interactive Mandarin episodes. Mandarin episode IDs 0–29 preserve earlier progress. Clips 1–29 load from `public/video`, and the first episode animates in the browser. |
 | [English books](src/data/englishStories.ts) and [Traditional Chinese books](src/data/chineseStories.ts) | Titles and lines are ordered by Indonesian, English and Traditional Chinese. Keep book IDs stable for completion records. Run `npm run pinyin` after changing Chinese text. |
 | [BibiChat.tsx](src/components/BibiChat.tsx), [BibiRace.tsx](src/components/BibiRace.tsx) and [bibi.ts](src/lib/bibi.ts) | Tutor prompts, vocabulary lookup, arithmetic, and opponent scoring |
 | [Tocfl.tsx](src/components/Tocfl.tsx) and [bandAForms.ts](src/data/bandAForms.ts) | Timed practice, original questions, and answer review |

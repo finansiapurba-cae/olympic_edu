@@ -7,16 +7,16 @@ export const localeForPath = (path: string): Bahasa =>
 
 const id = {
   title: "Olympic Edu | Belajar dan latihan olimpiade untuk kelas 1–6 SD",
-  description: "Belajar Matematika, Bahasa Inggris, Mandarin Tradisional, dan Sains bersama Bibi. Coba pelajaran kelas 1–6 SD gratis tanpa akun.",
+  description: "Belajar Matematika, Bahasa Inggris, Mandarin Tradisional, dan Sains bersama Bibi. Coba pelajaran dan permainan Bahasa Inggris kelas 1–6 SD gratis tanpa akun.",
   headline: "Belajar bersama Bibi, satu topik setiap kali",
   intro: "Anak kelas 1–6 SD bisa mengikuti peta pelajaran, mencoba soal, dan menumbuhkan kebun sambil belajar.",
   gradeLabel: "Kelas anak", grade: (k: number) => `Kelas ${k}`,
   trial: "Coba gratis tanpa akun", login: "Masuk", plans: "Paket dan harga",
-  offer: "Buka topik pertama setiap mata pelajaran di setiap kelas. Coba juga tiga cerita Mandarin, satu cerita Inggris, satu video di setiap bahasa, dan tes mini TOCFL, TOEFL, serta IELTS.",
+  offer: "Di setiap kelas, anak bisa mencoba topik pertama setiap mata pelajaran dan permainan Bahasa Inggris pertama. Ada juga satu cerita Inggris, tiga cerita Mandarin, satu video Mandarin, dan tes mini TOCFL, TOEFL, serta IELTS.",
   subjects: "Apa yang dipelajari?",
   courses: [
     ["Matematika", "Latihan hitung dan penalaran, dari soal sekolah sampai soal bergaya OSN, SEAMO, dan Kangaroo."],
-    ["Bahasa Inggris", "Pelajari kosakata lewat cerita dan video. Siswa yang lebih mahir bisa mencoba latihan TOEFL iBT dan IELTS Academic."],
+    ["Bahasa Inggris", "Pelajari kosakata lewat cerita dan permainan sesuai kelas. Siswa yang lebih mahir bisa mencoba latihan TOEFL iBT dan IELTS Academic."],
     ["Mandarin Tradisional", "Dengarkan kosakata, baca cerita beraksara tradisional, dan coba Mini TOCFL."],
     ["Sains", "Amati makhluk hidup, sifat benda, dan cara benda bergerak melalui Biologi, Kimia, dan Fisika."],
   ],
@@ -50,16 +50,16 @@ const id = {
 
 const en: typeof id = {
   title: "Olympic Edu | Learning and olympiad practice for grades 1–6",
-  description: "Learn Mathematics, English, Traditional Chinese and Science with Bibi. Try grades 1–6 lessons for free without an account.",
+  description: "Learn Mathematics, English, Traditional Chinese and Science with Bibi. Try free lessons and English games for grades 1–6 without an account.",
   headline: "Learn with Bibi, one topic at a time",
   intro: "Children in grades 1–6 can follow a lesson map, try questions and grow a garden as they learn.",
   gradeLabel: "Child’s grade", grade: k => `Grade ${k}`,
   trial: "Try free without an account", login: "Sign in", plans: "Packages and prices",
-  offer: "Open the first topic in every subject and grade. Try three Mandarin stories, one English story, one video in each language, and mini TOCFL, TOEFL and IELTS tests.",
+  offer: "Each grade opens the first topic in every subject and the first English game for free. You can also try one English story, three Mandarin stories, one Mandarin video and mini TOCFL, TOEFL and IELTS tests.",
   subjects: "What will my child learn?",
   courses: [
     ["Mathematics", "Practise counting and reasoning, from school maths to OSN-, SEAMO- and Kangaroo-style problems."],
-    ["English", "Explore words through stories and videos. More advanced learners can try TOEFL iBT and IELTS Academic practice."],
+    ["English", "Explore words through stories and games for your child’s grade. More advanced learners can try TOEFL iBT and IELTS Academic practice."],
     ["Traditional Chinese", "Listen to new words, read stories in traditional characters and try Mini TOCFL."],
     ["Science", "Explore living things, materials and motion through Biology, Chemistry and Physics."],
   ],
@@ -93,16 +93,16 @@ const en: typeof id = {
 
 const zh: typeof id = {
   title: "Olympic Edu｜國小一至六年級學習與競賽練習",
-  description: "跟著小蜜蜂 Bibi 學數學、英語、繁體中文與自然科學。免帳號免費體驗國小一至六年級課程。",
+  description: "跟著小蜜蜂 Bibi 學數學、英語、繁體中文與自然科學。免帳號免費體驗國小一至六年級課程和英語遊戲。",
   headline: "跟著 Bibi，一次學會一個主題",
   intro: "國小一至六年級的孩子可以沿著學習地圖練習、解題，讓自己的花園慢慢長大。",
   gradeLabel: "孩子的年級", grade: k => `${k} 年級`,
   trial: "免帳號免費體驗", login: "登入", plans: "訂閱方案與費用",
-  offer: "免費體驗各年級、各科目的第一個主題、三篇中文故事、一篇英文故事、兩種語言各一部影片，以及 TOCFL、TOEFL 和 IELTS 迷你測驗。",
+  offer: "各年級都能免費體驗每科的第一個主題和該年級的第一個英語遊戲。也能閱讀一篇英文故事、三篇中文故事，觀看一部中文影片，並試做 TOCFL、TOEFL 和 IELTS 迷你測驗。",
   subjects: "孩子可以學什麼？",
   courses: [
     ["數學", "從學校數學到 OSN、SEAMO 與袋鼠數學競賽風格的題目，練習計算與推理。"],
-    ["英語", "透過故事和影片學單字；程度較高的孩子也能嘗試 TOEFL iBT 和 IELTS Academic 練習。"],
+    ["英語", "透過故事和適合孩子年級的遊戲學單字。程度較高的孩子也能嘗試 TOEFL iBT 和 IELTS Academic 練習。"],
     ["繁體中文", "聽詞語、讀繁體字故事，還能挑戰迷你華語文能力測驗（TOCFL）。"],
     ["自然科學", "探索生物、物質和運動，認識生物、化學與物理。"],
   ],

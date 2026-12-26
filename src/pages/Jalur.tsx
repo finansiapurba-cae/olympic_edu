@@ -35,6 +35,7 @@ import { RUMPUN, SAINS, isSains, rumpunDari, type Rumpun } from "../lib/mapel";
 import type { Huruf, Kelas, Mapel, Progres, Sains, Soal, PengaturanSesi } from "../types";
 
 const KelasMandarin = loadScreen(() => import("../components/KelasMandarin"));
+const EnglishGames = loadScreen(() => import("../components/EnglishGames"));
 
 export interface SesiJalur {
   jenis: "pelajaran" | "ujian" | "hati";
@@ -89,7 +90,7 @@ export default function Jalur({
   }, [progres.gradeOneMathOrder, ubah]);
   const [kelas, setKelas] = useState<Kelas>(j.kelas ?? kelasAwal);
   const [mapel, setMapel] = useState<Mapel>(practiceStart ? "mtk" : j.mapel ?? "mtk");
-  const [mode, setMode] = useState<ModeMandarin | "map" | "sets">(practiceStart && settings.mode==="paket" ? "sets" : "map");
+  const [mode, setMode] = useState<ModeMandarin | "map" | "sets" | "games">(practiceStart && settings.mode==="paket" ? "sets" : "map");
   const [sainsKini, setSainsKini] = useState<Sains>(isSains(j.mapel) ? j.mapel : "bio");
   const loadUnits = useCallback(async () => {
     const bank = await muatSoal(kelas, mapel);
@@ -267,12 +268,23 @@ export default function Jalur({
         </div>
       )}
       {mapel==="eng" && (
-        <div className="chinese-tabs english-tabs" role="group" aria-label="English">
-          {(["map","stories","video"] as const).map((id,i)=>
-            <button key={id} aria-pressed={mode===id} onClick={()=>setMode(id)}>{t.mandarinTabs[i]}</button>)}
+        <div className="chinese-tabs english-tabs" role="group" aria-label={t.mapelTab.eng}>
+          {(["map", "stories", "games"] as const).map((id, i) => (
+            <button key={id} aria-pressed={mode === id} onClick={() => setMode(id)}>
+              {id === "games" ? t.englishGames : t.mandarinTabs[i]}
+            </button>
+          ))}
         </div>
       )}
-      {mode !== "map" && mode !== "sets" && (mapel === "zh" || mapel === "eng") && (
+      {mapel === "eng" && mode === "games" && (
+        <EnglishGames key={kelas} grade={kelas} completed={progres.englishMedia ?? {}} trial={!!batasUnit}
+          onSubscribe={onLangganan}
+          onComplete={id => ubah(p => catatMisi({
+            ...p, englishMedia: { ...p.englishMedia, [id]: 1 },
+          }, "jelajah"))} />
+      )}
+      {((mapel === "eng" && mode === "stories") ||
+        (mapel === "zh" && (mode === "stories" || mode === "video" || mode === "tocfl"))) && (
         <KelasMandarin key={mapel+mode} mode={mode} english={mapel==="eng"} storageKey={storageKey}
             completed={(mapel==="eng"?progres.englishMedia:progres.mandarin) ?? {}}
             trial={!!batasUnit} onLangganan={onLangganan}
