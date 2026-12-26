@@ -5,8 +5,10 @@ export type Huruf = "A" | "B" | "C" | "D";
 export type ModeSesi = "latihan" | "simulasi" | "ulang" | "osn" | "paket" | "jalur";
 
 export type Bahasa = "id" | "en" | "zh";
-/** Mata pelajaran: matematika (bawaan) atau bahasa Inggris. */
-export type Mapel = "mtk" | "eng";
+/** English remains readable for historical reports. */
+export type Mapel = "mtk" | "zh" | "eng" | Sains;
+/** Biology, chemistry and physics share the Science tab. */
+export type Sains = "bio" | "kim" | "fis";
 export type Teks3 = Record<Bahasa, string>;
 
 export interface TeksSoal {
@@ -36,9 +38,11 @@ export interface Soal {
   koreksi?: Teks3;
   /** gambar bantu soal */
   visual?: SpesVisual;
-  /** "eng" untuk soal bahasa Inggris (id E1-001 dst.); kosong = matematika */
-  mapel?: "eng";
-  /** teks Inggris yang bisa diperdengarkan (text-to-speech) */
+  mapel?: Exclude<Mapel, "mtk">;
+  /** Further topics are appended after the original map for returning learners. */
+  extension?: boolean;
+  /** Extra practice for the map, worked out on the device (src/data/bank/more.ts). */
+  more?: boolean;
   suara?: string;
   /** suara baru boleh diputar setelah jawaban diperiksa (agar tidak membocorkan jawaban) */
   suaraAkhir?: boolean;
@@ -85,6 +89,7 @@ export interface PengaturanSesi {
 }
 
 export interface RiwayatSesi {
+  mapel?: Mapel;
   id: string;
   tanggal: string;
   kelas: Kelas;
@@ -105,6 +110,19 @@ export interface Hitungan {
 }
 
 export interface Progres {
+  theoryStars?: Record<string, true>;
+  filmsWatched?: Record<string, true>;
+  theoryRead?: Record<string, true>;
+  activities?: number;
+  review?: Record<string, { day: string; stage: number }>;
+  daily?: Partial<Record<Kelas, { day: string; ids: string[]; picks: Huruf[]; blooms: number }>>;
+  discoveries?: Record<string, true>;
+  /** misi hari ini: langkah yang sudah selesai dan hadiah yang sudah dibuka */
+  misi?: { hari: string; selesai: string[]; hadiah?: boolean };
+  /** Rumah Bibi: madu yang sudah dipakai, hiasan milik murid, dan letaknya (persen) */
+  rumah?: { dipakai: number; punya: string[]; taruh: Record<string, [number, number]>; malam?: boolean };
+  mandarin?: Record<string, number>;
+  englishMedia?: Record<string, number>;
   versi: 1;
   nama: string;
   totalDijawab: number;

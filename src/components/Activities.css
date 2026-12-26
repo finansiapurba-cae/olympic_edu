@@ -1,0 +1,99 @@
+.activities {
+  display:flex;
+  gap:10px;
+  padding:0 20px 20px;
+}
+.activities button {
+  flex:1;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:12px;
+  text-align:left;
+  line-height:1.2;
+  border-radius:18px;
+  font-weight:900;
+  transition:transform .2s;
+}
+.activities button:hover { transform:translateY(-3px) }
+.activities small { display:block; font-size:13px; font-weight:750; margin-top:4px }
+.activities svg { width:46px; flex-shrink:0 }
+.home-link { color:#7a4306; background:linear-gradient(125deg,#ffedbd,#fff7e0); box-shadow:0 3px #ecd08c }
+.discovery-link { color:var(--base); background:var(--tint); box-shadow:0 3px #102c641c }
+.discovery-link b {
+  background:#fff;
+  font-size:26px;
+  border-radius:50% 50% 10px;
+  padding:5px 8px;
+  transform:rotate(-7deg);
+}
+.activity .bud { flex:0 0 48px }
+.garden-quiz .bee-question { margin-top:18px }
+.growth-dots { display:flex; gap:5px; margin:16px 0 }
+.growth-dots i { flex:1; height:9px; border-radius:8px; background:#e2edf5 }
+.growth-dots .filled { background:#24b784 }
+.daily-end { text-align:center; background:linear-gradient(#effdf2,#fff) }
+.daily-end svg { width:42%; margin:6% auto 24px }
+.daily-end p { max-width:350px; margin:15px auto }
+.daily-end .bee-main { margin-top:20px }
+.discover .case-question { font-size:19px; margin:20px 0 14px; font-weight:850 }
+.case-lines { display:grid; gap:9px; margin:14px 0 }
+.case-lines button,.seed-options button {
+  padding:13px;
+  border:2px solid #dce8f3;
+  border-radius:15px;
+  box-shadow:0 3px #dce8f3;
+  font-weight:850;
+  font-size:20px;
+}
+.case-lines:not(.repairs) {
+  border-radius:14px;
+  padding:16px;
+  background:repeating-linear-gradient(#f2f8ff,#f2f8ff 25px,#d8e7fa 25px,#d8e7fa 26px);
+}
+.case-lines:not(.repairs) button { display:flex; gap:12px; align-items:center; text-align:left; background:white }
+.case-lines b { font-size:14px; background:#edf3fe; border-radius:8px; padding:4px 9px }
+.case-lines button:enabled:hover,.seed-options button:hover { border-color:var(--accent) }
+.case-lines:not(.repairs) button.fix { background:#fff5cc; color:#965300; border-color:#faca54; text-decoration:line-through }
+.case-lines:not(.repairs) button.correct { background:#e2fdec; color:#106347; border-color:#3ace8a }
+.discover button.oops { border-color:#e8506e; color:#a31e4a }
+.seed-scene {
+  display:flex;
+  align-items:center;
+  justify-content:space-evenly;
+  border-radius:20px;
+  min-height:174px;
+  background:linear-gradient(#fff6e5b3,#fff8f6df), var(--scene) center / cover;
+  font-size:32px;
+  margin-bottom:16px;
+}
+.seed-scene b { display:grid; place-items:center; width:52px; height:54px; background:white; box-shadow:0 3px #ecbac2; border-radius:13px }
+.seeds,.vertical-seeds { display:flex; gap:6px; color:var(--base) }
+.vertical-seeds { flex-direction:column }
+.seed-result { width:90px; text-align:center; font-size:42px; color:var(--base); line-height:1.2 }
+.seed-options { display:flex; gap:10px; margin:12px 0 }
+.seed-options button { font-size:29px; flex:1; padding:10px 4px }
+.character-learn { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+.character-learn > div { margin-top:0 }
+.character-learn p { width:100%; font-size:24px; margin-top:10px }
+.album { margin-top:22px; border-top:2px dashed #dde9f2; padding:14px 0 6px }
+.album > div { display:grid; grid-template-columns:repeat(auto-fit,minmax(42px,1fr)); gap:6px; margin-top:10px }
+.album button { color:#526c88; background:#edf2fa; border-radius:11px; min-height:44px }
+.album .owned { background:#d5f8ed; color:#006949 }
+.album [aria-current] { outline:2px solid var(--accent) }
+@keyframes bloom-in { 0% { transform:scale(.4) rotate(-17deg); opacity:.1 } 78% { transform:scale(1.1) rotate(4deg) } }
+@media(prefers-reduced-motion:no-preference) {
+  .blooming .seed-result, .daily-end svg { animation:bloom-in .65s ease-out }
+}
+@media(max-width:600px) {
+  .activities { padding:0 12px 17px; gap:8px }
+  .activities button { gap:6px; font-size:14px; padding:10px 7px }
+  .activities svg { width:32px }
+  .activities small { font-size:11px }
+  .discovery-link b { font-size:19px; padding:4px 6px }
+  .case-lines:not(.repairs) { padding:10px }
+  .case-lines button { font-size:18px; padding:10px }
+  .activity header strong { font-size:20px }
+  .album > div { grid-template-columns:repeat(3,1fr) }
+  .album > div:has(:nth-child(4)) { grid-template-columns:repeat(6,1fr) }
+}

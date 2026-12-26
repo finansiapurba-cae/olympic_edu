@@ -1,3 +1,5 @@
+import { answerSound } from "../components/AnswerSound";
+import { SoundButton } from "../components/SoundPanel";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import BarKemajuan from "../components/BarKemajuan";
 import Dialog from "../components/Dialog";
@@ -151,6 +153,7 @@ export default function Latihan({
     if (terakhirDiperiksa.current === giliran) return;
     terakhirDiperiksa.current = giliran;
     const benar = pilihan === soal.kunci;
+    answerSound(benar);
     setDiperiksa(true);
     onJawab?.(soal, pilihan, benar);
     setSesi((s) => ({
@@ -303,6 +306,7 @@ export default function Latihan({
             </p>
             <p className="truncate text-base font-extrabold text-tinta">{nomorPaket ? t.nomorSoal(nomorPaket, pool.length) : `${t.soal} ${sesi.dijawab + (diperiksa ? 0 : 1)}`}</p>
           </div>
+          <SoundButton />
           <span
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-sm font-extrabold tabular-nums ${
               sisaWaktu !== null && sisaWaktu <= 60 ? "bg-salah-muda text-salah" : "bg-[#F1F5F9] text-tinta"

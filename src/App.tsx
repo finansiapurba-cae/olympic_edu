@@ -1,7 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import SoundPanel from "./components/SoundPanel";
+import { isSains } from "./lib/mapel";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Navbar from "./components/Navbar";
+import type { ExamSection } from "./components/EnglishExam";
+import { useTapSounds } from "./components/AnswerSound";
+import LanguagePicker from "./components/LanguagePicker";
+import Logo from "./components/Logo";
 import IkonBadge from "./components/IkonBadge";
-import Beranda from "./pages/Beranda";
 import Latihan from "./pages/Latihan";
 import Statistik from "./pages/Statistik";
 import Masuk, { LengkapiProfil } from "./pages/Masuk";
@@ -15,13 +20,18 @@ import Langganan from "./components/Langganan";
 import { AKUN_AKTIF, AkunError, ambilProgresAkun, cekGuru, keluar, kirimJawaban, muatSesi, simpanProgresAkun, type Sesi } from "./lib/akun";
 import { periksaBadge, type Badge } from "./lib/badge";
 import { PenyediaBahasa, useBahasa } from "./i18n";
+import { resetPractice } from "./lib/practice";
+import { ubahJalur } from "./lib/jalur";
 import { muatProgres, progresBaru, simpanProgres } from "./lib/progres";
 import { SHEET_URL } from "./lib/kirimHasil";
-import type { Huruf, PengaturanSesi, Progres, Soal } from "./types";
+import type { PengaturanSesi, Progres, Soal } from "./types";
 
-type Halaman = "belajar" | "pelajaran" | "beranda" | "latihan" | "statistik" | "guru" | "profil";
+const ExamCenter = lazy(() => import("./components/EnglishExam"));
+
+type Halaman = "belajar" | "pelajaran" | "latihan" | "ujian" | "statistik" | "guru" | "profil";
 
 export default function App() {
+  useTapSounds();
   return (
     <PenyediaBahasa>
       <Gerbang />
@@ -29,7 +39,7 @@ export default function App() {
   );
 }
 
-const banyakKerja = (p: Progres) => p.totalDijawab + p.totalDilewati;
+const banyakKerja = (p: Progres) => p.totalDijawab + p.totalDilewati + (p.activities ?? 0) + Object.keys(p.mandarin ?? {}).length;
 
 // Mode coba gratis: tanpa akun, hanya Topik 1 di setiap kelas yang terbuka.
 const KUNCI_COBA = "kms-coba";
@@ -169,6 +179,8 @@ function Aplikasi({
   const [gagalSimpan, setGagalSimpan] = useState(false);
   const [masukan, setMasukan] = useState<{ soalId?: string } | null>(null);
   const [halaman, setHalaman] = useState<Halaman>("belajar");
+  const [practiceStart,setPracticeStart]=useState(false);
+  const [examSection, setExamSection] = useState<ExamSection | null>(null);
   const [sesiJalur, setSesiJalur] = useState<SesiJalur | null>(null);
   // Menu Guru hanya muncul untuk akun yang terdaftar di tabel "guru" di Supabase.
   const [guru, setGuru] = useState(false);
@@ -251,9 +263,12 @@ function Aplikasi({
     return () => clearTimeout(t);
   }, [badgeBaru]);
 
-  const pindah = (h: Halaman) => {
+  const pindah = (h: Halaman, practice=false) => {
     // Mode coba: latihan bebas dan paket soal hanya untuk pelanggan.
-    if (coba && (h === "beranda" || h === "latihan" || h === "profil")) return setLangganan(true);
+    if (coba && (h === "latihan" || h === "profil")) return setLangganan(true);
+    setExamSection(null);
+    if(practice) ubah(p=>ubahJalur(p,j=>({...j,mapel:"mtk"})));
+    setPracticeStart(practice);
     setHalaman(h);
     window.scrollTo({ top: 0 });
   };
@@ -262,11 +277,13 @@ function Aplikasi({
     kirimKeServer();
     onKeluar?.();
   };
+  const subject = halaman === "pelajaran" ? sesiJalur?.soal[0]?.mapel : halaman === "belajar" ? progres.jalur?.mapel : halaman === "ujian" ? "eng" : undefined;
   const sedangLatihan = halaman === "latihan" || halaman === "pelajaran";
+  const compactHeader = !!sesi || !!coba || sedangLatihan;
   // Setiap jawaban murid yang masuk dengan akun dicatat untuk dashboard guru.
   const catatUntukGuru = (mode: string) =>
     sesi
-      ? (soal: Soal, pilihan: Huruf, benar: boolean) =>
+      ? (soal: Soal, pilihan: string, benar: boolean) =>
                   kirimJawaban(sesi, {
                     soal_id: soal.id,
                     soal_kelas: soal.kelas,
@@ -292,28 +309,40 @@ function Aplikasi({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#EEF4FF] via-halaman to-[#E6F4FF] font-sans text-tinta">
-      {/* HP dengan akun: menu ada di bawah (MenuBawah), jadi bilah atas hanya untuk layar lebar.
-          Tanpa akun, bilah atas tetap tampil kecuali saat mengerjakan soal (layar soal punya bilahnya sendiri). */}
-      <div className={sesi || coba || sedangLatihan ? "hidden sm:block" : ""}>
+    <div className={`world min-h-screen bg-gradient-to-b from-[#EEF4FF] via-halaman to-[#E6F4FF] font-sans text-tinta ${subject === "zh" ? "chinese" : subject === "eng" ? "english" : isSains(subject) ? "science" : ""}`}>
+      <SoundPanel />
+      {/* Keep the language switch available when phone navigation moves to the bottom. */}
+      {compactHeader && halaman !== "profil" && (
+        <header className="mobile-heading flex sm:hidden">
+          <Logo />
+          <LanguagePicker />
+        </header>
+      )}
+      <div className={compactHeader ? "hidden sm:block" : ""}>
         <Navbar
           nama={progres.nama}
           onNama={(nama) => ubah((p) => ({ ...p, nama }))}
           akun={sesi ? { username: sesi.username, onKeluar: keluarAkun, onMasukan: () => setMasukan({}) } : undefined}
-          halaman={halaman === "profil" ? "belajar" : halaman === "pelajaran" ? "latihan" : halaman}
+          halaman={halaman === "profil" || sedangLatihan ? "belajar" : halaman}
           onPindah={pindah}
           guru={guru}
           onProfil={() => pindah("profil")}
           onMasuk={coba ? onKeluar : undefined}
         />
       </div>
-      {sesi && halaman !== "beranda" && halaman !== "belajar" && !sedangLatihan && <div className="sm:hidden" style={{ height: "env(safe-area-inset-top, 0px)" }} aria-hidden="true" />}
+      {sesi && halaman === "profil" && <div className="sm:hidden" style={{ height: "env(safe-area-inset-top, 0px)" }} aria-hidden="true" />}
       {gagalSimpan && <p className="bg-[#FEF3C7] px-4 py-2 text-center text-sm font-semibold text-[#92400E]">{t.akunGagalSimpan}</p>}
-      {halaman === "belajar" && <Jalur progres={progres} kelasAwal={sesi?.kelas ?? pengaturan.kelas} ubah={ubah} onMulai={mulaiJalur} batasUnit={coba ? 1 : undefined} onLangganan={() => setLangganan(true)} />}
+      {halaman === "belajar" && <Jalur practiceStart={practiceStart} settings={pengaturan} onPractice={mulai}
+        onFeedback={sesi ? () => setMasukan({}) : undefined} storageKey={kunciSimpan ?? "local"} progres={progres} kelasAwal={sesi?.kelas ?? pengaturan.kelas} ubah={ubah} onMulai={mulaiJalur} batasUnit={coba ? 1 : undefined} onLangganan={() => setLangganan(true)} onJawabKebun={catatUntukGuru("jalur")} />}
       {halaman === "pelajaran" && sesiJalur && (
         <Pelajaran key={kunciSesi} sesi={sesiJalur} progres={progres} ubah={ubah} onKeluar={() => pindah("belajar")} onMulai={mulaiJalur} onJawab={catatUntukGuru("jalur")} />
       )}
-      {halaman === "beranda" && <Beranda progres={progres} awal={pengaturan} onMulai={mulai} onMasukan={sesi ? () => setMasukan({}) : undefined} />}
+      {halaman === "ujian" && (
+        <Suspense fallback={<p className="py-10 text-center">{t.jalurMemuat}</p>}>
+          <ExamCenter key={kunciSimpan} learner={kunciSimpan ?? "local"} trial={coba} subscribe={() => setLangganan(true)}
+            active={examSection} onSelect={setExamSection} />
+        </Suspense>
+      )}
       {halaman === "profil" && (
         <Profil
           progres={progres}
@@ -330,19 +359,19 @@ function Aplikasi({
           ubah={ubah}
           onUlang={() => mulai(pengaturan.mode === "ulang" ? { ...pengaturan, mode: "latihan" } : pengaturan)}
           onPengaturan={mulai}
-          keBeranda={() => pindah("beranda")}
+          keBeranda={() => pindah("belajar",true)}
           keStatistik={() => pindah("statistik")}
           onLaporkan={sesi ? (soalId) => setMasukan({ soalId }) : undefined}
           onJawab={catatUntukGuru(pengaturan.mode)}
         />
       )}
       {halaman === "guru" && guru && sesi && <Guru sesi={sesi} onSesi={(s) => onSesi?.(s)} />}
-      {halaman === "statistik" && <Statistik progres={progres} onReset={() => setProgres(progresBaru(progres.nama))} keBeranda={() => pindah("beranda")} />}
+      {halaman === "statistik" && <Statistik progres={progres} onReset={() => { resetPractice(kunciSimpan ?? "local"); setProgres(progresBaru(progres.nama)); }} keBeranda={() => pindah("belajar",true)} />}
 
       {!sedangLatihan && <MenuBawah aktif={halaman as TujuanMenu} guru={guru} coba={coba} onPilih={pilihMenu} />}
 
       {halaman !== "pelajaran" && <footer className={`px-4 pt-4 text-center text-xs text-redup ${sedangLatihan ? "pb-10" : "pb-28 sm:pb-10"}`}>
-        <span className="font-semibold text-tinta">Olympic Edu</span> · olympicedu.netlify.app · {SHEET_URL ? t.footerKirim : t.footer}
+        <span className="font-semibold text-tinta">Olympic Edu</span> · {halaman === "ujian" ? t.footerUjian : SHEET_URL ? t.footerKirim : t.footer}
       </footer>}
 
       {langganan && (
@@ -359,7 +388,7 @@ function Aplikasi({
 
       {badgeBaru[0] && (
         <div
-          className="fixed right-4 z-40 flex w-[calc(100%-2rem)] max-w-sm items-center gap-3 rounded-2xl bg-gradient-to-br from-[#1E3A8A] via-[#2563EB] to-[#0EA5E9] p-4 text-white shadow-kartu ring-2 ring-[#7DD3FC]"
+          className="pointer-events-none fixed right-4 z-40 flex w-[calc(100%-2rem)] max-w-sm items-center gap-3 rounded-2xl bg-gradient-to-br from-[#1E3A8A] via-[#2563EB] to-[#0EA5E9] p-4 text-white shadow-kartu ring-2 ring-[#7DD3FC]"
           style={{ top: "calc(env(safe-area-inset-top, 0px) + 12px)" }}
           role="status"
         >

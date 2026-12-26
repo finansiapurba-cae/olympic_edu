@@ -13,11 +13,11 @@ export default {
         tinta: "#1B2537",
         redup: "#5B6880",
         garis: "#DCE3EE",
-        benar: { DEFAULT: "#1E7F4F", muda: "#E6F4EC" },
+        benar: { DEFAULT: "#12613D", gelap: "#083D29", muda: "#E6F4EC" },
         salah: { DEFAULT: "#C0392B", muda: "#FCEBE9" },
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
+        sans: ['"Nunito Variable"', "system-ui", "sans-serif"],
       },
       boxShadow: {
         kartu: "0 1px 2px rgba(20,40,73,.06), 0 8px 24px rgba(20,40,73,.06)",

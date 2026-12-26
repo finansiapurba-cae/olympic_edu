@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { useBahasa } from "../i18n";
 import MathText from "./MathText";
+import WordSentence from "./WordSentence";
 import type { SpesVisual } from "../types";
 
 // Gambar bantu untuk setiap soal. Setiap soal membawa "spesifikasi" kecil ({ j: jenis, ...data }),
@@ -16,7 +17,7 @@ const HIJAU = "#10B981";
 const GARIS = "#1E293B";
 const REDUP = "#94A3B8";
 
-type P = { s: SpesVisual; tampil: boolean };
+type P = { s: SpesVisual; tampil: boolean; lookup?: boolean };
 
 /* ---------- potongan kecil ---------- */
 
@@ -1687,12 +1688,13 @@ function Posisi({ s }: P) {
 }
 
 /** Teks bacaan berbahasa Inggris. */
-function Bacaan({ s }: P) {
+function Bacaan({ s, lookup }: P) {
+  const line = (text: string) => lookup ? <WordSentence english text={text} /> : text;
   return (
     <div lang="en" className="rounded-xl bg-white p-4 text-[15px] leading-relaxed text-tinta ring-1 ring-garis">
-      {s.judul && <p className="mb-1.5 font-extrabold">{s.judul}</p>}
+      {s.judul && <p className="mb-1.5 font-extrabold">{line(s.judul)}</p>}
       {s.baris.map((b: string, i: number) => (
-        <p key={i} className={i ? "mt-1.5" : ""}>{b}</p>
+        <p key={i} className={i ? "mt-1.5" : ""}>{line(b)}</p>
       ))}
     </div>
   );
@@ -1711,7 +1713,7 @@ const RENDER: Record<string, (p: P) => ReactNode> = {
 // Jenis yang menampilkan s.hasil sendiri (atau memakai s.hasil untuk hal lain).
 const HASIL_SENDIRI = new Set(["hitung", "kelompok", "susunan", "model", "banding", "bagian", "grid", "daftar", "bersarang", "slot", "persen", "perjalanan", "rata", "gelinding", "pecahan"]);
 
-export default function Visualisasi({ spes, tampil }: { spes: SpesVisual; tampil: boolean }) {
+export default function Visualisasi({ spes, tampil, lookup }: { spes: SpesVisual; tampil: boolean; lookup?: boolean }) {
   const { t } = useBahasa();
   const R = RENDER[spes.j];
   if (!R) return null;
@@ -1721,7 +1723,7 @@ export default function Visualisasi({ spes, tampil }: { spes: SpesVisual; tampil
         <span aria-hidden="true">🐝</span>
         {tampil ? t.visPenyelesaian : t.visJudul}
       </figcaption>
-      <R s={spes} tampil={tampil} />
+      <R s={spes} tampil={tampil} lookup={lookup} />
       {!HASIL_SENDIRI.has(spes.j) && <Hasil tampil={tampil}>{spes.hasil}</Hasil>}
     </figure>
   );

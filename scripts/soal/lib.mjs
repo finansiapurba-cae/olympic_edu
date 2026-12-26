@@ -64,10 +64,11 @@ function ordinalEn(n) {
 /** Konteks bahasa yang diberikan ke setiap templat. */
 export function ctx(lang) {
   const id = lang === "id";
+  const angka = new Intl.NumberFormat(id ? "id-ID" : "en-US");
   const fmt = (n) => {
     const neg = n < 0;
     const x = Math.abs(n);
-    const s = Number.isInteger(x) ? x.toLocaleString(id ? "id-ID" : "en-US") : id ? String(x).replace(".", ",") : String(x);
+    const s = Number.isInteger(x) ? angka.format(x) : id ? String(x).replace(".", ",") : String(x);
     return neg ? "−" + s : s;
   };
   const jam = (h, m) => (id ? `${pad2(h)}.${pad2(m)}` : `${pad2(h)}:${pad2(m)}`);

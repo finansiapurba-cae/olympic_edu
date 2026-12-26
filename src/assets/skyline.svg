@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 420" preserveAspectRatio="none">
+<defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#81c9ff"/><stop offset=".7" stop-color="#ffefcf"/><stop offset="1" stop-color="#ffc09a"/></linearGradient>
+  <linearGradient id="cloud" x2="0" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#d8ecff"/></linearGradient>
+  <g id="puff"><path fill="url(#cloud)" d="M0 54 Q-20 30 21 22 Q38 -24 82 14 Q121 -1 134 29 Q161 28 167 54Z"/></g>
+  <g id="balloon" stroke-linejoin="round">
+    <path d="M-12 35 -8 61 H8 L12 35" fill="none" stroke="#966247" stroke-width="3"/>
+    <path d="M-13 43 C-125 -73 125 -73 13 43Z" fill="#ff6e6b"/>
+    <path d="M-10 43 C-80 -72 80 -72 10 43Z" fill="#fff6c6"/>
+    <path d="M-5 43 C-35 -72 35 -72 5 43Z" fill="#ff9f3a"/>
+    <rect x="-12" y="56" width="24" height="17" rx="5" fill="#bf6c36"/><rect x="-14" y="54" width="28" height="6" rx="3" fill="#ffbf53"/>
+  </g>
+</defs>
+<path fill="url(#sky)" d="M0 0H820V420H0Z"/>
+<circle cx="384" cy="160" r="81" fill="#fff9b3" opacity=".25"/><circle cx="384" cy="160" r="62" fill="#fffbcd"/>
+<g opacity=".7"><use href="#puff" transform="translate(178 28) scale(.54)"/><use href="#puff" transform="translate(483 70) scale(.9)"/><use href="#puff" transform="translate(-54 115)"/><use href="#puff" transform="translate(706 145)"/></g>
+<path fill="#b1b7e2" d="M0 214 Q87 154 168 241 Q245 139 359 251 Q473 174 605 240 Q731 153 820 220V420H0Z"/>
+<path fill="#7488ca" d="M0 420V245H40V210H81V244H123V201L141 169L159 201V233H190V263H258V216H290V264H380V243H465V204H504V250H604V211H650V233H740V198H776V255H820V420Z"/>
+<g fill="#fff4c6"><circle cx="141" cy="213" r="10"/><path d="M50 221h8v9h-8zm15 0h8v9h-8zm402 4h8v9h-8zm19 0h8v9h-8zm130 0h8v9h-8zm134-14h8v9h-8z"/></g>
+<path fill="#555eac" d="M0 270Q158 225 289 310Q431 194 602 290Q727 248 820 277V420H0Z"/>
+<g><use href="#puff" transform="translate(-87 278) scale(2)"/><use href="#puff" transform="translate(157 313) scale(2)"/><use href="#puff" transform="translate(403 340) scale(1.6)"/><use href="#puff" transform="translate(592 271) scale(2.4)"/></g>
+<path d="M0 359Q198 327 419 389Q601 321 820 382V420H0Z" fill="#bddcfa"/>
+<use href="#balloon" transform="translate(71 255) scale(1.06)"/><use href="#balloon" transform="translate(569 209) scale(.6)"/>
+<path d="M314 186q9 -9 18 0q9 -9 18 0m-48 13q7 -6 14 0q7 -6 14 0" fill="none" stroke="#8775ab" stroke-width="4" stroke-linecap="round"/>
+</svg>

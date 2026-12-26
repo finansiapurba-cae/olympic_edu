@@ -1,25 +1,37 @@
-import { useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes } from "react";
+import Activities, { ActivityDialog, type Kegiatan } from "../components/Activities";
+import Misi from "../components/Misi";
+import { catatMisi, sisaMadu, type Tugas } from "../lib/misi";
+import { SoundButton } from "../components/SoundPanel";
+import type { ModeMandarin } from "../components/KelasMandarin";
+import MandarinVoice from "../components/MandarinVoice";
+import { lazy, Suspense, useEffect, useRef, useState, type ButtonHTMLAttributes } from "react";
 import Dialog from "../components/Dialog";
-import Lebah, { IkonApi, IkonHati, IkonMadu } from "../components/Lebah";
+import Peta from "../components/Peta";
+import { IkonApi, IkonHati, IkonMadu } from "../components/Lebah";
 import { muatSoal } from "../data/bank";
 import { useBahasa } from "../i18n";
 import {
-  BATAS_SALAH_UJIAN,
   MADU,
-  SOAL_UJIAN,
   hariTampil,
   jalurDari,
+  lulus,
   selesaikanSimpul,
+  simpulKini,
   sisaMsHati,
   soalLatihanHati,
   soalUjian,
-  statusSimpul,
   susunJalur,
   ubahJalur,
   type Simpul,
   type Unit,
 } from "../lib/jalur";
-import type { Kelas, Mapel, Progres, Soal } from "../types";
+import Lipat from "../components/Lipat";
+import { translate } from "../lib/bibi";
+import MathPractice from "./Beranda";
+import { RUMPUN, SAINS, isSains, rumpunDari, type Rumpun } from "../lib/mapel";
+import type { Huruf, Kelas, Mapel, Progres, Sains, Soal, PengaturanSesi } from "../types";
+
+const KelasMandarin = lazy(() => import("../components/KelasMandarin"));
 
 export interface SesiJalur {
   jenis: "pelajaran" | "ujian" | "hati";
@@ -28,40 +40,53 @@ export interface SesiJalur {
   simpulId?: string;
   /** simpul yang sudah pernah selesai dikerjakan ulang */
   ulang?: boolean;
-  judul: string;
+  topik?: Unit["topik"];
+  bunga?: { nomor: number; selesai: number; total: number };
 }
 
 const KELAS: Kelas[] = [1, 2, 3, 4, 5, 6];
-// Simpul berkelok seperti ular: geser kiri-kanan (px).
-const GESER = [0, 44, 70, 44, 0, -44, -70, -44];
-const HEKS = "polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%)";
-
+const IKON_MAPEL: Record<Rumpun, [string, string]> = {
+  mtk: ["±", "text-orange-600"],
+  eng: ["Aa", "text-blue-600"],
+  zh: ["文", "text-rose-700"],
+  sains: ["⚛", "text-emerald-700"],
+};
 export default function Jalur({
   progres,
   kelasAwal,
+  practiceStart, settings, onPractice, onFeedback,
+  storageKey,
   ubah,
   onMulai,
   batasUnit,
   onLangganan,
+  onJawabKebun,
 }: {
   progres: Progres;
   kelasAwal: Kelas;
+  practiceStart:boolean;
+  settings:PengaturanSesi;
+  onPractice:(s:PengaturanSesi)=>void;
+  onFeedback?:()=>void;
+  storageKey: string;
   ubah: (fn: (p: Progres) => Progres) => void;
   onMulai: (s: SesiJalur) => void;
   /** mode coba gratis: hanya topik sampai nomor ini yang terbuka */
   batasUnit?: number;
   onLangganan?: () => void;
+  /** jawaban Kebun Harian untuk dashboard guru */
+  onJawabKebun?: (soal: Soal, pilihan: Huruf, benar: boolean) => void;
 }) {
   const { t, bahasa } = useBahasa();
+  const tr = translate(bahasa);
   const j = jalurDari(progres);
   const [kelas, setKelas] = useState<Kelas>(j.kelas ?? kelasAwal);
-  const [mapel, setMapel] = useState<Mapel>(j.mapel ?? "mtk");
+  const [mapel, setMapel] = useState<Mapel>(practiceStart ? "mtk" : j.mapel ?? "mtk");
+  const [mode, setMode] = useState<ModeMandarin | "map" | "sets">(practiceStart && settings.mode==="paket" ? "sets" : "map");
+  const [sainsKini, setSainsKini] = useState<Sains>(isSains(j.mapel) ? j.mapel : "bio");
   const [units, setUnits] = useState<Unit[] | null>(null);
-  const [pilih, setPilih] = useState<string | null>(null);
   const [hatiHabis, setHatiHabis] = useState(false);
-  const kiniRef = useRef<HTMLDivElement>(null);
-  const sudahGulir = useRef(false);
-
+  const [kegiatan, setKegiatan] = useState<Kegiatan | null>(null);
   useEffect(() => {
     let batal = false;
     setUnits(null);
@@ -71,37 +96,38 @@ export default function Jalur({
     };
   }, [kelas, mapel]);
 
-  // Gulir ke pelajaran yang sedang dikerjakan saat jalur pertama kali tampil.
+  // Kembali dari latihan campuran: buka lagi bagian itu di bawah peta.
+  const campuran = useRef<HTMLElement>(null);
+  const keCampuran = useRef(practiceStart && settings.mode !== "paket");
   useEffect(() => {
-    if (!units || sudahGulir.current) return;
-    sudahGulir.current = true;
-    setTimeout(() => kiniRef.current?.scrollIntoView({ block: "center" }), 50);
+    if (!units || !keCampuran.current) return;
+    keCampuran.current = false;
+    campuran.current?.scrollIntoView({ block: "start" });
   }, [units]);
 
   const gantiKelas = (k: Kelas) => {
+    if (k === kelas) return;
+    setUnits(null);
     setKelas(k);
-    setPilih(null);
-    sudahGulir.current = false;
     ubah((p) => ubahJalur(p, (x) => ({ ...x, kelas: k })));
   };
 
   const gantiMapel = (m: Mapel) => {
     if (m === mapel) return;
+    setUnits(null);
     setMapel(m);
-    setPilih(null);
-    sudahGulir.current = false;
+    if (isSains(m)) setSainsKini(m);
+    setMode("map");
     ubah((p) => ubahJalur(p, (x) => ({ ...x, mapel: m })));
   };
 
+  const sains = isSains(mapel);
   const hari = hariTampil(j);
   const menitHati = Math.ceil(sisaMsHati(j) / 60000);
-  const kiniId = useMemo(() => (units ? units.flatMap((u) => u.simpul).find((s) => !j.selesai[s.id])?.id ?? null : null), [units, j.selesai]);
-  const namaUnit = (u: Unit) => u.topik.map((x) => x[bahasa]).slice(0, 3).join(" · ") + (u.topik.length > 3 ? " …" : "");
 
   const mulai = (u: Unit, s: Simpul) => {
     if (s.jenis === "peti") {
       ubah((p) => ubahJalur(p, (x) => selesaikanSimpul(x, s.id, MADU.peti)));
-      setPilih(null);
       return;
     }
     if (j.hati <= 0) return setHatiHabis(true);
@@ -111,20 +137,39 @@ export default function Jalur({
       soal: s.jenis === "ujian" ? soalUjian(u) : s.soal,
       simpulId: s.id,
       ulang: !!j.selesai[s.id],
-      judul: namaUnit(u),
+      topik: u.topik,
+      bunga: j.selesai[s.id] ? undefined : {
+        nomor: u.nomor,
+        selesai: s.jenis === "ujian" || lulus(u, j) ? u.simpul.length : u.simpul.filter((x) => j.selesai[x.id]).length + 1,
+        total: u.simpul.length,
+      },
     });
+  };
+
+  // Misi hari ini: setiap langkah langsung membuka kegiatannya.
+  const pilihTugas = (tugas: Tugas) => {
+    if (tugas === "kebun") return setKegiatan("daily");
+    if (tugas === "jelajah") return sains ? setKegiatan("lab") : mapel === "mtk" ? setKegiatan("find") : setMode("stories");
+    const terbuka = units?.slice(0, batasUnit) ?? [];
+    const kini = simpulKini(terbuka, j);
+    const unit = terbuka.find((u) => u.simpul.some((s) => s.id === kini)) ?? terbuka[terbuka.length - 1];
+    if (!unit) return;
+    const simpul = unit.simpul.find((s) => s.id === kini);
+    // Peti dibuka murid sendiri di peta. Kalau semua sudah selesai, ulangi satu pelajaran.
+    if (simpul?.jenis === "peti") return document.querySelector(".map-card")?.scrollIntoView({ block: "start" });
+    mulai(unit, simpul ?? unit.simpul[0]);
   };
 
   const latihanHati = () => {
     if (!units) return;
     setHatiHabis(false);
-    onMulai({ jenis: "hati", kelas, soal: soalLatihanHati(units, j, progres.salahIds), judul: t.hatiLatihJudul });
+    onMulai({ jenis: "hati", kelas, soal: soalLatihanHati(units.slice(0, batasUnit), j, progres.salahIds) });
   };
 
   return (
-    <main className="mx-auto w-full max-w-md pb-32 sm:pb-16">
-      <div className="sticky top-0 z-20 border-b-2 border-[#E5E7EB] bg-white px-4 pb-2.5 sm:top-0 sm:rounded-b-2xl" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 12px)" }}>
-        <div className="flex items-center justify-between gap-2">
+    <main className="mx-auto w-full max-w-6xl px-3 pb-14 sm:px-6 sm:pb-6">
+      <div className="map-toolbar mt-2 sm:mt-4">
+        <div className="flex items-center justify-between gap-3 sm:gap-6">
           <label className="relative">
             <span className="sr-only">{t.akunKelas}</span>
             <select
@@ -140,6 +185,7 @@ export default function Jalur({
             </select>
             <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-redup" aria-hidden="true">▾</span>
           </label>
+          <SoundButton />
           <span className="flex items-center gap-1 text-base font-extrabold text-[#EA580C]" title={t.jalurHari}>
             <IkonApi mati={!hari} className="h-6 w-6" />
             <span className={hari ? "" : "text-[#94A3B8]"}>{hari}</span>
@@ -147,12 +193,13 @@ export default function Jalur({
           </span>
           <span className="flex items-center gap-1 text-base font-extrabold text-[#B7791F]" title={t.jalurMadu}>
             <IkonMadu className="h-6 w-6" />
-            {j.madu}
+            {sisaMadu(progres)}
             <span className="sr-only">{t.jalurMadu}</span>
           </span>
           <button
             type="button"
-            onClick={() => j.hati < 5 && setHatiHabis(true)}
+            disabled={j.hati >= 5}
+            onClick={() => setHatiHabis(true)}
             className="flex items-center gap-1 text-base font-extrabold text-[#E11D48]"
             title={j.hati >= 5 ? t.hatiPenuh : t.hatiTunggu(menitHati)}
           >
@@ -161,108 +208,105 @@ export default function Jalur({
             <span className="sr-only">{t.jalurHati}</span>
           </button>
         </div>
-        <div className="mt-2.5 grid grid-cols-2 gap-1 rounded-xl bg-[#F1F5F9] p-1" role="tablist" aria-label={t.mapelLabel}>
-          {(["mtk", "eng"] as Mapel[]).map((m) => (
+        <div className="grid grid-cols-4 gap-1 rounded-xl bg-[#F1F5F9] p-1" role="group" aria-label={t.mapelLabel}>
+          {RUMPUN.map((m) => (
             <button
               key={m}
               type="button"
-              role="tab"
-              aria-selected={mapel === m}
-              onClick={() => gantiMapel(m)}
-              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-sm font-extrabold transition-colors ${mapel === m ? "bg-white text-[#2563EB] shadow-[0_2px_0_#E2E8F0]" : "text-redup hover:text-tinta"}`}
+              aria-pressed={rumpunDari(mapel) === m}
+              onClick={() => rumpunDari(mapel) !== m && gantiMapel(m === "sains" ? sainsKini : m)}
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-sm font-extrabold transition-colors ${rumpunDari(mapel) === m ? "bg-white text-[#2563EB] shadow-[0_2px_0_#E2E8F0]" : "text-redup hover:text-tinta"}`}
             >
-              <span aria-hidden="true">{m === "mtk" ? "🔢" : "🔤"}</span>
-              {m === "mtk" ? t.mapelMtk : t.mapelEng}
+              <span aria-hidden="true" className={IKON_MAPEL[m][1]}>{IKON_MAPEL[m][0]}</span>
+              {t.mapelTab[m]}
             </button>
           ))}
         </div>
       </div>
 
-      {!units && <p className="py-20 text-center font-semibold text-redup">{t.jalurMemuat}</p>}
+      {sains && (
+        <div className="chinese-tabs science-tabs" role="group" aria-label={t.mapelTab.sains}>
+          {SAINS.map((m, i) => (
+            <button type="button" key={m} aria-pressed={mapel === m} onClick={() => gantiMapel(m)}>
+              <span aria-hidden="true">{["🌿", "🧪", "🚀"][i]}</span>{t.mapelTab[m]}
+            </button>
+          ))}
+        </div>
+      )}
+      {mapel==="mtk" && (
+        <div className="chinese-tabs math-tabs" role="group" aria-label={t.mapelTab.mtk}>
+          {(["map","sets"] as const).map((id,i)=>
+            <button type="button" key={id} aria-pressed={mode===id} onClick={()=>setMode(id)}>
+              {[t.mandarinTabs[0],t.paketJudul][i]}
+            </button>)}
+        </div>
+      )}
+      {mapel==="mtk" && mode==="sets" &&
+        <MathPractice kelas={kelas} sets trial={!!batasUnit} progres={progres} awal={settings}
+          onMulai={batasUnit ? ()=>onLangganan?.() : onPractice} onMasukan={onFeedback} />}
+      {mapel === "zh" && (
+        <div className="chinese-tools">
+          <div className="chinese-tabs" role="group" aria-label={t.mapelZh}>
+            {(["map","stories","video","tocfl"] as const).map((id,i) => (
+              <button key={id} aria-pressed={mode===id} onClick={() => setMode(id)}>
+                {t.mandarinTabs[i]}
+              </button>
+            ))}
+          </div>
+          {mode==="map" && <MandarinVoice />}
+        </div>
+      )}
+      {mapel==="eng" && (
+        <div className="chinese-tabs english-tabs" role="group" aria-label="English">
+          {(["map","stories","video"] as const).map((id,i)=>
+            <button key={id} aria-pressed={mode===id} onClick={()=>setMode(id)}>{t.mandarinTabs[i]}</button>)}
+        </div>
+      )}
+      {mode !== "map" && mode !== "sets" && (mapel === "zh" || mapel === "eng") && (
+        <Suspense fallback={<p className="py-10 text-center">{t.jalurMemuat}</p>}>
+          <KelasMandarin key={mapel+mode} mode={mode} english={mapel==="eng"} storageKey={storageKey}
+            completed={(mapel==="eng"?progres.englishMedia:progres.mandarin) ?? {}}
+            trial={!!batasUnit} onLangganan={onLangganan}
+            finish={(id) => ubah((p) => {
+              const field=mapel==="eng"?"englishMedia":"mandarin";
+              return catatMisi({...p,[field]:{...p[field],[id]:1}}, "jelajah");
+            })} />
+        </Suspense>
+      )}
+      {mode === "map" && !units && <p className="py-20 text-center font-semibold text-redup">{t.jalurMemuat}</p>}
 
-      {units?.map((u) => {
-        const premium = !!batasUnit && u.nomor > batasUnit;
-        return (
-        <section key={u.id} className="px-4 pt-5" aria-label={namaUnit(u)}>
-          {premium && u.nomor === batasUnit! + 1 && (
-            <div className="mb-6 rounded-2xl border-2 border-[#F2B53A] bg-[#FFF7E0] p-4 text-center">
-              <p className="text-sm font-semibold leading-relaxed text-[#92400E]">{t.cobaBanner(units.length - batasUnit!)}</p>
-              <TombolTebal className="mt-3 !h-12 !text-[15px]" onClick={onLangganan}>
-                {t.jalurBerlangganan}
-              </TombolTebal>
+      {mode === "map" && units && units.length > 0 && (
+        <>
+          <Misi progress={progres} grade={kelas} subject={mapel} update={ubah} onPilih={pilihTugas} onRumah={() => setKegiatan("home")} />
+          <Peta key={mapel + kelas} units={units} j={j} batasUnit={batasUnit} onMulai={mulai} onLangganan={onLangganan}
+            stars={progres.theoryStars ?? {}} watched={progres.filmsWatched ?? {}} explored={progres.theoryRead ?? {}}
+            mark={(id,kind)=>ubah(p=>p[kind]?.[id]?p:{
+              ...p,[kind]:{...p[kind],[id]:true},activities:(p.activities??0)+1,
+            })}>
+            <Activities subject={mapel} progress={progres} onOpen={setKegiatan} />
+          </Peta>
+          {batasUnit && units.length > batasUnit && (
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3 rounded-2xl bg-[#FFF7E0] p-4 text-center text-sm font-bold text-[#854209]">
+              <p>{t.cobaBanner(units.length - batasUnit)}</p>
+              <button type="button" className="rounded-xl bg-amber-300 px-4 py-2 font-black" onClick={onLangganan}>{t.jalurBerlangganan}</button>
             </div>
           )}
-          <div className={`rounded-[18px] px-4 py-3 text-white ${premium ? "bg-[#94A3B8] shadow-[0_5px_0_#64748B]" : "bg-[#2563EB] shadow-[0_5px_0_#1E40AF]"}`}>
-            <p className={`flex items-center gap-1.5 text-xs font-extrabold tracking-[0.06em] ${premium ? "text-[#F1F5F9]" : "text-[#BFDBFE]"}`}>
-              {premium && (
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true">
-                  <rect x="5" y="11" width="14" height="10" rx="2" />
-                  <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-                </svg>
-              )}
-              {t.jalurBagian(u.bagian, u.nomor)}
-            </p>
-            <h2 className="mt-0.5 text-lg font-extrabold leading-snug">{namaUnit(u)}</h2>
-          </div>
-          <ol className="relative mt-14 flex flex-col items-center gap-5">
-            {u.simpul.map((s, i) => {
-              const st = premium ? "terkunci" : statusSimpul(units, j, s.id);
-              const geser = GESER[i % GESER.length];
-              const terbuka = pilih === s.id;
-              const banyakPelajaran = u.simpul.filter((x) => x.jenis === "pelajaran").length;
-              return (
-                <li key={s.id} className="relative flex flex-col items-center" style={{ transform: `translateX(${geser}px)` }}>
-                  {i === 1 && <Lebah ukuran={64} className="pointer-events-none absolute right-full top-0 mr-8" senang={st !== "terkunci"} />}
-                  <div ref={s.id === kiniId ? kiniRef : undefined} className="relative">
-                    {st === "kini" && !terbuka && (
-                      <span className="absolute -top-11 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-xl border-2 border-[#E5E7EB] bg-white px-3 py-1.5 text-sm font-extrabold text-[#2563EB] motion-safe:animate-bounce">
-                        {t.jalurMulai}
-                      </span>
-                    )}
-                    <TombolSimpul simpul={s} status={st} onKlik={() => setPilih(terbuka ? null : s.id)} label={labelSimpul(s, banyakPelajaran)} />
-                  </div>
-                  {terbuka && (
-                    <KartuSimpul
-                      geser={geser}
-                      warna={st === "terkunci" ? "abu" : s.jenis === "peti" || st === "selesai" ? "madu" : "biru"}
-                      judul={labelSimpul(s, banyakPelajaran)}
-                      isi={
-                        premium
-                          ? t.jalurPremium
-                          : st === "terkunci"
-                          ? t.jalurTerkunci
-                          : s.jenis === "peti"
-                            ? st === "selesai"
-                              ? t.jalurPetiTerbuka
-                              : t.jalurPetiIsi(MADU.peti)
-                            : s.jenis === "ujian"
-                              ? t.jalurUjianIsi(Math.min(SOAL_UJIAN, u.soal.length), BATAS_SALAH_UJIAN)
-                              : t.jalurNSoal(s.soal.length)
-                      }
-                      tombol={
-                        premium
-                          ? t.jalurBerlangganan
-                          : st === "terkunci" || (s.jenis === "peti" && st === "selesai")
-                          ? undefined
-                          : s.jenis === "peti"
-                            ? t.jalurBukaPeti
-                            : st === "selesai"
-                              ? t.jalurUlangi(MADU.ulangi)
-                              : t.jalurMulaiMadu(s.jenis === "ujian" ? MADU.ujian : MADU.pelajaran)
-                      }
-                      onTombol={() => (premium ? onLangganan?.() : mulai(u, s))}
-                    />
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-        );
-      })}
+          {!batasUnit && units.every((u) => lulus(u, j)) && (
+            <p className="mt-5 rounded-2xl bg-[#FFF7E0] p-4 text-center font-semibold text-[#92400E]">{t.jalurTamat}</p>
+          )}
+          {mapel === "mtk" && (
+            <section ref={campuran} className="mt-5 scroll-mt-3">
+              <Lipat awal={practiceStart && settings.mode !== "paket"} judul={tr("Latihan campuran", "Mixed practice", "綜合練習")}
+                keterangan={tr("Soal acak dari semua topik, simulasi waktu, dan ulangi yang salah.", "Random questions from every topic, timed runs and retries.", "所有主題的隨機題、計時挑戰，以及重做錯題。")}>
+                <MathPractice kelas={kelas} sets={false} trial={!!batasUnit} progres={progres} awal={settings}
+                  onMulai={batasUnit ? () => onLangganan?.() : onPractice} onMasukan={onFeedback} />
+              </Lipat>
+            </section>
+          )}
+        </>
+      )}
 
-      {units && !kiniId && !batasUnit && <p className="mx-4 mt-8 rounded-2xl bg-[#FFF7E0] p-4 text-center font-semibold text-[#92400E]">{t.jalurTamat}</p>}
-
+      <ActivityDialog key={kelas} subject={mapel} activity={kegiatan} onClose={() => setKegiatan(null)} grade={kelas} progress={progres} update={ubah} limit={batasUnit} onJawab={onJawabKebun} />
       {hatiHabis && (
         <Dialog judul={j.hati <= 0 ? t.hatiHabis : t.hatiLatihJudul} onTutup={() => setHatiHabis(false)}>
           <div className="flex items-center gap-3">
@@ -286,92 +330,6 @@ export default function Jalur({
       )}
     </main>
   );
-
-  function labelSimpul(s: Simpul, banyak: number) {
-    if (s.jenis === "peti") return t.jalurPeti;
-    if (s.jenis === "ujian") return t.jalurUjian;
-    return t.jalurPelajaran(s.nomor, banyak);
-  }
-}
-
-function TombolSimpul({ simpul, status, onKlik, label }: { simpul: Simpul; status: "selesai" | "kini" | "terkunci"; onKlik: () => void; label: string }) {
-  const [atas, bawah, ikon] =
-    status === "terkunci" ? ["#E5E7EB", "#CBD5E1", "#9CA3AF"] : status === "kini" ? ["#2563EB", "#1E40AF", "#FFFFFF"] : ["#F2B53A", "#B7791F", "#FFFFFF"];
-  return (
-    <button type="button" onClick={onKlik} aria-label={label} className="group relative block h-[82px] w-[76px] focus-visible:outline-none">
-      {status === "kini" && <span className="absolute -inset-2.5 rounded-full border-[5px] border-[#DBEAFE]" aria-hidden="true" />}
-      <span className="absolute inset-x-0 bottom-0 top-[7px]" style={{ background: bawah, clipPath: HEKS }} aria-hidden="true" />
-      <span
-        className="absolute inset-x-0 bottom-[7px] top-0 grid place-items-center transition-transform group-active:translate-y-[5px]"
-        style={{ background: atas, clipPath: HEKS }}
-        aria-hidden="true"
-      >
-        <IkonSimpul jenis={simpul.jenis} warna={ikon} selesai={status === "selesai"} />
-      </span>
-    </button>
-  );
-}
-
-function IkonSimpul({ jenis, warna, selesai }: { jenis: Simpul["jenis"]; warna: string; selesai: boolean }) {
-  if (jenis === "peti")
-    return (
-      <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="3" y="9" width="18" height="11" rx="2" fill={warna === "#9CA3AF" ? "#9CA3AF" : "#92400E"} />
-        <path d="M3 9a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v2H3z" fill={warna === "#9CA3AF" ? "#B0B7C3" : "#B45309"} />
-        <rect x="10" y="10" width="4" height="5" rx="1" fill={warna === "#9CA3AF" ? "#E5E7EB" : "#FCD34D"} />
-      </svg>
-    );
-  if (jenis === "ujian")
-    return (
-      <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M7 4h10v5a5 5 0 0 1-10 0z" fill={warna} />
-        <path d="M10 14h4v4h-4zM7 20h10v2H7z" fill={warna} />
-      </svg>
-    );
-  if (selesai)
-    return (
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke={warna} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M5 12.5l4.5 4.5L19 7.5" />
-      </svg>
-    );
-  return (
-    <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" fill={warna} />
-    </svg>
-  );
-}
-
-function KartuSimpul({
-  geser,
-  warna,
-  judul,
-  isi,
-  tombol,
-  onTombol,
-}: {
-  geser: number;
-  warna: "biru" | "madu" | "abu";
-  judul: string;
-  isi: string;
-  tombol?: string;
-  onTombol: () => void;
-}) {
-  const gaya = { biru: "bg-[#2563EB] text-white", madu: "bg-[#F2B53A] text-[#3B2600]", abu: "bg-[#F1F5F9] text-tinta" }[warna];
-  return (
-    <div className={`relative z-10 mt-4 w-[280px] rounded-2xl p-4 shadow-kartu ${gaya}`} style={{ transform: `translateX(${-geser}px)` }} role="region" aria-label={judul}>
-      <p className="text-lg font-extrabold">{judul}</p>
-      <p className={`mt-1 text-sm ${warna === "abu" ? "text-redup" : "opacity-90"}`}>{isi}</p>
-      {tombol && (
-        <button
-          type="button"
-          onClick={onTombol}
-          className={`mt-3 h-12 w-full rounded-xl bg-white text-[15px] font-extrabold tracking-[0.03em] shadow-[0_4px_0_rgba(0,0,0,0.15)] active:translate-y-[3px] active:shadow-none ${warna === "madu" ? "text-[#B45309]" : "text-[#2563EB]"}`}
-        >
-          {tombol}
-        </button>
-      )}
-    </div>
-  );
 }
 
 export function TombolTebal({
@@ -382,7 +340,7 @@ export function TombolTebal({
 }: ButtonHTMLAttributes<HTMLButtonElement> & { warna?: "biru" | "hijau" | "merah"; varian?: "garis" }) {
   const g = varian === "garis" ? "border-2 border-[#CBD5E1] bg-white !text-[#2563EB] shadow-[0_4px_0_#CBD5E1] hover:bg-[#F8FAFC]" : {
     biru: "bg-[#2563EB] shadow-[0_5px_0_#1E40AF] hover:bg-[#1D4ED8]",
-    hijau: "bg-[#22C55E] shadow-[0_5px_0_#15803D] hover:bg-[#16A34A]",
+    hijau: "border-2 border-[#91D9B1] bg-benar shadow-[0_5px_0_#052E1E] hover:bg-[#0C5034]",
     merah: "bg-[#F43F5E] shadow-[0_5px_0_#BE123C] hover:bg-[#E11D48]",
   }[warna];
   return (

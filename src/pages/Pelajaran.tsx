@@ -1,4 +1,11 @@
+import { answerSound } from "../components/AnswerSound";
+import { SoundButton } from "../components/SoundPanel";
+import { Pinyin, PinyinSwitch } from "../components/Pinyin";
+import WordSentence, { WordHint } from "../components/WordSentence";
+import EnglishPrompt, { EnglishAnswer } from "../components/EnglishPrompt";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Bibi from "../components/Bibi";
+import Bunga from "../components/Bunga";
 import MathText from "../components/MathText";
 import Visualisasi from "../components/Visualisasi";
 import TombolSuara from "../components/Suara";
@@ -6,7 +13,9 @@ import PemutarVideo from "../components/PemutarVideo";
 import Lebah, { IkonApi, IkonHati } from "../components/Lebah";
 import { punyaVideo } from "../data/video";
 import { useBahasa } from "../i18n";
-import { BATAS_SALAH_UJIAN, MADU, catatHari, hariTampil, jalurDari, kurangiHati, selesaikanSimpul, tambahHati, ubahJalur } from "../lib/jalur";
+import { translate } from "../lib/bibi";
+import { catatMisi } from "../lib/misi";
+import { BATAS_SALAH_UJIAN, MADU, bentukSoal, catatHari, hariTampil, jalurDari, jawabanAngka, kurangiHati, selesaikanSimpul, tambahHati, tebakanBibi, ubahJalur } from "../lib/jalur";
 import { akurasi, catatJawaban, simpanSesi } from "../lib/progres";
 import { kirimHasil } from "../lib/kirimHasil";
 import { formatWaktu } from "../lib/util";
@@ -31,13 +40,18 @@ export default function Pelajaran({
   onKeluar: () => void;
   /** mulai sesi jalur lain (latihan isi hati saat hati habis) */
   onMulai: (s: SesiJalur) => void;
-  onJawab?: (soal: Soal, pilihan: Huruf, benar: boolean) => void;
+  /** pilihan: huruf, angka yang diketik, atau "≠A" bila murid menolak jawaban A yang benar */
+  onJawab?: (soal: Soal, pilihan: string, benar: boolean) => void;
 }) {
   const { t, bahasa } = useBahasa();
+  const tr = translate(bahasa);
   const total = sesi.soal.length;
   const [antrean, setAntrean] = useState<Soal[]>(sesi.soal);
   const [idx, setIdx] = useState(0);
+  const [hints, setHints] = useState(true);
   const [pilihan, setPilihan] = useState<Huruf | null>(null);
+  const [setuju, setSetuju] = useState<boolean | null>(null); // soal tebak: murid bilang Bibi benar?
+  const [ketikan, setKetikan] = useState("");
   const [diperiksa, setDiperiksa] = useState(false);
   const [beres, setBeres] = useState(0); // soal yang sudah dijawab benar (pelajaran) atau dijawab (ujian/hati)
   const [beruntun, setBeruntun] = useState(0);
@@ -51,18 +65,44 @@ export default function Pelajaran({
   const mulaiMs = useRef(Date.now());
   const sudahAkhir = useRef(false);
   const terakhirDiperiksa = useRef<string | null>(null);
+  const answerCard = useRef<HTMLDivElement>(null);
+  const actionBar = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const card = answerCard.current;
+    const bar = actionBar.current;
+    if (!diperiksa || !card || !bar) return;
+    // The audio fallback can appear after the readings, making the lesson taller.
+    const reveal = () => {
+      const overlap = card.getBoundingClientRect().bottom + 12 - bar.getBoundingClientRect().top;
+      if (overlap > 0) window.scrollBy({ top: Math.ceil(overlap) });
+    };
+    reveal();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(reveal);
+    observer.observe(card.parentElement!);
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [diperiksa]);
 
   const j = jalurDari(progres);
   const pakaiHati = sesi.jenis === "pelajaran";
   const soal = antrean[idx];
-  const benar = pilihan !== null && soal && pilihan === soal.kunci;
+  const bentuk = soal && sesi.jenis === "pelajaran" ? bentukSoal(soal, idx, total) : "pilih";
+  const angka = soal && bentuk === "ketik" ? jawabanAngka(soal, bahasa) : null;
+  const tebakan = soal && bentuk === "tebak" ? tebakanBibi(soal) : null;
+  const siap = angka ? ketikan !== "" : tebakan ? setuju !== null : pilihan !== null;
+  const benar = !!soal && siap && (angka ? Number(ketikan) === Number(angka.angka)
+    : tebakan ? setuju === (tebakan === soal.kunci) : pilihan === soal.kunci);
+  const tercatat = !soal ? "" : benar ? soal.kunci : angka ? ketikan : tebakan ? (setuju ? tebakan : "≠" + tebakan) : pilihan ?? "";
 
   const periksa = useCallback(() => {
-    if (!soal || !pilihan || diperiksa || akhir) return;
+    if (!soal || !siap || diperiksa || akhir) return;
     const giliran = `${idx}:${soal.id}`;
     if (terakhirDiperiksa.current === giliran) return;
     terakhirDiperiksa.current = giliran;
-    const ok = pilihan === soal.kunci;
+    const ok = benar;
+    answerSound(ok);
     setDiperiksa(true);
     setBukaPembahasan(false);
     setPujian(Math.floor(Math.random() * t.pljPujian.length));
@@ -71,7 +111,7 @@ export default function Pelajaran({
     if (pertama) {
       setDicoba((d) => [...d, soal.id]);
       if (!ok) setSalahPertama((s) => [...s, soal.id]);
-      onJawab?.(soal, pilihan, ok);
+      onJawab?.(soal, tercatat, ok);
     }
     ubah((p) => {
       let n = pertama ? catatJawaban(p, soal, ok, "ulang", "") : p;
@@ -88,7 +128,7 @@ export default function Pelajaran({
       else setBeres((b) => b + 1);
       if (sesi.jenis === "ujian") setSalahUjian((s) => s + 1);
     }
-  }, [soal, pilihan, diperiksa, akhir, idx, dicoba, onJawab, ubah, pakaiHati, sesi.jenis, t.pljPujian.length]);
+  }, [soal, siap, benar, tercatat, diperiksa, akhir, idx, dicoba, onJawab, ubah, pakaiHati, sesi.jenis, t.pljPujian.length]);
 
   const akhiri = useCallback(
     (jenis: Akhir["jenis"]) => {
@@ -108,6 +148,7 @@ export default function Pelajaran({
         kelas: sesi.kelas,
         tingkat: "campuran" as const,
         mode: "jalur" as const,
+        mapel: sesi.soal[0]?.mapel ?? ("mtk" as const),
         dijawab,
         benar: dijawab - salah,
         salah,
@@ -117,6 +158,7 @@ export default function Pelajaran({
       };
       ubah((p) => {
         let n = ubahJalur(p, (x) => (jenis === "selesai" && sesi.simpulId ? selesaikanSimpul(x, sesi.simpulId, madu) : catatHari(x)));
+        if (jenis === "selesai" && sesi.simpulId) n = catatMisi(n, "pelajaran");
         if (dijawab) n = simpanSesi(n, r);
         return n;
       });
@@ -133,6 +175,8 @@ export default function Pelajaran({
     if (idx + 1 >= antrean.length) return akhiri("selesai");
     setIdx((i) => i + 1);
     setPilihan(null);
+    setSetuju(null);
+    setKetikan("");
     setDiperiksa(false);
     setBukaPembahasan(false);
     window.scrollTo({ top: 0 });
@@ -143,7 +187,10 @@ export default function Pelajaran({
       if (e.repeat || akhir || !soal || video) return;
       const k = e.key.toUpperCase();
       const i = HURUF.indexOf(k as Huruf) >= 0 ? HURUF.indexOf(k as Huruf) : ["1", "2", "3", "4"].indexOf(k);
-      if (i >= 0 && !diperiksa) setPilihan(HURUF[i]);
+      if (i >= 0 && !diperiksa && bentuk !== "ketik") {
+        if (bentuk === "pilih") setPilihan(HURUF[i]);
+        else if (i < 2) setSetuju(i === 0);
+      }
       else if (e.key === "Enter" && (e.target as HTMLElement).tagName !== "BUTTON") {
         if (diperiksa) lanjut();
         else periksa();
@@ -151,7 +198,7 @@ export default function Pelajaran({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [akhir, soal, video, diperiksa, lanjut, periksa]);
+  }, [akhir, soal, video, diperiksa, bentuk, lanjut, periksa]);
 
   if (akhir)
     return (
@@ -162,7 +209,7 @@ export default function Pelajaran({
           // Latihan isi hati memakai soal pelajaran ini, dimulai dari yang tadi salah.
           const salah = sesi.soal.filter((s) => salahPertama.includes(s.id));
           const lain = sesi.soal.filter((s) => !salahPertama.includes(s.id));
-          onMulai({ jenis: "hati", kelas: sesi.kelas, soal: [...salah, ...lain].slice(0, 5), judul: t.hatiLatihJudul });
+          onMulai({ jenis: "hati", kelas: sesi.kelas, soal: [...salah, ...lain].slice(0, 5) });
         }}
       />
     );
@@ -170,15 +217,21 @@ export default function Pelajaran({
 
   const teks = soal.teks[bahasa];
   const visual = teks.visual ?? soal.visual;
+  // Soal tanpa kalimat (suaraAkhir kosong) menguji tulisan/bunyi kata itu sendiri: di antarmuka
+  // 中文 pertanyaannya memuat pinyin jawaban, jadi pinyin di pilihan baru boleh tampil setelah diperiksa.
+  const pinyinBoleh = soal.mapel === "zh" && (!!soal.suaraAkhir || diperiksa);
   const pendek = HURUF.every((h) => teks.pilihan[h].replace(/\$[^$]*\$/g, "xxxxx").length <= 14);
+  const longChinese = soal.mapel === "zh" && HURUF.some(h => teks.pilihan[h].length >= 4);
   // Pilihan berupa gambar emoji (soal mendengarkan) ditampilkan besar.
-  const emoji = HURUF.every((h) => /^\p{Extended_Pictographic}/u.test(teks.pilihan[h]) && teks.pilihan[h].length <= 8);
+  const emoji = HURUF.every((h) => /^\p{Extended_Pictographic}/u.test(teks.pilihan[h]) && teks.pilihan[h].length <= 8 && !/\p{L}/u.test(teks.pilihan[h]));
+  // Tanpa empat pilihan di layar, "(pilihan B)" di pembahasan tidak berarti apa-apa.
+  const langkah = bentuk === "pilih" ? teks.pembahasan : teks.pembahasan.map((l) => l.replace(/ \((?:pilihan|option) [A-D]\)|（選項 [A-D]）/, ""));
   const persen = Math.round((beres / Math.max(1, total)) * 100);
   const ulangan = dicoba.includes(soal.id) && !diperiksa;
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
-      <div className="mx-auto flex w-full max-w-2xl items-center gap-3.5 px-4 pb-2" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 16px)" }}>
+    <div className="lesson flex min-h-screen flex-col">
+      <div className="mx-auto flex w-full max-w-2xl items-center gap-3.5 px-4 pb-2 pt-4">
         <button type="button" onClick={onKeluar} aria-label={t.pljKeluar} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-[#9CA3AF] hover:bg-[#F1F5F9]">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />
@@ -187,6 +240,7 @@ export default function Pelajaran({
         <div className="h-4 flex-1 overflow-hidden rounded-full bg-[#E5E7EB]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={persen}>
           <div className="h-full rounded-full bg-[#F2B53A] shadow-[inset_0_-4px_0_rgba(0,0,0,0.08)] transition-[width] duration-500" style={{ width: `${persen}%` }} />
         </div>
+        <SoundButton />
         {sesi.jenis === "ujian" ? (
           <span className="flex shrink-0 gap-0.5" aria-label={`${BATAS_SALAH_UJIAN - salahUjian}`}>
             {Array.from({ length: BATAS_SALAH_UJIAN }, (_, i) => (
@@ -209,20 +263,68 @@ export default function Pelajaran({
           {ulangan ? t.pljUlangSoal : sesi.jenis === "hati" ? t.hatiLatihJudul.toUpperCase() : t.pljSoalBaru}
           <span className="font-semibold tracking-normal text-redup">· {soal.topik[bahasa]}</span>
         </p>
-        <h1 className="mt-3 text-[21px] font-extrabold leading-snug text-tinta sm:text-2xl">
-          <MathText text={teks.pertanyaan} />
+        <h1 className="mt-3 whitespace-pre-line text-[21px] font-extrabold leading-snug text-tinta sm:text-2xl">
+          {soal.mapel === "eng" && (sesi.jenis !== "ujian" || diperiksa) ? (
+            <EnglishPrompt question={soal} checked={diperiksa} hint />
+          ) : soal.mapel === "zh" && soal.suaraAkhir ? (
+            <>
+              {teks.pertanyaan.split("\n")[0]}<br />
+              {sesi.jenis === "ujian" && !diperiksa
+                ? <Pinyin text={teks.pertanyaan.split("\n")[1]} show={hints} />
+                : <WordSentence text={teks.pertanyaan.split("\n")[1]} show={hints} />}
+            </>
+          ) : <MathText text={teks.pertanyaan} />}
         </h1>
-        {soal.suara && (!soal.suaraAkhir || diperiksa) && <TombolSuara key={`${soal.id}-${diperiksa}`} teks={soal.suara} tampilTeks={diperiksa} />}
-        {visual && <Visualisasi spes={visual} tampil={diperiksa} />}
+        {pinyinBoleh && !diperiksa && <div className="flex flex-wrap items-center gap-x-3">
+          <PinyinSwitch active={hints} toggle={()=>setHints(!hints)} />
+          {soal.suaraAkhir && sesi.jenis !== "ujian" && <WordHint />}
+        </div>}
+        {soal.suara && (!soal.suaraAkhir || diperiksa) && <TombolSuara key={`${soal.id}-${diperiksa}`} teks={soal.suara} chinese={soal.mapel === "zh"}
+          tampilTeks={diperiksa && soal.mapel !== "zh" && (soal.mapel === "eng" ? <WordSentence english text={soal.suara} /> : soal.suara)} />}
+        {visual && <Visualisasi spes={visual} tampil={diperiksa} lookup={soal.mapel === "eng" && (sesi.jenis !== "ujian" || diperiksa)} />}
 
-        <div className={`mt-5 grid gap-3 ${pendek ? "grid-cols-2" : "grid-cols-1"}`} role="radiogroup" aria-label={t.pilihanJawaban}>
+        {angka && (
+          <label className="mt-6 block font-extrabold text-tinta">
+            {tr("Tulis jawabanmu", "Type your answer", "寫下你的答案")}
+            <span className="mt-2 flex items-center gap-3 text-2xl">
+              <input key={idx} value={ketikan} disabled={diperiksa} inputMode="numeric" autoComplete="off" maxLength={6} enterKeyHint="done"
+                onChange={(e) => setKetikan(e.target.value.replace(/\D/g, ""))}
+                className={`h-16 w-40 rounded-2xl border-2 bg-white text-center text-3xl font-extrabold focus:outline-none disabled:opacity-100 ${!diperiksa ? "border-[#60A5FA] focus:ring-4 focus:ring-[#BFDBFE]" : benar ? "border-benar text-benar" : "border-[#F43F5E] text-[#BE123C]"}`} />
+              {angka.satuan}
+            </span>
+          </label>
+        )}
+        {tebakan && (
+          <div className="mt-6">
+            <div className="flex items-center gap-3">
+              <Lebah ukuran={64} className="shrink-0" />
+              <p className="rounded-2xl bg-[#FFF7E0] px-4 py-3 text-lg font-bold text-tinta">
+                {tr("Jawabanku", "My answer is", "我的答案是")} <MathText text={teks.pilihan[tebakan]} className="text-xl font-extrabold" />{bahasa === "zh" ? "。對嗎？" : bahasa === "en" ? ". Am I right?" : ". Betul tidak?"}
+              </p>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-3" role="radiogroup" aria-label={tr("Apakah jawaban Bibi betul?", "Is Bibi right?", "Bibi 答對了嗎？")}>
+              {[true, false].map((x) => {
+                const tepat = x === (tebakan === soal.kunci);
+                const gaya = diperiksa ? tepat ? "border-benar bg-benar text-white" : setuju === x ? "border-[#F43F5E] bg-[#FFE4E6] text-[#BE123C]" : "border-[#E5E7EB] bg-white text-[#94A3B8]"
+                  : setuju === x ? "border-[#60A5FA] bg-[#EFF6FF] text-[#1D4ED8] shadow-[0_4px_0_#60A5FA]" : "border-[#E5E7EB] bg-white text-tinta shadow-[0_4px_0_#E5E7EB]";
+                return (
+                  <button key={String(x)} type="button" role="radio" aria-checked={setuju === x} disabled={diperiksa} onClick={() => setSetuju(x)}
+                    className={`min-h-[64px] rounded-2xl border-2 px-3 py-3 text-lg font-extrabold ${gaya}`}>
+                    {x ? tr("✓ Betul", "✓ Right", "✓ 對") : tr("✗ Salah", "✗ Wrong", "✗ 不對")}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+        {bentuk === "pilih" && <div className={`mt-5 grid gap-3 ${longChinese ? "grid-cols-1 min-[440px]:grid-cols-2" : pendek ? "grid-cols-2" : "grid-cols-1"}`} role="radiogroup" lang={soal.mapel === "zh" ? "zh-Hant" : undefined} aria-label={t.pilihanJawaban}>
           {HURUF.map((h) => {
             const dipilih = pilihan === h;
             const kunci = soal.kunci === h;
             let gaya = "border-[#E5E7EB] bg-white text-tinta shadow-[0_4px_0_#E5E7EB] hover:bg-[#F8FAFC]";
             if (!diperiksa && dipilih) gaya = "border-[#60A5FA] bg-[#EFF6FF] text-[#1D4ED8] shadow-[0_4px_0_#60A5FA]";
             if (diperiksa) {
-              if (kunci) gaya = "border-[#22C55E] bg-[#DCFCE7] text-[#15803D] shadow-[0_4px_0_#22C55E]";
+              if (kunci) gaya = "border-benar bg-benar text-white shadow-[0_4px_0_#083D29]";
               else if (dipilih) gaya = "border-[#F43F5E] bg-[#FFE4E6] text-[#BE123C] shadow-[0_4px_0_#F43F5E]";
               else gaya = "border-[#E5E7EB] bg-white text-[#94A3B8] shadow-none";
             }
@@ -237,37 +339,52 @@ export default function Pelajaran({
                 className={`flex min-h-[64px] items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left font-bold transition-transform active:translate-y-[3px] disabled:active:translate-y-0 ${emoji ? "justify-center py-4 text-5xl leading-none" : pendek ? "justify-center text-center text-xl" : "text-base"} ${gaya}`}
               >
                 {!pendek && <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 border-current text-xs font-extrabold opacity-70">{h}</span>}
-                <MathText text={teks.pilihan[h]} className="min-w-0" />
+                <span className="min-w-0">
+                  {soal.mapel === "zh" ? <Pinyin text={teks.pilihan[h]} show={hints && pinyinBoleh} /> : <MathText text={teks.pilihan[h]} />}
+                </span>
               </button>
             );
           })}
-        </div>
+        </div>}
 
-        {diperiksa && bukaPembahasan && (
+        {diperiksa && soal.mapel === "zh" && (
+          <div ref={answerCard} className="lesson-reading mt-5 rounded-2xl bg-rose-50 p-4 font-bold text-rose-900">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xl">
+                <WordSentence text={teks.pilihan[soal.kunci]} show={hints} />
+              </p>
+              {bahasa !== "zh" && <p className="order-last w-full sm:order-none sm:w-auto sm:flex-1">
+                <span className="hidden sm:inline">· </span>{teks.pembahasan[0].split(" · ")[2]}
+              </p>}
+              <PinyinSwitch active={hints} toggle={()=>setHints(!hints)} />
+            </div>
+            <p className="mt-2 text-balance text-lg"><WordSentence text={teks.pembahasan[1]} show={hints} /></p>
+          </div>
+        )}
+        {diperiksa && soal.mapel !== "zh" && bukaPembahasan && (
           <div className="mt-5 rounded-2xl bg-[#F8FAFC] p-4 ring-1 ring-garis">
             <h2 className="text-xs font-extrabold tracking-[0.08em] text-redup">{t.pljPembahasan}</h2>
             <ol className="mt-3 grid gap-2.5">
-              {teks.pembahasan.map((l, i) => (
+              {langkah.map((l, i) => (
                 <li key={i} className="flex gap-3 leading-relaxed text-tinta">
                   <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#EFF6FF] text-xs font-extrabold text-[#2563EB]">{i + 1}</span>
-                  <MathText text={l} className="min-w-0" />
+                  {soal.mapel === "eng" && (bahasa === "en" || l === soal.teks.en.pembahasan[i]) ?
+                    <WordSentence english text={l} /> : <MathText text={l} className="min-w-0" />}
                 </li>
               ))}
             </ol>
           </div>
         )}
-        {!diperiksa && (
-          <div className="mt-6 flex justify-end opacity-90">
-            <Lebah ukuran={56} />
-          </div>
+        {sesi.jenis !== "ujian" && (
+          <Bibi key={idx} pool={sesi.soal} lesson={{ question: soal, checked: diperiksa }} />
         )}
       </main>
 
-      <div className={`sticky bottom-0 z-20 border-t-2 ${!diperiksa ? "border-[#E5E7EB] bg-white" : benar ? "border-transparent bg-[#DCFCE7]" : "border-transparent bg-[#FFE4E6]"}`} style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 18px)" }}>
+      <div ref={actionBar} className={`sticky bottom-0 z-20 border-t-2 ${!diperiksa ? "border-[#E5E7EB] bg-white" : benar ? "border-transparent bg-benar-gelap text-white" : "border-transparent bg-[#FFE4E6]"}`} style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 18px)" }}>
         <div className="mx-auto w-full max-w-2xl px-4 pt-4" aria-live="polite">
           {diperiksa && (
             <div className="mb-3.5 flex items-start gap-3">
-              <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white ${benar ? "text-[#16A34A]" : "text-[#E11D48]"}`}>
+              <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white ${benar ? "text-benar" : "text-[#E11D48]"}`}>
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   {benar ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <path d="M6 6l12 12M18 6L6 18" />}
                 </svg>
@@ -275,29 +392,31 @@ export default function Pelajaran({
               <div className="min-w-0 flex-1">
                 {benar ? (
                   <>
-                    <p className="text-xl font-extrabold text-[#15803D]">{t.pljPujian[pujian]}</p>
-                    <p className="text-sm font-bold text-[#16A34A]">{sesi.jenis === "hati" ? t.hatiDapat : beruntun > 1 ? t.pljBeruntun(beruntun) : soal.topik[bahasa]}</p>
+                    <p className="text-xl font-extrabold">{t.pljPujian[pujian]}</p>
+                    <p className="text-sm font-bold text-benar-muda">{sesi.jenis === "hati" ? t.hatiDapat : beruntun > 1 ? t.pljBeruntun(beruntun) : soal.topik[bahasa]}</p>
                   </>
                 ) : (
                   <>
                     <p className="text-xl font-extrabold text-[#BE123C]">{t.pljSalah}</p>
                     <p className="text-sm font-semibold text-[#9F1239]">
-                      {t.pljJawaban} <MathText text={teks.pilihan[soal.kunci]} className="font-extrabold" />
+                      {t.pljJawaban} {soal.mapel === "zh" ? <WordSentence text={teks.pilihan[soal.kunci]} show={hints} /> :
+                        soal.mapel === "eng" ? <strong><EnglishAnswer question={soal} /></strong> :
+                        <MathText text={teks.pilihan[soal.kunci]} className="font-extrabold" />}
                     </p>
                     {sesi.jenis === "pelajaran" && <p className="mt-0.5 text-xs text-[#9F1239]">{t.pljMunculLagi}</p>}
                   </>
                 )}
               </div>
-              <div className="flex shrink-0 flex-col items-end gap-1.5">
-                <button type="button" onClick={() => setBukaPembahasan((b) => !b)} className={`rounded-lg px-1.5 py-1 text-xs font-extrabold tracking-[0.04em] ${benar ? "text-[#16A34A]" : "text-[#BE123C]"}`}>
+              {soal.mapel !== "zh" && <div className="flex shrink-0 flex-col items-end gap-1.5">
+                <button type="button" onClick={() => setBukaPembahasan((b) => !b)} className={`rounded-lg px-1.5 py-1 text-xs font-extrabold tracking-[0.04em] ${benar ? "text-benar-muda" : "text-[#BE123C]"}`}>
                   {bukaPembahasan ? t.pljTutupPembahasan : t.pljPembahasan}
                 </button>
                 {punyaVideo(soal.id) && (
-                  <button type="button" onClick={() => setVideo(soal.id)} className={`rounded-lg px-1.5 py-1 text-xs font-extrabold tracking-[0.04em] ${benar ? "text-[#16A34A]" : "text-[#BE123C]"}`}>
+                  <button type="button" onClick={() => setVideo(soal.id)} className={`rounded-lg px-1.5 py-1 text-xs font-extrabold tracking-[0.04em] ${benar ? "text-benar-muda" : "text-[#BE123C]"}`}>
                     ▶ {t.pljVideo}
                   </button>
                 )}
-              </div>
+              </div>}
             </div>
           )}
           {diperiksa ? (
@@ -305,7 +424,7 @@ export default function Pelajaran({
               {t.pljLanjut}
             </TombolTebal>
           ) : (
-            <TombolTebal onClick={periksa} disabled={!pilihan}>
+            <TombolTebal onClick={periksa} disabled={!siap}>
               {t.pljPeriksa}
             </TombolTebal>
           )}
@@ -338,27 +457,37 @@ function LayarAkhir({
   onLanjut: () => void;
   onLatihHati: () => void;
 }) {
-  const { t } = useBahasa();
+  const { t, bahasa } = useBahasa();
+  const topic = sesi.topik?.map(name => name[bahasa]).join(" · ") ?? t.hatiLatihJudul;
   const gagal = akhir.jenis !== "selesai";
   const judul =
     akhir.jenis === "hatiHabis" ? t.hatiHabis : akhir.jenis === "gagal" ? t.pljUjianGagal : sesi.jenis === "ujian" ? t.pljUjianLulus : sesi.jenis === "hati" ? t.hatiSelesai : t.pljSelesai;
   return (
-    <div className="flex min-h-screen flex-col items-center bg-white px-5 text-center" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 48px)", paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 24px)" }}>
+    <div className="lesson-result flex min-h-screen flex-col items-center px-5 text-center" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 48px)", paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 24px)" }}>
       <div className="w-full max-w-md flex-1">
-        <Lebah ukuran={150} senang={!gagal} className="mx-auto" />
+        <Lebah ukuran={150} className="mx-auto melayang" />
         <h1 className={`mt-3 text-[28px] font-extrabold ${gagal ? "text-[#BE123C]" : "text-[#B7791F]"}`}>{judul}</h1>
         <p className="mt-1 text-[15px] text-redup">
-          {akhir.jenis === "gagal" ? t.pljUjianGagalIsi(salahUjian) : akhir.jenis === "hatiHabis" ? t.hatiHabisIsi : sesi.jenis === "hati" ? t.hatiTerisi(hati) : sesi.judul}
+          {akhir.jenis === "gagal" ? t.pljUjianGagalIsi(salahUjian) : akhir.jenis === "hatiHabis" ? t.hatiHabisIsi : sesi.jenis === "hati" ? t.hatiTerisi(hati) : topic}
         </p>
 
         {dijawab > 0 && (
           <div className="mt-7 grid grid-cols-3 gap-2.5">
             <Petak warna="#F2B53A" teks="#B7791F" label={t.pljMadu} nilai={`+${akhir.madu}`} />
-            <Petak warna="#22C55E" teks="#15803D" label={t.pljAkurasi} nilai={`${akurasi(dijawab - salah, dijawab)}%`} />
+            <Petak warna="#12613D" teks="#083D29" label={t.pljAkurasi} nilai={`${akurasi(dijawab - salah, dijawab)}%`} />
             <Petak warna="#2563EB" teks="#1D4ED8" label={t.pljWaktu} nilai={formatWaktu(akhir.detik)} />
           </div>
         )}
 
+        {!gagal && sesi.bunga && (
+          <div className="mt-4 flex items-center gap-4 rounded-2xl bg-emerald-50 p-4 text-left text-emerald-900">
+            <div className="w-16 shrink-0"><Bunga {...sesi.bunga} /></div>
+            <div>
+              <p className="font-black">{t.kebun} · {sesi.bunga.selesai}/{sesi.bunga.total}</p>
+              <p className="text-sm">{sesi.jenis === "ujian" ? t.bungaMekar(topic) : t.kebunIsi}</p>
+            </div>
+          </div>
+        )}
         {hari > 0 && (
           <div className="mt-4 flex items-center gap-3 rounded-2xl bg-[#FFF7ED] p-4 text-left">
             <IkonApi className="h-9 w-9 shrink-0" />

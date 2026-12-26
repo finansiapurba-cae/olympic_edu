@@ -125,3 +125,116 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .lebah-orbit { animation: none; transform: translate(345px, 268px); }
 }
+
+.oe-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: .28em;
+  font: 650 clamp(22px, 2.6vw, 36px)/1 "Fredoka Variable", sans-serif;
+  color: #142f59;
+  letter-spacing: -.025em;
+  white-space: nowrap;
+}
+.oe-logo svg { width: 1.65em }
+.oe-logo b { font-weight: inherit; color: #145be6 }
+
+.mobile-heading {
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: calc(6px + env(safe-area-inset-top, 0px)) 14px 6px;
+}
+.language-picker {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 3px;
+  gap: 2px;
+  background: white;
+  color: #304b75;
+  border-radius: 24px;
+  box-shadow: 0 2px 0 #193a691a, inset 0 0 0 1px #193a6912;
+}
+.language-picker svg { margin: 0 3px 0 6px; color: var(--base, #1755bd) }
+.language-picker button {
+  min-width: 42px;
+  min-height: 36px;
+  padding: 5px 8px;
+  border-radius: 20px;
+  font-size: 14px;
+  line-height: 1.1;
+  font-weight: 850;
+  transition: background .16s;
+}
+.language-picker [aria-pressed=false]:hover { background: var(--tint, #edf5ff) }
+.language-picker [aria-pressed=true] { background: var(--base, #1755bd); color: white }
+.language-picker span + span { display: none }
+@media (min-width: 640px) {
+  .welcome-header .language-picker span:first-child { display: none }
+  .welcome-header .language-picker span + span { display: inline }
+  .welcome-header .language-picker button { padding-inline: 13px }
+}
+@media (max-width: 639px) {
+  .welcome-header .oe-logo, .mobile-heading .oe-logo { font-size: clamp(16px, 5.5vw, 22px) }
+  .language-picker button { min-height: 40px; min-width: 40px; padding-inline: 6px }
+  .lesson, .lesson-result { min-height: calc(100dvh - 58px - env(safe-area-inset-top, 0px)) }
+}
+@media (max-width: 354px) {
+  .welcome-header .oe-logo, .mobile-heading .oe-logo { font-size: 16px }
+  .language-picker svg { width: 16px; margin-inline: 3px }
+}
+
+.annotated {
+  white-space: pre-line;
+  line-height: 2.22;
+  letter-spacing: normal;
+}
+.annotated ruby {
+  ruby-position: over;
+  ruby-align: center;
+  margin-inline: .09em;
+  ruby-overhang: none;
+}
+.annotated rt {
+  font-family: "Nunito Variable", sans-serif;
+  font-size: clamp(13px, .61em, 21px);
+  font-weight: 750;
+  color: #804062;
+  text-align: center;
+  line-height: 1.24;
+  padding-inline: .08em;
+}
+.word strong .annotated { line-height: 1.65 }
+.soft[aria-pressed=true] rt, .lesson .bg-benar rt { color: white }
+.reading-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 10px 0;
+  padding: 6px 11px;
+  border-radius: 13px;
+  border: 1px solid #d8e2ee;
+  background: #fff;
+  color: #394e69;
+  font-size: 15px;
+  font-weight: 850;
+}
+.reading-switch > span {
+  background: #8395ac;
+  border-radius: 999px;
+  padding: 3px;
+  width: 34px;
+}
+.reading-switch > span::before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: white;
+  transition: transform .15s;
+}
+.reading-switch[aria-pressed=true] { background: #fff3f6; border-color: #ffd0d9; color: #992345 }
+.reading-switch[aria-pressed=true] > span { background: #bc3456 }
+.reading-switch[aria-pressed=true] > span::before { transform: translateX(14px) }
+.lesson-reading .reading-switch { margin:0; background:white }

@@ -1,0 +1,25 @@
+.sound-open { display:grid; place-items:center; width:40px; height:40px; flex-shrink:0; font-size:20px; border-radius:12px; background:#fff; box-shadow:0 1px 3px #0f2b5226 }
+.exam-intro { position:relative }
+.exam-center .exam-sound { position:absolute; top:0; right:0; padding:0; min-height:40px; background:#fff; box-shadow:0 2px 5px #0f2b5226 }
+.sound-row { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:4px 10px; margin-top:18px }
+.sound-row > span { font-size:27px; line-height:1 }
+.sound-row strong { display:block; font-size:18px; font-weight:900; line-height:1.2 }
+.sound-row small { font-size:14px; font-weight:700; color:#586780 }
+.sound-row output { min-width:52px; text-align:right; font-weight:900; color:var(--base) }
+.sound-slider { grid-column:1/-1; display:flex; align-items:center; gap:10px; margin-top:5px }
+.sound-slider button { width:44px; height:44px; flex-shrink:0; font-size:25px; font-weight:900; line-height:1; border-radius:14px; color:var(--base); background:var(--tint) }
+.sound-slider button:disabled { opacity:.45 }
+.sound-slider input {
+  flex:1; min-width:0; height:12px; margin:16px 0; appearance:none; border-radius:9px; cursor:pointer;
+  background:#dfe7f0 linear-gradient(var(--accent),var(--accent)) 0/50% 100% no-repeat;
+}
+.sound-slider input::-webkit-slider-thumb { appearance:none; width:30px; height:30px; border:4px solid #fff; border-radius:50%; background:var(--accent); box-shadow:0 2px 6px #0f2b5259 }
+.sound-slider input::-moz-range-thumb { width:22px; height:22px; border:4px solid #fff; border-radius:50%; background:var(--accent); box-shadow:0 2px 6px #0f2b5259 }
+.sound-panel :is(button,input):focus-visible { outline:3px solid #126bc7; outline-offset:3px }
+.sound-mute { display:flex; align-items:center; gap:10px; width:100%; min-height:52px; margin-top:20px; padding:8px 14px; font-size:17px; font-weight:900; text-align:left; border-radius:16px; background:#f1f5f9 }
+.sound-mute i { position:relative; width:50px; height:28px; margin-left:auto; flex-shrink:0; border-radius:20px; background:#8292a8; transition:background .15s }
+.sound-mute i::after { content:""; position:absolute; top:4px; left:4px; width:20px; height:20px; border-radius:50%; background:#fff; transition:left .15s }
+.sound-mute[aria-checked=true] i { background:#c0264a }
+.sound-mute[aria-checked=true] i::after { left:26px }
+.sound-toast { position:fixed; inset:auto 0 96px; z-index:60; width:max-content; max-width:min(92vw,420px); margin:0 auto; padding:12px 18px; border:0; border-radius:18px; background:#173461; color:#fff; font-weight:800; text-align:center; box-shadow:0 8px 24px #0005 }
+@media(prefers-reduced-motion:reduce) { .sound-mute i, .sound-mute i::after { transition:none } }

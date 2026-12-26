@@ -1,14 +1,14 @@
 import Ikon, { type NamaIkon } from "./Ikon";
 import { useBahasa } from "../i18n";
 
-export type TujuanMenu = "belajar" | "beranda" | "statistik" | "guru" | "profil" | "masuk";
+export type TujuanMenu = "belajar" | "ujian" | "statistik" | "guru" | "profil" | "masuk";
 
 /** Menu bawah ala aplikasi Android, hanya di layar HP. */
 export default function MenuBawah({ aktif, guru, coba, onPilih }: { aktif: TujuanMenu | null; guru: boolean; coba?: boolean; onPilih: (t: TujuanMenu) => void }) {
   const { t } = useBahasa();
   const isi: [TujuanMenu, NamaIkon, string][] = [
     ["belajar", "rumah", t.menuBelajar],
-    ["beranda", "paket", t.menuLatihan],
+    ["ujian", "ujian", t.menuUjian],
     ["statistik", "statistik", t.menuStatistik],
     ...(guru ? ([["guru", "guru", t.menuGuru]] as [TujuanMenu, NamaIkon, string][]) : []),
     coba ? ["masuk", "profil", t.akunMasuk] : ["profil", "profil", t.menuProfil],
@@ -27,9 +27,9 @@ export default function MenuBawah({ aktif, guru, coba, onPilih }: { aktif: Tujua
             type="button"
             onClick={() => onPilih(id)}
             aria-current={nyala ? "page" : undefined}
-            className={`flex flex-col items-center gap-1 py-1 text-xs ${nyala ? "font-extrabold text-utama" : "font-semibold text-redup"}`}
+            className={`flex min-w-0 flex-col items-center gap-1 py-1 text-xs ${guru ? "max-[390px]:text-[10px]" : "max-[350px]:text-[11px]"} ${nyala ? "font-extrabold text-utama" : "font-semibold text-redup"}`}
           >
-            <span className={`grid h-8 w-14 place-items-center rounded-full ${nyala ? "bg-[#DBEAFE]" : ""}`}>
+            <span className={`grid h-8 w-14 max-w-full place-items-center rounded-full ${nyala ? "bg-[#DBEAFE]" : ""}`}>
               <Ikon nama={ikon} className="h-[22px] w-[22px]" tebal={nyala ? 2.3 : 2} />
             </span>
             {label}

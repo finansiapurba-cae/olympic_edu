@@ -1,0 +1,237 @@
+.map-stage { position: relative }
+.map-stage button.guide {
+  z-index: 1;
+  top: 5%;
+  max-width: 135px;
+  border-radius: 50%;
+}
+button.guide span {
+  position: absolute;
+  top: -15%;
+  right: -5%;
+  border-radius: 15px 14px 14px 2px;
+  padding: 1px 7px;
+  font: 900 14px/1.35 "Nunito Variable", sans-serif;
+  color: var(--base);
+  background: white;
+  box-shadow: 0 2px 4px #1c467025;
+}
+button.guide:hover { transform: scale(1.06) }
+.bibi-actions, .bibi-help {
+  display: flex;
+  gap: 8px;
+  padding: 14px 20px 0;
+}
+.bibi-help { justify-content: end; padding: 20px 0 0 }
+.bibi-actions button, .bibi-help button, .bee-main, .bee-speak {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 900;
+  border-radius: 14px;
+  min-height: 42px;
+  transition: transform .15s;
+}
+.bibi-actions button { flex: 1; font-size: 15px }
+.ask-bibi { background: var(--tint); color: var(--base); box-shadow: 0 3px #152a5a24 }
+.race-bibi { background: #fff4cd; color: #884710; box-shadow: 0 3px #f5d795 }
+.bibi-help button { padding: 3px 16px 3px 7px }
+.bibi-actions button:hover, .bibi-help button:hover, .bee-main:hover { transform: translateY(-2px) }
+body:has(dialog.bibi[open]) { overflow: hidden }
+dialog.bibi {
+  width: min(540px, 96vw);
+  height: min(780px, 94dvh);
+  max-height: 100dvh;
+  max-width: 100vw;
+  margin: auto;
+  background: white;
+  color: #1b355a;
+  border-radius: 26px;
+  box-shadow: 0 22px 74px #0d244754;
+  overflow: hidden;
+  font-weight: 700;
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.5;
+}
+dialog.bibi[open] { display: flex; flex-direction: column }
+.bibi::backdrop { background: #102849a6; backdrop-filter: blur(3px) }
+.bibi header, .bee-row, .bee-chat-tools, .bee-clock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.bibi header {
+  padding: 12px 17px;
+  background: linear-gradient(100deg, var(--tint) 30%, #ffffffcf 68%), var(--scene) center 67% / cover;
+}
+.bibi header div { min-width: 0; flex: 1 }
+.bibi header strong, .bibi h3 { font: 620 24px/1.12 "Fredoka Variable", "Nunito Variable", sans-serif }
+.bibi header small {
+  color: var(--base);
+  display: block;
+  font-size: 14px;
+  font-weight: 850;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bibi-close, .bee-speak {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 13px;
+  width: 40px;
+  height: 40px;
+  background: white;
+  color: var(--base);
+  box-shadow: 0 2px 4px #152a5a24;
+}
+.bee-speak { width: 34px; height: 34px; min-height: 34px; vertical-align: middle; background: var(--tint) }
+.bee-scroll {
+  flex: 1;
+  position: relative;
+  padding: 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  overflow-wrap: anywhere;
+}
+.bee-chat { background: #f5f8fd }
+.bee-chat-tools { padding: 6px 18px; font-size: 14px; color: #546a86 }
+.bee-chat-tools small { font-size: 13px }
+.bee-chat-tools .reading-switch, .bee-row .reading-switch { margin: 0; font-size: 14px; padding: 5px 8px }
+.bee-link { font-weight: 900; color: var(--base); padding-block: 7px }
+.bee-link:hover { text-decoration: underline }
+.bee-bubble, .bee-user {
+  width: fit-content;
+  max-width: 92%;
+  padding: 12px 16px;
+  border-radius: 18px;
+  box-shadow: 0 2px 3px #132f5416;
+  white-space: pre-line;
+}
+.bee-bubble { background: white; border-top-left-radius: 3px }
+.bee-bubble:has(.bee-question) { max-width: 100%; width: 100% }
+.bee-bubble > strong { display: block; color: var(--base); font-size: 18px; margin-bottom: 3px }
+.bee-user { background: var(--accent); color: white; margin: 14px 0 10px auto; border-bottom-right-radius: 3px }
+.bee-reply { display: inline-flex; align-items: center; color: var(--base); gap: 12px; padding: 7px 12px; margin-top: 7px; background: var(--tint); border-radius: 12px; font-size: 19px }
+.bee-phrase, .bee-word { font-size: 19px; line-height: 1.9 }
+.bee-phrase, .bee-word strong { color: var(--base) }
+.bee-word strong { display: block; margin: 8px 0 }
+.bee-steps { padding-left: 18px; list-style: decimal; font-size: 16px }
+.bee-steps li { margin-top: 7px; overflow-wrap: anywhere }
+.bee-steps li::marker { color: var(--base); font-weight: 900 }
+.bee-foot {
+  padding: 12px 17px calc(15px + env(safe-area-inset-bottom,0px));
+  border-top: 1px solid #dee7f0;
+  background: white;
+}
+.bee-foot form, .bee-chips { display: flex; gap: 7px }
+.bee-chips { flex-wrap: wrap; padding-bottom: 12px }
+.bee-chips button {
+  color: var(--base);
+  background: var(--tint);
+  font-weight: 850;
+  padding: 8px 12px;
+  border-radius: 15px;
+  font-size: 14px;
+}
+.bee-foot input {
+  background: #f6f9fd;
+  border: 2px solid #dae5f3;
+  padding: 9px 12px;
+  min-width: 0;
+  border-radius: 15px;
+  flex: 1;
+  font-weight: 650;
+}
+.bee-foot form button { border-radius: 14px; color: white; background: var(--accent); width: 48px; display: grid; place-items: center }
+.bee-foot form button:disabled { opacity: .45 }
+.bee-main { width: 100%; background: var(--accent); color: white; box-shadow: 0 4px var(--base); padding: 11px }
+.bee-race { padding-top: 12px }
+.bee-track {
+  background: linear-gradient(#ffffff59, #ffffff42),var(--scene) center / cover;
+  border-radius: 18px;
+  overflow: hidden;
+  padding: 10px 12px;
+}
+.bee-lane { display: flex; align-items: center; gap: 24px; padding: 6px 0 }
+.bee-lane > strong, .bee-lane b {
+  padding: 4px;
+  width: 52px;
+  text-align: center;
+  font-size: 14px;
+  background: white;
+  border-radius: 9px;
+  box-shadow: 0 2px #1d25432b;
+}
+.bee-lane b { width: 32px; background: #163969; color: white }
+.bee-lane > div { flex: 1; height: 10px; background: #ffffffdd; border-radius: 6px }
+.bee-trail { position: relative; height: 100%; background: #2582fc; border-radius: 6px; transition: width .5s ease-out }
+.bee-lane + .bee-lane .bee-trail { background: #f6a80a }
+.bee-trail > * { position: absolute; right: 0; top: 50%; transform: translate(50%, -50%); filter: drop-shadow(0 2px 2px #0d244741); max-width: none }
+.race-lobby { display: grid; gap: 14px; padding: 20px 2px 0 }
+.race-lobby h3 { color: var(--base); font-size: 26px }
+.race-lobby legend { font-weight: 900; margin-bottom: 9px }
+.race-lobby fieldset { min-width: 0 }
+.bee-levels { display: flex; gap: 8px }
+.bee-levels button, .bee-answers button, .race-lobby details {
+  background: white;
+  border-radius: 14px;
+  border: 2px solid #dce6f1;
+  padding: 11px;
+  font-weight: 850;
+}
+.bee-levels button { flex: 1; padding: 10px 4px; box-shadow: 0 3px #dce6f1 }
+.bee-levels span { display: block; font-size: 28px; margin-bottom: 4px }
+.bee-levels button[aria-pressed=true] { background: var(--tint); color: var(--base); border-color: var(--accent); box-shadow: 0 3px var(--accent) }
+.race-lobby .reading-switch { justify-self: start; margin: 0 }
+.race-lobby summary { cursor: pointer }
+.bee-row { margin-top: 12px; font-size: 16px }
+.bee-clock { font-size: 14px; color: #536881; margin-top: 8px }
+.bee-clock b { font-variant-numeric: tabular-nums }
+.bee-clock > div { flex: 1; height: 8px; border-radius: 6px; overflow: hidden; background: var(--tint) }
+.bee-clock > div div { height: 100%; background: var(--accent); border-radius: 6px }
+.bee-tally { margin: 6px 0; font-weight: 900; color: var(--base) }
+.bee-prompt { font-size: 18px; line-height: 1.5; font-weight: 850; margin-top: 12px; white-space: pre-line }
+.bee-answers { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; margin: 14px 0 }
+.bee-answers button { display: flex; align-items: center; gap: 6px; padding: 9px; text-align: left; min-height: 48px; font-size: 17px }
+.bee-answers button:enabled:hover { background: var(--tint); border-color: var(--accent) }
+.bee-answers button > b { font-size: 13px; font-weight: 900; color: #637892 }
+.bee-answers .hit { background: #e4fbeb; color: #146745; border-color: #38c981 }
+.bee-answers .miss { background: #ffe9ee; color: #af2344; border-color: #f46c89 }
+.bee-answers .annotated { font-size: 20px }
+.bee-question, .bee-steps, .bee-answers button > span, .bee-prompt { min-width: 0; max-width: 100%; overflow-x: auto }
+.bee-reveal { background: var(--tint); padding: 14px; border-radius: 16px }
+@media(max-width:600px) {
+  .bibi-actions { padding: 12px 14px 2px }
+  .bibi-actions button { font-size: 14px; gap: 6px }
+  .map-stage button.guide { top: 6% }
+  dialog.bibi { width: 100vw; height: 100dvh; border-radius: 0 }
+  .bibi header { padding: calc(8px + env(safe-area-inset-top,0px)) 13px 8px }
+  .bibi header img { width: 45px }
+  .bibi header strong { font-size: 22px }
+  .bee-scroll { padding: 13px }
+  .bee-bubble { padding: 11px 12px }
+  .bee-foot, .bee-chat-tools { padding-inline: 12px }
+  .bee-chips button { font-size: 13px; padding-inline: 10px }
+  .bee-answers button { padding: 8px }
+}
+@media(max-width:360px) {
+  .bee-chat-tools { gap: 5px }
+  .bee-chat-tools small { font-size: 11px }
+  .bee-answers { gap: 6px }
+  .bee-answers button { font-size: 15px; padding: 7px 5px; gap: 4px }
+  .bee-clock { font-size: 12px }
+  .bee-lane { gap: 21px }
+}
+@media(max-height:510px) {
+  .bibi header { padding: 5px 12px }
+  .bibi header img { width: 36px }
+  .bibi header strong { font-size: 17px }
+  .bee-foot { padding-block: 7px }
+  .bee-chips { padding-bottom: 5px }
+  .bee-chat-tools { padding-block: 0 }
+}

@@ -1,7 +1,7 @@
 {
-  "name": "Olympic Edu: Latihan Olimpiade Matematika SD",
+  "name": "Olympic Edu",
   "short_name": "Olympic Edu",
-  "description": "Latihan soal olimpiade matematika SD kelas 1–6 dalam 3 bahasa, dengan gambar bantu dan pembahasan.",
+  "description": "Belajar matematika, sains (biologi, kimia, fisika), bahasa Inggris, dan Mandarin Tradisional untuk kelas 1–6 SD dengan peta interaktif dan kartu kosakata.",
   "lang": "id",
   "start_url": "./",
   "scope": "./",

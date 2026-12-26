@@ -1,7 +1,12 @@
 import { useState, type FormEvent, type ReactNode } from "react";
+import Logo from "../components/Logo";
+import Dialog from "../components/Dialog";
+import bee from "../assets/bee.webp";
+import "./Masuk.css";
 import Tombol from "../components/Tombol";
 import Ikon from "../components/Ikon";
-import { BAHASA, useBahasa } from "../i18n";
+import LanguagePicker from "../components/LanguagePicker";
+import { useBahasa } from "../i18n";
 import { AkunError, masuk, simpanProfil, type Sesi } from "../lib/akun";
 import type { Kelas } from "../types";
 
@@ -10,53 +15,39 @@ export const KONTAK_ADMIN = "";
 
 const kolom = "h-[52px] w-full rounded-2xl border-[1.5px] border-[#CBD5E1] bg-white px-4 text-base font-medium text-tinta placeholder:text-redup/70 focus:border-utama focus:outline-none focus:ring-4 focus:ring-utama/15";
 
-function LogoLebah() {
-  return (
-    <div className="relative grid h-32 w-32 place-items-center rounded-[40px] bg-white/15">
-      <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
-        <ellipse cx="34" cy="34" rx="16" ry="11" fill="#E0F2FE" opacity="0.9" transform="rotate(-25 34 34)" />
-        <ellipse cx="60" cy="32" rx="16" ry="11" fill="#E0F2FE" opacity="0.9" transform="rotate(25 60 32)" />
-        <ellipse cx="48" cy="58" rx="26" ry="20" fill="#F2B53A" />
-        <rect x="38" y="39" width="7" height="38" rx="3" fill="#0F1B33" />
-        <rect x="53" y="39" width="7" height="38" rx="3" fill="#0F1B33" />
-        <circle cx="70" cy="54" r="3" fill="#0F1B33" />
-        <path d="M66 63 q4 3 8 0" stroke="#0F1B33" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-      </svg>
-      <span className="absolute -right-2 -top-2 grid h-10 w-10 place-items-center rounded-xl bg-[#0F1B33] text-2xl font-extrabold text-[#F2B53A]" aria-hidden="true">
-        Σ
-      </span>
-    </div>
-  );
-}
-
-/** HP: logo di atas latar biru dan formulir di lembar putih bawah. Layar lebar: kartu di tengah. */
 function Bingkai({ children }: { children: ReactNode }) {
-  const { t, bahasa, setBahasa } = useBahasa();
+  const { t } = useBahasa();
   return (
-    <div className="flex min-h-screen flex-col bg-gradient-to-br from-[#1E3A8A] via-[#2563EB] to-[#0EA5E9]" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
-      <div className="flex flex-col items-center gap-3.5 px-6 pb-7 pt-12 text-white sm:pt-16">
-        <LogoLebah />
-        <div className="text-center">
-          <p className="text-3xl font-extrabold tracking-tight">Olympic Edu</p>
-          <p className="mt-1 text-sm text-[#DBEAFE]">{t.tagline}</p>
+    <div className="welcome">
+      <header className="welcome-header">
+        <Logo />
+        <LanguagePicker />
+      </header>
+      <main className="welcome-main">
+        <div className="welcome-hero">
+          <div className="welcome-copy">
+            <p className="welcome-title">{t.sapa1}<br />
+              <span>{t.sapa2}
+                <svg viewBox="0 0 380 24" aria-hidden="true">
+                  <path d="M3 17Q160 -11 374 12Q382 14 374 18C237 10 117 10 7 24Q-3 24 3 17" fill="#ffbe16"/>
+                </svg>
+              </span>
+            </p>
+            <p className="welcome-sub">{t.sapaSub}</p>
+          </div>
+          <div className="flight" aria-hidden="true">
+            <svg className="trail" viewBox="0 0 560 340" fill="none">
+              <path d="M-64 209C24 276 137 217 108 174S20 243 175 223Q312 199 386 153Q555 34 484 49C425 62 482 165 568 117" stroke="white" strokeWidth="4" strokeDasharray="8 12" strokeLinecap="round"/>
+              <g fill="#ffcf25" stroke="#fff" strokeWidth="3" strokeLinejoin="round">
+                <path d="M73 57l7 14 16 2-12 12 3 16-14-8-15 8 3-16-12-12 17-2Z" transform="rotate(-16 73 80)"/>
+                <path d="M464 204l6 12 14 2-10 10 2 14-12-7-13 7 3-14-10-10 14-2Z" transform="rotate(14 464 225)"/>
+              </g>
+            </svg>
+            <span className="symbol sum">+</span><span className="symbol letter" lang="zh-Hant">文</span>
+            <img className="bee" src={bee} alt="" width="800" height="800" />
+          </div>
         </div>
-        <div className="flex gap-1 rounded-xl bg-white/15 p-1" role="group" aria-label={t.pilihBahasa}>
-          {BAHASA.map((b) => (
-            <button
-              key={b.kode}
-              type="button"
-              title={b.nama}
-              aria-pressed={bahasa === b.kode}
-              onClick={() => setBahasa(b.kode)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-extrabold transition-colors ${bahasa === b.kode ? "bg-[#E0F2FE] text-[#0B1F4B]" : "text-white hover:bg-white/10"}`}
-            >
-              {b.label}
-            </button>
-          ))}
-        </div>
-      </div>
-      <main className="flex-1 rounded-t-[32px] bg-white px-6 pb-8 pt-7 sm:mx-auto sm:mb-16 sm:w-full sm:max-w-md sm:flex-none sm:rounded-3xl sm:p-8 sm:shadow-kartu" style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 32px)" }}>
-        {children}
+        <section className="welcome-panel">{children}</section>
       </main>
     </div>
   );
@@ -75,6 +66,7 @@ export default function Masuk({ onMasuk, onCoba }: { onMasuk: (s: Sesi) => void;
   const { t } = useBahasa();
   const [username, setUsername] = useState("");
   const [sandi, setSandi] = useState("");
+  const [bantuan, setBantuan] = useState(false);
   const [lihat, setLihat] = useState(false);
   const [galat, setGalat] = useState("");
   const [proses, setProses] = useState(false);
@@ -95,56 +87,55 @@ export default function Masuk({ onMasuk, onCoba }: { onMasuk: (s: Sesi) => void;
 
   return (
     <Bingkai>
-      <h1 className="text-2xl font-extrabold text-tinta">
-        {t.akunJudulMasuk}
-      </h1>
-      <p className="mt-1 text-sm text-redup">{t.akunIsiMasuk}</p>
-
-      <form className="mt-5 grid gap-4" onSubmit={kirim} noValidate>
-        <label className="grid gap-1.5">
-          <span className="text-sm font-semibold text-tinta">{t.akunUsername}</span>
-          <input className={kolom} value={username} onChange={(e) => setUsername(e.target.value.slice(0, 40))} autoComplete="username" autoCapitalize="none" spellCheck={false} name="username" />
+      <h1>{t.akunJudulMasuk} <span aria-hidden="true" className="wave">👋</span></h1>
+      <p className="welcome-intro">{t.sapaMasuk}</p>
+      <form className="login-form" onSubmit={kirim} noValidate>
+        <label>
+          {t.akunUsername}
+          <span className="login-field">
+            <Ikon nama="profil" />
+            <input value={username} placeholder={t.isiNama} onChange={(e) => setUsername(e.target.value.slice(0, 40))} autoComplete="username" autoCapitalize="none" spellCheck={false} name="username" />
+          </span>
         </label>
-        <label className="grid gap-1.5">
-          <span className="text-sm font-semibold text-tinta">{t.akunSandi}</span>
-          <div className="relative">
-            <input className={`${kolom} pr-20`} type={lihat ? "text" : "password"} value={sandi} onChange={(e) => setSandi(e.target.value)} autoComplete="current-password" name="password" />
-            <button type="button" onClick={() => setLihat((v) => !v)} className="absolute inset-y-0 right-2 my-auto h-8 rounded-lg px-2 text-xs font-bold text-utama hover:bg-halaman">
-              {lihat ? t.akunSembunyi : t.akunLihat}
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="sandi">{t.akunSandi}</label>
+            <button type="button" className="login-help" onClick={() => setBantuan(true)}>{t.lupa}</button>
+          </div>
+          <div className="login-field">
+            <Ikon nama="kunci" />
+            <input id="sandi" type={lihat ? "text" : "password"} placeholder={t.isiSandi} value={sandi} onChange={(e) => setSandi(e.target.value)} autoComplete="current-password" name="password" />
+            <button type="button" className="grid h-full w-11 shrink-0 place-items-center rounded-xl hover:text-utama" onClick={() => setLihat((v) => !v)} aria-label={lihat ? t.akunSembunyi : t.akunLihat}>
+              <Ikon nama={lihat ? "tutupMata" : "mata"} />
             </button>
           </div>
-        </label>
+        </div>
         <Galat pesan={galat} />
-        <Tombol type="submit" disabled={proses} className="h-14 w-full rounded-2xl text-[17px] font-extrabold">
-          {proses ? t.akunMenunggu : t.akunMasuk}
-        </Tombol>
+        <button type="submit" disabled={proses} className="login-action">
+          {proses ? t.akunMenunggu : t.akunMasuk} <Ikon nama="maju" tebal={2.8} />
+        </button>
       </form>
 
       {onCoba && (
-        <button
-          type="button"
-          onClick={onCoba}
-          className="mt-4 flex w-full items-center gap-3 rounded-2xl border-2 border-[#F2B53A] bg-[#FFF7E0] p-4 text-left shadow-[0_4px_0_#F2B53A] transition-transform active:translate-y-[3px] active:shadow-none"
-        >
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#F2B53A] text-xl" aria-hidden="true">
-            🐝
-          </span>
-          <span className="min-w-0">
-            <span className="block text-base font-extrabold text-[#92400E]">{t.cobaGratis}</span>
-            <span className="block text-sm text-[#92400E]/80">{t.cobaIsi}</span>
-          </span>
-        </button>
+        <>
+          <div className="login-or">{t.atau}</div>
+          <button type="button" disabled={proses} onClick={onCoba} className="login-action trial">
+            <Ikon nama="roket" tebal={2.4} /> {t.cobaGratis}
+          </button>
+          <p className="trial-hint">{t.cobaIsi}</p>
+        </>
       )}
-
-      <div className="mt-6 flex items-start gap-3 rounded-2xl bg-[#EFF6FF] p-4 text-sm text-tinta">
-        <Ikon nama="pesan" className="mt-0.5 h-[22px] w-[22px] shrink-0 text-[#1E40AF]" />
-        <div>
-          <p className="font-bold">{t.akunBelumPunya}</p>
-          <p className="mt-1 leading-relaxed text-[#334155]">{t.akunHubungiAdmin}</p>
+      <button type="button" onClick={() => setBantuan(true)} className="login-help account-help">
+        <Ikon nama="pesan" className="h-4 w-4" />{t.akunBelumPunya}
+      </button>
+      {bantuan && (
+        <Dialog judul={t.bantuanAkun} onTutup={() => setBantuan(false)}>
+          <p>{t.akunHubungiAdmin}</p>
+          <p className="mt-2 font-bold">{t.akunLupa}</p>
           {KONTAK_ADMIN && <p className="mt-2 select-all font-bold text-utama">{KONTAK_ADMIN}</p>}
-        </div>
-      </div>
-      <p className="mt-3 text-center text-xs text-redup">{t.akunLupa}</p>
+          <button type="button" onClick={() => setBantuan(false)} className="login-action mt-5">{t.tutupAkun}</button>
+        </Dialog>
+      )}
     </Bingkai>
   );
 }

@@ -4,3 +4,4 @@ dist-single
 tsconfig.tsbuildinfo
 *.zip
 .wrangler
+.env.local

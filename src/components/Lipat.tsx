@@ -1,8 +1,8 @@
 import { useId, useState, type ReactNode } from "react";
 
 /** Bagian yang bisa dibuka dan ditutup. */
-export default function Lipat({ judul, keterangan, children }: { judul: string; keterangan?: string; children: ReactNode }) {
-  const [buka, setBuka] = useState(false);
+export default function Lipat({ judul, keterangan, awal = false, children }: { awal?: boolean; judul: string; keterangan?: string; children: ReactNode }) {
+  const [buka, setBuka] = useState(awal);
   const id = useId();
   return (
     <div className="rounded-xl border border-garis bg-white">

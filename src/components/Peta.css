@@ -1,0 +1,390 @@
+.map-toolbar, .map-card, .garden {
+  background: white;
+  box-shadow: 0 4px 0 #cfdff3, 0 9px 24px #46709c0f;
+  border-radius: 26px;
+  color: #173461;
+}
+.map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-direction: row-reverse;
+  padding: 12px 20px;
+  border-radius: 20px;
+  gap: 10px;
+}
+.map-toolbar [role=group] { width: min(62%,620px); grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.map-toolbar [aria-pressed] { padding: 8px 4px; font-size: 16px }
+.map-toolbar [aria-pressed] span { font-size: 18px; line-height: 1 }
+.world {
+  --scene: url("../assets/meadow.webp");
+  --accent: #1964ed;
+  --base: #144bb5;
+  --tint: #edf5ff;
+}
+.world.chinese {
+  --scene: url("../assets/garden.webp");
+  --accent: #c73857;
+  --base: #902244;
+  --tint: #fff0f1;
+  background: linear-gradient(#ffe7eb,#fff6e9);
+}
+.world.chinese .map-toolbar [aria-pressed=true] { color: var(--accent) }
+.adventure {
+  margin-top: 23px;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+  gap: 23px;
+}
+.map-card, .garden { overflow: hidden }
+.map-heading, .step-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  gap: 15px;
+}
+.map-heading { text-align: center }
+.map-heading p {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: .095em;
+  margin-bottom: 4px;
+}
+.adventure h1, .adventure h2 {
+  font: 600 25px/1.15 "Fredoka Variable", "Nunito Variable", sans-serif;
+}
+.adventure h1 { font-size: 31px }
+.map-heading button {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  flex: none;
+  border-radius: 15px;
+  background: var(--tint);
+  color: var(--accent);
+  box-shadow: 0 3px 0 #17286022;
+}
+.map-heading button:disabled { filter: grayscale(1); opacity: .5 }
+.map-heading button:enabled:hover { background: var(--accent); color: white }
+.landscape {
+  position: relative;
+  background: var(--scene) center / 100% 100%;
+  height: clamp(366px, 46vh, 444px);
+  isolation: isolate;
+  container-type: inline-size;
+}
+.landscape[data-long=true] { height: clamp(470px, 58vh, 580px) }
+.route { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 2px 0 #144bb52b) }
+.guide { position: absolute; width: 19%; top: 8%; right: 5%; filter: drop-shadow(0 5px 5px #24557e32) }
+.landscape li { position: absolute; transform: translate(-50%,-50%) }
+.landscape button {
+  touch-action: manipulation;
+  --tile: #fff;
+  --edge: #aabed7;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(51px, 13cqw, 77px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #647e9e;
+  background: var(--tile);
+  box-shadow: 0 6px 0 var(--edge), 0 10px 12px #18457536, inset 0 -4px 2px #00000009;
+  font: 650 clamp(22px, 5cqw, 34px)/1 "Fredoka Variable", sans-serif;
+  transition: transform .18s;
+}
+.landscape button:hover { transform: translateY(-4px) }
+.landscape button:active { transform: translateY(3px) }
+.landscape button > svg { width: 51%; height: 51% }
+.landscape button span {
+  position: absolute;
+  bottom: -6px;
+  right: -3px;
+  display: grid;
+  place-items: center;
+  width: 39%;
+  border-radius: 100%;
+  aspect-ratio: 1;
+  background: #516c8e;
+  color: white;
+}
+.landscape button span svg { width: 60%; height: 60% }
+.landscape button .lesson-play {
+  color: var(--accent);
+  background: white;
+  box-shadow: 0 2px 4px #16346c40, 0 0 0 2px var(--accent);
+}
+.adventure button.guide span { right: -11%; top: -8%; padding: 0 5px; font-size: clamp(11px,2vw,14px) }
+.adventure .map-stage .guide { top: 4%; width: clamp(58px,18%,110px); right: 5% }
+.landscape .path-extra {
+  width: clamp(48px,11cqw,66px);
+  color: white;
+  border: 3px solid white;
+  background: linear-gradient(#ffffff18,transparent),var(--tile);
+}
+.landscape .path-extra > svg { width: 65%; height: 65% }
+.landscape .watch { --tile:#7140d7; --edge:#44209a }
+.landscape .theory { --tile:#077d68; --edge:#074d46 }
+.landscape .try { --tile:#ef810b; --edge:#af4b03 }
+.landscape .path-extra b {
+  position: absolute;
+  top: calc(100% + 6px);
+  padding: 3px 9px;
+  border-radius: 17px;
+  color: #173563;
+  background: white;
+  box-shadow: 0 3px 0 #133e702b;
+  font: 950 clamp(12px,2.5cqw,16px)/1.16 "Nunito Variable",sans-serif;
+  white-space: nowrap;
+}
+.landscape .path-extra span { top:-6px; bottom:auto; right:-6px; width:44%; box-shadow:0 0 0 2px white }
+.landscape .path-extra[data-done=true] span { background:#08704c }
+.landscape .path-extra[data-locked=true] { --tile:#8298ae; --edge:#617895 }
+.path-loading { position:fixed; z-index:100; inset:0; display:grid; place-items:center; background:#10254f99; color:white; font-weight:900 }
+.landscape .kini { --tile: var(--accent); --edge: var(--base); color: white }
+.landscape .terbuka { --edge: var(--accent); color: var(--accent) }
+.landscape .selesai { --tile: #ffc32a; --edge: #e58517; color: #593307 }
+.landscape [data-selected=true]::before {
+  content: "";
+  position: absolute;
+  inset: -8px -8px -13px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.step-info { min-height: 110px; padding-block: 23px 27px }
+.step-info p, .garden-intro p { margin-top: 5px; color: #516888; font-weight: 650; font-size: 15px }
+.step-info p { display: flex; align-items: center; flex-wrap: wrap; column-gap: 10px }
+.lesson-reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 850;
+  color: #925307;
+  white-space: nowrap;
+}
+.start-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 10px;
+  background: var(--accent);
+  box-shadow: 0 5px var(--base);
+  border-radius: 16px;
+  padding: 14px 22px;
+  font-weight: 900;
+  color: white;
+}
+.start-step:hover { filter: brightness(1.08) }
+.start-step:active { transform: translateY(4px); box-shadow: none }
+.garden-jump { display: none }
+.garden { display: flex; flex-direction: column; padding: 22px 14px 12px }
+.garden-intro { padding: 0 9px 14px }
+.garden-intro p { font-size: 14px }
+.bloom-count { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: #11704c; font-weight: 900; font-size: 15px }
+.bloom-count svg { width: 33px }
+.plants { position: relative; flex: 1 1 0; height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: #c9d9ea white; padding-right: 5px }
+.plants button {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border: 2px solid transparent;
+  border-radius: 17px;
+  color: #627590;
+  font-size: 12px;
+  font-weight: 800;
+}
+.plants button:hover { background: #f4f8fe }
+.plants button:focus-visible { outline-offset: -3px }
+.plants button[aria-pressed=true] { background: var(--tint); border-color: var(--accent) }
+.plants button > svg:first-child { width: 47px }
+.plants button > span { flex: 1 }
+.plants strong { color: #203a60; font-size: 15px; font-weight: 850 }
+.growth { flex: 1; height: 7px; border-radius: 5px; overflow: hidden; background: #dce7f1 }
+.growth span { display: block; height: 100%; background: #26ba77 }
+@media (max-width: 980px) {
+  .adventure { grid-template-columns: minmax(0,1fr); margin-top: 18px; gap: 18px }
+  .garden-jump { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 auto 14px; font-weight: 850; color: var(--accent) }
+  .garden { scroll-margin-top: 10px }
+  .plants { flex: none; height: min(50vh, 425px) }
+  .map-toolbar { padding: 10px 14px }
+  .map-toolbar [aria-pressed] { font-size: 14px }
+}
+@media (max-width: 760px) {
+  .map-toolbar { display: grid; padding: 10px 12px; justify-content: stretch }
+  .map-toolbar > div:first-child { gap: 5px; justify-content:space-between }
+  .map-toolbar [role=group] { width: 100% }
+}
+@media(min-width:761px) and (max-width:980px) {
+  .map-toolbar > div:first-child { gap: 10px }
+}
+@media (max-width: 600px) {
+  .map-heading { padding: 14px; gap: 7px }
+  .map-heading p { font-size: 10px }
+  .map-heading button { width: 35px; height: 35px; border-radius: 12px }
+  .adventure h1, .adventure h2 { font-size: 22px }
+  .landscape { height: clamp(302px, 39vh, 354px) }
+  .landscape[data-long=true] { height: clamp(400px, 53vh, 470px) }
+  .step-info { display:grid; grid-template-columns:1fr auto; gap:9px; padding:14px 14px 16px; min-height:0 }
+  .step-info h2 { font-size:17px }
+  .step-info .cards-link { font-size:14px }
+  .step-info .start-step { grid-column:1/-1 }
+  .map-heading { padding-block:10px }
+  .world .chinese-tools { margin-block:12px }
+  .world .adventure { margin-top:14px }
+  .world .bibi-actions { padding:10px 12px 0 }
+  .step-info p { font-size: 14px; margin-top: 3px }
+  .start-step { width: 100%; padding: 10px; font-size: 15px }
+  .garden-jump { font-size: 14px }
+  .map-toolbar [aria-pressed] { font-size: 13px; line-height: 1.2 }
+}
+@media (prefers-reduced-motion: reduce) {
+  .melayang { animation: none }
+}
+
+.cards-link { display: flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 900; font-size: 15px }
+.cards-link:hover { text-decoration: underline }
+.word-cards { margin: auto; width: min(410px, 92vw); border-radius: 24px; padding: 22px; color: #19335a }
+.word-cards::backdrop { background: #11274d99 }
+.word-cards .word {
+  width: 100%;
+  min-height: 220px;
+  background: linear-gradient(#ffffffaf, #fff4e966), var(--scene) center / cover;
+  border-radius: 18px;
+  display: grid;
+  place-content: center;
+  color: #812042;
+  padding: 15px;
+  margin: 16px 0;
+}
+.word-cards .mt-4.flex { margin: 0 0 6px }
+.lesson, .lesson-result {
+  background: linear-gradient(90deg, transparent, #fff6 50%, transparent), var(--scene) center / cover fixed;
+}
+.lesson > div:first-child, .lesson main, .lesson-result > div {
+  background: white;
+  box-shadow: 0 8px 24px #31538814;
+}
+.lesson > div:first-child { margin-top: 24px; border-radius: 28px 28px 0 0 }
+.lesson main { border-radius: 0 0 28px 28px; margin-bottom: 26px }
+.lesson > div:first-child, .lesson main { padding-inline: clamp(18px,3vw,36px) }
+.lesson .sticky { margin: auto auto 0; width: min(100%,42rem); border-radius: 22px 22px 0 0; border: none }
+.lesson-result > div { border-radius: 26px; padding: 24px; flex: none }
+.chinese .lesson [role=radio] { font-size: 26px }
+.chinese .lesson h1 { line-height: 1.55 }
+.chinese .step-info { flex-wrap: wrap }
+.chinese .speech-play { background: var(--accent); box-shadow: 0 4px var(--base) }
+.chinese .step-info > div { flex: 1; min-width: 140px }
+@media (max-width: 700px) {
+  .lesson, .lesson-result { padding-inline: 9px }
+  .lesson > div:first-child { margin-top: 10px }
+  .lesson main { flex: none; margin-bottom: 18px }
+
+  .lesson-result { padding-top: calc(env(safe-area-inset-top) + 16px) !important }
+  .lesson-result > div { padding: 14px }
+  .lesson-result > div:last-child { margin-top: 12px }
+}
+
+.chinese-tools {
+  display:flex;
+  gap:8px;
+  max-width:660px;
+  margin:18px auto;
+}
+.chinese-tabs {
+  flex:1;
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  padding: 4px;
+  border-radius: 16px;
+  background: #fff9fa;
+  box-shadow: 0 3px 0 #e4c6cc;
+}
+.chinese-tabs button { padding: 10px 2px; font-size: clamp(13px,3vw,16px); font-weight: 850; border-radius: 12px; color: #7e3c50 }
+.chinese-tabs button[aria-pressed=true] { background: var(--accent); color: white }
+.voice-open {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:44px;
+  padding:8px 14px;
+  border-radius:16px;
+  background:white;
+  color:var(--accent);
+  font-weight:850;
+  box-shadow:0 3px #e4c6cc;
+}
+.voice-dialog {
+  width:min(412px,93vw);
+  margin:auto;
+  background:white;
+  border-radius:24px;
+  padding:20px;
+  color:#18345c;
+  font-weight:800;
+}
+.voice-dialog::backdrop { background:#3c203b77 }
+.voice-heading, .voice-styles { display:flex; align-items:center; gap:10px }
+.voice-styles.speakers { margin-bottom:10px; gap:6px }
+.voice-styles.speakers button { padding-inline:2px; font-size:14px }
+.voice-styles button:disabled { opacity:.48 }
+.voice-note { font-size:13px; margin-bottom:10px; color:#586780 }
+.voice-heading h2 { font-size:21px; margin:0; font-weight:900 }
+.voice-heading button { margin-left:auto; font-size:26px; width:40px; height:40px; background:var(--tint); border-radius:50% }
+.voice-dialog p { margin:14px 0; text-align:center; padding:12px; font-size:23px; background:#fff7e7; border-radius:16px }
+.voice-dialog label { display:block; margin-top:15px }
+.voice-dialog select, .voice-styles button, .voice-listen {
+  width:100%;
+  padding:10px;
+  font-size:16px;
+  border-radius:14px;
+  border:2px solid #edcdd2;
+  background:white;
+}
+.voice-dialog select { text-overflow:ellipsis; margin-top:5px }
+.voice-styles button[aria-pressed=true] { color:var(--base); background:var(--tint); border-color:var(--accent) }
+.voice-listen { margin:16px 0 4px; color:white; border-color:var(--accent); background:var(--accent); box-shadow:0 4px var(--base) }
+@media(max-width:550px) {
+  .chinese-tools .voice-open { padding:8px 10px }
+  .chinese-tools .voice-open span { display:none }
+}
+.world.english {
+  --scene: url("../assets/skyline.svg");
+  --accent: #6445ce;
+  --base: #473590;
+  --tint: #f1edff;
+  background: linear-gradient(#e6f1ff,#f4eaff);
+}
+.world.english .map-toolbar [aria-pressed=true] { color:var(--accent) }
+.english-tabs { grid-template-columns:repeat(3,1fr); max-width:520px; margin:14px auto; background:white; box-shadow:0 3px #cfc7ef }
+.english-tabs button { color:var(--base) }
+.math-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:460px; margin:14px auto; background:white; box-shadow:0 3px #c6daf4 }
+.math-tabs button { color:#1d4a8d; min-height:44px; line-height:1.2; padding:8px 4px }
+.math-tabs button[aria-pressed=true] { background:#1966e6 }
+@media (max-width:355px) {
+  .map-toolbar [aria-pressed] span { display:none }
+  .map-toolbar [aria-pressed] { min-height:36px; padding-inline:1px }
+  .chinese .step-info > div { min-width:0 }
+}
+.world.science {
+  --scene: url("../assets/lab-hills.svg");
+  --accent: #0e7a52;
+  --base: #0a5a3d;
+  --tint: #e5f7ec;
+  background: linear-gradient(#e2f7f4,#f3fbe6);
+}
+.world.science .map-toolbar [aria-pressed=true] { color:var(--accent) }
+.science-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); max-width:550px; margin:14px auto; background:white; box-shadow:0 3px #bfe3cf }
+.science-tabs button { color:var(--base); min-height:44px; line-height:1.2; padding:8px 4px }
+.science-tabs span { margin-right:5px }
+@media (max-width:550px) {
+  .map-toolbar:not([data-theory=true]) [aria-pressed] { flex-direction:column; gap:1px; font-size:13px; line-height:1.2 }
+}

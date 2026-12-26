@@ -1,51 +1,238 @@
-# Olympic Edu (olympicedu.netlify.app)
+# Olympic Edu
 
-Website latihan soal gaya olimpiade matematika untuk kelas 1–6 SD, dalam tiga bahasa
-(Indonesia, English, 繁體中文). React + TypeScript + Tailwind CSS + KaTeX. Progres disimpan di localStorage.
+Olympic Edu is a learning app for grades 1–6. Students choose **Math**, **English**, **Traditional Chinese**, or **Science** (Biology, Chemistry and Physics), follow a map of short lessons, and grow a flower for each topic they complete. The interface is available in Indonesian, English, and Traditional Chinese.
 
-## Menjalankan
+[Open Olympic Edu](https://olympicedu.netlify.app/) · [Run locally](#run-locally) · [Add learning content](#add-learning-content)
 
-    npm install
-    npm run dev           # mode pengembangan, buka http://localhost:5173
-    npm run build         # hasil di folder dist/ (unggah ke Netlify, Vercel, GitHub Pages)
-    npm run build:single  # satu file mandiri: dist-single/index.html
+| Math meadow | English skyline | Traditional Chinese garden |
+| --- | --- | --- |
+| ![Math lesson path through a sunny meadow](docs/bibi-map.jpg) | ![English lesson path with Map, Stories and Videos](docs/english-tabs.jpg) | ![Traditional Chinese lesson path through a garden with cherry blossoms](docs/garden.jpg) |
 
-## Isi
+## Try a lesson
 
-- **Bank soal latihan**: 369 soal orisinal (60–66 per kelas) yang dibuat oleh generator di `scripts/soal/kelasN.mjs`.
-  Setiap templat menghitung jawabannya sendiri dan ditulis dalam tiga bahasa sekaligus.
-- **Paket olimpiade** (`scripts/paket/paket-2025.mjs`): 67 soal dari dokumen kiriman pemilik website
-  (Paket 1: 49 soal kelas 4–6, Paket 2: 18 soal kelas 5). Soal yang pilihan jawabannya keliru di dokumen asli
-  diperbaiki dan diberi catatan `koreksi`.
+1. Choose **ID** (Bahasa Indonesia), **EN** (English), or **中文** (Traditional Chinese) by the globe, then select **Try free without an account**. Switch languages at the top of the screen at any time, even during a lesson. Your device remembers this setting separately from your subject and grade. The first topic of each subject is free in every grade. The trial also includes the first story and first video in each language subject, plus mini tests for TOCFL, TOEFL and IELTS. Subscribers can open the other stories, videos and full sections.
+2. Pick a subject and grade. Tap the lesson number with the play symbol to open its questions immediately. The honey beside the question count is the reward for finishing. Tap a completed lesson to practise again, or select a flowerpot to see another topic.
+3. For Chinese, open **Word cards** to hear each word. Flip a card for an example sentence. In lessons, pinyin starts on. After checking an answer, use the **Pinyin** switch on the [pink answer card](docs/pinyin-idiom.png) to show or hide readings above the word and its example sentence. On pronunciation questions, the choices reveal their readings only after you answer.
+4. Finish lessons to collect honey, open a chest, and unlock the topic test. Passing the test makes the flower bloom. You can replay a lesson without losing completed steps.
 
-Setelah mengubah soal, jalankan:
+There are 10,573 map questions across six grades. In Math, English and Chinese, each grade ends with six extra math topics, five English topics and five Chinese topics. Existing lesson identifiers and completion records stay in place.
 
-    npm run gen
+Each Math topic has 50 to 60 questions in five or six lessons, from easy to hard. A lesson has about ten questions: choose an answer, type a number, or decide whether Bibi is right. The topic test opens after two lessons and the honey chest. Passing it opens the next topic, and the remaining lessons stay open for more practice.
 
-Perintah ini membuat ulang `src/data/bank/*.json` dan memeriksa setiap soal di ketiga bahasa: 4 pilihan berbeda,
-kunci valid, tidak ada soal ganda (termasuk antara paket dan bank soal), dan semua rumus KaTeX bisa dibaca.
+- In **Learn → Math**, use **Map** for guided lessons or **Question sets** for the eight sets with 139 questions. **Mixed practice**, below the map, has [random questions](docs/math-practice.jpg), timed simulations, retries and OSN challenges. The math bank contains 8,498 questions. Select a grade at the top of Learn.
+- **English** has 875 questions. The added topics pair listening and spelling with sentence completion.
+- **Science** has 540 questions in 54 topics: three topics per grade in each of Biology, Chemistry and Physics. The first lesson of a topic matches five ideas to clues. The second uses them in everyday situations.
+- **Traditional Chinese** has 330 vocabulary cards and 660 exercises across 66 topics. Mandarin speech depends on the voices available on the device. Pinyin and transcripts are available for practice.
 
-### Menambah paket soal baru
+Tap the [speaker button](docs/sound-panel.jpg) on the map, in a lesson or in Exams to set how loud the app is. **Voice** covers words, stories and videos. **Sound effects** covers button taps and answer sounds. Each has its own slider, and one switch mutes everything. The app starts at 55% voice and 30% effects and remembers your choice on the device. On iPhones and iPads the app mixes audio for stories and videos. The device's speech settings also affect Bibi’s narration. Exam answers stay hidden until submission.
 
-Tambahkan objek baru di `scripts/paket/paket-2025.mjs` (atau file baru yang diimpor di `scripts/generate-bank.mjs`):
+## Follow one path with Bibi
 
-```js
-q(kelas, "mudah" | "sedang" | "sulit", ["Topik", "Topic", "主題"], "B",
-  ["Pertanyaan ...", ["A", "B", "C", "D"], ["Langkah 1", "Langkah 2"]],   // Indonesia
-  ["Question ...",   ["A", "B", "C", "D"], ["Step 1", "Step 2"]],         // English
-  ["題目……",          ["A", "B", "C", "D"], ["步驟 1", "步驟 2"]],          // 繁體中文
-  ["Catatan perbaikan (opsional)", "Correction note", "更正說明"])
+Choose a grade and subject under **Learn → Map**. The first topic of each grade and subject is free. In Math, English and Traditional Chinese, each topic begins with three optional stops.
+
+1. **Video** opens one of 286 animated explanations. Bibi demonstrates an example, then pauses for a prediction. Pick an answer, try again, or reveal the solution. Use the six chapter buttons to revisit a step, slow down the action or mute the voice. Captions stay on. Chinese examples include optional pinyin.
+2. **Theory** lets you change the example. Tap **Your turn** when you are ready to solve a puzzle.
+3. **Try it** goes straight to the puzzle. Solve it to earn a star, then choose **Practice** to open an available lesson.
+
+Tap **1** to go straight to the first set of questions. Check marks show which introductory stops you visited or finished. The numbered lessons, honey chests and topic tests still control the garden's progress.
+
+| [Watch Bibi subtract honey drops](docs/bibi-subtraction.jpg) | [Hear an English greeting](docs/bibi-greeting.jpg) | [Follow a sentence with pinyin](docs/bibi-mandarin.jpg) |
+| --- | --- | --- |
+
+Each animation has six four-second scenes. The app times the scenes to the selected device voice and waits for the learner's answer. The MP4 files contain the animation. The app supplies narration, captions and interactions during playback. When a device voice is unavailable, children can follow the captions.
+
+| [Honey Lab](docs/theory-math.jpg) | [Sky Studio](docs/theory-english.jpg) | [Lantern Garden](docs/theory-chinese.jpg) |
+| --- | --- | --- |
+| **142 Math topics** | **78 English topics** | **66 Traditional Chinese topics** |
+| Tap the board or move the slider. Watch the diagram or calculation change, then predict a missing result. | Pick a picture, listen to the sentence and tap words for translations. Put the words back in order. | Choose a word and hear it in a sentence. Switch pinyin on or off and solve the missing-word puzzle. |
+
+[Science](docs/theory-science.jpg) has 54 topics with five picture cards each. Tap a picture to read about it, then name the idea that fits a clue.
+
+**Hint** shows a worked example in Math or the complete sentence in a language activity. Each topic awards one star. Replays and retries leave hearts, map progress and lesson scores unchanged. The language activities use the voices installed on the device.
+
+## English stories, videos and exam practice
+
+Tap an underlined English word in a lesson, reading passage, story or video caption to hear it and see its meaning. With the interface set to **EN**, tapping [**backpack**](docs/english-word.jpg) shows both *ransel* and *背包*. Choose **ID** or **中文** to see just that language. Phrases such as *put on* stay together. Answer choices and timed exams do not open word cards.
+
+In both language subjects, tap the word again or use **Listen** to replay it. Choose **Slow** to practise at a gentler pace. A lookup pauses read-along narration and video playback. Pronunciation uses the device’s English or Mandarin voices. The translation remains available when speech is unavailable or while you record your own voice.
+
+Choose **English** in Learn, then open **Stories**. Browse 25 books by genre, from comedy to mystery. Each sentence has its own illustration. On [page six of The Fish Lunchbox](docs/fish-lunchbox.jpg), for example, you can see the sheet of paper inside the open box. Answer two questions at the end to earn a check mark. **Back** returns you to the same book and genre.
+
+The first four English books have prerecorded AI narration. **Listen to story** turns pages with the narrator and stops at the questions. Pause and resume at any time. The 21 shorter books use your device's voice for individual sentences, as do the four longer books if their recordings cannot load. Use the speaker to replay a sentence or the turtle to hear it more slowly. Recording your own voice stops the narrator.
+
+The English **Videos** tab has 27 original cartoon adventures. In [**Balloon rescue**](docs/balloon-rescue.jpg), help Fox chase a runaway balloon, then choose a cloud or a paper plane for the next two scenes. Other episodes take students from a bakery to a moon repair shop. The app animates these scenes as you play, so your choice changes the flight. Each ending includes three words to practise again. The first adventure is free. Earlier English progress remains saved separately from the new episodes.
+
+### English exams
+
+Open [**Exams**](docs/english-exams.jpg) in the main menu. On a phone, use the [**TOEFL iBT**](docs/toefl.jpg) and [**IELTS Academic**](docs/ielts-sections.jpg) tabs to switch exams. On larger screens, both appear side by side. No grade selection is needed.
+
+**Topic sets** opens first: small sets of 3–10 questions grouped by topic, with no timer, an answer after every question and up to three stars. They reuse the questions of the full tests. TOCFL has them too. Without a subscription the first set of every topic is free.
+
+Select **Full tests**, then use the numbered buttons to choose **Test 1–15** for either exam. Each paper has its own passages, listening scripts, writing tasks and speaking prompts. Try a free ten-minute mini test with ten tasks drawn from that paper. Subscribers can take the four full sections in order or practise one at a time.
+
+Each section has a countdown, an answer sheet and flags for review. Time keeps running when you leave. Tap **Exams** again, select the paper and choose **Resume** or **Review**. The app saves each learner's attempts on this device, separately for each paper and section. Attempts from the original three papers keep their test numbers. Retaking a section replaces only that attempt.
+
+| Practice paper | Reading | Listening | Writing | Speaking |
+| --- | --- | --- | --- | --- |
+| TOEFL iBT | 50 items, 30 min | 47 items, 29 min | 12 tasks, 23 min | 11 tasks, 8 min |
+| IELTS Academic | 3 passages, 40 questions, 60 min | 4 parts, 40 questions, 30 min | Table report and essay, 60 min | 3 parts, 13 min |
+
+The additional papers use recurring task formats and some shared study themes. Students practise with different answers and examples. These original, unofficial papers use the [ETS task types and base times](https://www.eu.ets.org/toefl/test-takers/ibt/about/content.html?version=after-jan-2026) and [IELTS Academic format](https://ielts.org/take-a-test/test-types/ielts-academic-test/). TOEFL practice uses fixed questions. The official test adapts to the learner. Audio uses browser voices. Replaying a prompt or showing a transcript marks the attempt as assisted.
+
+Only questions with an answer key contribute to the raw score. Written and spoken work includes self-review guidance. Recordings disappear when you leave a prompt. The app does not estimate an official score. Resetting progress clears the current learner’s attempts on all 20 English papers and all 10 TOCFL papers.
+
+## Take a short challenge
+
+Below the lesson start button, choose an activity.
+
+- **Daily Garden** mixes six questions from unlocked topics. Every subject appears each day, and two of the four have a second card. Subjects with waiting mistakes come first, and the others take turns. The garden then mixes earlier mistakes, older successes, and previews. Missed items return after one day. Successful recalls move them to three days, then seven. Finish the set to water a flower. Each grade has its own collection, and taking a day off keeps your flowers intact.
+- **Find Bibi’s Mistake** on the Math map has three cases per grade. Tap the incorrect step, choose a repair, and read why it works.
+- [**Bibi’s Lab**](docs/bibi-lab.jpg) on the Science map has nine experiments, one for each science in grades 1–2, 3–4 and 5–6. Guess whether something floats, dissolves or lights a bulb, then watch the result. Wrong guesses cost nothing.
+- **Character Garden** on the Chinese map has 12 Traditional characters. Pick a component, see the character bloom, and hear it in a sentence. These are visual building blocks for practice.
+
+| Daily review | Fix a step | Grow a character |
+| --- | --- | --- |
+| ![Six-question warm-up](docs/daily.jpg) | ![Bibi’s incorrect step and three possible repairs](docs/mistake.jpg) | ![Two trees grow into 林](docs/bloom.jpg) |
+
+## Learn and race with Bibi
+
+Open an unlocked topic on any map. Tap the bee or **Ask Bibi** for a hint, a worked example, or a short quiz. During regular lessons Bibi gives clues before you answer and can explain the solution after you check. Topic tests and TOCFL sessions have no bot.
+
+- In Math, try `87 - 29`, `17 ÷ 5`, or `What are fractions?`. The calculator accepts one operation on two whole numbers up to 9,999. Division shows the remainder.
+- In English, enter a phrase from the current topic, try a quiz, or play back a model answer.
+- In Traditional Chinese, try `早安`, `zao an`, or `good morning` in the Greetings topic. Bibi looks up words from unlocked topics in the selected grade. Toggle pinyin, tap the speaker, or choose **Let’s chat** for a short greeting exchange.
+- Choose **Race Bibi** for five questions from that topic. Pick Easy, Steady, or Fast. Bibi chooses its answer and time in advance. Each correct answer scores two points. When both answers are correct, the faster player gets one extra point. You can keep thinking after Bibi finishes. Review any round or start a rematch.
+
+Bibi uses local rules and course material. It handles the activities above and has no general AI service or API key. The app keeps the conversation in memory only while the chat is open. Bot practice and races leave hearts, scores, teacher reports, and lesson progress unchanged.
+
+| Ask Bibi | Race Bibi |
+| --- | --- |
+| ![Word lookup with optional pinyin](docs/bibi-chat.jpg) | ![Five-round Math race](docs/bibi-race.jpg) |
+
+## Explore Traditional Chinese
+
+Select **Chinese** in Learn. See [the same passage with pinyin on](docs/pinyin.jpg) and [with pinyin off](docs/characters.jpg). The map follows your grade. Stories, videos, and practice exams are shared across grades.
+
+- **Stories** has 25 illustrated books with different plots from the English collection. Start with **一把藍傘 (Under One Umbrella)** at a rainy market. Each book has four scenes and two questions in Traditional Chinese. Toggle pinyin above the characters on the shelf, in the reader and in the questions. Choose **Translation** for Indonesian or English help. Replay each line at two speeds using the device voice.
+- **Word meanings** are available in Chinese lesson sentences, flashcard examples, stories and study activities. Tap an underlined word, or focus it and press Enter. Either character in 鬧鐘 opens the whole word. The card shows “alarm clock” in the English and Chinese interfaces or “jam weker” in Indonesian. Turn off pinyin to hide it in the card too. Tap outside or press Escape to close. The glossary works offline and stays off during scored races and exams.
+- **Speaking practice** is available on each story line. Listen at normal or slow speed, record up to 15 seconds, then play it back to compare tones. The app does not upload or grade your voice. Recordings stay in memory until you delete them, change lines, hide the tab, or leave the story. Recording requires microphone permission and a compatible browser on HTTPS or localhost. Reading still works without a microphone.
+- **Videos** opens a separate library of 30 Mandarin adventures. In [**The lost star**](docs/clip.jpg), help Bunny greet a star at sunrise, at noon and before bed in a lantern garden. This first adventure is free. The other 29 clips have scene-specific questions and endings. Toggle pinyin, replay a scene, or tap a highlighted word for its pronunciation and meaning.
+- **Voice** opens beside the Chinese tabs or in the video library. Choose **Man**, **Woman** or **Both** and try the **Warm** and **Calm** styles. Both alternates speakers for new lines and keeps the same speaker on a scene replay. The app prefers Taiwan Mandarin. If the browser does not identify a male or female voice, use the device list to preview available voices. A single voice works on its own. This device remembers your choice for Chinese lessons, stories, videos, Bibi and listening practice.
+- Each **Mini TOCFL** has five listening and five reading questions that are separate from its full paper. Its eight-minute timer pauses when you leave. Review the answers, earn up to three stars, or try again.
+- In **Learn → Chinese → TOCFL**, practise small topic sets, or select **Full tests** and choose from 15 original, unofficial Band A practice papers. Existing work is under Test 1. Complete listening and reading separately. An attempt stays in this browser under the current account or guest profile. The clock continues while you are away. Retaking a section replaces that section’s last result. Pinyin or transcript help marks an attempt as assisted.
+
+| Speaking practice | Interactive video | Mini TOCFL |
+| --- | --- | --- |
+| ![Record and compare a story line](docs/speaking.jpg) | ![Video checkpoint](docs/clip.jpg) | ![Mini TOCFL and full sections](docs/mini.jpg) |
+
+The practice papers use the [published Band A listening sample](https://tocfl.edu.tw/tocfl/assets/files/mock/ls_mock3_test_BandA_en_t.pdf) and [reading sample](https://tocfl.edu.tw/tocfl/assets/files/mock/rd_mock3_test_BandA_en_t.pdf) for section timing and length. Listening has 50 questions in 50 minutes. Reading has 50 questions in 60 minutes. The question types follow the [listening guide](https://tocfl.edu.tw/tocfl/index.php/test/listening/list/4) and [reading guide](https://tocfl.edu.tw/tocfl/index.php/test/reading/list/4).
+
+Olympic Edu uses pictograms, device speech, manual navigation, and optional replays. Scores count correct answers. There is no official certification, scaled score, or adaptive testing. Visit the [official TOCFL practice site](https://tocfl.edu.tw/tocfl/index.php/exam/test/page/1) for exam materials.
+
+## Run locally
+
+Use Node.js 20 or later and npm. The app uses React, TypeScript, Vite, Tailwind CSS, and KaTeX.
+
+```sh
+git clone https://github.com/finansiapurba-cae/olympic_edu.git
+cd olympic_edu
+npm ci
 ```
 
-Rumus ditulis dengan KaTeX di antara tanda `$...$`.
+The repository includes default Supabase and Google Sheets endpoints. For a local session that keeps practice data on the device, create an untracked `.env.local` file with these values before starting Vite.
 
-## Struktur
+```dotenv
+VITE_SUPABASE_URL=
+VITE_SUPABASE_KEY=
+VITE_SHEET_URL=
+```
 
-    src/
-      i18n.tsx             semua teks tampilan dalam 3 bahasa + pilihan bahasa
-      App.tsx              navigasi, penyimpanan, notifikasi badge
-      components/SampulLebah.tsx   sampul dengan maskot lebah
-      pages/Beranda.tsx    pilih kelas, tingkat, mode; paket olimpiade; bank soal
-      pages/Latihan.tsx    satu soal per layar, periksa, pembahasan, timer, lewati, ringkasan tiap 10 soal
-      pages/Statistik.tsx  statistik, badge, riwayat, reset progres
-      lib/progres.ts       skor (10/20/30 poin), putaran soal tanpa pengulangan, localStorage
+Run `npm run dev` and open the URL printed by Vite, usually [localhost:5173](http://localhost:5173). Local mode skips the account screen and opens the full learning path. To see the welcome screen with the default account setup, omit the two Supabase overrides. Keep the Sheets override empty to disable session reporting.
+
+| Command | What it does |
+| --- | --- |
+| `npm run pinyin` | Rebuilds the offline tone-marked reading table after Chinese content changes |
+| `npm test` | Checks course IDs, answer choices, lesson order, tests, and progress across grades |
+| `npm run build` | Type-checks the app and builds the static site in `dist/` |
+| `npm run preview` | Serves the latest production build locally |
+| `npm run build:single` | Bundles app code and course data into `dist-single/index.html`. Keep the `theory/`, `video/` and `sounds/` folders beside it for media playback |
+| `npm run gen` | Regenerates and validates the math, question set, and English JSON files |
+
+Netlify uses `npm run build` and publishes `dist/`. Set environment variables before building. Use only a browser-safe publishable key for `VITE_SUPABASE_KEY`.
+
+Use the **Pinyin** switch on flashcards, stories, videos, lessons, and practice tests. Each tone-marked syllable sits above its own character, even when a line wraps on a phone. On pronunciation questions and in scored races, answer readings become available after you submit an answer. The build uses authored vocabulary readings and an offline table generated with OpenCC and pinyin-pro. Review generated story readings in context, especially when a character has several pronunciations. The table only stores pronunciation. The app displays Traditional Chinese throughout.
+
+## Accounts and progress
+
+- Guest progress stays in the current browser. When account mode is enabled, an administrator creates student accounts. Signed-in progress also syncs to Supabase.
+- Teachers can review answers, inspect common mistakes, read feedback, and export Excel reports. See the [account setup guide](supabase/PANDUAN.md) and [database schema](supabase/setup.sql).
+- If `VITE_SHEET_URL` is configured, completed sessions can also send summaries to a teacher's Google Sheet. See the [Google Sheets setup guide](google-sheet/PANDUAN.md).
+- **Reset progress** clears the active learner’s saved progress, including garden activities and all saved TOEFL, IELTS and TOCFL attempts on this device. Other learners’ records are kept.
+
+## Add learning content
+
+For a new map topic, use its English topic name to add the matching explanation and examples in [theoryMath.ts](src/data/theoryMath.ts) or [theoryLanguage.ts](src/data/theoryLanguage.ts). Each Math model needs five distinct results. English activities split the example into a picture cue and word tiles. Traditional Chinese activities use the grade's vocabulary entries and sentence gaps. Run `npm run pinyin` and `npm test` to check coverage and readings.
+
+### Science
+
+Edit [biology.ts](src/data/bank/science/biology.ts), [chemistry.ts](src/data/bank/science/chemistry.ts) or [physics.ts](src/data/bank/science/physics.ts). A line starting with `#` names a topic. The five lines below it hold a picture, a term, a clue and an everyday question, each in Indonesian, English and Traditional Chinese. Add a tip under the same English name in [ideas.ts](src/data/bank/science/ideas.ts). Questions, Theory cards and Bibi’s hints are built from these files. Add topics at the end of a grade so saved progress keeps matching. Experiments are in [experiments.ts](src/data/experiments.ts).
+
+### Render a Bibi video
+
+The app loads the selected video from [public/theory](public/theory) when a child opens it. For Math, English and Chinese, add the topic's examples or picture cues to [theoryFilm.ts](src/lib/theoryFilm.ts) and any new coaching lines to [filmScript.ts](src/lib/filmScript.ts). To render locally, install `@napi-rs/canvas` with `npm install --no-save --package-lock=false @napi-rs/canvas` and put FFmpeg with libx264 on your path. The renderer uses Arial Rounded MT Bold, Microsoft JhengHei and Segoe UI Emoji on Windows.
+
+- `node scripts/theory-films/render.cjs --missing` renders only missing clips.
+- `node scripts/theory-films/render.cjs K1-pengurangan` replaces the Grade 1 subtraction clip. Pass additional unit IDs separated by spaces to render more.
+- `node scripts/theory-films/render.cjs` regenerates the entire collection.
+
+Run `npm test` after rendering. It checks the file for each topic, all six chapters in every interface language, picture cues and the three possible answers.
+
+### Traditional Chinese
+
+Edit [kosakata.ts](src/data/bank/kosakata.ts). Each grade contains topic names in Indonesian, English, and Traditional Chinese, followed by five words per topic. Each word has Traditional Chinese characters, pinyin, two meanings, and a sentence with one full-width blank.
+
+```ts
+["謝謝", "xiè xie", "terima kasih", "thank you", "收到禮物，我說：「＿你！」"]
+```
+
+[mandarin.ts](src/data/bank/mandarin.ts) builds a recognition question and a sentence question for each word when the grade loads. The sentence audio plays after the answer is checked. Append new topics at the end of a grade to keep existing question IDs stable. Run `npm run pinyin` and `npm test` after editing content and update the expected counts if you expand the course.
+
+### Math and competition sets
+
+Edit grade templates in [scripts/soal](scripts/soal/) or add questions to [scripts/paket](scripts/paket/). For a new set module, import it in [generate-bank.mjs](scripts/generate-bank.mjs) and register it in `DAFTAR_PAKET`. Use the existing `q` helper in [paket-2025.mjs](scripts/paket/paket-2025.mjs) as a model. The second argument sets difficulty and the fourth is the correct option.
+
+```js
+q(2, "mudah", ["Penjumlahan", "Addition", "加法"], "B",
+  ["Ada 7 apel dan 5 pir. Berapa jumlah buah?", ["10", "12", "14", "16"], ["Jumlahkan $7 + 5 = 12$."]],
+  ["There are 7 apples and 5 pears. How many fruits are there?", ["10", "12", "14", "16"], ["Add $7 + 5 = 12$."]],
+  ["有 7 顆蘋果和 5 顆梨，共有幾顆水果？", ["10", "12", "14", "16"], ["相加得 $7 + 5 = 12$。"]])
+```
+
+Wrap math in dollar signs for KaTeX. An optional final argument holds a correction note in all three languages. Run `npm run gen`, review the regenerated files in `src/data/bank/`, then run `npm test` and `npm run build`.
+
+The map's extra Math questions are not stored in a file. [more.ts](src/data/bank/more.ts) works them out on the device from the same templates, plus [latihan.mjs](scripts/soal/latihan.mjs) and [mathTrails.ts](src/data/bank/mathTrails.ts). Learners' progress refers to these questions by ID, so changing a template also changes questions they have already answered. `npm test` stops when that happens. If the change is intended, run `node scripts/count-practice.mjs` and update `morePrints` in [check-courses.mjs](scripts/check-courses.mjs).
+
+## Project guide
+
+| File | Responsibility |
+| --- | --- |
+| [App.tsx](src/App.tsx) | Account access, navigation, local storage, and synchronization |
+| [i18n.tsx](src/i18n.tsx) | Interface translations and language preference |
+| [Jalur.tsx](src/pages/Jalur.tsx) and [Peta.tsx](src/components/Peta.tsx) | Subject selection, lesson map, and garden |
+| [Pelajaran.tsx](src/pages/Pelajaran.tsx) and [KartuKata.tsx](src/components/KartuKata.tsx) | Guided lessons, tests, feedback, and Chinese flashcards |
+| [Activities.tsx](src/components/Activities.tsx) and [garden.ts](src/lib/garden.ts) | Daily practice and spaced review |
+| [Discover.tsx](src/components/Discover.tsx), [mistakes.ts](src/data/mistakes.ts) and [characters.ts](src/data/characters.ts) | Math puzzles and character recipes |
+| [Speaking.tsx](src/components/Speaking.tsx) | Local recording and playback |
+| [KelasMandarin.tsx](src/components/KelasMandarin.tsx), [adventures.ts](src/data/adventures.ts) and [AdventurePlayer.tsx](src/components/AdventurePlayer.tsx) | Illustrated readers and interactive episodes. English adventures start at ID 101. Chinese IDs 0–29 preserve earlier progress. Chinese clips 1–29 load from `public/video`. The other adventures animate in the browser. |
+| [English books](src/data/englishStories.ts) and [Traditional Chinese books](src/data/chineseStories.ts) | Titles and lines are ordered by Indonesian, English and Traditional Chinese. Keep book IDs stable for completion records. Run `npm run pinyin` after changing Chinese text. |
+| [BibiChat.tsx](src/components/BibiChat.tsx), [BibiRace.tsx](src/components/BibiRace.tsx) and [bibi.ts](src/lib/bibi.ts) | Tutor prompts, vocabulary lookup, arithmetic, and opponent scoring |
+| [Tocfl.tsx](src/components/Tocfl.tsx) and [bandAForms.ts](src/data/bandAForms.ts) | Timed practice, original questions, and answer review |
+| [jalur.ts](src/lib/jalur.ts) and [progres.ts](src/lib/progres.ts) | Unlocks, hearts, streaks, rewards, and answer history |
+| [Beranda.tsx](src/pages/Beranda.tsx) and [Latihan.tsx](src/pages/Latihan.tsx) | Math practice, timed challenges, and question sets |
+| [Statistik.tsx](src/pages/Statistik.tsx) and [Guru.tsx](src/pages/Guru.tsx) | Student statistics and teacher reports |
+
+## Contributors
+
+- [finansiapurba-cae](https://github.com/finansiapurba-cae) owns and maintains Olympic Edu.
+- Claude reviewed the app, contributed fixes for English access, trial restrictions, pinyin and mobile navigation, and helped design the five activities.
+- OpenAI Codex assisted with the illustrated learning maps, Traditional Chinese course, Bibi tutor and races, the five activities, browser testing, and English documentation. See the [illustration notes](docs/illustrations.md) for asset details.
