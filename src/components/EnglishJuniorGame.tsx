@@ -1,5 +1,6 @@
 import { useRef, useState, type DragEvent, type ReactNode } from "react";
 import type { Adventure } from "../data/adventures";
+import type { Triple } from "../data/stories";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import { answerSound } from "./AnswerSound";
@@ -8,11 +9,11 @@ import "./EnglishJuniorGame.css";
 
 type Props = { grade: 1 | 2 | 3; mission: Adventure; onComplete: () => void };
 const racers = ["🐰", "🐧", "🦊"];
-const racerNames = [
+const racerNames: Triple[] = [
   ["Kelinci", "Rabbit", "兔子"], ["Pinguin", "Penguin", "企鵝"], ["Rubah", "Fox", "狐狸"],
-] as const;
+];
 const positions = ["First", "Second", "Third"];
-const positionNames = [["Pertama", "First", "第一名"], ["Kedua", "Second", "第二名"], ["Ketiga", "Third", "第三名"]] as const;
+const positionNames: Triple[] = [["Pertama", "First", "第一名"], ["Kedua", "Second", "第二名"], ["Ketiga", "Third", "第三名"]];
 const sequences = [[0, 2], [1, 0, 2], [2, 1, 0]];
 const balloons = ["red", "yellow", "blue"];
 const gestures = ["↑", "↓", "↻"];
