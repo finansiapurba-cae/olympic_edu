@@ -1,6 +1,5 @@
 import Ikon from "../components/Ikon";
 import { BAHASA, useBahasa } from "../i18n";
-import { akurasi } from "../lib/progres";
 import type { Progres } from "../types";
 
 /** Halaman profil (terutama untuk HP): akun, bahasa, masukan, keluar. */
@@ -30,7 +29,7 @@ export default function Profil({
             </p>
           )}
           <p className="mt-1 text-sm text-white/80">
-            {progres.skor} {t.poinMadu} · {akurasi(progres.totalBenar, progres.totalDijawab)}% {t.ketepatanKecil}
+            {progres.skor} {t.poinMadu}
           </p>
         </div>
       </section>

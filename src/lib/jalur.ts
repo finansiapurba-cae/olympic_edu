@@ -37,7 +37,17 @@ export interface Unit {
 const URUT_TINGKAT: Record<Tingkat, number> = { mudah: 0, sedang: 1, sulit: 2 };
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-export function susunJalur(kelas: Kelas, bank: Soal[]): Unit[] {
+/** Keep the path a returning learner started, including its free topic and next step. */
+export function gradeOneMathOrder(p: Progres): NonNullable<Progres["gradeOneMathOrder"]> {
+  if (p.gradeOneMathOrder) return p.gradeOneMathOrder;
+  const saved = [p.jalur?.selesai, p.theoryStars, p.theoryRead, p.filmsWatched];
+  const hasGradeOneMath = p.perKelas?.["1"]?.dijawab || saved.some(record =>
+    Object.keys(record ?? {}).some(id => id.startsWith("K1-"))) || p.daily?.[1]?.ids.some(id => id.startsWith("K1-"));
+  return hasGradeOneMath ? "original" : "foundations";
+}
+
+const foundations = ["Bilangan", "Penjumlahan", "Pengurangan"];
+export function susunJalur(kelas: Kelas, bank: Soal[], order: Progres["gradeOneMathOrder"] = "foundations"): Unit[] {
   // Satu topik = satu unit, urut sesuai kemunculan di bank soal.
   const perTopik = new Map<string, { nama: Teks3; soal: Soal[]; urutan: number }>();
   for (const s of bank) {
@@ -54,10 +64,19 @@ export function susunJalur(kelas: Kelas, bank: Soal[]): Unit[] {
   const topik = [...perTopik.entries()].sort(([, a], [, b]) =>
     Number(!!a.soal[0].extension) - Number(!!b.soal[0].extension)
     || rerata(a.soal) - rerata(b.soal) || a.urutan - b.urutan);
+  const beginWithCounting = kelas === 1 && (bank[0]?.mapel ?? "mtk") === "mtk" && order === "foundations";
+  if (beginWithCounting) {
+    const rank = (name: string) => foundations.includes(name) ? foundations.indexOf(name) : foundations.length;
+    topik.sort(([a], [b]) => rank(a) - rank(b));
+  }
 
   return topik.map(([nama, g], i) => {
     const id = `${AWALAN[g.soal[0].mapel ?? "mtk"] || "K"}${kelas}-${slug(nama)}`;
     const urut = [...g.soal].sort((a, b) => URUT_TINGKAT[a.tingkat] - URUT_TINGKAT[b.tingkat]);
+    if (beginWithCounting && nama === "Bilangan") {
+      const count = (q: Soal) => q.visual?.j === "hitung" && q.tingkat === "mudah" ? Number(q.visual.hasil) : Number.MAX_SAFE_INTEGER;
+      urut.sort((a, b) => count(a) - count(b));
+    }
     const banyak = Math.max(2, Math.round(urut.length / (g.soal.some((s) => s.more) ? SOAL_PELAJARAN_PANJANG : SOAL_PER_PELAJARAN)));
     const pelajaran: Simpul[] = [];
     for (let p = 0; p < banyak; p++) {

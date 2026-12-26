@@ -1,6 +1,7 @@
+import { loadScreen } from "./Recovery";
 import { Pinyin, PinyinSwitch } from "./Pinyin";
 import WordSentence, { WordHint } from "./WordSentence";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useBahasa } from "../i18n";
 import { genres, storyFrame, type Genre, type Story, type Triple } from "../data/stories";
 import { englishStories } from "../data/englishStories";
@@ -15,7 +16,7 @@ import Cartoon from "./Cartoon";
 import { mandarinAdventures, englishAdventures } from "../data/adventures";
 import "./Mandarin.css";
 
-const Tocfl=lazy(()=>import("./Tocfl"));
+const Tocfl=loadScreen(()=>import("./Tocfl"));
 
 export type ModeMandarin = "stories" | "video" | "tocfl";
 type Props = {
@@ -24,7 +25,7 @@ type Props = {
   storageKey: string;
   completed: Record<string, number>;
   finish: (id: string) => void;
-  /** free trial: only the first story and first video are open; the full exams are locked */
+  /** Library previews differ by language. Full exams require a subscription. */
   trial?: boolean;
   onLangganan?: () => void;
 };
@@ -33,6 +34,8 @@ function useText() {
   const { bahasa } = useBahasa();
   return (...labels: Triple) => labels[bahasa === "id" ? 0 : bahasa === "en" ? 1 : 2];
 }
+
+const mandarinPreview = new Set(["blue-umbrella", "tall-flower", "pond-moon"]);
 
 export default function KelasMandarin({mode,storageKey,completed,finish,trial,onLangganan,english=false}: Props) {
   const tr = useText();
@@ -56,9 +59,7 @@ export default function KelasMandarin({mode,storageKey,completed,finish,trial,on
     }
   },[index]);
   const subscribe = tr("BERLANGGANAN","SUBSCRIBE","訂閱");
-  if (mode === "tocfl") return <Suspense fallback={<p className="py-10 text-center">{tr("Memuat…","Loading…","載入中…")}</p>}>
-    <Tocfl storageKey={storageKey} trial={trial} onLangganan={onLangganan} />
-  </Suspense>;
+  if (mode === "tocfl") return <Tocfl storageKey={storageKey} trial={trial} onLangganan={onLangganan} />;
   const video = mode === "video";
   const coverId = (i: number) => video ? "movie-" + films[i].id : "story-" + stories[i].id;
   const title = video ? tr("Petualangan kartun","Cartoon adventures","動畫大冒險") : tr("Perpustakaan cerita","Story library","故事書房");
@@ -67,6 +68,7 @@ export default function KelasMandarin({mode,storageKey,completed,finish,trial,on
     setIndex(null);
   };
   const entries = video ? films : stories;
+  const lockedAt = (i: number) => !!trial && (video || english ? i !== 0 : !mandarinPreview.has(stories[i].id));
   const count = entries.filter(item => completed[mode + item.id]).length;
   return (
     <section className="mandarin">
@@ -103,7 +105,7 @@ export default function KelasMandarin({mode,storageKey,completed,finish,trial,on
             const film = video ? films[i] : undefined;
             if (film && group !== "all" && film.group !== group) return null;
             if (!video && genre !== "all" && stories[i].genre !== genre) return null;
-            const locked = !!trial && i > 0;
+            const locked = lockedAt(i);
             const label = tr(...entry.title);
             return (
             <button className={locked ? "cover locked" : "cover"} key={entry.id} id={coverId(i)} onClick={() => locked ? onLangganan?.() : setIndex(i)}
@@ -122,7 +124,7 @@ export default function KelasMandarin({mode,storageKey,completed,finish,trial,on
             );
           })}
         </div>
-      ) : trial && index > 0 ? null : video ? <AdventurePlayer english={english} film={films[index]} onFinish={() => finish(mode+films[index].id)} /> :
+      ) : video ? <AdventurePlayer english={english} film={films[index]} onFinish={() => finish(mode+films[index].id)} /> :
         <Reader english={english} story={stories[index]} onFinish={() => finish(mode+stories[index].id)}
           pinyin={pinyin} toggle={()=>setPinyin(!pinyin)} />}
     </section>

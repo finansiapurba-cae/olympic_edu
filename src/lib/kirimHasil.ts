@@ -5,7 +5,7 @@ import { muatSesi } from "./akun";
 // Alamat Web App Google Apps Script yang menulis ke Google Sheet guru (lihat google-sheet/PANDUAN.md).
 // Kosong = hasil tidak dikirim ke mana pun. Bisa juga diisi lewat variabel Netlify VITE_SHEET_URL.
 export const SHEET_URL: string =
-  import.meta.env.VITE_SHEET_URL ?? "https://script.google.com/macros/s/AKfycbwgYmmtPjj_3qeIFsNR3a1rymHLalGQjTjA9RCsvEVpeaq8EG_BF_xSWuJFAvBaG9Ha/exec";
+  import.meta.env.VITE_SHEET_URL ?? "";
 
 const KUNCI_PERANGKAT = "kms-perangkat";
 
@@ -25,13 +25,11 @@ function kodePerangkat() {
 
 /** Mengirim ringkasan satu sesi latihan sebagai satu baris di Google Sheet. Gagal kirim tidak mengganggu latihan. */
 export function kirimHasil(r: RiwayatSesi, nama: string, bahasa: Bahasa) {
-  if (!SHEET_URL) return;
+  const sesi = muatSesi();
+  if (!sesi || !SHEET_URL) return;
   const baris = {
     tanggal: r.tanggal,
-    nama: (() => {
-      const s = muatSesi();
-      return s ? `${s.nama} (@${s.username})` : nama.trim() || "(tanpa nama)";
-    })(),
+    nama: `${sesi.nama || nama.trim()} (@${sesi.username})`,
     perangkat: kodePerangkat(),
     kelas: r.kelas,
     mode: r.mode,

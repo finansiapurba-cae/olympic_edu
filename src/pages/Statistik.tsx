@@ -1,6 +1,9 @@
 import { AWALAN } from "../lib/mapel";
 import { useState } from "react";
 import Dialog from "../components/Dialog";
+import { whatsappShare } from "../components/ShareAchievement";
+import { weeklySummary } from "../lib/weeklyReport";
+import { translate } from "../lib/bibi";
 import Lipat from "../components/Lipat";
 import Perjalanan from "../components/Perjalanan";
 import IkonBadge from "../components/IkonBadge";
@@ -12,8 +15,11 @@ import { meta } from "../data/bank";
 import { useBahasa } from "../i18n";
 import type { Mapel, Progres, Tingkat } from "../types";
 
-export default function Statistik({ progres, onReset, keBeranda }: { progres: Progres; onReset: () => void; keBeranda: () => void }) {
+export default function Statistik({ learner, onShare, progres, onReset, keBeranda }: { learner:string; onShare:(title:string)=>void; progres: Progres; onReset: () => void; keBeranda: () => void }) {
   const { t, bahasa, locale } = useBahasa();
+  const tr = translate(bahasa);
+  const [showWeek, setShowWeek] = useState(false);
+  const report = showWeek ? weeklySummary(learner, progres, bahasa) : "";
   const [konfirmasi, setKonfirmasi] = useState(false);
   const dur = (d: number) => t.durasi(...pecahDurasi(d));
   const p = progres;
@@ -47,6 +53,7 @@ export default function Statistik({ progres, onReset, keBeranda }: { progres: Pr
                   <span className="min-w-0">
                     <span className={`block text-sm font-bold ${aktif ? "text-tinta" : "text-redup"}`}>{t.badge[b.id][0]}</span>
                     <span className="block text-xs text-redup">{aktif ? t.didapat(new Date(p.badge[b.id]).toLocaleDateString(locale)) : t.badge[b.id][1]}</span>
+                    {aktif && <button className="mt-1 font-bold text-blue-800 underline" onClick={()=>onShare(t.badge[b.id][0])}>{tr("Bagikan lencana", "Share badge", "分享徽章")}</button>}
                   </span>
                 </li>
               );
@@ -55,6 +62,14 @@ export default function Statistik({ progres, onReset, keBeranda }: { progres: Pr
         </section>
       <div className="mt-4">
       <Lipat judul={t.angkaLengkap} keterangan={t.angkaLengkapKet}>
+      <button className="share-action" onClick={()=>setShowWeek(true)}>{tr("Bagikan laporan minggu ini", "Share this week’s report", "分享本週學習報告")}</button>
+      {showWeek && <Dialog judul={tr("Laporan minggu ini", "This week’s report", "本週學習報告")} onTutup={()=>setShowWeek(false)}>
+        <p className="mb-4 whitespace-pre-line break-words">{report}</p>
+        <div className="flex flex-wrap gap-2">
+          <a className="share-action primary-share" target="_blank" rel="noopener noreferrer" href={whatsappShare(report)}>{tr("Bagikan lewat WhatsApp", "Share via WhatsApp", "透過 WhatsApp 分享")}</a>
+          <button className="share-action" onClick={()=>setShowWeek(false)}>{tr("Tutup", "Close", "關閉")}</button>
+        </div>
+      </Dialog>}
       <section className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
         {kartu.map(([k, v, ket], i) => {
           // Kartu skor ditonjolkan (gelap dengan label madu), seperti desain aplikasi.

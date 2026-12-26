@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { loadScreen } from "../components/Recovery";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import { mathTip } from "../lib/bibiTips";
@@ -19,7 +20,7 @@ import Lebah from "../components/Lebah";
 import Ikon from "../components/Ikon";
 import "./Theory.css";
 
-const BibiFilm = lazy(()=>import("../components/BibiFilm"));
+const BibiFilm = loadScreen(()=>import("../components/BibiFilm"), props => props.close());
 
 function Star({filled=true}:{filled?:boolean}){
   return <svg aria-hidden="true" viewBox="0 0 48 48" className="lab-star">
@@ -94,7 +95,7 @@ function Listen({text,zh}:{text:string;zh:boolean}){
 function Activity({quick,watched,unit,collected,subject,pinyin,toggle,earn,onMap,advance}:{
   unit:Unit;quick:boolean;watched:()=>void;collected:boolean;subject:Mapel;pinyin:boolean;toggle:()=>void;earn:()=>void;onMap:()=>void;advance?:(()=>void);
 }) {
-  const {bahasa,t}=useBahasa();
+  const {bahasa}=useBahasa();
   const tr=translate(bahasa);
   const topic=unit.topik[0].en;
   const math=subject==="mtk",zh=subject==="zh";
@@ -193,10 +194,8 @@ function Activity({quick,watched,unit,collected,subject,pinyin,toggle,earn,onMap
       <p>{zh?idea.split(/(\p{Script=Han}+)/u).map((part,i)=>i%2?<Pinyin key={i} text={part} show={pinyin}/>:part):idea}</p>
       {zh&&<PinyinSwitch active={pinyin} toggle={toggle}/>}
     </div>
-    {watch&&<Suspense fallback={<p className="text-center">{t.jalurMemuat}</p>}>
-      <BibiFilm unit={unit} subject={subject} pinyin={pinyin} toggle={toggle}
-        watched={watched} close={()=>setWatch(false)} practice={()=>{setWatch(false);start()}}/>
-    </Suspense>}
+    {watch&&<BibiFilm unit={unit} subject={subject} pinyin={pinyin} toggle={toggle}
+        watched={watched} close={()=>setWatch(false)} practice={()=>{setWatch(false);start()}}/>}
     <div className="lab-scene">
       <div className="lab-board">
         {model?<div className="lab-numbers" aria-live="polite">

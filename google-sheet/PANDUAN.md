@@ -1,6 +1,6 @@
 # Connect Olympic Edu to a Google Sheet
 
-Every finished practice session adds one row to your sheet:
+When enabled, each finished practice session from a signed-in account adds one row to your sheet. Guest results stay in the browser. The fields are
 date, name, device code, grade, mode, set, level, answered, correct, wrong, skipped, accuracy %, score, duration, language.
 
 ## 1. Make the sheet
@@ -21,11 +21,11 @@ date, name, device code, grade, mode, set, level, answered, correct, wrong, skip
 5. Copy the **Web app URL** (it ends in `/exec`).
 
 ## 4. Turn it on in the website
-In Netlify: **Site configuration → Environment variables → Add a variable**
+Set the following variable in the Cloudflare or Netlify build environment.
 - Key: `VITE_SHEET_URL`
 - Value: the `/exec` URL
 
-Then **Deploys → Trigger deploy → Deploy site**. (Or send the URL to Claude and it will be added to the code.)
+Rebuild the site and deploy. Leaving the variable empty disables worksheet summaries. Account progress and the teacher dashboard still use Supabase.
 
 ## Notes
 - The website shows students a short notice that their name, grade and score are sent to the teacher.

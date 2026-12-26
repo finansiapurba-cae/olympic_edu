@@ -5,7 +5,7 @@ import BarKemajuan from "../components/BarKemajuan";
 import Ikon, { type NamaIkon } from "../components/Ikon";
 import { meta, KATEGORI_OSN } from "../data/bank";
 import { useBahasa } from "../i18n";
-import { akurasi, kunciKelompok, salahUntukKelas } from "../lib/progres";
+import { kunciKelompok, salahUntukKelas } from "../lib/progres";
 import type { KategoriPaket, Kelas, PengaturanSesi, PilihanTingkat, Progres } from "../types";
 
 const KATEGORI: KategoriPaket[] = ["indonesia", "internasional", "standar"];
@@ -57,7 +57,7 @@ export default function MathPractice({ kelas, sets, trial, progres, awal, onMula
         <span>{trial ? "🔒 " : ""}{sets ? t.nSoal(TOTAL_PAKET) : t.kelasN(kelas)}
           {trial && <button type="button" onClick={()=>mulai(mode)} className="ml-2 rounded-xl bg-blue-50 px-3 py-2 text-sm text-blue-700">{t.jalurBerlangganan}</button>}
         </span>
-        <span className="text-sm text-redup">{progres.skor} {t.poinMadu} · {progres.streak} {t.hariBeruntun} · {akurasi(progres.totalBenar,progres.totalDijawab)}%</span>
+        <span className="text-sm text-redup">{progres.skor} {t.poinMadu}</span>
         {onMasukan && <button type="button" onClick={onMasukan} aria-label={t.masukanJudul} className="rounded-xl bg-blue-50 p-2 text-blue-700">
           <Ikon nama="pesan" className="h-5 w-5" />
         </button>}

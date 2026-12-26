@@ -1,6 +1,7 @@
 import { answerSound } from "../components/AnswerSound";
 import { SoundButton } from "../components/SoundPanel";
 import { Pinyin, PinyinSwitch } from "../components/Pinyin";
+import { ReadingPrompt } from "../components/ReadingPreference";
 import WordSentence, { WordHint } from "../components/WordSentence";
 import EnglishPrompt, { EnglishAnswer } from "../components/EnglishPrompt";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -9,14 +10,17 @@ import Bunga from "../components/Bunga";
 import MathText from "../components/MathText";
 import Visualisasi from "../components/Visualisasi";
 import TombolSuara from "../components/Suara";
+import Dialog from "../components/Dialog";
+import QuestionReader, { useReadAloud } from "../components/QuestionReader";
 import PemutarVideo from "../components/PemutarVideo";
 import Lebah, { IkonApi, IkonHati } from "../components/Lebah";
 import { punyaVideo } from "../data/video";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import { catatMisi } from "../lib/misi";
+import { recordTopic } from "../lib/weeklyReport";
 import { BATAS_SALAH_UJIAN, MADU, bentukSoal, catatHari, hariTampil, jalurDari, jawabanAngka, kurangiHati, selesaikanSimpul, tambahHati, tebakanBibi, ubahJalur } from "../lib/jalur";
-import { akurasi, catatJawaban, simpanSesi } from "../lib/progres";
+import { catatJawaban, simpanSesi } from "../lib/progres";
 import { kirimHasil } from "../lib/kirimHasil";
 import { formatWaktu } from "../lib/util";
 import { TombolTebal, type SesiJalur } from "./Jalur";
@@ -27,6 +31,7 @@ const HURUF: Huruf[] = ["A", "B", "C", "D"];
 type Akhir = { jenis: "selesai" | "gagal" | "hatiHabis"; madu: number; detik: number };
 
 export default function Pelajaran({
+  learner, onShare,
   sesi,
   progres,
   ubah,
@@ -34,6 +39,8 @@ export default function Pelajaran({
   onMulai,
   onJawab,
 }: {
+  learner: string;
+  onShare: (title: string) => void;
   sesi: SesiJalur;
   progres: Progres;
   ubah: (fn: (p: Progres) => Progres) => void;
@@ -46,6 +53,10 @@ export default function Pelajaran({
   const { t, bahasa } = useBahasa();
   const tr = translate(bahasa);
   const total = sesi.soal.length;
+  const reading = useReadAloud(sesi.kelas);
+  const [confirmExit, setConfirmExit] = useState(false);
+  const exitButton = useRef<HTMLButtonElement>(null);
+  const stay = () => { setConfirmExit(false); exitButton.current?.focus(); };
   const [antrean, setAntrean] = useState<Soal[]>(sesi.soal);
   const [idx, setIdx] = useState(0);
   const [hints, setHints] = useState(true);
@@ -86,7 +97,9 @@ export default function Pelajaran({
   }, [diperiksa]);
 
   const j = jalurDari(progres);
-  const pakaiHati = sesi.jenis === "pelajaran";
+  const junior = sesi.kelas <= 2;
+  const pakaiHati = !junior && sesi.jenis === "pelajaran";
+  const retryMisses = sesi.jenis === "pelajaran" || (junior && sesi.jenis === "ujian");
   const soal = antrean[idx];
   const bentuk = soal && sesi.jenis === "pelajaran" ? bentukSoal(soal, idx, total) : "pilih";
   const angka = soal && bentuk === "ketik" ? jawabanAngka(soal, bahasa) : null;
@@ -115,6 +128,9 @@ export default function Pelajaran({
     }
     ubah((p) => {
       let n = pertama ? catatJawaban(p, soal, ok, "ulang", "") : p;
+      if (!pertama && ok && n.salahIds.includes(soal.id)) {
+        n = { ...n, salahIds: n.salahIds.filter(id => id !== soal.id), diperbaiki: n.diperbaiki + 1 };
+      }
       if (!ok && pakaiHati) n = ubahJalur(n, kurangiHati);
       if (ok && sesi.jenis === "hati") n = ubahJalur(n, (x) => tambahHati(x));
       return n;
@@ -124,11 +140,11 @@ export default function Pelajaran({
       setBeres((b) => b + 1);
     } else {
       setBeruntun(0);
-      if (sesi.jenis === "pelajaran") setAntrean((a) => [...a, soal]); // muncul lagi di akhir
+      if (retryMisses) setAntrean((a) => [...a, soal]);
       else setBeres((b) => b + 1);
       if (sesi.jenis === "ujian") setSalahUjian((s) => s + 1);
     }
-  }, [soal, siap, benar, tercatat, diperiksa, akhir, idx, dicoba, onJawab, ubah, pakaiHati, sesi.jenis, t.pljPujian.length]);
+  }, [soal, siap, benar, tercatat, diperiksa, akhir, idx, dicoba, onJawab, ubah, pakaiHati, retryMisses, sesi.jenis, t.pljPujian.length]);
 
   const akhiri = useCallback(
     (jenis: Akhir["jenis"]) => {
@@ -163,15 +179,18 @@ export default function Pelajaran({
         return n;
       });
       if (dijawab) kirimHasil(r, progres.nama, bahasa);
+      if (jenis === "selesai" && sesi.jenis === "ujian" && !sesi.ulang && sesi.simpulId && sesi.topik?.[0]) {
+        recordTopic(learner, sesi.simpulId, sesi.topik[0]);
+      }
       setAkhir({ jenis, madu, detik });
     },
-    [salahPertama.length, sesi, dicoba.length, ubah, progres.nama, bahasa],
+    [salahPertama.length, sesi, dicoba.length, ubah, progres.nama, bahasa, learner],
   );
 
   const lanjut = useCallback(() => {
     if (!diperiksa || akhir) return;
     if (pakaiHati && j.hati <= 0) return akhiri("hatiHabis");
-    if (sesi.jenis === "ujian" && salahUjian >= BATAS_SALAH_UJIAN) return akhiri("gagal");
+    if (!junior && sesi.jenis === "ujian" && salahUjian >= BATAS_SALAH_UJIAN) return akhiri("gagal");
     if (idx + 1 >= antrean.length) return akhiri("selesai");
     setIdx((i) => i + 1);
     setPilihan(null);
@@ -180,11 +199,11 @@ export default function Pelajaran({
     setDiperiksa(false);
     setBukaPembahasan(false);
     window.scrollTo({ top: 0 });
-  }, [diperiksa, akhir, pakaiHati, j.hati, sesi.jenis, salahUjian, idx, antrean.length, akhiri]);
+  }, [diperiksa, akhir, pakaiHati, junior, j.hati, sesi.jenis, salahUjian, idx, antrean.length, akhiri]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.repeat || akhir || !soal || video) return;
+      if (e.repeat || akhir || !soal || video || confirmExit || (e.target as HTMLElement).closest("[role=dialog],.question-reader")) return;
       const k = e.key.toUpperCase();
       const i = HURUF.indexOf(k as Huruf) >= 0 ? HURUF.indexOf(k as Huruf) : ["1", "2", "3", "4"].indexOf(k);
       if (i >= 0 && !diperiksa && bentuk !== "ketik") {
@@ -198,13 +217,14 @@ export default function Pelajaran({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [akhir, soal, video, diperiksa, bentuk, lanjut, periksa]);
+  }, [akhir, soal, video, confirmExit, diperiksa, bentuk, lanjut, periksa]);
 
   if (akhir)
     return (
       <LayarAkhir
         akhir={akhir} sesi={sesi} dijawab={dicoba.length} salah={salahPertama.length} hari={hariTampil(j)} hati={j.hati} salahUjian={salahUjian}
         onLanjut={onKeluar}
+        onShare={onShare}
         onLatihHati={() => {
           // Latihan isi hati memakai soal pelajaran ini, dimulai dari yang tadi salah.
           const salah = sesi.soal.filter((s) => salahPertama.includes(s.id));
@@ -232,7 +252,7 @@ export default function Pelajaran({
   return (
     <div className="lesson flex min-h-screen flex-col">
       <div className="mx-auto flex w-full max-w-2xl items-center gap-3.5 px-4 pb-2 pt-4">
-        <button type="button" onClick={onKeluar} aria-label={t.pljKeluar} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-[#9CA3AF] hover:bg-[#F1F5F9]">
+        <button ref={exitButton} type="button" onClick={() => setConfirmExit(true)} aria-label={t.pljKeluar} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-[#9CA3AF] hover:bg-[#F1F5F9]">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
@@ -241,7 +261,7 @@ export default function Pelajaran({
           <div className="h-full rounded-full bg-[#F2B53A] shadow-[inset_0_-4px_0_rgba(0,0,0,0.08)] transition-[width] duration-500" style={{ width: `${persen}%` }} />
         </div>
         <SoundButton />
-        {sesi.jenis === "ujian" ? (
+        {!junior && (sesi.jenis === "ujian" ? (
           <span className="flex shrink-0 gap-0.5" aria-label={`${BATAS_SALAH_UJIAN - salahUjian}`}>
             {Array.from({ length: BATAS_SALAH_UJIAN }, (_, i) => (
               <IkonHati key={i} kosong={i < salahUjian} className="h-5 w-5" />
@@ -252,7 +272,7 @@ export default function Pelajaran({
             <IkonHati kosong={j.hati <= 0} className="h-6 w-6" />
             {j.hati}
           </span>
-        )}
+        ))}
       </div>
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-6 pt-3">
@@ -263,7 +283,8 @@ export default function Pelajaran({
           {ulangan ? t.pljUlangSoal : sesi.jenis === "hati" ? t.hatiLatihJudul.toUpperCase() : t.pljSoalBaru}
           <span className="font-semibold tracking-normal text-redup">· {soal.topik[bahasa]}</span>
         </p>
-        <h1 className="mt-3 whitespace-pre-line text-[21px] font-extrabold leading-snug text-tinta sm:text-2xl">
+        <div className="question-heading">
+        <h1 className="whitespace-pre-line text-[21px] font-extrabold leading-snug text-tinta sm:text-2xl">
           {soal.mapel === "eng" && (sesi.jenis !== "ujian" || diperiksa) ? (
             <EnglishPrompt question={soal} checked={diperiksa} hint />
           ) : soal.mapel === "zh" && soal.suaraAkhir ? (
@@ -273,13 +294,16 @@ export default function Pelajaran({
                 ? <Pinyin text={teks.pertanyaan.split("\n")[1]} show={hints} />
                 : <WordSentence text={teks.pertanyaan.split("\n")[1]} show={hints} />}
             </>
-          ) : <MathText text={teks.pertanyaan} />}
+          ) : soal.mapel === "zh" && bahasa === "zh" ? <ReadingPrompt text={teks.pertanyaan} /> : <MathText text={teks.pertanyaan} />}
         </h1>
+        <QuestionReader key={idx} question={soal} {...reading} active={!diperiksa && !confirmExit && !video} />
+        </div>
         {pinyinBoleh && !diperiksa && <div className="flex flex-wrap items-center gap-x-3">
           <PinyinSwitch active={hints} toggle={()=>setHints(!hints)} />
           {soal.suaraAkhir && sesi.jenis !== "ujian" && <WordHint />}
         </div>}
         {soal.suara && (!soal.suaraAkhir || diperiksa) && <TombolSuara key={`${soal.id}-${diperiksa}`} teks={soal.suara} chinese={soal.mapel === "zh"}
+          autoPlay={diperiksa || !reading.auto}
           tampilTeks={diperiksa && soal.mapel !== "zh" && (soal.mapel === "eng" ? <WordSentence english text={soal.suara} /> : soal.suara)} />}
         {visual && <Visualisasi spes={visual} tampil={diperiksa} lookup={soal.mapel === "eng" && (sesi.jenis !== "ujian" || diperiksa)} />}
 
@@ -403,7 +427,7 @@ export default function Pelajaran({
                         soal.mapel === "eng" ? <strong><EnglishAnswer question={soal} /></strong> :
                         <MathText text={teks.pilihan[soal.kunci]} className="font-extrabold" />}
                     </p>
-                    {sesi.jenis === "pelajaran" && <p className="mt-0.5 text-xs text-[#9F1239]">{t.pljMunculLagi}</p>}
+                    {retryMisses && <p className="mt-0.5 text-xs text-[#9F1239]">{t.pljMunculLagi}</p>}
                   </>
                 )}
               </div>
@@ -432,6 +456,13 @@ export default function Pelajaran({
       </div>
 
       {video && <PemutarVideo soalId={video} onTutup={() => setVideo(null)} />}
+      {confirmExit && <Dialog judul={tr("Kembali ke peta?", "Back to the map?", "要返回地圖嗎？")} onTutup={stay}>
+        <p>{tr("Jawaban yang sudah diperiksa tetap tercatat. Kalau kembali sekarang, pelajaran ini akan dimulai dari awal.", "Your checked answers are saved. If you leave now, this lesson will start from the beginning next time.", "已核對的答案會保留。現在離開的話，下次這一課會從頭開始。")}</p>
+        <div className="mt-5 grid gap-3">
+          <TombolTebal onClick={stay}>{tr("Lanjut belajar", "Keep learning", "繼續學習")}</TombolTebal>
+          <TombolTebal varian="garis" onClick={onKeluar}>{t.hatiKembali}</TombolTebal>
+        </div>
+      </Dialog>}
     </div>
   );
 }
@@ -446,6 +477,7 @@ function LayarAkhir({
   salahUjian,
   onLanjut,
   onLatihHati,
+  onShare,
 }: {
   akhir: Akhir;
   sesi: SesiJalur;
@@ -456,9 +488,11 @@ function LayarAkhir({
   salahUjian: number;
   onLanjut: () => void;
   onLatihHati: () => void;
+  onShare: (title: string) => void;
 }) {
   const { t, bahasa } = useBahasa();
   const topic = sesi.topik?.map(name => name[bahasa]).join(" · ") ?? t.hatiLatihJudul;
+  const tr = translate(bahasa);
   const gagal = akhir.jenis !== "selesai";
   const judul =
     akhir.jenis === "hatiHabis" ? t.hatiHabis : akhir.jenis === "gagal" ? t.pljUjianGagal : sesi.jenis === "ujian" ? t.pljUjianLulus : sesi.jenis === "hati" ? t.hatiSelesai : t.pljSelesai;
@@ -474,7 +508,7 @@ function LayarAkhir({
         {dijawab > 0 && (
           <div className="mt-7 grid grid-cols-3 gap-2.5">
             <Petak warna="#F2B53A" teks="#B7791F" label={t.pljMadu} nilai={`+${akhir.madu}`} />
-            <Petak warna="#12613D" teks="#083D29" label={t.pljAkurasi} nilai={`${akurasi(dijawab - salah, dijawab)}%`} />
+            <Petak warna="#12613D" teks="#083D29" label={tr("Usahamu", "Your effort", "你的努力")} nilai={tr("Hebat!", "Great work!", "好棒！")} />
             <Petak warna="#2563EB" teks="#1D4ED8" label={t.pljWaktu} nilai={formatWaktu(akhir.detik)} />
           </div>
         )}
@@ -500,11 +534,14 @@ function LayarAkhir({
         {salah > 0 && sesi.jenis !== "hati" && (
           <div className="mt-2.5 flex items-center gap-3 rounded-2xl bg-[#F5F3FF] p-4 text-left">
             <span className="text-2xl text-[#7C3AED]" aria-hidden="true">↻</span>
-            <p className="text-[13px] text-[#5B21B6]">{t.pljSalahDisimpan(salah)}</p>
+            <p className="text-[13px] text-[#5B21B6]">{tr("Kamu sudah mencoba soal yang menantang. Terus berlatih bersama Bibi!", "You tried some tricky questions. Keep practising with Bibi!", "你挑戰了有難度的題目。繼續和比比一起練習吧！")}</p>
           </div>
         )}
       </div>
       <div className="mt-8 grid w-full max-w-md gap-3">
+        {!gagal && sesi.jenis === "ujian" && <button className="share-action" onClick={()=>onShare(judul + " · " + topic)}>
+          {translate(bahasa)("Bagikan pencapaian", "Share achievement", "分享學習成就")}
+        </button>}
         {akhir.jenis === "hatiHabis" && (
           <TombolTebal warna="merah" onClick={onLatihHati}>
             {t.hatiLatih}

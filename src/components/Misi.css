@@ -1,5 +1,5 @@
-.misi { display:flex; align-items:center; gap:12px; margin-top:12px; padding:9px 12px 9px 16px; border-radius:20px; background:linear-gradient(100deg,#fff8dc,#fff); box-shadow:0 4px 0 #f1dfa6; color:#173461 }
-.misi h2 { flex:0 0 auto; width:min-content; font:620 17px/1.1 "Fredoka Variable","Nunito Variable",sans-serif; color:#7a4b06 }
+.misi { display:grid; gap:9px; margin-top:12px; padding:12px 16px; border-radius:20px; background:linear-gradient(100deg,#fff8dc,#fff); box-shadow:0 4px 0 #f1dfa6; color:#173461 }
+.misi h2 { font:620 17px/1.1 "Fredoka Variable","Nunito Variable",sans-serif; color:#7a4b06 }
 .misi ol { flex:1; display:grid; grid-template-columns:repeat(3,1fr); gap:7px }
 .misi li button { width:100%; min-height:58px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border-radius:15px; background:#fff; border:2px solid #f0dfaf; font-size:13px; font-weight:850; transition:transform .15s }
 .misi li button:active,.misi-hadiah:active { transform:translateY(2px) }
@@ -13,7 +13,7 @@
 .misi-hadiah.buka { background:#ffc93d; color:#5c3700; box-shadow:0 4px 0 #d99b10; font-size:17px }
 .misi-madu { display:inline-flex; align-items:center; gap:2px; padding:3px 8px; border-radius:10px; background:#ffffffb8 }
 @media(min-width:640px) {
-  .misi { margin-top:16px; padding:12px 20px; gap:22px }
+  .misi { margin-top:16px; padding:14px 20px; gap:10px }
   .misi h2 { width:auto; font-size:21px }
   .misi li button { flex-direction:row; gap:9px; font-size:16px; min-height:52px }
 }

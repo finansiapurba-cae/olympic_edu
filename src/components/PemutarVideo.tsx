@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import { translate } from "../lib/bibi";
 import { useBahasa } from "../i18n";
 import { alamatVideo, sampulVideo } from "../data/video";
 import { mediaRef } from "../lib/volume";
@@ -7,6 +8,16 @@ import Ikon from "./Ikon";
 /** Video pembahasan layar penuh (tegak, seperti video HP). */
 export default function PemutarVideo({ soalId, onTutup }: { soalId: string; onTutup: () => void }) {
   const { t, bahasa } = useBahasa();
+  const tr = translate(bahasa);
+  const [attempt, setAttempt] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const timer = useRef<number>();
+  const stopWaiting = () => window.clearTimeout(timer.current);
+  const waitForVideo = () => {
+    stopWaiting();
+    timer.current = window.setTimeout(()=>setFailed(true), 12000);
+  };
+  useEffect(()=>stopWaiting, []);
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onTutup();
     window.addEventListener("keydown", esc);
@@ -23,17 +34,26 @@ export default function PemutarVideo({ soalId, onTutup }: { soalId: string; onTu
       >
         <Ikon nama="silang" className="h-6 w-6" tebal={2.5} />
       </button>
-      <video
-        key={bahasa}
+      {failed ? <div role="alert" className="grid max-w-xs gap-3 rounded-2xl bg-white p-5 text-center">
+        <p>{tr("Video belum bisa diputar.", "The video couldn’t play.", "影片暫時無法播放。")}</p>
+        <button className="share-action" onClick={()=>{setFailed(false); setAttempt(i=>i+1);}}>{tr("Coba lagi", "Try again", "再試一次")}</button>
+      </div> : <video
+        key={bahasa + attempt}
         ref={mediaRef}
         src={alamatVideo(soalId, bahasa)}
         poster={sampulVideo(soalId)}
         controls
         autoPlay
         playsInline
+        onLoadStart={waitForVideo}
+        onWaiting={waitForVideo}
+        onPlaying={stopWaiting}
+        onCanPlay={stopWaiting}
+        onPause={stopWaiting}
+        onError={()=>{stopWaiting(); setFailed(true);}}
         className="max-h-[88vh] w-auto max-w-full rounded-3xl bg-black shadow-2xl"
         style={{ aspectRatio: "9 / 16" }}
-      />
+      />}
       <p className="mt-3 text-sm font-semibold text-white/70">{t.videoJudul}</p>
     </div>
   );

@@ -2,7 +2,7 @@
 
 Olympic Edu is a learning app for grades 1–6. Students choose **Math**, **English**, **Traditional Chinese**, or **Science** (Biology, Chemistry and Physics), follow a map of short lessons, and grow a flower for each topic they complete. The interface is available in Indonesian, English, and Traditional Chinese.
 
-[Open Olympic Edu](https://olympicedu.netlify.app/) · [Run locally](#run-locally) · [Add learning content](#add-learning-content)
+[Open Olympic Edu](https://codex-creative-upgrade-olympic-edu.pucciedu21.workers.dev/) · [Run locally](#run-locally) · [Add learning content](#add-learning-content)
 
 | Math meadow | English skyline | Traditional Chinese garden |
 | --- | --- | --- |
@@ -10,9 +10,9 @@ Olympic Edu is a learning app for grades 1–6. Students choose **Math**, **Engl
 
 ## Try a lesson
 
-1. Choose **ID** (Bahasa Indonesia), **EN** (English), or **中文** (Traditional Chinese) by the globe, then select **Try free without an account**. Switch languages at the top of the screen at any time, even during a lesson. Your device remembers this setting separately from your subject and grade. The first topic of each subject is free in every grade. The trial also includes the first story and first video in each language subject, plus mini tests for TOCFL, TOEFL and IELTS. Subscribers can open the other stories, videos and full sections.
+1. Choose **ID** (Bahasa Indonesia), **EN** (English), or **中文** (Traditional Chinese) by the globe, then select **Try free without an account**. Switch languages at the top of the screen at any time, even during a lesson. Your device remembers this setting separately from your subject and grade. The first topic of each subject is free in every grade. The trial also includes three Mandarin stories from different genres, one English story and the first video in each language subject, plus mini tests for TOCFL, TOEFL and IELTS. Subscribers can open the other stories, videos and full sections.
 2. Pick a subject and grade. Tap the lesson number with the play symbol to open its questions immediately. The honey beside the question count is the reward for finishing. Tap a completed lesson to practise again, or select a flowerpot to see another topic.
-3. For Chinese, open **Word cards** to hear each word. Flip a card for an example sentence. In lessons, pinyin starts on. After checking an answer, use the **Pinyin** switch on the [pink answer card](docs/pinyin-idiom.png) to show or hide readings above the word and its example sentence. On pronunciation questions, the choices reveal their readings only after you answer.
+3. For Chinese, open **Word cards** to hear each word. Flip a card for an example sentence. In lessons, pronunciation guides start on. Choose Pinyin or Zhuyin beside **Readings**. After checking an answer, use the switch on the [pink answer card](docs/pinyin-idiom.png) to show or hide readings above the word and its example sentence. On pronunciation questions, the choices reveal their readings only after you answer.
 4. Finish lessons to collect honey, open a chest, and unlock the topic test. Passing the test makes the flower bloom. You can replay a lesson without losing completed steps.
 
 There are 10,573 map questions across six grades. In Math, English and Chinese, each grade ends with six extra math topics, five English topics and five Chinese topics. Existing lesson identifiers and completion records stay in place.
@@ -139,7 +139,7 @@ cd olympic_edu
 npm ci
 ```
 
-The repository includes default Supabase and Google Sheets endpoints. For a local session that keeps practice data on the device, create an untracked `.env.local` file with these values before starting Vite.
+The repository includes a default Supabase project. Teacher worksheet reporting is opt-in through the build environment. For a local session that keeps practice data on the device, create an untracked `.env.local` file with these values before starting Vite.
 
 ```dotenv
 VITE_SUPABASE_URL=
@@ -166,7 +166,7 @@ Use the **Pinyin** switch on flashcards, stories, videos, lessons, and practice 
 
 - Guest progress stays in the current browser. When account mode is enabled, an administrator creates student accounts. Signed-in progress also syncs to Supabase.
 - Teachers can review answers, inspect common mistakes, read feedback, and export Excel reports. See the [account setup guide](supabase/PANDUAN.md) and [database schema](supabase/setup.sql).
-- If `VITE_SHEET_URL` is configured, completed sessions can also send summaries to a teacher's Google Sheet. See the [Google Sheets setup guide](google-sheet/PANDUAN.md).
+- If `VITE_SHEET_URL` is configured, completed sessions from signed-in accounts can also send summaries to a teacher's Google Sheet. See the [Google Sheets setup guide](google-sheet/PANDUAN.md).
 - **Reset progress** clears the active learner’s saved progress, including garden activities and all saved TOEFL, IELTS and TOCFL attempts on this device. Other learners’ records are kept.
 
 ## Add learning content
@@ -230,6 +230,14 @@ The map's extra Math questions are not stored in a file. [more.ts](src/data/bank
 | [jalur.ts](src/lib/jalur.ts) and [progres.ts](src/lib/progres.ts) | Unlocks, hearts, streaks, rewards, and answer history |
 | [Beranda.tsx](src/pages/Beranda.tsx) and [Latihan.tsx](src/pages/Latihan.tsx) | Math practice, timed challenges, and question sets |
 | [Statistik.tsx](src/pages/Statistik.tsx) and [Guru.tsx](src/pages/Guru.tsx) | Student statistics and teacher reports |
+
+## Parent pages and subscriptions
+
+Edit [the business configuration](src/config/business.ts) and rebuild to update the admin’s international WhatsApp number, package names and prices with billing periods, operator introduction, and canonical domain. Each package uses `name` and `price` objects with `id`, `en`, and `zh` strings. An empty number keeps WhatsApp links unavailable. Empty prices display a short availability message.
+
+The normal build publishes Indonesian at `/`, English at `/en/`, and Traditional Chinese at `/zh-hant/`. Each has an HTML privacy page under `privacy/`. The same configuration supplies the canonical and social links, `sitemap.xml`, `robots.txt`, and achievement-card address.
+
+When a custom domain is ready, attach it to the deployed Cloudflare Worker, set `customDomain` to its HTTPS origin, rebuild, and deploy. Keep the current origin available for returning families. Browser storage belongs to each origin, so guest progress saved on the Workers address remains accessible there. Signed-in learners can retrieve their synchronized progress on the new domain.
 
 ## Contributors
 

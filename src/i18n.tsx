@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Bahasa, KategoriPaket, ModeSesi, PilihanTingkat } from "./types";
 import type { GalatAkun, JenisMasukan } from "./lib/akun";
+import { htmlLang, localeForPath, parentCopy, publicPaths } from "./publicPages/copy";
+import { siteOrigin } from "./config/business";
 
 export type { Bahasa };
 export const BAHASA: { kode: Bahasa; label: string; nama: string; locale: string }[] = [
@@ -145,7 +147,7 @@ const id = {
   menuProfil: "Profil",
   menuBelajar: "Belajar",
   cobaGratis: "Coba gratis tanpa akun",
-  cobaIsi: "Coba Topik 1 di setiap kelas, satu cerita, satu video, dan Mini TOCFL.",
+  cobaIsi: "Coba topik pertama tiap kelas, tiga cerita Mandarin, satu cerita Inggris, satu video tiap bahasa, dan Mini TOCFL.",
   cobaLabel: "Mode coba gratis",
   cobaBanner: (n: number) => `Topik 1 gratis untuk dicoba. Berlangganan untuk membuka ${n} topik lagi di kelas ini, plus semua paket soal.`,
   jalurPremium: "Topik ini untuk pelanggan. Berlangganan untuk membukanya.",
@@ -167,7 +169,7 @@ const id = {
   mandarinTabs: ["Peta", "Cerita", "Video", "TOCFL"],
   kartuKata: "Kartu kosakata",
   balik: "Balik kartu",
-  tanpaSuara: "Suara Mandarin tidak tersedia. Gunakan pinyin untuk membaca.",
+  tanpaSuara: "Suara Mandarin belum tersedia. Kamu tetap bisa membaca teksnya.",
   kartu: "Kartu",
   suaraDengar: "Dengarkan",
   suaraPelan: "Pelan",
@@ -204,6 +206,7 @@ const id = {
   pljTutupPembahasan: "TUTUP",
   pljVideo: "VIDEO",
   pljSoalBaru: "SOAL BARU",
+  cobaLagi: "Coba lagi",
   pljUlangSoal: "ULANGI SOAL",
   pljSelesai: "Pelajaran selesai!",
   pljUjianLulus: "Ujian topik lulus!",
@@ -506,7 +509,7 @@ const en: Kamus = {
   menuProfil: "Profile",
   menuBelajar: "Learn",
   cobaGratis: "Try free without an account",
-  cobaIsi: "Try Topic 1 in each grade, one story, one video and Mini TOCFL.",
+  cobaIsi: "Try the first topic in each grade, three Mandarin stories, one English story, one video per language and Mini TOCFL.",
   cobaLabel: "Free trial",
   cobaBanner: (n: number) => `Topic 1 is free to try. Subscribe to unlock ${n} more topics in this grade, plus all question sets.`,
   jalurPremium: "This topic is for subscribers. Subscribe to unlock it.",
@@ -528,7 +531,7 @@ const en: Kamus = {
   mandarinTabs: ["Map", "Stories", "Videos", "TOCFL"],
   kartuKata: "Word cards",
   balik: "Flip card",
-  tanpaSuara: "Mandarin audio unavailable. You can still use pinyin.",
+  tanpaSuara: "Mandarin audio is unavailable. You can still read the text.",
   kartu: "Card",
   suaraDengar: "Listen",
   suaraPelan: "Slow",
@@ -565,6 +568,7 @@ const en: Kamus = {
   pljTutupPembahasan: "CLOSE",
   pljVideo: "VIDEO",
   pljSoalBaru: "NEW QUESTION",
+  cobaLagi: "Try again",
   pljUlangSoal: "TRY AGAIN",
   pljSelesai: "Lesson complete!",
   pljUjianLulus: "Topic test passed!",
@@ -865,7 +869,7 @@ const zh: Kamus = {
   menuProfil: "我的",
   menuBelajar: "學習",
   cobaGratis: "免帳號免費試用",
-  cobaIsi: "免費體驗各年級的主題一、一篇故事、一部影片及 Mini TOCFL。",
+  cobaIsi: "免費體驗各年級的第一個主題、三篇中文故事、一篇英文故事、中英文各一部影片，以及 Mini TOCFL。",
   cobaLabel: "免費試用",
   cobaBanner: (n: number) => `主題 1 可免費試用。訂閱後可解鎖本年級另外 ${n} 個主題,以及所有題組。`,
   jalurPremium: "這個主題僅限訂閱者。訂閱即可解鎖。",
@@ -887,7 +891,7 @@ const zh: Kamus = {
   mandarinTabs: ["地圖", "故事", "影片", "TOCFL"],
   kartuKata: "生字卡",
   balik: "翻面",
-  tanpaSuara: "無法播放國語語音，請參考拼音。",
+  tanpaSuara: "目前無法播放國語語音，仍可閱讀文字。",
   kartu: "字卡",
   suaraDengar: "聽一聽",
   suaraPelan: "慢速",
@@ -924,6 +928,7 @@ const zh: Kamus = {
   pljTutupPembahasan: "關閉",
   pljVideo: "影片",
   pljSoalBaru: "新題目",
+  cobaLagi: "再試一次",
   pljUlangSoal: "再試一次",
   pljSelesai: "課程完成!",
   pljUjianLulus: "主題測驗通過!",
@@ -1092,6 +1097,8 @@ const KAMUS: Record<Bahasa, Kamus> = { id, en, zh };
 const KUNCI = "kms-bahasa";
 
 function bahasaAwal(): Bahasa {
+  const requested = localeForPath(window.location.pathname);
+  if (requested !== "id") return requested;
   try {
     const s = localStorage.getItem(KUNCI);
     if (s === "id" || s === "en" || s === "zh") return s;
@@ -1117,7 +1124,19 @@ export function PenyediaBahasa({ children }: { children: ReactNode }) {
     } catch {
       /* tidak tersedia */
     }
-    document.documentElement.lang = bahasa === "zh" ? "zh-Hant" : bahasa;
+    document.documentElement.lang = htmlLang[bahasa];
+    if (window.location.protocol !== "file:" && /^\/(?:en\/|zh-hant\/)?(?:index\.html)?$/.test(window.location.pathname)) {
+      const path = publicPaths[bahasa];
+      const copy = parentCopy[bahasa];
+      if (window.location.pathname !== path) window.history.replaceState(null, "", path + window.location.search + window.location.hash);
+      document.title = copy.title;
+      document.querySelector('link[rel="canonical"]')?.setAttribute("href", siteOrigin + path);
+      document.querySelector('meta[name="description"]')?.setAttribute("content", copy.description);
+      document.querySelector('meta[property="og:url"]')?.setAttribute("content", siteOrigin + path);
+      document.querySelector('meta[property="og:title"]')?.setAttribute("content", copy.title);
+      document.querySelector('meta[property="og:description"]')?.setAttribute("content", copy.description);
+      document.querySelector('meta[property="og:locale"]')?.setAttribute("content", BAHASA.find(b => b.kode === bahasa)!.locale.replace("-", "_"));
+    }
   }, [bahasa]);
   const nilai = useMemo(() => ({ bahasa, setBahasa, t: KAMUS[bahasa], locale: BAHASA.find((b) => b.kode === bahasa)!.locale }), [bahasa]);
   return <Ctx.Provider value={nilai}>{children}</Ctx.Provider>;

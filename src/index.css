@@ -206,6 +206,11 @@ body {
 }
 .word strong .annotated { line-height: 1.65 }
 .soft[aria-pressed=true] rt, .lesson .bg-benar rt { color: white }
+.reading-tools {display:inline-flex; align-items:center; flex-wrap:wrap; gap:4px; max-width:100%}
+.reading-tools select {border:1px solid #cdd7e9; border-radius:12px; background:white; color:#334766; min-height:36px; max-width:100%; padding:3px 6px; font:inherit; font-size:0.85rem; font-weight:800}
+.reading-tools .reading-switch {margin:0}
+.share-action {display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1.5px solid #c9d9e8;border-radius:14px;background:white;color:#194889;padding:8px 15px;font-weight:800;text-align:center}
+.share-action.primary-share {background:#146342;color:white;border-color:#146342}
 .reading-switch {
   display: inline-flex;
   align-items: center;

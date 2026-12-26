@@ -1,5 +1,6 @@
+import { loadScreen } from "./Recovery";
 import type { ReactNode } from "react";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isSains } from "../lib/mapel";
 import { translate } from "../lib/bibi";
 import { useBahasa } from "../i18n";
@@ -12,8 +13,8 @@ import Ikon from "./Ikon";
 import Lebah, { IkonMadu } from "./Lebah";
 import "./Peta.css";
 
-const Theory = lazy(() => import("../pages/Theory"));
-const BibiFilm = lazy(() => import("./BibiFilm"));
+const Theory = loadScreen(() => import("../pages/Theory"), props => props.onMap());
+const BibiFilm = loadScreen(() => import("./BibiFilm"), props => props.close());
 type Stop = "watch" | "theory" | "try";
 
 // Keep the introduction clear of Bibi, then wind back across two rows, or three for a long topic.
@@ -55,10 +56,13 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
   const [open, setOpen] = useState<Stop | null>(null);
   const [pinyin, setPinyin] = useState(true);
   const [pilih, setPilih] = useState<string | null>(null);
+  const [allTopics, setAllTopics] = useState(false);
   const kini = simpulKini(units, j);
   // Topik yang lulus tetap terbuka, jadi topik aktif adalah yang pertama belum lulus.
   const indeks = units.findIndex((u) => !lulus(u, j));
   const aktif = Math.min(indeks < 0 ? units.length - 1 : indeks, (batasUnit ?? units.length) - 1);
+  const previewCount = Math.min(units.length, aktif + 4);
+  const moreCount = units.length - previewCount;
   const nomor = topik ?? aktif;
   const unit = units[nomor];
   const premium = (u: Unit) => u.nomor > (batasUnit ?? units.length);
@@ -116,12 +120,14 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
     if (list && item && (item.offsetTop < list.scrollTop || item.offsetTop + item.offsetHeight > list.scrollTop + list.clientHeight)) {
       list.scrollTop = item.offsetTop - (list.clientHeight - item.offsetHeight) / 2;
     }
-  }, [nomor]);
+  }, [nomor, allTopics]);
 
   const isi = premium(unit) ? t.jalurPremium
     : st === "terkunci" ? t.jalurTerkunci
     : simpul.jenis === "peti" ? st === "selesai" ? t.jalurPetiTerbuka : t.jalurPetiIsi(MADU.peti)
-    : simpul.jenis === "ujian" ? t.jalurUjianIsi(Math.min(SOAL_UJIAN, unit.soal.length), BATAS_SALAH_UJIAN)
+    : simpul.jenis === "ujian" ? unit.soal[0].kelas <= 2
+      ? tr("Jawab setiap soal. Kalau belum tepat, kamu bisa mencobanya lagi.", "Answer each question. If you miss one, you can try it again.", "每題都試試看，答錯的題目還可以再試一次。")
+      : t.jalurUjianIsi(Math.min(SOAL_UJIAN, unit.soal.length), BATAS_SALAH_UJIAN)
     : t.jalurNSoal(simpul.soal.length);
   const tombol = premium(unit) ? t.jalurBerlangganan
     : st === "terkunci" || (simpul.jenis === "peti" && st === "selesai") ? t.jalurKeKini
@@ -242,7 +248,7 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
           <div className="bloom-count"><Bunga nomor={unit.nomor} selesai={1} total={1} /> {mekar}/{units.length} {t.mekar}</div>
         </div>
         <div ref={daftar} className="plants" role="group" aria-label={t.pilihTopik}>
-          {units.map((u, i) => (
+          {units.slice(0, allTopics ? units.length : previewCount).map((u, i) => (
             <button key={u.id} type="button" aria-pressed={nomor === i} onClick={() => {
               lihat(i);
               peta.current?.scrollIntoView({block:"nearest"});
@@ -259,15 +265,16 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
             </button>
           ))}
         </div>
+        {moreCount > 0 && <button type="button" className="more-topics" aria-expanded={allTopics} onClick={() => setAllTopics(v => !v)}>
+          {allTopics ? tr("Tampilkan lebih sedikit", "Show fewer topics", "收合主題") : tr(`+${moreCount} topik lagi`, `+${moreCount} more topics`, `還有 ${moreCount} 個主題`)}
+        </button>}
       </div>
-      {open && <Suspense fallback={<div className="path-loading" role="status">{t.jalurMemuat}</div>}>
-        {open==="watch" ?
+      {open && (open==="watch" ?
           <BibiFilm unit={unit} subject={unit.soal[0].mapel??"mtk"} pinyin={pinyin} toggle={()=>setPinyin(!pinyin)}
             close={()=>setOpen(null)} watched={()=>mark(unit.id,"filmsWatched")} practice={()=>enter("theory")}/> :
           <Theory unit={unit} quick={open==="try"} collected={!!stars[unit.id]} pinyin={pinyin} toggle={()=>setPinyin(!pinyin)}
             onMap={()=>setOpen(null)} earn={()=>mark(unit.id,"theoryStars")} watched={()=>mark(unit.id,"filmsWatched")}
-            advance={practice?()=>{setOpen(null);buka(practice)}:undefined}/>}
-      </Suspense>}
+            advance={practice?()=>{setOpen(null);buka(practice)}:undefined}/>)}
     </div>
   );
 }

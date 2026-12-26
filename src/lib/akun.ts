@@ -1,4 +1,5 @@
 import type { Kelas, Progres } from "../types";
+import { LOAD_TIMEOUT_MS } from "./loading";
 
 // Akun murid (username + kata sandi) memakai Supabase Auth, dan progres disimpan di tabel "progres".
 // Panduan pemasangan: supabase/PANDUAN.md. Kosong = fitur akun mati, progres hanya di perangkat.
@@ -51,14 +52,22 @@ export function muatSesi(): Sesi | null {
 
 async function panggil(path: string, init: RequestInit & { token?: string } = {}) {
   const { token, headers, ...rest } = init;
+  const controller = new AbortController();
+  const deadline = window.setTimeout(() => controller.abort(), LOAD_TIMEOUT_MS);
   try {
-    return await fetch(`${SUPABASE_URL}${path}`, {
+    const response = await fetch(`${SUPABASE_URL}${path}`, {
       ...rest,
+      signal: controller.signal,
       // Kunci publishable hanya boleh di header apikey; Authorization hanya berisi token murid yang sudah masuk.
       headers: { apikey: SUPABASE_KEY, ...(token ? { Authorization: `Bearer ${token}` } : {}), "Content-Type": "application/json", ...headers },
     });
+    // Keep the deadline active for the body too; headers alone aren't a usable account response.
+    const body = response.body ? await response.text() : null;
+    return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
   } catch {
     throw new AkunError("jaringan");
+  } finally {
+    window.clearTimeout(deadline);
   }
 }
 
@@ -106,7 +115,7 @@ export async function keluar(s: Sesi) {
 async function sesiSegar(s: Sesi): Promise<Sesi> {
   if (s.kedaluwarsa - Date.now() > 60_000) return s;
   const r = await panggil("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: JSON.stringify({ refresh_token: s.refresh }) });
-  if (!r.ok) throw new AkunError("salahMasuk");
+  if (!r.ok) throw new AkunError([400, 401, 403].includes(r.status) ? "salahMasuk" : "jaringan");
   const baru = { ...sesiDari(await r.json()), nama: s.nama, kelas: s.kelas, username: s.username };
   simpanSesi(baru);
   return baru;

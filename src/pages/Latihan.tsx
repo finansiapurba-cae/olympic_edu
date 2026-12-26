@@ -1,9 +1,12 @@
+import { LoadPanel } from "../components/Recovery";
+import { useResource } from "../lib/loading";
 import { answerSound } from "../components/AnswerSound";
 import { SoundButton } from "../components/SoundPanel";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import BarKemajuan from "../components/BarKemajuan";
 import Dialog from "../components/Dialog";
 import MathText from "../components/MathText";
+import QuestionReader, { useReadAloud } from "../components/QuestionReader";
 import Tombol from "../components/Tombol";
 import Visualisasi from "../components/Visualisasi";
 import Ikon from "../components/Ikon";
@@ -51,6 +54,7 @@ export default function Latihan({
 }) {
   const { t, bahasa } = useBahasa();
   const { kelas, tingkat, mode, durasiMenit } = pengaturan;
+  const reading = useReadAloud(kelas);
   const kelompok = kunciKelompok(pengaturan);
   const paketMeta = mode === "paket" ? meta.paket.find((p) => p.id === pengaturan.paket) : undefined;
   const [pool, setPool] = useState<Soal[] | null>(null);
@@ -70,36 +74,29 @@ export default function Latihan({
 
   // Muat soal dan susun antrean. Latihan biasa diacak dan melewati soal yang sudah dikerjakan pada putaran ini;
   // paket olimpiade dikerjakan berurutan mulai dari soal yang belum dikerjakan.
-  useEffect(() => {
-    let batal = false;
-    const p = progresAwal.current;
-    const siapkan = (isi: Soal[]) => {
-      if (batal) return;
-      setPool(isi);
-      if (mode === "ulang") return setAntrean(acak(isi));
-      const sudah = new Set(p.sudahDikerjakan[kelompok] ?? []);
-      let sisa = isi.filter((s) => !sudah.has(s.id));
-      if (!sisa.length) {
-        ubah((q) => mulaiPutaranBaru(q, kelompok, false));
-        sisa = isi;
-      }
-      setAntrean(mode === "paket" ? sisa : acak(sisa));
-    };
-    if (mode === "paket") {
-      muatPaket(pengaturan.paket ?? "").then((pk) => siapkan(pk?.soal ?? []));
-    } else {
-      muatSoal(kelas).then((bank) => {
-        if (mode === "ulang") {
-          const ids = new Set(salahUntukKelas(p, kelas));
-          siapkan(bank.filter((s) => ids.has(s.id)));
-        } else if (mode === "osn") siapkan(bank.filter((s) => s.kategori === KATEGORI_OSN));
-        else siapkan(tingkat === "campuran" ? bank : bank.filter((s) => s.tingkat === tingkat));
-      });
+  const loadQuestions = useCallback(async () => {
+    if (mode === "paket") return (await muatPaket(pengaturan.paket ?? ""))?.soal ?? [];
+    const bank = await muatSoal(kelas);
+    if (mode === "ulang") {
+      const ids = new Set(salahUntukKelas(progresAwal.current, kelas));
+      return bank.filter(s => ids.has(s.id));
     }
-    return () => {
-      batal = true;
-    };
-  }, [kelas, tingkat, mode, kelompok, ubah, pengaturan.paket]);
+    if (mode === "osn") return bank.filter(s => s.kategori === KATEGORI_OSN);
+    return tingkat === "campuran" ? bank : bank.filter(s => s.tingkat === tingkat);
+  }, [mode, kelas, tingkat, pengaturan.paket]);
+  const { value: questions, error: loadError, retry: retryQuestions } = useResource(loadQuestions);
+  useEffect(() => {
+    if (!questions) return;
+    setPool(questions);
+    if (mode === "ulang") return setAntrean(acak(questions));
+    const sudah = new Set(progresAwal.current.sudahDikerjakan[kelompok] ?? []);
+    let sisa = questions.filter(s => !sudah.has(s.id));
+    if (!sisa.length) {
+      ubah(q => mulaiPutaranBaru(q, kelompok, false));
+      sisa = questions;
+    }
+    setAntrean(mode === "paket" ? sisa : acak(sisa));
+  }, [questions, kelompok, mode, ubah]);
 
   const soal: Soal | undefined = antrean[idx];
   const berjalan = !!pool && !!soal && !selesai && !ringkasan;
@@ -242,7 +239,7 @@ export default function Latihan({
   const label = paketMeta ? paketMeta.judul[bahasa] : t.kelasN(kelas);
   const labelMode = mode === "latihan" || mode === "simulasi" ? t.tingkat[tingkat] : t.modeNama[mode];
 
-  if (!pool) return <Bingkai><p className="py-16 text-center text-redup">{t.menyiapkan}</p></Bingkai>;
+  if (!pool) return <Bingkai><LoadPanel label={t.menyiapkan} error={loadError} retry={retryQuestions} /></Bingkai>;
 
   if (!pool.length)
     return (
@@ -336,9 +333,12 @@ export default function Latihan({
         </span>
       </div>
 
-      <h1 className="mt-3 text-xl font-extrabold leading-snug tracking-[-0.01em] text-tinta sm:text-2xl">
+      <div className="question-heading">
+      <h1 className="text-xl font-extrabold leading-snug tracking-[-0.01em] text-tinta sm:text-2xl">
         <MathText text={teks.pertanyaan} />
       </h1>
+      <QuestionReader key={idx} question={soal} {...reading} active={!diperiksa && !ringkasan && !video} />
+      </div>
       {(teks.visual ?? soal.visual) && <Visualisasi spes={(teks.visual ?? soal.visual)!} tampil={diperiksa} />}
 
       {diperiksa && (
@@ -516,7 +516,6 @@ function RingkasanAngka({ sesi, detik, t, kecil }: { sesi: StatSesi; detik: numb
     [t.soalDikerjakan, String(sesi.dijawab)],
     [t.benar, String(sesi.benar)],
     [t.salah, String(sesi.salah)],
-    [t.ketepatan, `${akurasi(sesi.benar, sesi.dijawab)}%`],
     [t.waktu, t.durasi(...pecahDurasi(detik))],
     [t.skor, String(sesi.skor)],
   ];

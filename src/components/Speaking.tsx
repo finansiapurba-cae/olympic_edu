@@ -4,6 +4,7 @@ import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import TombolSuara, { ListenButtons } from "./Suara";
 import type { StoryAudio } from "./useStoryAudio";
+import { LOAD_TIMEOUT_MS } from "../lib/loading";
 
 // Mount one recorder per story line. Audio never enters progress, storage or requests.
 export default function Speaking({line,limit=15,oral=false,english=false,onRecorded,narration,children,renderLine}: {
@@ -18,6 +19,7 @@ export default function Speaking({line,limit=15,oral=false,english=false,onRecor
   const player = useRef<HTMLAudioElement | null>(null);
   const capture = useRef<MediaRecorder>();
   const timer = useRef<number>();
+  const deadline = useRef<number>();
   const request = useRef(0);
   const supported = !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined";
   const busy = phase==="asking" || phase==="live" || phase==="processing";
@@ -28,13 +30,26 @@ export default function Speaking({line,limit=15,oral=false,english=false,onRecor
     if (!recorder) return;
     capture.current = undefined;
     try { if (recorder.state!=="inactive") recorder.stop(); }
+    catch { /* A recorder whose input ended may already be stopping. */ }
     finally { recorder.stream.getTracks().forEach(track=>track.stop()); }
+  }
+  function cancelOrFail(next: "idle" | "failed") {
+    request.current++;
+    window.clearTimeout(deadline.current);
+    stop();
+    setPhase(next);
+  }
+  function finish() {
+    const id = request.current;
+    setPhase("processing");
+    deadline.current = window.setTimeout(() => {
+      if (id === request.current) cancelOrFail("failed");
+    }, LOAD_TIMEOUT_MS);
+    stop();
   }
   useEffect(()=>{
     const leave = () => {
-      request.current++;
-      stop();
-      setPhase("idle");
+      cancelOrFail("idle");
       setUrl("");
     };
     const hide = () => { if(document.hidden) leave(); };
@@ -42,6 +57,7 @@ export default function Speaking({line,limit=15,oral=false,english=false,onRecor
     window.addEventListener("pagehide",leave);
     return ()=>{
       request.current++;
+      window.clearTimeout(deadline.current);
       stop();
       document.removeEventListener("visibilitychange",hide);
       window.removeEventListener("pagehide",leave);
@@ -61,28 +77,35 @@ export default function Speaking({line,limit=15,oral=false,english=false,onRecor
     setUrl("");
     let stream: MediaStream | undefined;
     try {
+      deadline.current = window.setTimeout(() => {
+        if (id === request.current) cancelOrFail("failed");
+      }, LOAD_TIMEOUT_MS);
       stream = await navigator.mediaDevices.getUserMedia({audio:true});
       if (request.current !== id) {
         stream.getTracks().forEach(track=>track.stop());
         return;
       }
+      window.clearTimeout(deadline.current);
       const recorder = new MediaRecorder(stream);
       capture.current = recorder;
       const chunks:Blob[] = [];
       recorder.ondataavailable = e=>{if(e.data.size) chunks.push(e.data);};
       recorder.onstop = ()=>{
         if (id!==request.current) return;
+        window.clearTimeout(deadline.current);
         stop();
         if (!chunks.length) return setPhase("failed");
-        setUrl(URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType || chunks[0].type})));
-        onRecorded?.();
-        setPhase("idle");
+        try {
+          setUrl(URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType || chunks[0].type})));
+          setPhase("idle");
+          onRecorded?.();
+        } catch {
+          setPhase("failed");
+        }
       };
       recorder.onerror = ()=>{
         if(id!==request.current) return;
-        request.current++;
-        stop();
-        setPhase("failed");
+        cancelOrFail("failed");
       };
       recorder.start();
       setPhase("live");
@@ -90,11 +113,11 @@ export default function Speaking({line,limit=15,oral=false,english=false,onRecor
       setSeconds(left);
       timer.current = window.setInterval(()=>{
         setSeconds(--left);
-        if (!left) {setPhase("processing");stop();}
+        if (!left) finish();
       },1000);
     } catch {
       stream?.getTracks().forEach(track=>track.stop());
-      if (request.current===id) {stop();setPhase("failed");}
+      if (request.current===id) cancelOrFail("failed");
     }
   }
 
@@ -106,13 +129,19 @@ export default function Speaking({line,limit=15,oral=false,english=false,onRecor
     else if (narration?.mode === "line") narration.stop();
   }})}
   {!oral && <div className="tools">
-    {narration && <button type="button" data-no-tap className="primary story-play" disabled={busy}
+    {narration && !narration.failed && !narration.loading && <button type="button" data-no-tap className="primary story-play" disabled={busy}
       onClick={()=>{player.current?.pause(); narration.toggle();}}>
       <span aria-hidden="true">{reading ? "Ⅱ" : "▶"}</span>
       {reading ? tr("Jeda cerita","Pause story","暫停故事")
         : narration.mode === "paused" ? tr("Lanjutkan cerita","Resume story","繼續聽故事")
         : tr("Dengarkan cerita","Listen to story","聽故事")}
     </button>}
+    {narration && (narration.failed || narration.loading) && <>
+      <p role="status">{narration.failed
+        ? tr("Audio cerita belum bisa diputar. Kamu bisa membaca atau mencoba suara perangkat.", "The story recording could not play. You can read along or try the device voice.", "故事錄音暫時無法播放。你可以自己閱讀，或使用裝置語音。")
+        : tr("Menyiapkan audio cerita…", "Loading story audio…", "正在載入故事錄音…")}</p>
+      <button type="button" className="soft" disabled={busy} onClick={narration.retry}>{tr("Coba lagi", "Try again", "再試一次")}</button>
+    </>}
     {children}
   </div>}
   <section className="speaking">
@@ -126,14 +155,21 @@ export default function Speaking({line,limit=15,oral=false,english=false,onRecor
       "聆聽、跟讀，再比較聲調。錄音只留在本機，離開這一句就會刪除。")}</p>
     <div className="tools">
       {!oral && <fieldset disabled={busy} onClick={()=>player.current?.pause()}>
-        {narration ? <ListenButtons play={narration.replay}/> :
+        {narration && !narration.failed ? <ListenButtons play={narration.replay}/> :
           <TombolSuara teks={line} chinese={!english} autoPlay={!busy && !url && phase!=="failed" && !document.hidden} />}
       </fieldset>}
-      {supported && (phase==="live" ? <button className="record live" onClick={()=>{setPhase("processing");stop();}}>
+      {supported && (phase==="live" ? <button className="record live" onClick={finish}>
         ■ {tr("Berhenti","Stop","停止")} · {seconds}s
       </button> : <button className="record" disabled={busy} onClick={record}>
-        {busy ? "…" : url ? "↻ "+tr("Ulangi","Record again","重錄") : "● "+tr("Rekam","Record","錄音")+" · "+limit+"s"}
+        {phase === "asking" ? tr("Menunggu izin mikrofon…", "Waiting for microphone permission…", "等待麥克風權限…")
+          : phase === "processing" ? tr("Menyiapkan rekaman…", "Preparing recording…", "正在準備錄音…")
+          : phase === "failed" ? tr("Coba lagi", "Try again", "再試一次")
+          : url ? "↻ "+tr("Ulangi","Record again","重錄") : "● "+tr("Rekam","Record","錄音")+" · "+limit+"s"}
       </button>)}
+      {(phase==="asking" || phase==="processing") && <>
+        <button type="button" className="soft" onClick={() => { cancelOrFail("idle"); void record(); }}>{tr("Coba lagi", "Try again", "再試一次")}</button>
+        <button type="button" className="soft" onClick={() => cancelOrFail("idle")}>{tr("Batal","Cancel","取消")}</button>
+      </>}
     </div>
     {(!supported || phase==="failed") && <p role="status">{tr("Mikrofon tidak tersedia. Tetap bisa membaca dengan lantang.",
       "Microphone unavailable. You can still read aloud and continue.", "無法使用麥克風。可以直接朗讀並繼續。")}</p>}

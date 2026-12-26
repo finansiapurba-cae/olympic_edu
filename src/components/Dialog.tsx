@@ -4,7 +4,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 export default function Dialog({ judul, children, onTutup }: { judul: string; children: ReactNode; onTutup?: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    ref.current?.querySelector<HTMLElement>("button")?.focus();
+    const first = ref.current?.querySelector<HTMLElement>("[data-dialog-focus]") ?? ref.current?.querySelector<HTMLElement>("button");
+    first?.focus();
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onTutup?.();
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);

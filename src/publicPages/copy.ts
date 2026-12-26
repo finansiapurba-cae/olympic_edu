@@ -1,0 +1,137 @@
+import type { Bahasa } from "../types";
+
+export const publicPaths: Record<Bahasa, string> = { id: "/", en: "/en/", zh: "/zh-hant/" };
+export const htmlLang = { id: "id", en: "en", zh: "zh-Hant" } as const;
+export const localeForPath = (path: string): Bahasa =>
+  /^\/en(?:\/|$)/.test(path) ? "en" : /^\/zh-hant(?:\/|$)/.test(path) ? "zh" : "id";
+
+const id = {
+  title: "Olympic Edu | Belajar dan latihan olimpiade untuk kelas 1–6 SD",
+  description: "Belajar Matematika, Bahasa Inggris, Mandarin Tradisional, dan Sains bersama Bibi. Coba pelajaran kelas 1–6 SD gratis tanpa akun.",
+  headline: "Belajar bersama Bibi, satu topik setiap kali",
+  intro: "Anak kelas 1–6 SD bisa mengikuti peta pelajaran, mencoba soal, dan menumbuhkan kebun sambil belajar.",
+  gradeLabel: "Kelas anak", grade: (k: number) => `Kelas ${k}`,
+  trial: "Coba gratis tanpa akun", login: "Masuk", plans: "Paket dan harga",
+  offer: "Buka topik pertama setiap mata pelajaran di setiap kelas. Coba juga tiga cerita Mandarin, satu cerita Inggris, satu video di setiap bahasa, dan tes mini TOCFL, TOEFL, serta IELTS.",
+  subjects: "Apa yang dipelajari?",
+  courses: [
+    ["Matematika", "Latihan hitung dan penalaran, dari soal sekolah sampai soal bergaya OSN, SEAMO, dan Kangaroo."],
+    ["Bahasa Inggris", "Pelajari kosakata lewat cerita dan video. Siswa yang lebih mahir bisa mencoba latihan TOEFL iBT dan IELTS Academic."],
+    ["Mandarin Tradisional", "Dengarkan kosakata, baca cerita beraksara tradisional, dan coba Mini TOCFL."],
+    ["Sains", "Amati makhluk hidup, sifat benda, dan cara benda bergerak melalui Biologi, Kimia, dan Fisika."],
+  ],
+  sample: "Coba satu soal", sampleLevel: "Matematika · Kelas 1",
+  sampleQuestion: "Sari punya 7 pensil. Ibu memberi Sari 3 pensil lagi. Berapa banyak pensil Sari sekarang?",
+  answer: "Lihat pembahasan", solution: "Mulai dari 7, lalu hitung tiga langkah lagi. 8, 9, 10. Sekarang Sari punya 10 pensil.",
+  noPrices: "Harga paket belum ditampilkan.", noContact: "Kontak WhatsApp admin belum tersedia.",
+  contact: "Chat admin di WhatsApp", operator: "Siapa yang mengelola Olympic Edu?",
+  operatorInfo: (name: string) => `${name} mengelola Olympic Edu. Admin membuat akun siswa dan membantu orang tua mendapatkan akses.`,
+  faq: "Pertanyaan orang tua",
+  questions: [
+    ["Apa yang bisa dicoba gratis?", "Anak bisa langsung mencoba pelajaran tanpa nama pengguna atau kata sandi. Kemajuan uji coba disimpan di browser ini."],
+    ["Bagaimana mendapatkan akun?", "Pilih kelas anak, lalu hubungi admin lewat WhatsApp untuk memilih paket. Admin akan memberikan nama pengguna dan kata sandi."],
+    ["Apakah tesnya resmi?", "Semua latihan bergaya kompetisi dan tes bahasa adalah bahan latihan mandiri. Skor latihan bukan hasil ujian resmi."],
+  ],
+  accountHint: "Akun dibuat oleh admin setelah orang tua menghubungi Olympic Edu.",
+  subscribeMessage: (k: number) => `Halo admin Olympic Edu, saya ingin mengetahui paket dan berlangganan untuk anak kelas ${k} SD.`,
+  accountMessage: (k: number) => `Halo admin Olympic Edu, saya ingin meminta akun untuk anak kelas ${k} SD.`,
+  passwordMessage: "Halo admin Olympic Edu, saya orang tua siswa dan perlu bantuan mengatur ulang kata sandi.",
+  privacy: "Privasi", privacyTitle: "Privasi belajar di Olympic Edu",
+  privacyDescription: "Pelajari bagaimana Olympic Edu menyimpan kemajuan belajar anak dan apa yang dapat dilihat oleh guru.",
+  privacySections: [
+    ["Saat mencoba tanpa akun", "Bahasa, kelas, jawaban, skor, dan kemajuan kebun tersimpan di browser ini. Hasil latihan tamu tidak dikirim ke guru. Jika kemudian masuk ke akun yang belum memiliki kemajuan, kemajuan uji coba dapat diteruskan ke akun tersebut."],
+    ["Saat masuk dengan akun", "Nama pengguna, nama siswa, kelas, dan kemajuan belajar disimpan di perangkat dan disinkronkan ke layanan akun Supabase. Guru dapat melihat skor dan catatan jawaban latihan, termasuk soal, pilihan, hasil, dan waktu. Upaya tes bahasa tersimpan di perangkat."],
+    ["Ringkasan untuk guru", "Jika pelaporan ke lembar kerja guru diaktifkan, latihan akun juga mengirim ringkasan sesi, termasuk nama, nama pengguna, kelas, skor, waktu latihan, bahasa, dan kode acak perangkat. Masukan yang kamu kirim ke admin menyertakan identitas akun."],
+    ["Saat membagikan", "Kartu pencapaian dan laporan mingguan dibuat di perangkat. Orang tua memilih kapan membagikan dan kepada siapa. Nama depan pada kartu bersifat opsional. Tombol WhatsApp membuka pesan yang bisa diperiksa sebelum dikirim."],
+  ],
+  back: "Kembali ke beranda", noScript: "Aktifkan JavaScript untuk memulai pelajaran atau masuk.",
+  guestFooter: "Progres uji coba tersimpan di browser ini.", accountFooter: "Progres akun dan hasil latihan dapat dilihat oleh guru.",
+};
+
+const en: typeof id = {
+  title: "Olympic Edu | Learning and olympiad practice for grades 1–6",
+  description: "Learn Mathematics, English, Traditional Chinese and Science with Bibi. Try grades 1–6 lessons for free without an account.",
+  headline: "Learn with Bibi, one topic at a time",
+  intro: "Children in grades 1–6 can follow a lesson map, try questions and grow a garden as they learn.",
+  gradeLabel: "Child’s grade", grade: k => `Grade ${k}`,
+  trial: "Try free without an account", login: "Sign in", plans: "Packages and prices",
+  offer: "Open the first topic in every subject and grade. Try three Mandarin stories, one English story, one video in each language, and mini TOCFL, TOEFL and IELTS tests.",
+  subjects: "What will my child learn?",
+  courses: [
+    ["Mathematics", "Practise counting and reasoning, from school maths to OSN-, SEAMO- and Kangaroo-style problems."],
+    ["English", "Explore words through stories and videos. More advanced learners can try TOEFL iBT and IELTS Academic practice."],
+    ["Traditional Chinese", "Listen to new words, read stories in traditional characters and try Mini TOCFL."],
+    ["Science", "Explore living things, materials and motion through Biology, Chemistry and Physics."],
+  ],
+  sample: "Try a question", sampleLevel: "Mathematics · Grade 1",
+  sampleQuestion: "Sari has 7 pencils. Mom gives Sari 3 more pencils. How many pencils does Sari have now?",
+  answer: "See how to solve it", solution: "Start at 7 and count three more. 8, 9, 10. Sari now has 10 pencils.",
+  noPrices: "Package prices are not listed yet.", noContact: "The admin’s WhatsApp contact is not available yet.",
+  contact: "Chat with the admin on WhatsApp", operator: "Who runs Olympic Edu?",
+  operatorInfo: name => `${name} maintains Olympic Edu. The admin creates student accounts and helps parents arrange access.`,
+  faq: "Questions from parents",
+  questions: [
+    ["What can we try for free?", "Children can start a lesson without a username or password. This browser saves their trial progress."],
+    ["How do we get an account?", "Choose your child’s grade and chat with the admin on WhatsApp to choose a package. The admin provides a username and password."],
+    ["Are the tests official?", "The competition-style questions and language tests are independent practice materials. Practice scores are separate from official exam results."],
+  ],
+  accountHint: "The admin creates student accounts after a parent contacts Olympic Edu.",
+  subscribeMessage: k => `Hi Olympic Edu admin, I’d like to ask about packages and subscribe for my child in grade ${k}.`,
+  accountMessage: k => `Hi Olympic Edu admin, I’d like to request an account for my child in grade ${k}.`,
+  passwordMessage: "Hi Olympic Edu admin, I’m a parent and need help resetting my child’s password.",
+  privacy: "Privacy", privacyTitle: "Learning privacy at Olympic Edu",
+  privacyDescription: "Learn how Olympic Edu stores your child’s progress and what teachers can see.",
+  privacySections: [
+    ["When trying without an account", "This browser stores language, grade, answers, scores and garden progress. Guest practice results stay off the teacher dashboard and worksheet. If you later sign in to an account with no progress, trial progress can carry over to that account."],
+    ["When signed in", "The device stores the username, student name, grade and progress, and syncs them with Supabase, the account service. Teachers can see scores and exercise records, including questions, selected answers, results and times. Language test attempts are kept on the device."],
+    ["Teacher summaries", "When teacher worksheet reporting is enabled, account practice also sends session summaries including name, username, grade, score, practice time, language and a random device code. Feedback you submit to the admin includes your account identity."],
+    ["When sharing", "Achievement cards and weekly summaries are prepared on the device. Parents choose when to share and who receives them. Adding a first name to a card is optional. WhatsApp opens a draft you can review before sending."],
+  ],
+  back: "Back to home", noScript: "Enable JavaScript to start lessons or sign in.",
+  guestFooter: "Trial progress is saved in this browser.", accountFooter: "Teachers can see account progress and practice results.",
+};
+
+const zh: typeof id = {
+  title: "Olympic Edu｜國小一至六年級學習與競賽練習",
+  description: "跟著小蜜蜂 Bibi 學數學、英語、繁體中文與自然科學。免帳號免費體驗國小一至六年級課程。",
+  headline: "跟著 Bibi，一次學會一個主題",
+  intro: "國小一至六年級的孩子可以沿著學習地圖練習、解題，讓自己的花園慢慢長大。",
+  gradeLabel: "孩子的年級", grade: k => `${k} 年級`,
+  trial: "免帳號免費體驗", login: "登入", plans: "訂閱方案與費用",
+  offer: "免費體驗各年級、各科目的第一個主題、三篇中文故事、一篇英文故事、兩種語言各一部影片，以及 TOCFL、TOEFL 和 IELTS 迷你測驗。",
+  subjects: "孩子可以學什麼？",
+  courses: [
+    ["數學", "從學校數學到 OSN、SEAMO 與袋鼠數學競賽風格的題目，練習計算與推理。"],
+    ["英語", "透過故事和影片學單字；程度較高的孩子也能嘗試 TOEFL iBT 和 IELTS Academic 練習。"],
+    ["繁體中文", "聽詞語、讀繁體字故事，還能挑戰迷你華語文能力測驗（TOCFL）。"],
+    ["自然科學", "探索生物、物質和運動，認識生物、化學與物理。"],
+  ],
+  sample: "試做一道題", sampleLevel: "數學 · 一年級",
+  sampleQuestion: "Sari 有 7 枝鉛筆。媽媽又給了她 3 枝。Sari 現在有幾枝鉛筆？",
+  answer: "看看怎麼算", solution: "從 7 再往後數三個數：8、9、10。Sari 現在有 10 枝鉛筆。",
+  noPrices: "方案價格尚未公布。", noContact: "管理員的 WhatsApp 聯絡方式尚未提供。",
+  contact: "用 WhatsApp 聯絡管理員", operator: "誰負責管理 Olympic Edu？",
+  operatorInfo: name => `Olympic Edu 由 ${name} 維護。管理員負責建立學生帳號，並協助家長開通課程。`,
+  faq: "家長常見問題",
+  questions: [
+    ["可以免費體驗哪些內容？", "孩子不必輸入帳號密碼，就能直接試上課程。試用進度會儲存在這個瀏覽器。"],
+    ["如何取得帳號？", "請選擇孩子的年級，再透過 WhatsApp 聯絡管理員選擇方案。管理員會提供帳號和密碼。"],
+    ["這些是正式考試嗎？", "競賽風格題目與語言測驗均為自主練習教材，練習成績與正式考試成績分開。"],
+  ],
+  accountHint: "家長聯絡 Olympic Edu 後，管理員會建立學生帳號。",
+  subscribeMessage: k => `Olympic Edu 管理員您好，我想瞭解訂閱方案，為就讀國小 ${k} 年級的孩子訂閱。`,
+  accountMessage: k => `Olympic Edu 管理員您好，我想為就讀國小 ${k} 年級的孩子申請帳號。`,
+  passwordMessage: "Olympic Edu 管理員您好，我是學生家長，想請您協助重設孩子的密碼。",
+  privacy: "隱私說明", privacyTitle: "Olympic Edu 學習隱私說明",
+  privacyDescription: "瞭解 Olympic Edu 如何儲存孩子的學習進度，以及老師可以看到哪些資料。",
+  privacySections: [
+    ["免帳號體驗時", "語言、年級、作答紀錄、分數和花園進度會儲存在這個瀏覽器。訪客的練習結果不會傳給老師。若之後登入尚無進度的帳號，可將試用進度接續到該帳號。"],
+    ["登入帳號後", "裝置會保存使用者名稱、學生姓名、年級和學習進度，並同步到帳號服務 Supabase。老師可查看分數和練習作答紀錄，包括題目、所選答案、正誤和時間。語言測驗的作答紀錄保存在裝置上。"],
+    ["老師收到的摘要", "若啟用老師試算表回報功能，已登入的練習也會傳送各次摘要，包括姓名、使用者名稱、年級、分數、練習時間、語言與隨機產生的裝置代碼。主動提交給管理員的意見會附上帳號資訊。"],
+    ["選擇分享時", "成就卡和每週摘要均在裝置上製作。家長決定何時分享，以及分享對象。家長也可以選擇在卡片上填入孩子的名字。WhatsApp 會先開啟草稿，方便您確認後再傳送。"],
+  ],
+  back: "回到首頁", noScript: "請啟用 JavaScript 以開始上課或登入。",
+  guestFooter: "試用進度儲存在這個瀏覽器。", accountFooter: "老師可查看帳號的學習進度和練習結果。",
+};
+
+export const parentCopy = { id, en, zh };

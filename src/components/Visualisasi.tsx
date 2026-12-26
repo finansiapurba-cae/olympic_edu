@@ -52,7 +52,7 @@ function Hitung({ s, tampil }: P) {
             {gi > 0 && s.op && <span className="text-2xl font-extrabold text-utama">{s.op === "-" ? "−" : s.op}</span>}
             <div className="flex max-w-[260px] flex-wrap justify-center gap-1 rounded-xl bg-white/80 p-2 ring-1 ring-garis">
               {Array.from({ length: g.n }, (_, i) => {
-                const dicoret = g.coret && i >= g.n - g.coret;
+                const dicoret = tampil && g.coret && i >= g.n - g.coret;
                 return (
                   <span key={i} className={`relative text-2xl leading-none ${dicoret ? "opacity-35" : ""}`}>
                     {g.e}
@@ -60,7 +60,7 @@ function Hitung({ s, tampil }: P) {
                   </span>
                 );
               })}
-              <span className="w-full text-center text-xs font-bold text-redup">{g.n}</span>
+              <span className="w-full text-center text-xs font-bold text-redup">{!tampil && s.grup.length === 1 && g.n === s.hasil ? "?" : g.n}</span>
             </div>
           </div>
         ))}

@@ -101,7 +101,7 @@ export default function BibiRace({ pool }: { pool: Soal[] }) {
             </div>
           </fieldset>
           <p>{tr("Waktu hanya untuk Bibi. Kamu bebas berpikir tanpa kehilangan hati.", "Only Bibi has a timer. Take as long as you need. Your hearts are safe.", "只有 Bibi 要計時。你可以慢慢想，也不會扣愛心。")}</p>
-          {chinese && <p>{tr("Pinyin muncul setelah menjawab.","Pinyin is available after you answer.","作答後可查看拼音。")}</p>}
+          {chinese && <p>{tr("Setelah menjawab, kamu bisa melihat cara membacanya.","After you answer, you can see how to pronounce the words.","作答後可查看詞語的讀音。")}</p>}
         </div>
       ) : finished ? (
         <div className="race-lobby">

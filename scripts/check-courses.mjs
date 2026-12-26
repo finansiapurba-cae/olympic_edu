@@ -15,8 +15,21 @@ const vite = await createServer({
 });
 try {
   const { muatSoal, mapelDariId, meta } = await vite.ssrLoadModule("/src/data/bank/index.ts");
-  const { susunJalur, jalurBaru, selesaikanSimpul, simpulKini, soalUjian, statusSimpul, lulus, tumbuh, bentukSoal, jawabanAngka, tebakanBibi } = await vite.ssrLoadModule("/src/lib/jalur.ts");
+  const { gradeOneMathOrder, susunJalur, jalurBaru, selesaikanSimpul, simpulKini, soalUjian, statusSimpul, lulus, tumbuh, bentukSoal, jawabanAngka, tebakanBibi } = await vite.ssrLoadModule("/src/lib/jalur.ts");
   const { progresBaru, catatJawaban } = await vite.ssrLoadModule("/src/lib/progres.ts");
+  {
+    const bank = await muatSoal(1, "mtk");
+    const start = progresBaru();
+    const original = { ...start, jalur: { ...jalurBaru(), selesai: { "K1-pengurangan-p1": 1 } } };
+    const oldPath = susunJalur(1, bank, gradeOneMathOrder(original));
+    const newPath = susunJalur(1, bank, gradeOneMathOrder(start));
+    assert.equal(oldPath[0].id, "K1-pengurangan");
+    assert.equal(simpulKini(oldPath, original.jalur), "K1-pengurangan-p2");
+    assert.deepEqual(newPath.slice(0,3).map(u => u.id), ["K1-bilangan","K1-penjumlahan","K1-pengurangan"]);
+    assert.equal(newPath[0].simpul[0].soal[0].visual.j, "hitung");
+    assert.equal(gradeOneMathOrder({ ...original, gradeOneMathOrder: "foundations" }), "foundations");
+    assert.deepEqual(oldPath.flatMap(u => u.simpul.map(s => s.id)).sort(), newPath.flatMap(u => u.simpul.map(s => s.id)).sort());
+  }
   const { mandarin } = await vite.ssrLoadModule("/src/data/bank/mandarin.ts");
   const { vocabulary } = await vite.ssrLoadModule("/src/data/bank/kosakata.ts");
   const { planRace, labels, scoreRound, lookup, wordHint, arithmetic } = await vite.ssrLoadModule("/src/lib/bibi.ts");
@@ -367,6 +380,24 @@ try {
   assert.deepEqual(alarm.filter(p => p.meaning).map(p => p.text), ["鬧鐘","響","了","我","立刻","離開","溫暖","的","被窩"]);
   console.log("Checked word translations and pinyin in", sentences.length, "Chinese prompts and examples.");
   const bandAReadings=(await vite.ssrLoadModule("/src/data/bandAPinyin.json")).default;
+  const { zhuyin } = await vite.ssrLoadModule("/src/lib/zhuyin.ts");
+  // Correspondences checked against ICU Latin-Bopomofo and the Taiwan MOE spelling table.
+  // Taiwan horizontal notation puts the neutral-tone dot before the syllable.
+  const readingExamples = {
+    "zhī":"ㄓ", "zhí":"ㄓˊ", "shǐ":"ㄕˇ", "rì":"ㄖˋ", "ma":"˙ㄇㄚ", "mā":"ㄇㄚ",
+    "yuán":"ㄩㄢˊ", "yǔn":"ㄩㄣˇ", "jué":"ㄐㄩㄝˊ", "jūn":"ㄐㄩㄣ", "qióng":"ㄑㄩㄥˊ",
+    "shuǐ":"ㄕㄨㄟˇ", "liú":"ㄌㄧㄡˊ", "lǜ":"ㄌㄩˋ", "nüè":"ㄋㄩㄝˋ", "ér":"ㄦˊ", "wěng":"ㄨㄥˇ",
+  };
+  for (const [spelling, expected] of Object.entries(readingExamples)) assert.equal(zhuyin(spelling), expected);
+  for (const dictionary of [readings, bandAReadings]) {
+    for (const [text, reading] of Object.entries(dictionary)) {
+      const syllables = reading.match(/\p{Script=Latin}+/gu) ?? [];
+      assert.equal(syllables.length, text.match(/\p{Script=Han}/gu)?.length ?? 0, text);
+      for (const syllable of syllables) {
+        assert.match(zhuyin(syllable), /^(?:˙[ㄅ-ㄩ]+|[ㄅ-ㄩ]+[ˊˇˋ]?)$/u, syllable);
+      }
+    }
+  }
   assert.equal(tocflTests.length,15);
   const allSheets = new Set();
   for (const [index,form] of tocflTests.entries()) for(const [key,section] of Object.entries(form)) {

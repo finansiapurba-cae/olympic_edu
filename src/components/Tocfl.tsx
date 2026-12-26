@@ -111,9 +111,9 @@ function BandAPaper({storageKey,trial,onLangganan,testIndex,select}:Props & {tes
   if (!section) return (
     <section className="mandarin exam">
       <h1>TOCFL · Band A</h1>
-      <p>{tr("Simulasi mandiri dengan soal orisinal. Skor latihan tidak resmi. Bantuan pinyin atau teks akan ditandai pada hasil.",
-        "Original, unofficial practice. Using pinyin or a transcript marks the attempt as assisted.",
-        "自編模擬題，成績僅供練習。開啟拼音或文字稿將標記為輔助練習。")}</p>
+      <p>{tr("Simulasi mandiri dengan soal orisinal. Skor latihan tidak resmi. Hasil mencatat penggunaan bantuan pelafalan atau transkrip.",
+        "Original, unofficial practice. Your result records whether you used pronunciation guides or a transcript.",
+        "自編模擬題，成績僅供練習。結果會記錄是否使用標音或文字稿。")}</p>
       <p>{reminder}</p>
       <PaperPicker title="TOCFL" index={testIndex} count={tocflTests.length} select={select} />
       {warning}
