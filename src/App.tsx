@@ -27,6 +27,7 @@ import { PenyediaBahasa, useBahasa } from "./i18n";
 import { resetPractice } from "./lib/practice";
 import { gradeOneMathOrder, ubahJalur } from "./lib/jalur";
 import { muatProgres, progresBaru, simpanProgres } from "./lib/progres";
+import { adaYangBelumTerkirim, gabungProgres } from "./lib/gabung";
 import { parentCopy, localeForPath } from "./publicPages/copy";
 import { Privacy, privacyHref } from "./publicPages/PublicPages";
 import type { PengaturanSesi, Progres, Soal } from "./types";
@@ -96,7 +97,7 @@ function Gerbang() {
     setOfflineStart(false);
   }, []);
 
-  // Ambil progres dari server: yang lebih banyak isinya (server atau perangkat ini) dipakai.
+  // Ambil progres dari server dan satukan dengan yang ada di perangkat ini.
   const muatDariServer = useCallback(async (s: Sesi) => {
     const current = ++request.current;
     const lokal = muatProgres(s.id);
@@ -107,8 +108,12 @@ function Gerbang() {
       // Nama yang baru saja diisi di "Lengkapi profil" tidak boleh tertimpa.
       setSesi((lama) => (lama && lama.nama ? { ...segar, nama: lama.nama, kelas: lama.kelas } : segar));
       let pakai = server && !hasLearning(lokal) ? { ...lokal, ...server } : lokal;
-      if (server && hasLearning(server) && (!hasLearning(lokal) || banyakKerja(server) >= banyakKerja(lokal))) {
-        pakai = { ...lokal, ...server, gradeOneMathOrder: gradeOneMathOrder(server) };
+      if (server && hasLearning(server)) {
+        // Pelajaran yang belum sempat terkirim dari perangkat ini digabungkan, bukan ditimpa.
+        const akun = { ...progresBaru(), ...server };
+        const gabung = hasLearning(lokal);
+        pakai = { ...(gabung ? gabungProgres(lokal, akun) : { ...lokal, ...server }), gradeOneMathOrder: gradeOneMathOrder(server) };
+        if (gabung && adaYangBelumTerkirim(lokal, akun)) setSaveInitial(true);
       } else if (allowTrial.current && !hasLearning(server) && !hasLearning(lokal)) {
         const trial = muatProgres(AKUN_COBA);
         const source = hasLearning(trial) ? AKUN_COBA : "local";
@@ -281,11 +286,15 @@ function Aplikasi({
       let account = s;
       if (verifyBeforeSync.current) {
         const remote = await ambilProgresAkun(s);
-        if (remote.progres && banyakKerja(remote.progres) > banyakKerja(progresRef.current)) {
-          throw new Error("Newer account progress is available");
-        }
         account = remote.sesi;
         verifyBeforeSync.current = false;
+        if (remote.progres && hasLearning(remote.progres)) {
+          // Dimulai tanpa internet: akun bisa berisi pelajaran dari perangkat lain, jadi satukan keduanya.
+          const akun = { ...progresBaru(), ...remote.progres };
+          const order = gradeOneMathOrder(akun);
+          setProgres((p) => ({ ...gabungProgres(p, akun), gradeOneMathOrder: order }));
+          return simpanProgresAkun(account, { ...gabungProgres(progresRef.current, akun), gradeOneMathOrder: order });
+        }
       }
       return simpanProgresAkun(account, progresRef.current);
     };

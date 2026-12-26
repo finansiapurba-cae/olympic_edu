@@ -20,7 +20,7 @@ import { translate } from "../lib/bibi";
 import { catatMisi } from "../lib/misi";
 import { recordTopic } from "../lib/weeklyReport";
 import { BATAS_SALAH_UJIAN, MADU, bentukSoal, catatHari, hariTampil, jalurDari, jawabanAngka, kurangiHati, selesaikanSimpul, tambahHati, tebakanBibi, ubahJalur } from "../lib/jalur";
-import { catatJawaban, simpanSesi } from "../lib/progres";
+import { akurasi, catatJawaban, simpanSesi } from "../lib/progres";
 import { kirimHasil } from "../lib/kirimHasil";
 import { formatWaktu } from "../lib/util";
 import { TombolTebal, type SesiJalur } from "./Jalur";
@@ -508,7 +508,7 @@ function LayarAkhir({
         {dijawab > 0 && (
           <div className="mt-7 grid grid-cols-3 gap-2.5">
             <Petak warna="#F2B53A" teks="#B7791F" label={t.pljMadu} nilai={`+${akhir.madu}`} />
-            <Petak warna="#12613D" teks="#083D29" label={tr("Usahamu", "Your effort", "你的努力")} nilai={tr("Hebat!", "Great work!", "好棒！")} />
+            <Petak warna="#12613D" teks="#083D29" label={t.pljAkurasi} nilai={`${akurasi(dijawab - salah, dijawab)}%`} />
             <Petak warna="#2563EB" teks="#1D4ED8" label={t.pljWaktu} nilai={formatWaktu(akhir.detik)} />
           </div>
         )}

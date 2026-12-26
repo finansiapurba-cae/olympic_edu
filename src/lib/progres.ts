@@ -4,7 +4,7 @@ import type { Kelas, ModeSesi, PengaturanSesi, Progres, RiwayatSesi, Soal, Tingk
 
 const KUNCI = "kms-progres-v1";
 export const POIN: Record<Tingkat, number> = { mudah: 10, sedang: 20, sulit: 30 };
-const MAKS_RIWAYAT = 200;
+export const MAKS_RIWAYAT = 200;
 
 export function progresBaru(nama = ""): Progres {
   return {

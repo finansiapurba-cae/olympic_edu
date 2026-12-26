@@ -2,7 +2,7 @@
 
 Olympic Edu is a learning app for grades 1–6. Students choose **Math**, **English**, **Traditional Chinese**, or **Science** (Biology, Chemistry and Physics), follow a map of short lessons, and grow a flower for each topic they complete. The interface is available in Indonesian, English, and Traditional Chinese.
 
-[Open Olympic Edu](https://codex-creative-upgrade-olympic-edu.pucciedu21.workers.dev/) · [Run locally](#run-locally) · [Add learning content](#add-learning-content)
+[Open Olympic Edu](https://olympic-edu.pucciedu21.workers.dev/) · [Run locally](#run-locally) · [Add learning content](#add-learning-content)
 
 | Math meadow | English skyline | Traditional Chinese garden |
 | --- | --- | --- |

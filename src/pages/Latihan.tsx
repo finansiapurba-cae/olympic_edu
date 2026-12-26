@@ -516,6 +516,7 @@ function RingkasanAngka({ sesi, detik, t, kecil }: { sesi: StatSesi; detik: numb
     [t.soalDikerjakan, String(sesi.dijawab)],
     [t.benar, String(sesi.benar)],
     [t.salah, String(sesi.salah)],
+    [t.ketepatan, `${akurasi(sesi.benar, sesi.dijawab)}%`],
     [t.waktu, t.durasi(...pecahDurasi(detik))],
     [t.skor, String(sesi.skor)],
   ];

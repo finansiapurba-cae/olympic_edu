@@ -780,6 +780,33 @@ try {
     for (const row of [lab.question, ...lab.results.flatMap(r => [r.label, r.why]), ...lab.items.flatMap(x => [x.name, ...(x.note ? [x.note] : [])])])
       assert(row.id && row.en && row.zh, lab.id);
   }
+  // Two devices on one account: neither device's lessons may disappear, and nothing counts twice.
+  {
+    const { gabungProgres, adaYangBelumTerkirim } = await vite.ssrLoadModule("/src/lib/gabung.ts");
+    const { simpanSesi } = await vite.ssrLoadModule("/src/lib/progres.ts");
+    const { ubahJalur } = await vite.ssrLoadModule("/src/lib/jalur.ts");
+    const lesson = (p, id, node, right, wrong, day) => simpanSesi(
+      { ...ubahJalur(p, j => selesaikanSimpul(j, node, 10)), totalDijawab: p.totalDijawab + right + wrong, totalBenar: p.totalBenar + right, totalSalah: p.totalSalah + wrong },
+      { id, tanggal: day + "T03:00:00.000Z", kelas: 1, tingkat: "campuran", mode: "jalur", mapel: "mtk", dijawab: right + wrong, benar: right, salah: wrong, dilewati: 0, skor: 10, durasiDetik: 60 });
+    const shared = lesson(progresBaru("A"), "s1", "K1-a-p1", 8, 2, "2026-12-01");
+    const account = { ...lesson(lesson(shared, "s2", "K1-a-p2", 10, 0, "2026-12-02"), "s3", "K1-b-p1", 9, 1, "2026-12-03"),
+      salahIds: ["K1-002"], review: { "K1-001": { day: "2026-12-03", stage: 1 }, "K1-002": { day: "2026-12-03", stage: 0 } } };
+    const device = { ...lesson(shared, "s4", "K1-c-p1", 7, 3, "2026-12-04"),
+      salahIds: ["K1-001", "K1-003"], review: { "K1-001": { day: "2026-12-01", stage: 0 }, "K1-003": { day: "2026-12-04", stage: 0 } } };
+    const both = gabungProgres(device, account);
+    assert(adaYangBelumTerkirim(device, account) && !adaYangBelumTerkirim(shared, account));
+    assert.deepEqual(Object.keys(both.jalur.selesai).sort(), ["K1-a-p1", "K1-a-p2", "K1-b-p1", "K1-c-p1"]);
+    assert.deepEqual([both.totalDijawab, both.totalBenar, both.totalSalah, both.jalur.madu], [40, 34, 6, 40]);
+    assert.deepEqual(both.riwayat.map(r => r.id), ["s4", "s3", "s2", "s1"]);
+    assert.deepEqual([...both.salahIds].sort(), ["K1-002", "K1-003"], "A question already fixed on the other device stays fixed");
+    assert.deepEqual(gabungProgres(both, account), both, "Merging again changes nothing");
+    assert.deepEqual(gabungProgres(both, both), both);
+    const stale = gabungProgres(shared, account);
+    assert.deepEqual([stale.totalDijawab, stale.jalur.madu, stale.riwayat.length], [30, 30, 3]);
+    const { siteOrigin } = await vite.ssrLoadModule("/src/config/business.ts");
+    assert(!/codex|claude|preview/.test(siteOrigin), "Shared links must open the live site, not a preview");
+    console.log("Checked progress merging between two devices and the public address.");
+  }
   assert.deepEqual(leaks, [], "Questions that contain their own answer");
   assert.equal(scienceNames.size, 54);
   assert.equal(Object.keys(scienceIdeas).length, 54);

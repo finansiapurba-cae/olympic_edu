@@ -41,7 +41,12 @@
   .eg-guide { margin-bottom:12px; }
 }
 @media (max-width:480px) {
+  .eg-feature { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); }
   .eg-feature .eg-card-copy { padding:14px; }
+  .eg-card-title,.eg-heading h1 { overflow-wrap:break-word; min-width:0; }
+  .eg-feature .eg-card-title { font-size:1.45rem; }
+  .eg-heading:has(.eg-back) h1 { font-size:1.25rem; }
+  .eg-back { padding:8px 10px; font-size:.88rem; }
   .eg-feature .eg-art { min-height:155px; }
   .eg-feature .eg-words { font-size:.85rem; }
   .eg-feature .eg-play { padding:9px 16px; }

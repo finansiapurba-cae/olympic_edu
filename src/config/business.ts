@@ -10,7 +10,8 @@ export const business = {
   operator: { id: "", en: "", zh: "" } as Localized, // [FILL IN] Public operator name or introduction.
   maintainer: "finansiapurba-cae", // Public owner listed in README.md under Contributors.
   customDomain: "", // [FILL IN] Public HTTPS origin once the domain is connected.
-  currentOrigin: "https://codex-creative-upgrade-olympic-edu.pucciedu21.workers.dev",
+  // The live site, never a preview: search engines, shared cards and WhatsApp messages use this address.
+  currentOrigin: "https://olympic-edu.pucciedu21.workers.dev",
 };
 
 const canonical = new URL(business.customDomain || business.currentOrigin);

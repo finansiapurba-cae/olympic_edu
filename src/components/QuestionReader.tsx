@@ -28,6 +28,17 @@ function spoken(text: string, language: Bahasa) {
     .replace(/\\(?:text|mathrm)\{([^{}]*)\}/g, "$1");
 }
 
+/** English courses mix languages: hand English sentences and "quoted" words to an English voice. */
+function voices(question: Soal, bahasa: Bahasa): [string, Bahasa][] {
+  const lines = question.teks[bahasa].pertanyaan.split("\n").filter(Boolean);
+  if (question.mapel === "zh") return lines.map((line, i) => [line, i > 0 ? "zh" : bahasa]);
+  if (question.mapel !== "eng" || bahasa === "en") return lines.map(line => [line, bahasa]);
+  const english = question.teks.en.pertanyaan;
+  return lines.flatMap(line => english.split("\n").includes(line) ? [[line, "en"] as [string, Bahasa]]
+    : line.split(/("[^"]+")/).filter(part => /[\p{L}\d]/u.test(part))
+      .map((part): [string, Bahasa] => [part, part.startsWith('"') && english.includes(part) ? "en" : bahasa]));
+}
+
 /** Only pronounce the displayed prompt and its listening cue. Never queue the answer or explanation. */
 export default function QuestionReader({ question, auto, toggle, active = true }: {
   question: Soal; auto: boolean; toggle: () => void; active?: boolean;
@@ -47,9 +58,7 @@ export default function QuestionReader({ question, auto, toggle, active = true }
     if (!bisa) return setFailed(true);
     if (voiceIsOff()) return;
     const synth = window.speechSynthesis;
-    const prompt = question.teks[bahasa].pertanyaan;
-    const parts: [string, Bahasa][] = prompt.split("\n").filter(Boolean).map((line, index) =>
-      [line, index > 0 && question.mapel === "zh" ? "zh" : bahasa]);
+    const parts = voices(question, bahasa);
     if (question.suara && !question.suaraAkhir) parts.push([question.suara, question.mapel === "zh" ? "zh" : "en"]);
     synth.cancel();
     reading.current = true;
