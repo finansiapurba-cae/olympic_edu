@@ -27,14 +27,14 @@ function SentenceBuilder({ tiles, number, solved, success }: {
   const [needsHint, setNeedsHint] = useState(false);
   const [usedHint, setUsedHint] = useState(false);
   const instructions = [
-    tr("Ceritakan apa yang sedang terjadi.", "Describe what is happening now.", "說說現在正在發生什麼事。"),
-    tr("Katakan apa yang bisa dilakukan.", "Say what someone or something can do.", "說說誰或什麼能做這件事。"),
-    tr("Susun kalimat dengan a atau an.", "Build a sentence with a or an.", "用 a 或 an 拼成一句話。"),
+    tr("Lagi ada kejadian apa? Ceritakan, yuk!", "Describe what is happening now.", "說說現在正在發生什麼事。"),
+    tr("Dia bisa melakukan apa?", "Say what someone or something can do.", "說說誰或什麼能做這件事。"),
+    tr("Susun kalimatnya. Pakai a atau an, ya?", "Build a sentence with a or an.", "用 a 或 an 拼成一句話。"),
   ];
   const grammarHint = [
-    tr("Cari pelaku, lalu is atau are, baru kata kerja berakhiran -ing.", "Look for who or what, then is or are and an -ing verb.", "先找主詞，再找 is 或 are 和以 -ing 結尾的動詞。"),
-    tr("Mulai dari pelaku. Setelah can, gunakan bentuk dasar kata kerja.", "Start with who or what. Use the base verb after can.", "先找主詞。can 後面接原形動詞。"),
-    tr("Cari benda yang dimaksud. Letakkan a atau an sebelum benda atau kata sifatnya.", "Find the thing being named. Put a or an before the noun or its adjective.", "先找出提到的物品，把 a 或 an 放在名詞或修飾它的形容詞前面。"),
+    tr("Cari dulu siapa yang melakukan. Lalu is atau are, baru kata yang ujungnya -ing.", "Look for who or what, then is or are and an -ing verb.", "先找主詞，再找 is 或 are 和以 -ing 結尾的動詞。"),
+    tr("Mulai dari siapa yang melakukan. Setelah can, kata kerjanya tidak berubah.", "Start with who or what. Use the base verb after can.", "先找主詞。can 後面接原形動詞。"),
+    tr("Bendanya yang mana? Taruh a atau an di depan benda atau kata sifatnya.", "Find the thing being named. Put a or an before the noun or its adjective.", "先找出提到的物品，把 a 或 an 放在名詞或修飾它的形容詞前面。"),
   ];
   const firstMismatch = line.findIndex((word, i) => word !== tiles[i]);
   const prefixLength = firstMismatch === -1 ? line.length : firstMismatch;
@@ -47,7 +47,7 @@ function SentenceBuilder({ tiles, number, solved, success }: {
 
   return <div className="senior-task">
     <h3>{instructions[number]}</h3>
-    {!solved && <p>{tr("Ketuk kepingan untuk menyusun kalimat. Ketuk lagi di baris kalimat untuk mengembalikannya.", "Tap tiles to write the sentence. Tap a tile in your sentence to put it back.", "點選詞塊排出句子。再點句子裡的詞塊就能把它放回去。")}</p>}
+    {!solved && <p>{tr("Ketuk kata-katanya untuk menyusun kalimat. Salah taruh? Ketuk lagi, nanti balik sendiri.", "Tap tiles to write the sentence. Tap a tile in your sentence to put it back.", "點選詞塊排出句子。再點句子裡的詞塊就能把它放回去。")}</p>}
     <div className="senior-line" role="group" aria-label={tr("Kalimatmu", "Your sentence", "你的句子")}>
       {line.map((word, i) => <button type="button" key={word} lang="en" disabled={solved}
         onClick={() => setLine(line.filter((_, n) => n !== i))}>{word}</button>)}
@@ -68,7 +68,7 @@ function SentenceBuilder({ tiles, number, solved, success }: {
         }}>{tr("Bantu pasang satu", "Place one for me", "幫我放一塊")}</button>}
       </div>
     </>}
-    {solved && <p className="senior-hint">{usedHint ? tr("Kamu bisa membaca kalimatnya sekarang.", "Now read the sentence you built.", "現在讀讀看你拼好的句子。") : grammarHint[number]}</p>}
+    {solved && <p className="senior-hint">{usedHint ? tr("Sekarang coba baca kalimatnya!", "Now read the sentence you built.", "現在讀讀看你拼好的句子。") : grammarHint[number]}</p>}
   </div>;
 }
 
@@ -79,14 +79,14 @@ function CopyEditor({ item, solved, success }: { item: EditRound; solved: boolea
   const [eliminated, setEliminated] = useState<string[]>([]);
   const [forms] = useState(() => shuffled([item.correct, ...item.alternatives]));
   const grammar = {
-    every: tr("Kebiasaan satu orang: perhatikan akhiran kata kerjanya.", "One person does this regularly. Check the verb ending.", "一個人經常做這件事，注意動詞的字尾。"),
-    past: tr("Peristiwanya sudah berlalu. Cari bentuk lampau kata kerjanya.", "This happened in the past. Look for the past-tense verb.", "事情已經發生了，找出動詞的過去式。"),
-    compare: tr("Than membandingkan dua benda. Cari bentuk perbandingan.", "Than compares two things. Look for the comparative adjective.", "than 用來比較兩個東西，請找形容詞的比較級。"),
+    every: tr("Ini kebiasaan satu orang. Coba lihat ujung kata kerjanya.", "One person does this regularly. Check the verb ending.", "一個人經常做這件事，注意動詞的字尾。"),
+    past: tr("Kejadiannya sudah lewat. Jadi, kata kerjanya berubah jadi apa?", "This happened in the past. Look for the past-tense verb.", "事情已經發生了，找出動詞的過去式。"),
+    compare: tr("Kalau ada than, berarti lagi membandingkan. Cari kata yang pas.", "Than compares two things. Look for the comparative adjective.", "than 用來比較兩個東西，請找形容詞的比較級。"),
   }[item.grammar];
   return <div className="senior-task">
     <h3>{solved ? tr("Catatan yang sudah diperbaiki", "Your edited note", "你改好的筆記")
       : located ? tr("Pilih kata penggantinya.", "Choose a replacement.", "選出正確的替換詞。")
-      : tr("Temukan satu kata yang perlu diperbaiki.", "Find the word that needs fixing.", "找出需要修改的一個詞。")}</h3>
+      : tr("Ada satu kata yang keliru. Yang mana, ya?", "Find the word that needs fixing.", "找出需要修改的一個詞。")}</h3>
     <div className="senior-draft" role="group" aria-label={tr("Catatan untuk disunting", "Note to edit", "待編輯的筆記")}>
       {item.draft.split(" ").map((word, i) => {
         const target = word === item.mistaken;
@@ -102,7 +102,7 @@ function CopyEditor({ item, solved, success }: { item: EditRound; solved: boolea
       {forms.map(word => <button type="button" key={word} lang="en" disabled={eliminated.includes(word)}
         onClick={() => { if (word === item.correct) success(); else setEliminated([...eliminated, word]); }}>{word}</button>)}
     </div>}
-    {!solved && eliminated.length > 0 && <p role="status">{tr("Baca lagi dengan kata lain.", "Read it again with a different word.", "換一個詞，再讀一次。")}</p>}
+    {!solved && eliminated.length > 0 && <p role="status">{tr("Coba baca lagi pakai kata lain.", "Read it again with a different word.", "換一個詞，再讀一次。")}</p>}
   </div>;
 }
 
@@ -121,8 +121,8 @@ function EvidenceBoard({ item, solved, success }: { item: EvidenceRound; solved:
   }
   return <div className="senior-task">
     <h3 lang="en">{item.question}</h3>
-    <p>{linked ? tr("Gabungkan dua petunjuk ini. Apa kesimpulanmu?", "Put these two clues together. What can you conclude?", "把這兩條線索連起來，可以得出什麼結論？")
-      : tr("Pilih dua catatan yang bersama-sama menjawab pertanyaan.", "Pick two notes that together answer the question.", "選出兩張能一起回答問題的線索卡。")}</p>
+    <p>{linked ? tr("Gabungkan dua petunjuk ini. Jadi, jawabannya apa?", "Put these two clues together. What can you conclude?", "把這兩條線索連起來，可以得出什麼結論？")
+      : tr("Pilih dua catatan. Kalau digabung, ketemu jawabannya!", "Pick two notes that together answer the question.", "選出兩張能一起回答問題的線索卡。")}</p>
     <div className="senior-notes" role="group" aria-label={tr("Catatan petunjuk", "Clue cards", "線索卡")}>
       {(linked ? item.evidence : notes).map(note => <button key={note} type="button" lang="en" aria-pressed={picked.includes(note)}
         disabled={linked || (picked.length === 2 && !picked.includes(note))}
@@ -135,13 +135,13 @@ function EvidenceBoard({ item, solved, success }: { item: EvidenceRound; solved:
         {tr("Hubungkan petunjuk", "Connect clues", "連結線索")} · {picked.length}/2
       </button>
     </div>}
-    {rethink && <p className="senior-hint" role="status">{tr("Cari catatan tentang benda atau tempat yang sama. Petunjuk yang cocok tetap terpilih.", "Look for notes about the same object or place. Any matching clue stays selected.", "找找和同一件物品或地點有關的卡片。選對的線索會保留。")}</p>}
+    {rethink && <p className="senior-hint" role="status">{tr("Cari catatan tentang benda atau tempat yang sama. Yang sudah cocok tetap terpilih, kok.", "Look for notes about the same object or place. Any matching clue stays selected.", "找找和同一件物品或地點有關的卡片。選對的線索會保留。")}</p>}
     {linked && <div className="senior-conclusions" role="group" aria-label={tr("Kesimpulan", "Conclusions", "結論")}>
       {(solved ? [item.answer] : answers).map(answer => <button type="button" lang="en" key={answer}
         disabled={solved || tried.includes(answer)} data-solved={solved}
         onClick={() => { if (answer === item.answer) success(); else setTried([...tried, answer]); }}>{answer}</button>)}
     </div>}
-    {!solved && tried.length > 0 && <p className="senior-hint" role="status">{tr("Periksa kedua petunjuk. Jawabanmu harus cocok dengan keduanya.", "Check both clues. Your answer needs to fit both.", "再看看兩條線索。你的答案必須和兩條都相符。")}</p>}
+    {!solved && tried.length > 0 && <p className="senior-hint" role="status">{tr("Cek dua-duanya, ya. Jawabanmu harus cocok dengan kedua petunjuk.", "Check both clues. Your answer needs to fit both.", "再看看兩條線索。你的答案必須和兩條都相符。")}</p>}
   </div>;
 }
 

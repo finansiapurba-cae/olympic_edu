@@ -88,6 +88,6 @@ export default function SoundPanel() {
         <span aria-hidden="true">🔇</span>{tr("Matikan semua suara", "Mute all sounds", "全部靜音")}<i aria-hidden="true" />
       </button>
     </dialog>
-    {notice && <div ref={toast} {...{ popover: "manual" }} className="sound-toast" role="status">🔇 {tr("Suara sedang mati. Ketuk tombol 🔇 untuk menyalakan.", "Sound is off. Tap the 🔇 button to turn it on.", "聲音已關閉。點 🔇 按鈕就能打開。")}</div>}
+    {notice && <div ref={toast} {...{ popover: "manual" }} className="sound-toast" role="status">🔇 {tr("Suaranya lagi mati. Ketuk 🔇 untuk menyalakannya.", "Sound is off. Tap the 🔇 button to turn it on.", "聲音已關閉。點 🔇 按鈕就能打開。")}</div>}
   </>;
 }

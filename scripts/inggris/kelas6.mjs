@@ -55,7 +55,7 @@ export default [
     ["beautiful", "the most beautiful", ["the beautifulest", "the more beautiful", "the beautifullest"]], ["expensive", "the most expensive", ["the expensivest", "the more expensive", "the expensiver"]],
     ["far", "the farthest", ["the farrest", "the farer", "the most far"]],
   ].map(([adj, est, x]) => ({
-    q: [`Bentuk "paling" (superlative) dari "${adj}" adalah ...`, `What is the superlative form of "${adj}"?`, `"${adj}" 的最高級是？`], a: est, x,
+    q: [`Kalau "paling" (superlative), "${adj}" jadi apa, ya?`, `What is the superlative form of "${adj}"?`, `"${adj}" 的最高級是？`], a: est, x,
     why: est.includes("most") ? [`Kata sifat panjang memakai "the most": ${est}.`, `Long adjectives use "the most": ${est}.`, `較長的形容詞用 "the most"：${est}。`] : [`"${adj}" tidak beraturan: ${est}.`, `"${adj}" is irregular: ${est}.`, `"${adj}" 是不規則的：${est}。`],
   })), 4),
 
@@ -81,7 +81,7 @@ export default [
     ["I have a stomachache. I should not eat ___ food.", "spicy", ["healthy", "soft", "warm"], "Sakit perut → jangan makan makanan pedas", "Spicy food can make a stomachache worse", "肚子痛不要吃辣的食物"],
     ["I have a cough. I should drink warm ___.", "water", ["ice", "soda", "coffee"], "Batuk → minum air hangat", "Warm water is good for a cough", "咳嗽要喝溫水"],
     ["I feel sick. I should see a ___.", "doctor", ["pilot", "singer", "driver"], "Sakit → periksa ke dokter", "When we are sick we see a doctor", "生病要看醫生"],
-  ].map(([s, a, x, id, en, zh]) => ({ q: [`Lengkapi: ${s}`, `Complete: ${s}`, `完成句子：${s}`], a, x, isi: s.replace("___", a), why: [`${id}.`, `${en}.`, `${zh}。`] })), 5),
+  ].map(([s, a, x, id, en, zh]) => ({ q: [`Yuk, lengkapi: ${s}`, `Complete: ${s}`, `完成句子：${s}`], a, x, isi: s.replace("___", a), why: [`${id}.`, `${en}.`, `${zh}。`] })), 5),
 
   tGambar(ARAH, ARAH_W, 3),
   tDengar(ARAH, ARAH_W, 3),
@@ -96,11 +96,11 @@ export default [
   }, 8),
 
   tButir(SINONIM, "sedang", SIN.map(([w, sin, ant], i) => ({
-    q: [`Sinonim (arti yang sama) dari "${w}" adalah ...`, `Which word means the same as "${w}"?`, `"${w}" 的同義詞是？`], a: sin, x: [ant, SIN[(i + 3) % SIN.length][0], SIN[(i + 7) % SIN.length][2]].filter((x) => x !== sin && x !== w),
+    q: [`Kata apa yang artinya sama dengan "${w}" (sinonim)?`, `Which word means the same as "${w}"?`, `"${w}" 的同義詞是？`], a: sin, x: [ant, SIN[(i + 3) % SIN.length][0], SIN[(i + 7) % SIN.length][2]].filter((x) => x !== sin && x !== w),
     why: [`"${w}" dan "${sin}" artinya sama. "${ant}" justru lawan katanya.`, `"${w}" and "${sin}" mean the same. "${ant}" is the opposite.`, `"${w}" 和 "${sin}" 意思相同；"${ant}" 是反義詞。`],
   })), 6),
   tButir(SINONIM, "sedang", SIN.map(([w, sin, ant], i) => ({
-    q: [`Antonim (lawan kata) dari "${w}" adalah ...`, `Which word is the opposite of "${w}"?`, `"${w}" 的反義詞是？`], a: ant, x: [sin, SIN[(i + 5) % SIN.length][1], SIN[(i + 2) % SIN.length][0]].filter((x) => x !== ant && x !== w),
+    q: [`Kata apa yang artinya berlawanan dengan "${w}" (antonim)?`, `Which word is the opposite of "${w}"?`, `"${w}" 的反義詞是？`], a: ant, x: [sin, SIN[(i + 5) % SIN.length][1], SIN[(i + 2) % SIN.length][0]].filter((x) => x !== ant && x !== w),
     why: [`"${w}" lawan katanya "${ant}". "${sin}" artinya sama dengan "${w}".`, `The opposite of "${w}" is "${ant}". "${sin}" means the same as "${w}".`, `"${w}" 的反義詞是 "${ant}"；"${sin}" 是同義詞。`],
   })), 6),
 

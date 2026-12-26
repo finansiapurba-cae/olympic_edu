@@ -40,9 +40,9 @@ export default function Perjalanan({ progres: p, onMulai }: { progres: Progres; 
     const dijawab = h.reduce((n, x) => n + x.dijawab, 0);
     return { m, dijawab, tumbuh: dijawab ? Math.min(5, 1 + Math.floor(dijawab / 25)) : 0 };
   });
-  const pesan = !p.totalDijawab ? tr("Toples madumu masih kosong. Ayo isi bersama!", "Your honey jar is empty. Let’s fill it together!", "蜂蜜罐還是空的，一起來裝滿吧！")
-    : p.salahIds.length ? tr("Soal yang sulit akan kutanam lagi di Kebun Harian.", "I’ll plant the tricky ones again in your Daily Garden.", "難題會再種進每日花園，下次再試！")
-    : tr("Hebat, semua soal sulit sudah kamu taklukkan!", "Amazing, you’ve cleared every tricky question!", "太棒了，難題全部克服了！");
+  const pesan = !p.totalDijawab ? tr("Toples madumu masih kosong. Yuk, kita isi bareng!", "Your honey jar is empty. Let’s fill it together!", "蜂蜜罐還是空的，一起來裝滿吧！")
+    : p.salahIds.length ? tr("Soal yang susah aku tanam lagi di Kebun Harian, ya.", "I’ll plant the tricky ones again in your Daily Garden.", "難題會再種進每日花園，下次再試！")
+    : tr("Hebat, semua soal susah sudah kamu kalahkan!", "Amazing, you’ve cleared every tricky question!", "太棒了，難題全部克服了！");
 
   return (
     <div className="perjalanan">
@@ -81,7 +81,7 @@ export default function Perjalanan({ progres: p, onMulai }: { progres: Progres; 
             </li>
           ))}
         </ol>
-        <p>{minggu[6].soal ? tr("Sel hari ini sudah terisi madu!", "Today’s cell is full of honey!", "今天的蜂巢已經有蜂蜜了！") : tr("Satu pelajaran mengisi sel hari ini. Sel kosong tidak apa-apa.", "One lesson fills today’s cell. Empty cells are fine.", "完成一課就能填滿今天的格子，空格也沒關係。")}</p>
+        <p>{minggu[6].soal ? tr("Sel hari ini sudah terisi madu!", "Today’s cell is full of honey!", "今天的蜂巢已經有蜂蜜了！") : tr("Satu pelajaran saja cukup untuk mengisi sel hari ini. Kosong juga tidak apa-apa.", "One lesson fills today’s cell. Empty cells are fine.", "完成一課就能填滿今天的格子，空格也沒關係。")}</p>
       </section>
 
       <section aria-label={tr("Bunga pelajaranmu", "Your subject flowers", "你的學科花")}>

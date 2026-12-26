@@ -1,3 +1,4 @@
+import { useReadingPreference } from "./ReadingPreference";
 import { catatMisi } from "../lib/misi";
 import readings from "../data/pinyin.json";
 import { answerSound } from "./AnswerSound";
@@ -21,7 +22,7 @@ export default function Discover({mode,progress,grade,update}: ActivityProps & {
   const keys = math ? puzzles.map((_,i)=>grade+"-"+i) : blooms.map(b=>b.flower);
   const collected = keys.map(key=>progress.discoveries?.[key]);
   const [n,setIndex] = useState(()=>Math.max(0,collected.findIndex(x=>!x)));
-  const [pinyin,setPinyin] = useState(true);
+  const {shown: pinyin, toggle: togglePinyin} = useReadingPreference();
   const [found,setFound] = useState(false);
   const [done,setDone] = useState(false);
   const [wrong,setWrong] = useState(-1);
@@ -48,7 +49,7 @@ export default function Discover({mode,progress,grade,update}: ActivityProps & {
     <div key={n} className="bee-scroll discover">
       <div className="bee-row">
         <strong>{math ? tr("Kasus","Case","案件") : tr("Benih","Seed","種子")} {n+1}/{keys.length}</strong>
-        {!math && <PinyinSwitch active={pinyin} toggle={()=>setPinyin(!pinyin)}/>}
+        {!math && <PinyinSwitch active={pinyin} toggle={togglePinyin}/>}
       </div>
       {math ? <>
         <p className="case-question">{puzzle.question}</p>
@@ -66,7 +67,7 @@ export default function Discover({mode,progress,grade,update}: ActivityProps & {
             onClick={()=>{answerSound(line===puzzle.repaired); line===puzzle.repaired ? finish() : setWrong(i);}}>{line}</button>)}
         </div>}
         {done && <div className="bee-reveal" role="status">{puzzle.why}</div>}
-        {wrong!==-1 && <p role="status">{found ? retry : tr("Langkah itu benar. Periksa yang lain.","That step works. Check the others.","這一步沒錯，看看其他步驟。")}</p>}
+        {wrong!==-1 && <p role="status">{found ? retry : tr("Yang itu sudah benar. Coba cek langkah lain.","That step works. Check the others.","這一步沒錯，看看其他步驟。")}</p>}
       </> : <>
         <p className="case-question">{tr("Tumbuhkan aksara untuk","Grow the character for","種出表示這個意思的字")} “{tr(...b.meaning)}”</p>
         <div className={"seed-scene"+(done?" blooming":"")}>

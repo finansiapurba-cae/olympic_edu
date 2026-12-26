@@ -36,7 +36,7 @@ export default function Misi({ progress, grade, subject, update, onPilih, onRuma
       {semua ? m.hadiah ? (
         <button type="button" className="misi-hadiah" onClick={onRumah}>
           <span aria-hidden="true">🏡</span>
-          <span role="status">{tr("Selesai! Hias Rumah Bibi", "All done! Decorate Bibi’s Home", "完成了！去佈置 Bibi 的家")}</span>
+          <span role="status">{tr("Selesai! Yuk, hias Rumah Bibi", "All done! Decorate Bibi’s Home", "完成了！去佈置 Bibi 的家")}</span>
           <Ikon nama="maju" tebal={3} className="h-4 w-4" />
         </button>
       ) : (

@@ -65,7 +65,7 @@ export default function MandarinVoice() {
           </button>)}
       </div>
       {(!speakers.man || !speakers.woman) && <div className="voice-note">
-        {tr("Pilihan tergantung perangkat. Tambahkan suara Mandarin di pengaturan perangkat atau coba daftar di bawah.",
+        {tr("Pilihan suaranya tergantung perangkatmu. Tambahkan suara Mandarin di pengaturan, atau coba daftar di bawah.",
           "Voice options vary by device. Try the voice list or add Mandarin voices in your device settings.",
           "語音選項依裝置而異。請試聽清單中的聲音，或在裝置設定中新增國語語音。")}
       </div>}

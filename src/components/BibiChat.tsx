@@ -1,3 +1,4 @@
+import { useReadingPreference } from "./ReadingPreference";
 import { isSains } from "../lib/mapel";
 import { useEffect, useRef, useState } from "react";
 import { meta } from "../data/bank";
@@ -35,7 +36,7 @@ export default function BibiChat({ pool, words = [], lesson }: BibiContext) {
   const english = pool[0].mapel === "eng";
   const chinese = pool[0].mapel === "zh";
   const science = isSains(pool[0].mapel);
-  const [pinyin, setPinyin] = useState(true);
+  const {shown: pinyin, toggle: togglePinyin} = useReadingPreference();
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<Message[]>([]);
   const area = useRef<HTMLDivElement>(null);
@@ -45,7 +46,7 @@ export default function BibiChat({ pool, words = [], lesson }: BibiContext) {
   const focus = active ?? lesson?.question ?? last ?? current;
   const example = chinese ? current.teks.en.pilihan[current.kunci] : "34 − 12";
   const help = lesson && !lesson.checked
-    ? tr("Aku bisa beri petunjuk. Coba jawab dulu, lalu kita bahas bersama.", "I can give a clue. Try the question first, then we can go through the answer.", "我可以給你提示。先試試看，答完再一起看解法。")
+    ? tr("Aku bisa kasih petunjuk. Coba jawab dulu, nanti kita bahas bareng!", "I can give a clue. Try the question first, then we can go through the answer.", "我可以給你提示。先試試看，答完再一起看解法。")
     : english ? tr("Coba kuis, lihat contoh, atau ketik frasa bahasa Inggris dari topik ini.",
       "Try a quiz, see an example or type an English phrase from this topic.",
       "試試小測驗、看看例句，或輸入這個主題的英文短語。")
@@ -66,7 +67,7 @@ export default function BibiChat({ pool, words = [], lesson }: BibiContext) {
   const buttons: Action[] = lesson ? [lesson.checked ? "explain" : "hint", "example"] :
     active ? ["hint"] : chinese ? ["practice", "example", "talk"] : ["practice", "hint", "example"];
   const tip = (q: Soal) => q.mapel === "zh" ? wordHint(q, bahasa) : q.mapel === "eng"
-    ? tr("Baca setiap pilihan dengan lantang. Mana yang cocok dengan situasinya?", "Read each choice aloud. Which one fits the situation?", "把選項念出來，哪一個適合這個情境？")
+    ? tr("Coba baca tiap pilihan keras-keras. Mana yang paling pas?", "Read each choice aloud. Which one fits the situation?", "把選項念出來，哪一個適合這個情境？")
     : problemTip(q, bahasa);
   const recent = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -77,7 +78,7 @@ export default function BibiChat({ pool, words = [], lesson }: BibiContext) {
   function answer(pick: Huruf) {
     if (!active) return;
     const good = pick === active.kunci;
-    const reply = good ? tr("Benar!","Exactly!","答對了！") : tr("Coba lihat langkah ini.","Here’s how to get there.","一起看看解法。");
+    const reply = good ? tr("Benar!","Exactly!","答對了！") : tr("Coba lihat langkah ini, ya.","Here’s how to get there.","一起看看解法。");
     setHistory(prev => [...prev.map(m => m.question === active && !m.pick ? {...m,pick} : m),
       { user: pick, text: reply, solution: active }].slice(-24));
     setInput("");
@@ -96,7 +97,7 @@ export default function BibiChat({ pool, words = [], lesson }: BibiContext) {
     if (intent === "example" && !active) {
       if (chinese) {
         if (lesson && !lesson.checked) {
-          return { text: tr("Apa yang cocok di sini?", "What would fit here?", "這裡可以填什麼？"),
+          return { text: tr("Yang pas di sini apa, ya?", "What would fit here?", "這裡可以填什麼？"),
             phrase: [current.teks.en.pembahasan[1].replace(example, "＿"), ""] };
         }
         return {solution:last ?? current};
@@ -152,7 +153,7 @@ export default function BibiChat({ pool, words = [], lesson }: BibiContext) {
       if (topic || simpleTopic) return {text:mathTip(topic?.en ?? simpleTopic![1], bahasa)};
     }
     if (intent === "explain" || /^(hi|hello|halo|你好|help)$/.test(query)) return {text:tip(focus)};
-    return {text:tr("Aku belum paham. ", "I didn’t recognize that yet. ", "我還沒看懂。") + help};
+    return {text:tr("Hmm, aku belum paham. ", "I didn’t recognize that yet. ", "我還沒看懂。") + help};
   }
   function send(raw: string, action?: Action) {
     const user = raw.trim();
@@ -168,7 +169,7 @@ export default function BibiChat({ pool, words = [], lesson }: BibiContext) {
   return <>
     <div className="bee-chat-tools">
       <small>{tr("Bot belajar lokal","On-device study bot","裝置上的學習機器人")}</small>
-      {chinese && <PinyinSwitch active={pinyin} toggle={() => setPinyin(!pinyin)} />}
+      {chinese && <PinyinSwitch active={pinyin} toggle={togglePinyin} />}
       <button type="button" className="bee-link" onClick={() => {setHistory([]); setInput(""); window.speechSynthesis?.cancel();}}>
         {tr("Hapus","Clear","清除")}
       </button>

@@ -45,27 +45,27 @@ const ANGKA_ZH = ["", "一", "二", "三", "四", "五", "六", "七", "八", "�
 const BENDA_HITUNG = ["🍎", "⭐", "🐟", "🎈", "🌸", "🐤"];
 
 const sapaan = [
-  { q: ["Pagi hari kamu bertemu guru. Kamu berkata ...", "You meet your teacher in the morning. You say ...", "早上遇到老師，你會說 ..."], a: "Good morning", x: ["Good night", "Goodbye", "Thank you"], e: "🌅",
+  { q: ["Pagi hari kamu bertemu guru. Kamu bilang apa?", "You meet your teacher in the morning. You say ...", "早上遇到老師，你會說 ..."], a: "Good morning", x: ["Good night", "Goodbye", "Thank you"], e: "🌅",
     why: ["Pagi hari = morning, jadi sapaannya \"Good morning\".", "In the morning we say \"Good morning\".", "早上要說 \"Good morning\"（早安）。"] },
-  { q: ["Siang hari kamu bertemu teman. Kamu berkata ...", "You meet a friend in the afternoon. You say ...", "下午遇到朋友，你會說 ..."], a: "Good afternoon", x: ["Good night", "Good morning", "Sorry"], e: "🌤️",
+  { q: ["Siang hari kamu bertemu teman. Kamu bilang apa?", "You meet a friend in the afternoon. You say ...", "下午遇到朋友，你會說 ..."], a: "Good afternoon", x: ["Good night", "Good morning", "Sorry"], e: "🌤️",
     why: ["Siang/sore hari = afternoon, jadi \"Good afternoon\".", "In the afternoon we say \"Good afternoon\".", "下午要說 \"Good afternoon\"（午安）。"] },
-  { q: ["Malam hari kamu datang ke rumah nenek. Kamu berkata ...", "You visit Grandma in the evening. You say ...", "晚上去奶奶家，見面時你會說 ..."], a: "Good evening", x: ["Good night", "Good morning", "Goodbye"], e: "🌆",
+  { q: ["Malam hari kamu datang ke rumah nenek. Kamu bilang apa?", "You visit Grandma in the evening. You say ...", "晚上去奶奶家，見面時你會說 ..."], a: "Good evening", x: ["Good night", "Good morning", "Goodbye"], e: "🌆",
     why: ["Bertemu di malam hari: \"Good evening\". \"Good night\" dipakai saat mau tidur.", "When we meet someone in the evening we say \"Good evening\". \"Good night\" is for bedtime.", "晚上見面說 \"Good evening\"（晚安，見面用）；\"Good night\" 是睡前說的。"] },
   { q: ["Kamu mau tidur. Kamu berkata kepada ibu ...", "You are going to bed. You say to Mum ...", "你要去睡覺了，你對媽媽說 ..."], a: "Good night", x: ["Good morning", "Hello", "Good afternoon"], e: "🛌",
     why: ["Sebelum tidur kita berkata \"Good night\".", "Before we sleep we say \"Good night\".", "睡覺前說 \"Good night\"。"] },
-  { q: ["Kamu pulang sekolah dan berpisah dengan teman. Kamu berkata ...", "School is over and you leave your friend. You say ...", "放學了，和朋友分開時你會說 ..."], a: "Goodbye", x: ["Hello", "Good morning", "Thank you"], e: "👋",
+  { q: ["Kamu pulang sekolah dan berpisah dengan teman. Kamu bilang apa?", "School is over and you leave your friend. You say ...", "放學了，和朋友分開時你會說 ..."], a: "Goodbye", x: ["Hello", "Good morning", "Thank you"], e: "👋",
     why: ["Saat berpisah kita berkata \"Goodbye\".", "When we leave we say \"Goodbye\".", "分開時說 \"Goodbye\"（再見）。"] },
-  { q: ["Temanmu memberimu hadiah. Kamu berkata ...", "Your friend gives you a present. You say ...", "朋友送你禮物，你會說 ..."], a: "Thank you", x: ["Sorry", "Goodbye", "Good night"], e: "🎁",
+  { q: ["Temanmu memberimu hadiah. Kamu bilang apa?", "Your friend gives you a present. You say ...", "朋友送你禮物，你會說 ..."], a: "Thank you", x: ["Sorry", "Goodbye", "Good night"], e: "🎁",
     why: ["Saat menerima sesuatu kita berkata \"Thank you\" (terima kasih).", "When someone gives us something we say \"Thank you\".", "收到東西要說 \"Thank you\"（謝謝）。"] },
-  { q: ["Temanmu berkata \"Thank you!\". Kamu menjawab ...", "Your friend says \"Thank you!\". You answer ...", "朋友對你說 \"Thank you!\"，你回答 ..."], a: "You're welcome", x: ["Good morning", "I'm sorry", "Goodbye"], e: "🙂",
+  { q: ["Temanmu berkata \"Thank you!\". Kamu jawab apa?", "Your friend says \"Thank you!\". You answer ...", "朋友對你說 \"Thank you!\"，你回答 ..."], a: "You're welcome", x: ["Good morning", "I'm sorry", "Goodbye"], e: "🙂",
     why: ["Jawaban untuk \"Thank you\" adalah \"You're welcome\" (sama-sama).", "We answer \"Thank you\" with \"You're welcome\".", "別人說謝謝，我們回答 \"You're welcome\"（不客氣）。"] },
-  { q: ["Kamu tidak sengaja menabrak temanmu. Kamu berkata ...", "You bump into your friend by accident. You say ...", "你不小心撞到朋友，你會說 ..."], a: "I'm sorry", x: ["Thank you", "Good morning", "You're welcome"], e: "😟",
+  { q: ["Kamu tidak sengaja menabrak temanmu. Kamu bilang apa?", "You bump into your friend by accident. You say ...", "你不小心撞到朋友，你會說 ..."], a: "I'm sorry", x: ["Thank you", "Good morning", "You're welcome"], e: "😟",
     why: ["Untuk minta maaf kita berkata \"I'm sorry\".", "To say we feel bad about it, we say \"I'm sorry\".", "道歉要說 \"I'm sorry\"（對不起）。"] },
-  { q: ["Kamu berkenalan dengan teman baru. Kamu berkata ...", "You meet a new friend for the first time. You say ...", "第一次認識新朋友，你會說 ..."], a: "Nice to meet you", x: ["Good night", "I'm sorry", "Goodbye"], e: "🤝",
+  { q: ["Kamu berkenalan dengan teman baru. Kamu bilang apa?", "You meet a new friend for the first time. You say ...", "第一次認識新朋友，你會說 ..."], a: "Nice to meet you", x: ["Good night", "I'm sorry", "Goodbye"], e: "🤝",
     why: ["Saat berkenalan: \"Nice to meet you\" (senang bertemu denganmu).", "When we meet someone new we say \"Nice to meet you\".", "認識新朋友時說 \"Nice to meet you\"（很高興認識你）。"] },
-  { q: ["Guru bertanya \"How are you?\". Kamu menjawab ...", "Your teacher asks \"How are you?\". You answer ...", "老師問 \"How are you?\"，你回答 ..."], a: "I'm fine, thank you", x: ["My name is Ani", "Goodbye", "I'm seven"], e: "😊",
+  { q: ["Guru bertanya \"How are you?\". Kamu jawab apa?", "Your teacher asks \"How are you?\". You answer ...", "老師問 \"How are you?\"，你回答 ..."], a: "I'm fine, thank you", x: ["My name is Ani", "Goodbye", "I'm seven"], e: "😊",
     why: ["\"How are you?\" menanyakan kabar. Jawabannya \"I'm fine, thank you\" (baik, terima kasih).", "\"How are you?\" asks how you feel, so we say \"I'm fine, thank you\".", "\"How are you?\" 是問你好不好，回答 \"I'm fine, thank you\"（我很好，謝謝）。"] },
-  { q: ["Guru bertanya \"What is your name?\". Kamu menjawab ...", "Your teacher asks \"What is your name?\". You answer ...", "老師問 \"What is your name?\"，你回答 ..."], a: "My name is Budi", x: ["I'm fine", "Good night", "I'm sorry"], e: "🧒",
+  { q: ["Guru bertanya \"What is your name?\". Kamu jawab apa?", "Your teacher asks \"What is your name?\". You answer ...", "老師問 \"What is your name?\"，你回答 ..."], a: "My name is Budi", x: ["I'm fine", "Good night", "I'm sorry"], e: "🧒",
     why: ["\"What is your name?\" menanyakan nama, jadi jawab \"My name is ...\".", "\"What is your name?\" asks your name: \"My name is ...\".", "\"What is your name?\" 是問名字，回答 \"My name is ...\"。"] },
 ];
 
@@ -91,7 +91,7 @@ export default [
   tButir(ANGKA, "mudah", Array.from({ length: 10 }, (_, i) => {
     const n = i + 1, e = BENDA_HITUNG[i % BENDA_HITUNG.length];
     const x = [n + 1, n - 1, n + 2, n - 2, n + 3].filter((v) => v >= 1 && v <= 12).slice(0, 3).map((v) => ["", ...ANGKA_KATA.slice(1), "eleven", "twelve"][v]);
-    return { q: ["Ada berapa? Pilih jawabannya dalam bahasa Inggris.", "How many are there?", "有幾個？請選出英文。"], a: ANGKA_KATA[n], x, v: { j: "gambar", e: Array(n).fill(e) },
+    return { q: ["Ada berapa, ya? Jawab pakai bahasa Inggris!", "How many are there?", "有幾個？請選出英文。"], a: ANGKA_KATA[n], x, v: { j: "gambar", e: Array(n).fill(e) },
       why: [`Ada ${n}. ${n} = "${ANGKA_KATA[n]}".`, `There are ${n}: "${ANGKA_KATA[n]}".`, `有 ${n} 個，${ANGKA_ZH[n]} = "${ANGKA_KATA[n]}"。`] };
   }), 6),
   tButir(ANGKA, "mudah", Array.from({ length: 10 }, (_, i) => {
@@ -120,10 +120,10 @@ export default [
   tGambar(KELUARGA, keluarga, 3),
   tArti(KELUARGA, keluarga, 3),
   tButir(KELUARGA, "sedang", [
-    { q: ["Ayah dari ayahku adalah ...", "My father's father is my ...", "爸爸的爸爸是我的 ..."], a: "grandfather", x: ["brother", "mother", "baby"], e: "👴", why: ["Ayah dari ayah = kakek = grandfather.", "Your father's father is your grandfather.", "爸爸的爸爸是爺爺 = grandfather。"] },
-    { q: ["Ibu dari ibuku adalah ...", "My mother's mother is my ...", "媽媽的媽媽是我的 ..."], a: "grandmother", x: ["sister", "father", "baby"], e: "👵", why: ["Ibu dari ibu = nenek = grandmother.", "Your mother's mother is your grandmother.", "媽媽的媽媽是外婆 = grandmother。"] },
-    { q: ["Anak perempuan ayah dan ibuku (selain aku) adalah ...", "My parents' daughter (not me) is my ...", "爸媽的女兒（不是我）是我的 ..."], a: "sister", x: ["brother", "grandfather", "mother"], e: "👧", why: ["Anak perempuan orang tuaku = saudara perempuan = sister.", "A girl with the same parents as you is your sister.", "爸媽的女兒是我的姊妹 = sister。"] },
-    { q: ["Anak laki-laki ayah dan ibuku (selain aku) adalah ...", "My parents' son (not me) is my ...", "爸媽的兒子（不是我）是我的 ..."], a: "brother", x: ["sister", "grandmother", "father"], e: "👦", why: ["Anak laki-laki orang tuaku = saudara laki-laki = brother.", "A boy with the same parents as you is your brother.", "爸媽的兒子是我的兄弟 = brother。"] },
+    { q: ["Ayahnya ayahku itu siapaku, ya?", "My father's father is my ...", "爸爸的爸爸是我的 ..."], a: "grandfather", x: ["brother", "mother", "baby"], e: "👴", why: ["Ayah dari ayah = kakek = grandfather.", "Your father's father is your grandfather.", "爸爸的爸爸是爺爺 = grandfather。"] },
+    { q: ["Ibunya ibuku itu siapaku, ya?", "My mother's mother is my ...", "媽媽的媽媽是我的 ..."], a: "grandmother", x: ["sister", "father", "baby"], e: "👵", why: ["Ibu dari ibu = nenek = grandmother.", "Your mother's mother is your grandmother.", "媽媽的媽媽是外婆 = grandmother。"] },
+    { q: ["Anak perempuan ayah dan ibuku (bukan aku) itu siapaku, ya?", "My parents' daughter (not me) is my ...", "爸媽的女兒（不是我）是我的 ..."], a: "sister", x: ["brother", "grandfather", "mother"], e: "👧", why: ["Anak perempuan orang tuaku = saudara perempuan = sister.", "A girl with the same parents as you is your sister.", "爸媽的女兒是我的姊妹 = sister。"] },
+    { q: ["Anak laki-laki ayah dan ibuku (bukan aku) itu siapaku, ya?", "My parents' son (not me) is my ...", "爸媽的兒子（不是我）是我的 ..."], a: "brother", x: ["sister", "grandmother", "father"], e: "👦", why: ["Anak laki-laki orang tuaku = saudara laki-laki = brother.", "A boy with the same parents as you is your brother.", "爸媽的兒子是我的兄弟 = brother。"] },
   ], 4),
 
   tGambar(TUBUH, tubuh, 3),

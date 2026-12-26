@@ -62,7 +62,7 @@ export default function ExamCenter({active,onSelect,...props}: Props & {
     {!active && <header className="exam-intro">
       <SoundButton className="exam-sound"/>
       <h1>{tr("Ujian Bahasa Inggris","English exams","英語考試")}</h1>
-      <p>{tr("Latihan set kecil per topik tanpa batas waktu, atau coba tes lengkap.",
+      <p>{tr("Pilih latihan pendek per topik, santai tanpa batas waktu. Atau langsung coba tes lengkapnya!",
         "Try a small set on one topic with no timer, or take a full test.",
         "選一個主題做小題組，不計時；也可以挑戰完整試卷。")}</p>
       <div className="exam-switch" role="group" aria-label={t.menuUjian}>
@@ -132,7 +132,7 @@ function EnglishExam({exam,learner,trial,subscribe,selected,choose}: Props & {
     if(!book[keyFor(id)] || retake) save(id,{at:0,end:Date.now()+p.minutes*60000,answers:p.items.map(()=>""),flags:[],heard:[],assisted:false,submitted:false});
     choose({exam,id});setConfirm(null);setNow(Date.now());
   }
-  const warning=unsaved && <p role="alert">{tr("Penyimpanan tidak tersedia. Jangan muat ulang.","Storage unavailable. Keep this page open.","無法儲存，請勿重新載入。")}</p>;
+  const warning=unsaved && <p role="alert">{tr("Jawabanmu belum bisa disimpan. Halamannya jangan dimuat ulang dulu, ya.","Storage unavailable. Keep this page open.","無法儲存，請勿重新載入。")}</p>;
   if(!paper || !attempt || locked(paper.id)) {
     const sectionRow = ({id,items,minutes}: typeof papers[number]) => {
       const a=book[keyFor(id)];

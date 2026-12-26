@@ -194,7 +194,7 @@ function Gerbang() {
   if (!awal && loadFailed) return (
     <main className="grid min-h-screen place-content-center gap-4 bg-blue-50 p-6 text-center">
       <div className="mx-auto"><Logo /></div>
-      <p role="alert" className="max-w-md font-bold text-tinta">{tr("Bibi belum bisa membuka kemajuan akunmu. Sambungkan internet, lalu coba lagi.", "Bibi couldn’t load your account progress. Connect to the internet and try again.", "比比暫時無法載入你的帳號進度。請連上網路後再試一次。")}</p>
+      <p role="alert" className="max-w-md font-bold text-tinta">{tr("Bibi belum bisa membuka catatan belajarmu. Cek internetnya dulu, lalu coba lagi, ya.", "Bibi couldn’t load your account progress. Connect to the internet and try again.", "比比暫時無法載入你的帳號進度。請連上網路後再試一次。")}</p>
       <button className="rounded-xl bg-blue-700 px-4 py-3 font-bold text-white" onClick={retryAccount}>{tr("Coba lagi", "Try again", "再試一次")}</button>
       <button className="rounded-xl bg-white px-4 py-3 font-bold text-blue-800" onClick={() => leaveAccount(sesi)}>{tr("Kembali ke beranda", "Back to home", "返回首頁")}</button>
     </main>

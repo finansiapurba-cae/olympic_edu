@@ -1,7 +1,7 @@
 import { answerSound } from "../components/AnswerSound";
 import { SoundButton } from "../components/SoundPanel";
-import { Pinyin, PinyinSwitch } from "../components/Pinyin";
-import { ReadingPrompt } from "../components/ReadingPreference";
+import { Pinyin, PinyinSwitch, readingAllowed } from "../components/Pinyin";
+import { ReadingPrompt, useReadingPreference } from "../components/ReadingPreference";
 import WordSentence, { WordHint } from "../components/WordSentence";
 import EnglishPrompt, { EnglishAnswer } from "../components/EnglishPrompt";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -59,7 +59,7 @@ export default function Pelajaran({
   const stay = () => { setConfirmExit(false); exitButton.current?.focus(); };
   const [antrean, setAntrean] = useState<Soal[]>(sesi.soal);
   const [idx, setIdx] = useState(0);
-  const [hints, setHints] = useState(true);
+  const {shown: hints, toggle: togglePinyin} = useReadingPreference();
   const [pilihan, setPilihan] = useState<Huruf | null>(null);
   const [setuju, setSetuju] = useState<boolean | null>(null); // soal tebak: murid bilang Bibi benar?
   const [ketikan, setKetikan] = useState("");
@@ -239,7 +239,8 @@ export default function Pelajaran({
   const visual = teks.visual ?? soal.visual;
   // Soal tanpa kalimat (suaraAkhir kosong) menguji tulisan/bunyi kata itu sendiri: di antarmuka
   // 中文 pertanyaannya memuat pinyin jawaban, jadi pinyin di pilihan baru boleh tampil setelah diperiksa.
-  const pinyinBoleh = soal.mapel === "zh" && (!!soal.suaraAkhir || diperiksa);
+  // Ujian topik tetap menunggu sampai diperiksa di semua bahasa.
+  const pinyinBoleh = readingAllowed(soal, sesi.jenis === "ujian" ? "zh" : bahasa, diperiksa);
   const pendek = HURUF.every((h) => teks.pilihan[h].replace(/\$[^$]*\$/g, "xxxxx").length <= 14);
   const longChinese = soal.mapel === "zh" && HURUF.some(h => teks.pilihan[h].length >= 4);
   // Pilihan berupa gambar emoji (soal mendengarkan) ditampilkan besar.
@@ -299,7 +300,7 @@ export default function Pelajaran({
         <QuestionReader key={idx} question={soal} {...reading} active={!diperiksa && !confirmExit && !video} />
         </div>
         {pinyinBoleh && !diperiksa && <div className="flex flex-wrap items-center gap-x-3">
-          <PinyinSwitch active={hints} toggle={()=>setHints(!hints)} />
+          <PinyinSwitch active={hints} toggle={togglePinyin} />
           {soal.suaraAkhir && sesi.jenis !== "ujian" && <WordHint />}
         </div>}
         {soal.suara && (!soal.suaraAkhir || diperiksa) && <TombolSuara key={`${soal.id}-${diperiksa}`} teks={soal.suara} chinese={soal.mapel === "zh"}
@@ -326,7 +327,7 @@ export default function Pelajaran({
                 {tr("Jawabanku", "My answer is", "我的答案是")} <MathText text={teks.pilihan[tebakan]} className="text-xl font-extrabold" />{bahasa === "zh" ? "。對嗎？" : bahasa === "en" ? ". Am I right?" : ". Betul tidak?"}
               </p>
             </div>
-            <div className="mt-4 grid grid-cols-2 gap-3" role="radiogroup" aria-label={tr("Apakah jawaban Bibi betul?", "Is Bibi right?", "Bibi 答對了嗎？")}>
+            <div className="mt-4 grid grid-cols-2 gap-3" role="radiogroup" aria-label={tr("Jawaban Bibi betul tidak, ya?", "Is Bibi right?", "Bibi 答對了嗎？")}>
               {[true, false].map((x) => {
                 const tepat = x === (tebakan === soal.kunci);
                 const gaya = diperiksa ? tepat ? "border-benar bg-benar text-white" : setuju === x ? "border-[#F43F5E] bg-[#FFE4E6] text-[#BE123C]" : "border-[#E5E7EB] bg-white text-[#94A3B8]"
@@ -380,7 +381,7 @@ export default function Pelajaran({
               {bahasa !== "zh" && <p className="order-last w-full sm:order-none sm:w-auto sm:flex-1">
                 <span className="hidden sm:inline">· </span>{teks.pembahasan[0].split(" · ")[2]}
               </p>}
-              <PinyinSwitch active={hints} toggle={()=>setHints(!hints)} />
+              <PinyinSwitch active={hints} toggle={togglePinyin} />
             </div>
             <p className="mt-2 text-balance text-lg"><WordSentence text={teks.pembahasan[1]} show={hints} /></p>
           </div>
@@ -457,7 +458,7 @@ export default function Pelajaran({
 
       {video && <PemutarVideo soalId={video} onTutup={() => setVideo(null)} />}
       {confirmExit && <Dialog judul={tr("Kembali ke peta?", "Back to the map?", "要返回地圖嗎？")} onTutup={stay}>
-        <p>{tr("Jawaban yang sudah diperiksa tetap tercatat. Kalau kembali sekarang, pelajaran ini akan dimulai dari awal.", "Your checked answers are saved. If you leave now, this lesson will start from the beginning next time.", "已核對的答案會保留。現在離開的話，下次這一課會從頭開始。")}</p>
+        <p>{tr("Jawaban yang sudah diperiksa tetap tersimpan. Tapi kalau keluar sekarang, pelajaran ini mulai dari awal lagi.", "Your checked answers are saved. If you leave now, this lesson will start from the beginning next time.", "已核對的答案會保留。現在離開的話，下次這一課會從頭開始。")}</p>
         <div className="mt-5 grid gap-3">
           <TombolTebal onClick={stay}>{tr("Lanjut belajar", "Keep learning", "繼續學習")}</TombolTebal>
           <TombolTebal varian="garis" onClick={onKeluar}>{t.hatiKembali}</TombolTebal>
@@ -534,7 +535,7 @@ function LayarAkhir({
         {salah > 0 && sesi.jenis !== "hati" && (
           <div className="mt-2.5 flex items-center gap-3 rounded-2xl bg-[#F5F3FF] p-4 text-left">
             <span className="text-2xl text-[#7C3AED]" aria-hidden="true">↻</span>
-            <p className="text-[13px] text-[#5B21B6]">{tr("Kamu sudah mencoba soal yang menantang. Terus berlatih bersama Bibi!", "You tried some tricky questions. Keep practising with Bibi!", "你挑戰了有難度的題目。繼續和比比一起練習吧！")}</p>
+            <p className="text-[13px] text-[#5B21B6]">{tr("Kamu sudah berani coba soal yang susah. Yuk, latihan lagi bareng Bibi!", "You tried some tricky questions. Keep practising with Bibi!", "你挑戰了有難度的題目。繼續和比比一起練習吧！")}</p>
           </div>
         )}
       </div>

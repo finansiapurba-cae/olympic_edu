@@ -113,11 +113,11 @@ function Game({ grade, mission, onComplete }: Props) {
     if (/^[012]$/.test(value)) deliver(Number(value), position);
   };
   const hint = () => {
-    if (error === "pick") return isRace ? tr("Pilih peserta dulu, lalu ketuk podium.", "Pick a racer first, then tap the podium.", "先選一位選手，再點頒獎臺。") :
-      tr("Ketuk gambarnya dulu, lalu ketuk keranjang.", "Tap a picture first, then tap the basket.", "先點一張圖片，再點籃子。");
+    if (error === "pick") return isRace ? tr("Pilih pesertanya dulu, baru ketuk podium.", "Pick a racer first, then tap the podium.", "先選一位選手，再點頒獎臺。") :
+      tr("Ketuk gambarnya dulu, baru keranjangnya.", "Tap a picture first, then tap the basket.", "先點一張圖片，再點籃子。");
     if (error === "place") return tr("Cari nomor podium", "Look for podium number", "找找這個名次的頒獎臺") + " " + (round + 1) + ".";
     if (error === "sequence") return tr("Mulai lagi dari kotak kosong. Kata berikutnya", "Keep going from the empty space. The next word is", "從空格繼續。下一個詞是") + " “" + mission.words[route[steps.length]] + "”.";
-    if (ice) return tr("Lihat urutan finis. Pilih", "Look at the finish order. Pick", "看看抵達終點的順序，請選") + " " + pictureName(target) + ".";
+    if (ice) return tr("Siapa yang finis duluan? Pilih", "Look at the finish order. Pick", "看看抵達終點的順序，請選") + " " + pictureName(target) + ".";
     return tr(...mission.clues[target]) + " (" + meaning(target) + ")";
   };
   const placed = round + Number(solved);
@@ -141,10 +141,10 @@ function Game({ grade, mission, onComplete }: Props) {
           robot ? tr("Program tarian robot", "Program the robot dance", "為機器人編排舞步") : tr("Susun rute gambar", "Build the picture route", "排列圖卡路線")}</h3>
         <button className="ej-listen" type="button" onClick={listen} aria-label={tr("Dengarkan dalam bahasa Inggris", "Listen in English", "聽英文發音")}><SpeakerIcon/></button>
       </div>
-      <p>{grade === 1 ? tr("Ketuk gambar yang cocok, lalu ketuk keranjang Bibi.", "Tap the matching picture, then tap Bibi’s basket.", "點選相符的圖片，再點嗶嗶的籃子。") :
-        isRace ? tr("Lihat urutan finis. Ketuk peserta, lalu ketuk podiumnya.", "Look at the finish order. Tap the racer, then its podium.", "看看抵達終點的順序。點選選手，再點對應的頒獎臺。") :
-        tr("Ikuti gambar dari kiri ke kanan. Ketuk kata Inggrisnya secara berurutan.", "Follow the pictures from left to right. Tap the English words in order.", "從左到右看圖，依序點選英文詞。")}</p>
-      {noVoice && <small role="status">{tr("Suara Inggris belum tersedia di perangkat ini.", "English audio is unavailable on this device.", "此裝置目前無法播放英文語音。")}</small>}
+      <p>{grade === 1 ? tr("Ketuk gambar yang cocok, lalu masukkan ke keranjang Bibi.", "Tap the matching picture, then tap Bibi’s basket.", "點選相符的圖片，再點嗶嗶的籃子。") :
+        isRace ? tr("Siapa yang finis duluan? Ketuk pesertanya, lalu podiumnya.", "Look at the finish order. Tap the racer, then its podium.", "看看抵達終點的順序。點選選手，再點對應的頒獎臺。") :
+        tr("Lihat gambarnya dari kiri ke kanan. Ketuk kata Inggrisnya satu-satu, ya.", "Follow the pictures from left to right. Tap the English words in order.", "從左到右看圖，依序點選英文詞。")}</p>
+      {noVoice && <small role="status">{tr("Suara Inggrisnya belum ada di perangkat ini.", "English audio is unavailable on this device.", "此裝置目前無法播放英文語音。")}</small>}
     </header>
 
     {grade === 1 && <div className={"ej-field ej-meadow scene-" + mission.setting}>

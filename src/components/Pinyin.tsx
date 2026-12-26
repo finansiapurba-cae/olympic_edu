@@ -1,9 +1,15 @@
 import { memo } from "react";
 import readings from "../data/pinyin.json";
 import { useBahasa } from "../i18n";
+import type { Bahasa, Soal } from "../types";
 import { translate } from "../lib/bibi";
 import { zhuyin } from "../lib/zhuyin";
 import { useReadingPreference } from "./ReadingPreference";
+
+/** Only the Chinese interface prints the answer's own reading in word questions, so only there must
+ * the readings of the choices wait until the question has been answered. */
+export const readingAllowed = (q: Soal, language: Bahasa, answered: boolean) =>
+  q.mapel === "zh" && (!!q.suaraAkhir || answered || language !== "zh");
 
 const dictionary: Record<string, string> = readings;
 
@@ -35,8 +41,10 @@ export function PinyinSwitch({ active, toggle }: { active: boolean; toggle: () =
   const {notation, choose} = useReadingPreference();
   return (
     <span className="reading-tools">
-      <button type="button" className="reading-switch" aria-pressed={active} onClick={toggle}>
-        {tr("Bunyi", "Readings", "讀音")} <span aria-hidden="true" />
+      <button type="button" className="reading-switch" aria-pressed={active}
+        aria-label={notation === "zhuyin" ? tr("Tampilkan Zhuyin", "Show Zhuyin", "顯示注音") : tr("Tampilkan Pinyin", "Show Pinyin", "顯示拼音")}
+        onClick={toggle}>
+        {tr("Tampilkan", "Show", "顯示")} <span aria-hidden="true" />
       </button>
       <select value={notation} aria-label={tr("Sistem pelafalan", "Pronunciation notation", "標音方式")}
         onChange={e => choose(e.target.value === "zhuyin" ? "zhuyin" : "pinyin")}>

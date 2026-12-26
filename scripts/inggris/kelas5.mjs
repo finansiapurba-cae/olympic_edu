@@ -79,7 +79,7 @@ export default [
       why: [`Kata kerja tak beraturan: ${v} → ${v2} (bukan "${v}ed").`, `Irregular verb: ${v} → ${v2} (not "${v}ed").`, `不規則動詞：${v} → ${v2}（不是 "${v}ed"）。`] };
   }, 10),
   tButir(PAST2, "sulit", IRREG.slice(0, 10).map(([v, v2]) => ({
-    q: [`Bentuk lampau (past) dari "${v}" adalah ...`, `What is the past form of "${v}"?`, `"${v}" 的過去式是？`], a: v2, x: [v + "ed", v + "s", IRREG.find((x) => x[0] !== v && x[1][0] === v2[0])?.[1] ?? v + "ing"],
+    q: [`Kalau sudah lewat (past), "${v}" jadi apa, ya?`, `What is the past form of "${v}"?`, `"${v}" 的過去式是？`], a: v2, x: [v + "ed", v + "s", IRREG.find((x) => x[0] !== v && x[1][0] === v2[0])?.[1] ?? v + "ing"],
     why: [`${v} → ${v2}.`, `${v} → ${v2}.`, `${v} → ${v2}。`],
   })), 4),
 
@@ -93,7 +93,7 @@ export default [
     ["good", "better", ["gooder", "best", "more good"]], ["bad", "worse", ["badder", "worst", "more bad"]], ["beautiful", "more beautiful", ["beautifuler", "most beautiful", "beautifulest"]],
     ["expensive", "more expensive", ["expensiver", "expensivest", "most expensive"]], ["big", "bigger", ["biger", "more big", "biggest"]], ["easy", "easier", ["easyer", "more easy", "easiest"]],
   ].map(([adj, er, x]) => ({
-    q: [`Bentuk perbandingan (comparative) dari "${adj}" adalah ...`, `What is the comparative form of "${adj}"?`, `"${adj}" 的比較級是？`], a: er, x,
+    q: [`Untuk membandingkan (comparative), "${adj}" jadi apa, ya?`, `What is the comparative form of "${adj}"?`, `"${adj}" 的比較級是？`], a: er, x,
     why: er.startsWith("more") ? [`Kata sifat panjang memakai "more": ${er}.`, `Long adjectives use "more": ${er}.`, `較長的形容詞用 "more"：${er}。`] : adj === "good" || adj === "bad" ? [`"${adj}" tidak beraturan: ${er}.`, `"${adj}" is irregular: ${er}.`, `"${adj}" 是不規則的：${er}。`] : [`${adj} → ${er}.`, `${adj} → ${er}.`, `${adj} → ${er}。`],
   })), 4),
 
@@ -103,7 +103,7 @@ export default [
     ["___ is your teacher? — She is in the classroom.", "Where"], ["___ do you go to school? — At 6.30.", "When"], ["___ is your favourite colour? — Blue.", "What"],
     ["___ is your best friend? — Dani is.", "Who"], ["___ do you go to school? — By bus.", "How"],
   ].map(([s, a]) => ({
-    q: [`Lengkapi: ${s}`, `Complete: ${s}`, `完成句子：${s}`], a, x: ["What", "Where", "When", "Who", "How", "Why"].filter((x) => x !== a).slice(0, 3), isi: s.replace("___", a),
+    q: [`Yuk, lengkapi: ${s}`, `Complete: ${s}`, `完成句子：${s}`], a, x: ["What", "Where", "When", "Who", "How", "Why"].filter((x) => x !== a).slice(0, 3), isi: s.replace("___", a),
     why: { What: ["What = apa (menanyakan benda/nama).", "\"What\" asks about a thing or name.", "What = 什麼（問東西或名字）。"], Where: ["Where = di mana (menanyakan tempat).", "\"Where\" asks about a place.", "Where = 哪裡（問地點）。"], When: ["When = kapan (menanyakan waktu).", "\"When\" asks about time.", "When = 什麼時候（問時間）。"], Who: ["Who = siapa (menanyakan orang).", "\"Who\" asks about a person.", "Who = 誰（問人）。"], How: ["How = bagaimana (cara/keadaan); How old = berapa umur.", "\"How\" asks about the way or how something is; \"How old\" asks about age.", "How = 怎麼樣（問方法或狀態）；How old = 幾歲。"], Why: ["Why = mengapa (menanyakan alasan).", "\"Why\" asks for a reason.", "Why = 為什麼（問原因）。"] }[a],
   })).map((b) => (b.x.length === 3 ? b : b)), 9),
 
@@ -115,7 +115,7 @@ export default [
     ["A ___ runs on rails.", "train", ["boat", "plane", "bicycle"], "Kereta api berjalan di rel", "A train runs on rails", "火車在鐵軌上跑"],
     ["A ___ has two wheels and no engine.", "bicycle", ["car", "bus", "truck"], "Sepeda beroda dua tanpa mesin", "A bicycle has two wheels and no engine", "腳踏車有兩個輪子，沒有引擎"],
     ["A ___ carries many people on the road.", "bus", ["helicopter", "boat", "bicycle"], "Bus mengangkut banyak orang di jalan", "A bus carries many people", "公車在路上載很多人"],
-  ].map(([s, a, x, id, en, zh]) => ({ q: [`Lengkapi: ${s}`, `Complete: ${s}`, `完成句子：${s}`], a, x, isi: s.replace("___", a), why: [`${id} = ${a}.`, `${en}.`, `${zh} = ${a}。`] })), 5),
+  ].map(([s, a, x, id, en, zh]) => ({ q: [`Yuk, lengkapi: ${s}`, `Complete: ${s}`, `完成句子：${s}`], a, x, isi: s.replace("___", a), why: [`${id} = ${a}.`, `${en}.`, `${zh} = ${a}。`] })), 5),
 
   tKalimat(GANTI, "sedang", (r) => {
     const [subj, poss, id, en, zh] = r.pick([

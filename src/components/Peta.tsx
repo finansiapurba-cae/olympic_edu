@@ -1,3 +1,4 @@
+import { useReadingPreference } from "./ReadingPreference";
 import { loadScreen } from "./Recovery";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
@@ -54,7 +55,7 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
   const tr = translate(bahasa);
   const [topik, setTopik] = useState<number | null>(null);
   const [open, setOpen] = useState<Stop | null>(null);
-  const [pinyin, setPinyin] = useState(true);
+  const {shown: pinyin, toggle: togglePinyin} = useReadingPreference();
   const [pilih, setPilih] = useState<string | null>(null);
   const [allTopics, setAllTopics] = useState(false);
   const kini = simpulKini(units, j);
@@ -126,7 +127,7 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
     : st === "terkunci" ? t.jalurTerkunci
     : simpul.jenis === "peti" ? st === "selesai" ? t.jalurPetiTerbuka : t.jalurPetiIsi(MADU.peti)
     : simpul.jenis === "ujian" ? unit.soal[0].kelas <= 2
-      ? tr("Jawab setiap soal. Kalau belum tepat, kamu bisa mencobanya lagi.", "Answer each question. If you miss one, you can try it again.", "每題都試試看，答錯的題目還可以再試一次。")
+      ? tr("Jawab semua soalnya, yuk! Kalau belum tepat, boleh coba lagi.", "Answer each question. If you miss one, you can try it again.", "每題都試試看，答錯的題目還可以再試一次。")
       : t.jalurUjianIsi(Math.min(SOAL_UJIAN, unit.soal.length), BATAS_SALAH_UJIAN)
     : t.jalurNSoal(simpul.soal.length);
   const tombol = premium(unit) ? t.jalurBerlangganan
@@ -270,9 +271,9 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
         </button>}
       </div>
       {open && (open==="watch" ?
-          <BibiFilm unit={unit} subject={unit.soal[0].mapel??"mtk"} pinyin={pinyin} toggle={()=>setPinyin(!pinyin)}
+          <BibiFilm unit={unit} subject={unit.soal[0].mapel??"mtk"} pinyin={pinyin} toggle={togglePinyin}
             close={()=>setOpen(null)} watched={()=>mark(unit.id,"filmsWatched")} practice={()=>enter("theory")}/> :
-          <Theory unit={unit} quick={open==="try"} collected={!!stars[unit.id]} pinyin={pinyin} toggle={()=>setPinyin(!pinyin)}
+          <Theory unit={unit} quick={open==="try"} collected={!!stars[unit.id]} pinyin={pinyin} toggle={togglePinyin}
             onMap={()=>setOpen(null)} earn={()=>mark(unit.id,"theoryStars")} watched={()=>mark(unit.id,"filmsWatched")}
             advance={practice?()=>{setOpen(null);buka(practice)}:undefined}/>)}
     </div>

@@ -69,15 +69,15 @@ export default function ScienceTheory({ unit, subject, star, replay, quick, earn
     <div className="lab-play">
       {won ? <div className="lab-victory" role="status">{star}<div>
         <b>{again ? tr("Hebat, kamu berhasil lagi!", "You did it again!", "又成功了！") : tr("Kamu dapat bintang!", "You earned a star!", "你獲得一顆星！")}</b>
-        <p>{tr("Coba kartu lain atau kembali ke peta.", "Try another card or visit the map.", "可以換張卡片，或回到地圖。")}</p></div>
+        <p>{tr("Mau coba kartu lain, atau balik ke peta?", "Try another card or visit the map.", "可以換張卡片，或回到地圖。")}</p></div>
       </div> : <>
         <p className="lab-instruction">{exercise ? <><b>{turn} · </b>{tr("Apa namanya?", "What is it called?", "它叫什麼？")}</>
-          : tr("Ketuk gambar untuk menjelajah.", "Tap a picture to explore.", "點圖片，看看是什麼。")}</p>
+          : tr("Ketuk gambarnya, lihat apa yang terjadi!", "Tap a picture to explore.", "點圖片，看看是什麼。")}</p>
         {choices ? <div className="lab-choices">{choices.map(i =>
           <button key={i} type="button" className="lab-option" data-wrong={wrong.includes(i)} disabled={wrong.includes(i)} onClick={() => pick(i)}>{concepts[i].term[bahasa]}</button>)}</div>
           : <div className="lab-examples">{concepts.map((c, i) =>
             <button key={c.emoji + i} type="button" aria-pressed={i === sample} aria-label={c.term[bahasa]} onClick={() => explore(i)}>{c.emoji}</button>)}</div>}
-        {wrong.length > 0 && <p className="lab-try" role="status">{tr("Coba lagi. Buka petunjuk jika perlu.", "Try again. Use the hint if you need it.", "再試一次，需要時可以看提示。")}</p>}
+        {wrong.length > 0 && <p className="lab-try" role="status">{tr("Coba lagi, yuk! Kalau bingung, buka petunjuknya.", "Try again. Use the hint if you need it.", "再試一次，需要時可以看提示。")}</p>}
       </>}
       <div className="lab-footer">
         {exercise ? <><button type="button" className="lab-soft" onClick={() => explore(sample)}>{tr("Kembali", "Go back", "返回")}</button>

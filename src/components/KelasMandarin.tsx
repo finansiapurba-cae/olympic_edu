@@ -1,3 +1,4 @@
+import { useReadingPreference } from "./ReadingPreference";
 import { loadScreen } from "./Recovery";
 import { Pinyin, PinyinSwitch } from "./Pinyin";
 import WordSentence, { WordHint } from "./WordSentence";
@@ -44,7 +45,7 @@ export default function KelasMandarin({mode,storageKey,completed,finish,trial,on
   const [index, setIndex] = useState<number | null>(null);
   const [group, setGroup] = useState<Collection | "all">("all");
   const [genre, setGenre] = useState<Genre | "all">("all");
-  const [pinyin, setPinyin] = useState(true);
+  const {shown: pinyin, toggle: togglePinyin} = useReadingPreference();
   const lastCover = useRef<string | null>(null);
   const heading = useRef<HTMLDivElement>(null);
   useEffect(()=>{
@@ -76,7 +77,7 @@ export default function KelasMandarin({mode,storageKey,completed,finish,trial,on
         <h1>{title}</h1>
         {index === null && <div className="tools">
           <small>{count} / {entries.length} {tr("selesai","completed","已完成")}</small>
-          {!video && !english && <PinyinSwitch active={pinyin} toggle={()=>setPinyin(!pinyin)} />}
+          {!video && !english && <PinyinSwitch active={pinyin} toggle={togglePinyin} />}
           {!english && <MandarinVoice />}
         </div>}
         {index !== null && <button onClick={back} className="soft">← {tr("Kembali","Back","返回")}</button>}
@@ -126,7 +127,7 @@ export default function KelasMandarin({mode,storageKey,completed,finish,trial,on
         </div>
       ) : video ? <AdventurePlayer english={english} film={films[index]} onFinish={() => finish(mode+films[index].id)} /> :
         <Reader english={english} story={stories[index]} onFinish={() => finish(mode+stories[index].id)}
-          pinyin={pinyin} toggle={()=>setPinyin(!pinyin)} />}
+          pinyin={pinyin} toggle={togglePinyin} />}
     </section>
   );
 }

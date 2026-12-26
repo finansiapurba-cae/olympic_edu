@@ -59,7 +59,7 @@ const bendaTak = [["mouse", "mice", "tikus", "老鼠", "🐭"], ["child", "child
 export default [
   tButir(ANGKA, "mudah", Array.from({ length: 10 }, (_, i) => {
     const n = 11 + i;
-    return { q: ["Ada berapa? Pilih dalam bahasa Inggris.", "How many are there?", "有幾個？請選出英文。"], a: KATA[n], x: [KATA[n + 1], KATA[n - 1], KATA[n + 2]],
+    return { q: ["Ada berapa, ya? Jawab pakai bahasa Inggris!", "How many are there?", "有幾個？請選出英文。"], a: KATA[n], x: [KATA[n + 1], KATA[n - 1], KATA[n + 2]],
       v: { j: "gambar", e: Array(n).fill(EMO[i % EMO.length]) }, why: [`Ada ${n} = "${KATA[n]}".`, `There are ${n}: "${KATA[n]}".`, `有 ${n} 個 = "${KATA[n]}"。`] };
   }), 5),
   tButir(ANGKA, "mudah", Array.from({ length: 10 }, (_, i) => {
@@ -74,20 +74,20 @@ export default [
   tEja(ANGKA, W(KATA.slice(11, 21).map((k, i) => [k, `angka ${11 + i}`, `數字 ${11 + i}`])), 2),
 
   tButir(HARI, "mudah", HARI_EN.map((d, i) => ({
-    q: [`Bahasa Inggris dari hari ${HARI_ID[i]} adalah ...`, `Which is the ${KE_EN[i]} day of the week? (The week starts on Monday.)`, `「${HARI_ZH[i]}」的英文是？`],
+    q: [`Hari ${HARI_ID[i]} bahasa Inggrisnya apa, ya?`, `Which is the ${KE_EN[i]} day of the week? (The week starts on Monday.)`, `「${HARI_ZH[i]}」的英文是？`],
     a: d, x: [HARI_EN[(i + 1) % 7], HARI_EN[(i + 6) % 7], HARI_EN[(i + 3) % 7]], why: [`${HARI_ID[i]} = ${d}.`, `Monday is first, so the ${KE_EN[i]} day is ${d}.`, `${HARI_ZH[i]} = ${d}。`],
   })), 5),
   tButir(HARI, "sedang", HARI_EN.map((d, i) => ({
-    q: [`Hari sesudah ${d} adalah ...`, `Which day comes after ${d}?`, `${d} 的下一天是？`],
+    q: [`Setelah ${d}, hari apa, ya?`, `Which day comes after ${d}?`, `${d} 的下一天是？`],
     a: HARI_EN[(i + 1) % 7], x: [HARI_EN[(i + 6) % 7], HARI_EN[(i + 2) % 7], d], why: [`${d} (${HARI_ID[i]}) → ${HARI_EN[(i + 1) % 7]} (${HARI_ID[(i + 1) % 7]}).`, `${d} → ${HARI_EN[(i + 1) % 7]}.`, `${d}（${HARI_ZH[i]}）→ ${HARI_EN[(i + 1) % 7]}（${HARI_ZH[(i + 1) % 7]}）。`],
   })), 4),
   tButir(HARI, "sulit", HARI_EN.map((d, i) => ({
-    q: [`Hari ini ${d}. Besok lusa (2 hari lagi) adalah ...`, `Today is ${d}. What day is it in two days?`, `今天是 ${d}，兩天後是星期幾？`],
+    q: [`Hari ini ${d}. Kalau lusa (2 hari lagi), hari apa?`, `Today is ${d}. What day is it in two days?`, `今天是 ${d}，兩天後是星期幾？`],
     a: HARI_EN[(i + 2) % 7], x: [HARI_EN[(i + 1) % 7], HARI_EN[(i + 3) % 7], HARI_EN[(i + 6) % 7]], why: [`${d} → ${HARI_EN[(i + 1) % 7]} → ${HARI_EN[(i + 2) % 7]}.`, `${d} → ${HARI_EN[(i + 1) % 7]} → ${HARI_EN[(i + 2) % 7]}.`, `${d} → ${HARI_EN[(i + 1) % 7]} → ${HARI_EN[(i + 2) % 7]}。`],
   })), 3),
 
   tButir(BENTUK, "mudah", bentuk.map(([en, id, zh], i) => ({
-    q: ["Apa nama bentuk ini dalam bahasa Inggris?", "What shape is this?", "這是什麼形狀？請選出英文。"], a: en,
+    q: ["Bentuk ini bahasa Inggrisnya apa, ya?", "What shape is this?", "這是什麼形狀？請選出英文。"], a: en,
     x: bentuk.filter((b) => b[0] !== en).slice(i % 4, (i % 4) + 3).map((b) => b[0]), v: { j: "bentuk", b: en, warna: WARNA[i % WARNA.length] },
     why: [`Bentuk ini ${id} = ${en}.`, `This shape is a ${en}.`, `這是${zh} = ${en}。`],
   })), 6),
@@ -126,7 +126,7 @@ export default [
   ], 4),
 
   tButir(LAWAN, "mudah", lawan.map(([a, b, ia, ib, za, zb], i) => ({
-    q: [`Lawan kata "${a}" adalah ...`, `What is the opposite of "${a}"?`, `"${a}" 的反義詞是？`], a: b,
+    q: [`Lawan kata "${a}" apa, ya?`, `What is the opposite of "${a}"?`, `"${a}" 的反義詞是？`], a: b,
     x: (() => {
       const mirip = { tall: ["small"], big: ["short"], long: ["small"], short: ["small"] };
       const pool = lawan.flatMap((l) => [l[0], l[1]]).filter((w) => w !== a && w !== b && !(mirip[a] ?? []).includes(w));
