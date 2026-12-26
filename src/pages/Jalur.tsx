@@ -277,7 +277,7 @@ export default function Jalur({
         </div>
       )}
       {mapel === "eng" && mode === "games" && (
-        <EnglishGames key={kelas} grade={kelas} completed={progres.englishMedia ?? {}} trial={!!batasUnit}
+        <EnglishGames key={"english-games-" + kelas} grade={kelas} completed={progres.englishMedia ?? {}} trial={!!batasUnit}
           onSubscribe={onLangganan}
           onComplete={id => ubah(p => catatMisi({
             ...p, englishMedia: { ...p.englishMedia, [id]: 1 },
