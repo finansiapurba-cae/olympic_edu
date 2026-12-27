@@ -6,6 +6,7 @@ import { copyCurrentWeek, recordMiss, resetWeek } from "./lib/weeklyReport";
 import { isSains } from "./lib/mapel";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Navbar from "./components/Navbar";
+import InstallApp from "./components/InstallApp";
 import type { ExamSection } from "./components/EnglishExam";
 import { useTapSounds } from "./components/AnswerSound";
 import LanguagePicker from "./components/LanguagePicker";
@@ -453,6 +454,7 @@ function Aplikasi({
       {halaman !== "pelajaran" && <footer className={`px-4 pt-4 text-center text-xs text-redup ${sedangLatihan ? "pb-10" : "pb-28 sm:pb-10"}`}>
         <span className="font-semibold text-tinta">Olympic Edu</span> · {halaman === "ujian" ? t.footerUjian : sesi ? copy.accountFooter : copy.guestFooter}
         {" · "}<a className="font-bold underline" href={privacyHref(bahasa)}>{copy.privacy}</a>
+        {coba && <InstallApp guest className="mx-auto mt-3 flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-extrabold text-utama shadow-kartu" />}
       </footer>}
 
       {langganan && (

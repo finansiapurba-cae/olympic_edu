@@ -26,6 +26,10 @@ Each Math topic has 50 to 60 questions in five or six lessons, from easy to hard
 
 Tap the [speaker button](docs/sound-panel.jpg) on the map, in a lesson or in Exams to set how loud the app is. **Voice** covers words, stories and videos. **Sound effects** covers button taps and answer sounds. Each has its own slider, and one switch mutes everything. The app starts at 55% voice and 30% effects and remembers your choice on the device. On iPhones and iPads the app mixes audio for stories and videos. The device's speech settings also affect Bibi’s narration. Exam answers stay hidden until submission.
 
+## Add it to a phone
+
+Tap **Install the app** on the welcome page, in **Profile**, or at the bottom of the free trial. The app then opens full screen from its own icon. Android browsers ask for confirmation. On iPhone and iPad the button shows the Share menu steps, because Safari has no install prompt. Home screen apps there keep their data apart from the browser: sign in once more to bring account progress. Trial progress and language test attempts stay in the browser. The button disappears once the app is installed. Lessons still need an internet connection.
+
 ## Follow one path with Bibi
 
 Choose a grade and subject under **Learn → Map**. The first topic of each grade and subject is free. In Math, English and Traditional Chinese, each topic begins with three optional stops.

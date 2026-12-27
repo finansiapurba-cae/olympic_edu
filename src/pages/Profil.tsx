@@ -1,4 +1,5 @@
 import Ikon from "../components/Ikon";
+import InstallApp from "../components/InstallApp";
 import { BAHASA, useBahasa } from "../i18n";
 import type { Progres } from "../types";
 
@@ -51,6 +52,7 @@ export default function Profil({
 
       <h2 className="mb-2 mt-6 text-xs font-bold uppercase tracking-[0.14em] text-redup">{t.akunJudul}</h2>
       <div className="grid gap-2">
+        <InstallApp className={`${baris} [&>svg]:text-utama`} />
         {onMasukan && (
           <button type="button" className={baris} onClick={onMasukan}>
             <Ikon nama="pesan" className="h-5 w-5 text-utama" />
