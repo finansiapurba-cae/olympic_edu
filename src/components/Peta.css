@@ -317,7 +317,7 @@
 .chinese-tabs {
   flex:1;
   display: grid;
-  grid-template-columns: repeat(4,1fr);
+  grid-template-columns: repeat(auto-fit,minmax(64px,1fr));
   padding: 4px;
   border-radius: 16px;
   background: #fff9fa;

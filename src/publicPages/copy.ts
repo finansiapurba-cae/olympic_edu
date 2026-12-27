@@ -12,7 +12,7 @@ const id = {
   intro: "Anak kelas 1–6 SD bisa mengikuti peta pelajaran, mencoba soal, dan menumbuhkan kebun sambil belajar.",
   gradeLabel: "Kelas anak", grade: (k: number) => `Kelas ${k}`,
   trial: "Coba gratis tanpa akun", login: "Masuk", plans: "Paket dan harga",
-  offer: "Di setiap kelas, anak bisa mencoba topik pertama setiap mata pelajaran dan permainan Bahasa Inggris pertama. Ada juga satu cerita Inggris, tiga cerita Mandarin, satu video Mandarin, dan tes mini TOCFL, TOEFL, serta IELTS.",
+  offer: "Di setiap kelas, anak bisa mencoba topik pertama setiap mata pelajaran dan level 1 semua permainan Bahasa Inggris. Ada juga satu cerita Inggris, tiga cerita Mandarin, satu video Mandarin, dan tes mini TOCFL, TOEFL, serta IELTS.",
   subjects: "Apa yang dipelajari?",
   courses: [
     ["Matematika", "Latihan hitung dan penalaran, dari soal sekolah sampai soal bergaya OSN, SEAMO, dan Kangaroo."],
@@ -55,7 +55,7 @@ const en: typeof id = {
   intro: "Children in grades 1–6 can follow a lesson map, try questions and grow a garden as they learn.",
   gradeLabel: "Child’s grade", grade: k => `Grade ${k}`,
   trial: "Try free without an account", login: "Sign in", plans: "Packages and prices",
-  offer: "Each grade opens the first topic in every subject and the first English game for free. You can also try one English story, three Mandarin stories, one Mandarin video and mini TOCFL, TOEFL and IELTS tests.",
+  offer: "Each grade opens the first topic in every subject and level 1 of every English game for free. You can also try one English story, three Mandarin stories, one Mandarin video and mini TOCFL, TOEFL and IELTS tests.",
   subjects: "What will my child learn?",
   courses: [
     ["Mathematics", "Practise counting and reasoning, from school maths to OSN-, SEAMO- and Kangaroo-style problems."],
@@ -98,7 +98,7 @@ const zh: typeof id = {
   intro: "國小一至六年級的孩子可以沿著學習地圖練習、解題，讓自己的花園慢慢長大。",
   gradeLabel: "孩子的年級", grade: k => `${k} 年級`,
   trial: "免帳號免費體驗", login: "登入", plans: "訂閱方案與費用",
-  offer: "各年級都能免費體驗每科的第一個主題和該年級的第一個英語遊戲。也能閱讀一篇英文故事、三篇中文故事，觀看一部中文影片，並試做 TOCFL、TOEFL 和 IELTS 迷你測驗。",
+  offer: "各年級都能免費體驗每科的第一個主題和該年級所有英語遊戲的第 1 關。也能閱讀一篇英文故事、三篇中文故事，觀看一部中文影片，並試做 TOCFL、TOEFL 和 IELTS 迷你測驗。",
   subjects: "孩子可以學什麼？",
   courses: [
     ["數學", "從學校數學到 OSN、SEAMO 與袋鼠數學競賽風格的題目，練習計算與推理。"],

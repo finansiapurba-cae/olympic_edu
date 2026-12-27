@@ -3,10 +3,12 @@ import { LoadPanel, loadScreen } from "../components/Recovery";
 import Activities, { ActivityDialog, type Kegiatan } from "../components/Activities";
 import Misi from "../components/Misi";
 import { catatMisi, sisaMadu, type Tugas } from "../lib/misi";
+import { PenyediaGame, type DuniaGame } from "../components/Permainan";
+import RuangMain from "../components/RuangMain";
 import { SoundButton } from "../components/SoundPanel";
 import type { ModeMandarin } from "../components/KelasMandarin";
 import MandarinVoice from "../components/MandarinVoice";
-import { useCallback, useEffect, useRef, useState, type ButtonHTMLAttributes } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes } from "react";
 import Dialog from "../components/Dialog";
 import Peta from "../components/Peta";
 import { IkonApi, IkonHati, IkonMadu } from "../components/Lebah";
@@ -101,6 +103,7 @@ export default function Jalur({
   const { value: units, error: pathError, retry: retryPath } = useResource(loadUnits);
   const [hatiHabis, setHatiHabis] = useState(false);
   const [kegiatan, setKegiatan] = useState<Kegiatan | null>(null);
+  const [unitGame, setUnitGame] = useState<Unit>();
 
   // Kembali dari latihan campuran: buka lagi bagian itu di bawah peta.
   const campuran = useRef<HTMLElement>(null);
@@ -156,9 +159,26 @@ export default function Jalur({
   const nextStep = nextUnit?.simpul.find(s => s.id === nextId) ?? nextUnit?.simpul[0];
   const resume = () => { if (nextUnit && nextStep) mulai(nextUnit, nextStep); };
 
+  const buka = useCallback((k: Kegiatan, unit?: Unit) => {
+    if (k === "hub") {
+      setKegiatan(null);
+      setMode("games");
+      return;
+    }
+    setUnitGame(unit);
+    setKegiatan(k);
+  }, []);
+  const unitMain = unitGame && units?.includes(unitGame) ? unitGame : nextUnit;
+  const dunia = useMemo<DuniaGame>(() => ({
+    progress: progres, update: ubah, grade: kelas, subject: mapel, unit: unitMain,
+    lewat: units && unitMain ? units.slice(0, units.indexOf(unitMain)) : [], onJawab: onJawabKebun, buka,
+  }), [progres, ubah, kelas, mapel, unitMain, units, onJawabKebun, buka]);
+
   const pilihTugas = (tugas: Tugas) => {
-    if (tugas === "kebun") return setKegiatan("daily");
-    if (tugas === "jelajah") return sains ? setKegiatan("lab") : mapel === "mtk" ? setKegiatan("find") : setMode("stories");
+    if (tugas === "kebun") return buka("daily");
+    if (tugas === "jelajah:percobaan") return buka("lab");
+    if (tugas === "jelajah:detektif") return buka("find");
+    if (tugas === "jelajah:cerita") return setMode("stories");
     resume();
   };
 
@@ -169,6 +189,7 @@ export default function Jalur({
   };
 
   return (
+    <PenyediaGame value={dunia}>
     <main className="mx-auto w-full max-w-6xl px-3 pb-14 sm:px-6 sm:pb-6">
       {mode === "map" && nextUnit && nextStep && (
         <button type="button" className="continue-lesson" onClick={resume}>
@@ -246,9 +267,9 @@ export default function Jalur({
       )}
       {mapel==="mtk" && (
         <div className="chinese-tabs math-tabs" role="group" aria-label={t.mapelTab.mtk}>
-          {(["map","sets"] as const).map((id,i)=>
+          {(["map","sets","games"] as const).map((id,i)=>
             <button type="button" key={id} aria-pressed={mode===id} onClick={()=>setMode(id)}>
-              {[t.mandarinTabs[0],t.paketJudul][i]}
+              {[t.mandarinTabs[0],t.paketJudul,t.permainan][i]}
             </button>)}
         </div>
       )}
@@ -258,9 +279,9 @@ export default function Jalur({
       {mapel === "zh" && (
         <div className="chinese-tools">
           <div className="chinese-tabs" role="group" aria-label={t.mapelZh}>
-            {(["map","stories","video","tocfl"] as const).map((id,i) => (
+            {(["map","games","stories","video","tocfl"] as const).map((id,i) => (
               <button key={id} aria-pressed={mode===id} onClick={() => setMode(id)}>
-                {t.mandarinTabs[i]}
+                {id === "games" ? t.permainan : t.mandarinTabs[i ? i - 1 : 0]}
               </button>
             ))}
           </div>
@@ -271,18 +292,14 @@ export default function Jalur({
         <div className="chinese-tabs english-tabs" role="group" aria-label={t.mapelTab.eng}>
           {(["map", "stories", "games"] as const).map((id, i) => (
             <button key={id} aria-pressed={mode === id} onClick={() => setMode(id)}>
-              {id === "games" ? t.englishGames : t.mandarinTabs[i]}
+              {id === "games" ? t.permainan : t.mandarinTabs[i]}
             </button>
           ))}
         </div>
       )}
-      {mapel === "eng" && mode === "games" && (
-        <EnglishGames key={"english-games-" + kelas} grade={kelas} completed={progres.englishMedia ?? {}} trial={!!batasUnit}
-          onSubscribe={onLangganan}
-          onComplete={id => ubah(p => catatMisi({
-            ...p, englishMedia: { ...p.englishMedia, [id]: 1 },
-          }, "jelajah"))} />
-      )}
+      {mode === "games" && (units || !pathError ? <RuangMain>
+        {mapel === "eng" && <EnglishGames key={"english-games-" + kelas} trial={!!batasUnit} onSubscribe={onLangganan} />}
+      </RuangMain> : <LoadPanel error={pathError} retry={retryPath} />)}
       {((mapel === "eng" && mode === "stories") ||
         (mapel === "zh" && (mode === "stories" || mode === "video" || mode === "tocfl"))) && (
         <KelasMandarin key={mapel+mode} mode={mode} english={mapel==="eng"} storageKey={storageKey}
@@ -290,26 +307,28 @@ export default function Jalur({
             trial={!!batasUnit} onLangganan={onLangganan}
             finish={(id) => ubah((p) => {
               const field=mapel==="eng"?"englishMedia":"mandarin";
-              return catatMisi({...p,[field]:{...p[field],[id]:1}}, "jelajah");
+              const n = {...p,[field]:{...p[field],[id]:1}};
+              // Only a finished story ticks "Cerita"; videos and tests are something else.
+              return id.startsWith("stories") ? catatMisi(n, "jelajah:cerita") : {...n, activities:(p.activities??0)+1};
             })} />
       )}
       {mode === "map" && !units && <LoadPanel error={pathError} retry={retryPath} />}
 
       {mode === "map" && units && units.length > 0 && (
         <>
-          <Peta key={mapel + kelas} units={units} j={j} batasUnit={batasUnit} onMulai={mulai} onLangganan={onLangganan}
+          <Peta key={mapel + kelas} onGame={buka} units={units} j={j} batasUnit={batasUnit} onMulai={mulai} onLangganan={onLangganan}
             stars={progres.theoryStars ?? {}} watched={progres.filmsWatched ?? {}} explored={progres.theoryRead ?? {}}
             mark={(id,kind)=>ubah(p=>p[kind]?.[id]?p:{
               ...p,[kind]:{...p[kind],[id]:true},activities:(p.activities??0)+1,
             })}>
-            <Activities subject={mapel} progress={progres} onOpen={setKegiatan} />
+            <Activities subject={mapel} progress={progres} onOpen={buka} />
           </Peta>
           {sains && <p className="mt-3 text-center text-sm font-bold text-emerald-800">
             {{id: `Ada ${units.length} topik di jalur ini. Kebun sains Bibi masih tumbuh!`,
               en: `This path has ${units.length} topics. Bibi’s science garden is still growing!`,
               zh: `這條路線有 ${units.length} 個主題。比比的科學花園還在成長！`}[bahasa]}
           </p>}
-          <Misi progress={progres} grade={kelas} subject={mapel} update={ubah} onPilih={pilihTugas} onRumah={() => setKegiatan("home")} />
+          <Misi progress={progres} grade={kelas} subject={mapel} update={ubah} onPilih={pilihTugas} onRumah={() => buka("home")} />
           {batasUnit && units.length > batasUnit && (
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3 rounded-2xl bg-[#FFF7E0] p-4 text-center text-sm font-bold text-[#854209]">
               <p>{t.cobaBanner(units.length - batasUnit)}</p>
@@ -331,7 +350,7 @@ export default function Jalur({
         </>
       )}
 
-      <ActivityDialog key={kelas} subject={mapel} activity={kegiatan} onClose={() => setKegiatan(null)} grade={kelas} progress={progres} update={ubah} limit={batasUnit} onJawab={onJawabKebun} />
+      <ActivityDialog key={kelas} activity={kegiatan} onClose={() => setKegiatan(null)} limit={batasUnit} />
       {hatiHabis && (
         <Dialog judul={j.hati <= 0 ? t.hatiHabis : t.hatiLatihJudul} onTutup={() => setHatiHabis(false)}>
           <div className="flex items-center gap-3">
@@ -354,6 +373,7 @@ export default function Jalur({
         </Dialog>
       )}
     </main>
+    </PenyediaGame>
   );
 }
 

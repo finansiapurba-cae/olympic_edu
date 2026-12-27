@@ -1,10 +1,11 @@
 import { useRef, useState } from "react";
 import type { Adventure } from "../data/adventures";
-import { editRounds, evidenceRounds, sentenceRounds, type EditRound, type EvidenceRound } from "../data/englishSeniorGames";
+import { editsFor, evidenceFor, sentencesFor, type EditRound, type EvidenceRound } from "../data/englishSeniorGames";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import { acak } from "../lib/util";
 import Cartoon from "./Cartoon";
+import { answerSound } from "./AnswerSound";
 import Ikon from "./Ikon";
 import "./EnglishSeniorGame.css";
 
@@ -18,8 +19,8 @@ function shuffled<T>(items: T[]) {
   return mixed;
 }
 
-function SentenceBuilder({ tiles, number, solved, success }: {
-  tiles: string[]; number: number; solved: boolean; success: () => void;
+function SentenceBuilder({ tiles, number, solved, success, miss }: {
+  tiles: string[]; number: number; solved: boolean; success: () => void; miss: () => void;
 }) {
   const tr = useText();
   const [bank] = useState(() => shuffled(tiles));
@@ -41,6 +42,8 @@ function SentenceBuilder({ tiles, number, solved, success }: {
 
   function check() {
     if (prefixLength === tiles.length) return success();
+    miss();
+    answerSound(false);
     setLine(tiles.slice(0, prefixLength));
     setNeedsHint(true);
   }
@@ -64,7 +67,7 @@ function SentenceBuilder({ tiles, number, solved, success }: {
           {tr("Periksa kalimat", "Check sentence", "檢查句子")}
         </button>
         {line.length < tiles.length && <button className="senior-soft" type="button" onClick={() => {
-          setLine(tiles.slice(0, prefixLength + 1)); setNeedsHint(true); setUsedHint(true);
+          setLine(tiles.slice(0, prefixLength + 1)); setNeedsHint(true); setUsedHint(true); miss();
         }}>{tr("Bantu pasang satu", "Place one for me", "幫我放一塊")}</button>}
       </div>
     </>}
@@ -72,7 +75,9 @@ function SentenceBuilder({ tiles, number, solved, success }: {
   </div>;
 }
 
-function CopyEditor({ item, solved, success }: { item: EditRound; solved: boolean; success: () => void }) {
+type RoundProps<T> = { item: T; solved: boolean; success: () => void; miss: () => void };
+
+function CopyEditor({ item, solved, success, miss }: RoundProps<EditRound>) {
   const tr = useText();
   const [located, setLocated] = useState(false);
   const [wrong, setWrong] = useState(false);
@@ -92,7 +97,7 @@ function CopyEditor({ item, solved, success }: { item: EditRound; solved: boolea
         const target = word === item.mistaken;
         return <button type="button" lang="en" key={i} disabled={solved || located}
           data-mark={target && located ? solved ? "correct" : "edit" : undefined}
-          onClick={() => { setWrong(!target); if (target) setLocated(true); }}>
+          onClick={() => { setWrong(!target); if (target) return setLocated(true); miss(); answerSound(false); }}>
           {target && solved ? item.correct : word}
         </button>;
       })}
@@ -100,13 +105,13 @@ function CopyEditor({ item, solved, success }: { item: EditRound; solved: boolea
     {(located || wrong) && <p className="senior-hint" role="status">{grammar}</p>}
     {located && !solved && <div className="senior-tiles" role="group" aria-label={tr("Pilihan kata", "Word choices", "替換詞")}>
       {forms.map(word => <button type="button" key={word} lang="en" disabled={eliminated.includes(word)}
-        onClick={() => { if (word === item.correct) success(); else setEliminated([...eliminated, word]); }}>{word}</button>)}
+        onClick={() => { if (word === item.correct) return success(); miss(); answerSound(false); setEliminated([...eliminated, word]); }}>{word}</button>)}
     </div>}
     {!solved && eliminated.length > 0 && <p role="status">{tr("Coba baca lagi pakai kata lain.", "Read it again with a different word.", "換一個詞，再讀一次。")}</p>}
   </div>;
 }
 
-function EvidenceBoard({ item, solved, success }: { item: EvidenceRound; solved: boolean; success: () => void }) {
+function EvidenceBoard({ item, solved, success, miss }: RoundProps<EvidenceRound>) {
   const tr = useText();
   const [notes] = useState(() => shuffled([...item.evidence, ...item.otherNotes]));
   const [answers] = useState(() => shuffled([item.answer, ...item.alternatives]));
@@ -117,7 +122,7 @@ function EvidenceBoard({ item, solved, success }: { item: EvidenceRound; solved:
   function connect() {
     const useful = picked.filter(note => item.evidence.includes(note));
     if (useful.length === 2) { setLinked(true); setRethink(false); }
-    else { setPicked(useful); setRethink(true); }
+    else { miss(); answerSound(false); setPicked(useful); setRethink(true); }
   }
   return <div className="senior-task">
     <h3 lang="en">{item.question}</h3>
@@ -139,45 +144,56 @@ function EvidenceBoard({ item, solved, success }: { item: EvidenceRound; solved:
     {linked && <div className="senior-conclusions" role="group" aria-label={tr("Kesimpulan", "Conclusions", "結論")}>
       {(solved ? [item.answer] : answers).map(answer => <button type="button" lang="en" key={answer}
         disabled={solved || tried.includes(answer)} data-solved={solved}
-        onClick={() => { if (answer === item.answer) success(); else setTried([...tried, answer]); }}>{answer}</button>)}
+        onClick={() => { if (answer === item.answer) return success(); miss(); answerSound(false); setTried([...tried, answer]); }}>{answer}</button>)}
     </div>}
     {!solved && tried.length > 0 && <p className="senior-hint" role="status">{tr("Cek dua-duanya, ya. Jawabanmu harus cocok dengan kedua petunjuk.", "Check both clues. Your answer needs to fit both.", "再看看兩條線索。你的答案必須和兩條都相符。")}</p>}
   </div>;
 }
 
-type Props = { grade: 4 | 5 | 6; mission: Adventure; onComplete: () => void };
-
-export default function EnglishSeniorGame(props: Props) {
-  return <MissionGame key={props.grade + "-" + props.mission.id} {...props} />;
+interface Props {
+  grade: 4 | 5 | 6;
+  mission: Adventure;
+  /** 1 or 2; each level has its own three rounds */
+  level: number;
+  /** one finished round; `pertama` is true without a mistake or help */
+  onRonde: (pertama: boolean) => void;
+  onSelesai: (benar: number, dari: number) => void;
 }
 
-function MissionGame({ grade, mission, onComplete }: Props) {
+export default function EnglishSeniorGame({ grade, mission, level, onRonde, onSelesai }: Props) {
   const tr = useText();
   const [number, setNumber] = useState(0);
   const [solved, setSolved] = useState(false);
-  const delivered = useRef(false);
+  const missed = useRef(false);
+  const right = useRef(0);
   const nextButton = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const target = mission.words[number];
   const action = grade === 4 ? tr("Bengkel kalimat", "Sentence workshop", "句子工坊")
     : grade === 5 ? tr("Meja editor", "Editor's desk", "編輯工作臺")
     : tr("Papan penyelidikan", "Evidence board", "線索板");
+  const miss = () => { missed.current = true; };
   const success = () => {
+    answerSound(true);
+    right.current += Number(!missed.current);
+    onRonde(!missed.current);
     setSolved(true);
     requestAnimationFrame(() => nextButton.current?.focus({preventScroll: true}));
   };
   const next = () => {
     if (!solved) return;
     if (number === 2) {
-      if (!delivered.current) { delivered.current = true; onComplete(); }
+      setSolved(false);
+      onSelesai(right.current, 3);
       return;
     }
+    missed.current = false;
     setNumber(number + 1);
     setSolved(false);
     requestAnimationFrame(() => heading.current?.focus({preventScroll: true}));
   };
 
-  return <section className="senior-game" data-grade={grade}>
+  return <section className="bee-scroll senior-layar"><div className="senior-game lebar" data-grade={grade}>
     <aside className="senior-scene">
       <div className="senior-illustration">{mission.setting && <Cartoon film={mission} scene={number} seconds={2} win={solved} poster />}</div>
       <ol className="senior-route" aria-label={tr("Progres misi", "Mission progress", "任務進度")}>
@@ -188,9 +204,9 @@ function MissionGame({ grade, mission, onComplete }: Props) {
     <div className="senior-desk">
       <div className="senior-heading"><h2 tabIndex={-1} ref={heading}>{action}</h2><span>{number + 1} / 3</span></div>
       <div key={number}>
-        {grade === 4 && <SentenceBuilder tiles={sentenceRounds[mission.id][number]} number={number} solved={solved} success={success} />}
-        {grade === 5 && <CopyEditor item={editRounds[mission.id][number]} solved={solved} success={success} />}
-        {grade === 6 && <EvidenceBoard item={evidenceRounds[mission.id][number]} solved={solved} success={success} />}
+        {grade === 4 && <SentenceBuilder tiles={sentencesFor(mission.id, level)[number]} number={number} solved={solved} success={success} miss={miss} />}
+        {grade === 5 && <CopyEditor item={editsFor(mission.id, level)[number]} solved={solved} success={success} miss={miss} />}
+        {grade === 6 && <EvidenceBoard item={evidenceFor(mission.id, level)[number]} solved={solved} success={success} miss={miss} />}
       </div>
       {solved && <div className="senior-success">
         <p role="status"><Ikon nama="centang" /><span lang="en">{target}</span> · {tr("selesai", "complete", "完成")}</p>
@@ -198,5 +214,5 @@ function MissionGame({ grade, mission, onComplete }: Props) {
           ? tr("Selesaikan misi", "Finish mission", "完成任務") : tr("Lanjut", "Next round", "下一回合")} <Ikon nama="maju" /></button>
       </div>}
     </div>
-  </section>;
+  </div></section>;
 }

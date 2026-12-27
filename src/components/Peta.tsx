@@ -16,7 +16,7 @@ import "./Peta.css";
 
 const Theory = loadScreen(() => import("../pages/Theory"), props => props.onMap());
 const BibiFilm = loadScreen(() => import("./BibiFilm"), props => props.close());
-type Stop = "watch" | "theory" | "try";
+type Stop = "watch" | "theory";
 
 // Keep the introduction clear of Bibi, then wind back across two rows, or three for a long topic.
 function posisi(jumlah: number, withVideo: boolean) {
@@ -39,11 +39,13 @@ function posisi(jumlah: number, withVideo: boolean) {
   ];
 }
 
-export default function Peta({ units, j, batasUnit, onMulai, onLangganan, children, stars, watched, explored, mark }: {
+export default function Peta({ units, j, batasUnit, onMulai, onLangganan, children, stars, watched, explored, mark, onGame }: {
   stars: Record<string,true>;
   watched: Record<string,true>;
   explored: Record<string,true>;
   mark: (id:string, kind:"theoryStars"|"theoryRead"|"filmsWatched")=>void;
+  /** opens a game about the topic on screen */
+  onGame: (game: "race" | "try", u: Unit) => void;
   children?: ReactNode;
   units: Unit[];
   j: StatusJalur;
@@ -95,8 +97,9 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
     {kind:"theory", title:t.menuTeori, text:t.menuTeori, done:explored[unit.id]},
     {kind:"try", title:tr("Tantangan singkat","Quick challenge","小挑戰"), text:tr("Coba","Try it","試試"), done:stars[unit.id]},
   ] as const).slice(withVideo?0:1);
-  const enter = (kind:Stop) => {
+  const enter = (kind:Stop | "try") => {
     if (premium(unit)) return onLangganan?.();
+    if (kind==="try") return onGame("try", unit);
     if (kind==="theory") mark(unit.id,"theoryRead");
     setOpen(kind);
   };
@@ -220,7 +223,7 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
             ))}
           </ol>
         </div>
-        {available && <Bibi key={unit.id} pool={unit.soal}
+        {available && <Bibi key={unit.id} pool={unit.soal} onRace={() => onGame("race", unit)}
           words={unit.soal[0].mapel === "zh" ? units.slice(0, aktif + 1).flatMap(u => u.soal.filter(q => !q.suaraAkhir)) : undefined} />}
         </div>
         <div className="step-info">
@@ -273,7 +276,7 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
       {open && (open==="watch" ?
           <BibiFilm unit={unit} subject={unit.soal[0].mapel??"mtk"} pinyin={pinyin} toggle={togglePinyin}
             close={()=>setOpen(null)} watched={()=>mark(unit.id,"filmsWatched")} practice={()=>enter("theory")}/> :
-          <Theory unit={unit} quick={open==="try"} collected={!!stars[unit.id]} pinyin={pinyin} toggle={togglePinyin}
+          <Theory unit={unit} collected={!!stars[unit.id]} pinyin={pinyin} toggle={togglePinyin}
             onMap={()=>setOpen(null)} earn={()=>mark(unit.id,"theoryStars")} watched={()=>mark(unit.id,"filmsWatched")}
             advance={practice?()=>{setOpen(null);buka(practice)}:undefined}/>)}
     </div>

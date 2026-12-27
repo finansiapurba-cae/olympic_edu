@@ -72,6 +72,14 @@ export function ucapkan(teks: string, pelan = false, chinese = false, onError?: 
   };
 }
 
+/** Says a short word right after a tap. Stays quiet when the voice is switched off. */
+export function katakan(teks: string, bahasa: Bahasa) {
+  if (!bisa || !voiceGain()) return;
+  speechId++;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(utterance(teks, bahasa, false, 0));
+}
+
 /** Tombol dengarkan + dengarkan pelan. Diputar otomatis sekali saat muncul. */
 export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPlay = true, fallback }: { teks: string; tampilTeks?: ReactNode; chinese?: boolean; autoPlay?: boolean; fallback?: string }) {
   const { t, bahasa } = useBahasa();

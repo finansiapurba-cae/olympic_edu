@@ -147,7 +147,7 @@ const id = {
   menuProfil: "Profil",
   menuBelajar: "Belajar",
   cobaGratis: "Coba gratis tanpa akun",
-  cobaIsi: "Coba topik pertama dan permainan Bahasa Inggris pertama di setiap kelas. Ada juga satu cerita Inggris, tiga cerita Mandarin, satu video Mandarin, dan Mini TOCFL.",
+  cobaIsi: "Coba topik pertama dan level pertama semua permainan Bahasa Inggris di setiap kelas. Ada juga satu cerita Inggris, tiga cerita Mandarin, satu video Mandarin, dan Mini TOCFL.",
   cobaLabel: "Mode coba gratis",
   cobaBanner: (n: number) => `Topik 1 gratis untuk dicoba. Berlangganan untuk membuka ${n} topik lagi di kelas ini, plus semua paket soal.`,
   jalurPremium: "Topik ini khusus pelanggan. Yuk, berlangganan untuk membukanya!",
@@ -166,7 +166,7 @@ const id = {
   mapelEng: "Bahasa Inggris",
   mapelZh: "Mandarin Tradisional",
   mapelTab: { mtk: "Matematika", eng: "Inggris", zh: "Mandarin", sains: "Sains", bio: "Biologi", kim: "Kimia", fis: "Fisika" },
-  englishGames: "Permainan",
+  permainan: "Permainan",
   mandarinTabs: ["Peta", "Cerita", "Video", "TOCFL"],
   kartuKata: "Kartu kosakata",
   balik: "Balik kartu",
@@ -282,7 +282,7 @@ const id = {
   sumberIsi: (tgl: string) =>
     `Semua soal di sini adalah soal orisinal yang dibuat untuk latihan. Label kategori (OSN/KSN, SEAMO, KMNR, OMNAS, KOSSMI, KSM) menunjukkan gaya soal kompetisi yang menjadi inspirasinya, bukan soal resmi dari kompetisi tersebut. Kunci jawaban dihitung otomatis dari angka di soal dan diperiksa sebelum dimasukkan ke bank soal. Setiap soal tersedia dalam bahasa Indonesia, Inggris, dan Mandarin Tradisional. Paket soal olimpiade berasal dari dokumen latihan yang dikumpulkan; kunci jawabannya dikerjakan ulang, dan pilihan yang keliru di dokumen asli diperbaiki serta diberi catatan. Bank soal diperbarui ${tgl}.`,
 
-  modeNama: { latihan: "Latihan bebas", simulasi: "Simulasi kompetisi", ulang: "Ulangi yang salah", osn: "Gaya OSN/KSN", paket: "Paket soal", jalur: "Jalur belajar" } as Record<ModeSesi, string>,
+  modeNama: { latihan: "Latihan bebas", simulasi: "Simulasi kompetisi", ulang: "Ulangi yang salah", osn: "Gaya OSN/KSN", paket: "Paket soal", jalur: "Jalur belajar", main: "Permainan" } as Record<ModeSesi, string>,
   menyiapkan: "Soalnya lagi disiapkan…",
   kosongJudul: "Belum ada soal di sini",
   kosongUlang: (k: number) => `Tidak ada soal yang salah di Kelas ${k} SD. Hebat!`,
@@ -369,6 +369,13 @@ const id = {
     bangkit: ["Bangkit Lagi", "Memperbaiki 5 soal yang pernah salah"],
     jelajah: ["Penjelajah", "Mencoba soal dari 3 kelas berbeda"],
     tuntas: ["Tuntas", "Menyelesaikan semua soal dalam satu kelompok soal"],
+    juara: ["Juara Lomba", "Menang 3 kali lomba lawan Bibi"],
+    detektif: ["Detektif Angka", "Memecahkan 9 kasus tanpa salah ketuk"],
+    cepat: ["Penjelajah Topik", "Menyelesaikan Tantangan singkat di 5 topik"],
+    kebunku: ["Tukang Kebun", "Memekarkan 3 bunga di Kebun Harian"],
+    inggris: ["Jagoan Inggris", "Menyelesaikan 3 permainan bahasa Inggris"],
+    hanzi: ["Ahli Hanzi", "Menumbuhkan semua aksara di Kebun Hanzi"],
+    ilmuwan: ["Ilmuwan Cilik", "Menyelesaikan 3 percobaan di Lab Bibi"],
   } as Record<string, [string, string]>,
 };
 
@@ -510,7 +517,7 @@ const en: Kamus = {
   menuProfil: "Profile",
   menuBelajar: "Learn",
   cobaGratis: "Try free without an account",
-  cobaIsi: "Try the first topic and first English game in each grade, plus one English story, three Mandarin stories, one Mandarin video and Mini TOCFL.",
+  cobaIsi: "Try the first topic and level 1 of every English game in each grade, plus one English story, three Mandarin stories, one Mandarin video and Mini TOCFL.",
   cobaLabel: "Free trial",
   cobaBanner: (n: number) => `Topic 1 is free to try. Subscribe to unlock ${n} more topics in this grade, plus all question sets.`,
   jalurPremium: "This topic is for subscribers. Subscribe to unlock it.",
@@ -529,7 +536,7 @@ const en: Kamus = {
   mapelEng: "English",
   mapelZh: "Traditional Chinese",
   mapelTab: { mtk: "Math", eng: "English", zh: "Chinese", sains: "Science", bio: "Biology", kim: "Chemistry", fis: "Physics" },
-  englishGames: "Games",
+  permainan: "Games",
   mandarinTabs: ["Map", "Stories", "Videos", "TOCFL"],
   kartuKata: "Word cards",
   balik: "Flip card",
@@ -645,7 +652,7 @@ const en: Kamus = {
   sumberIsi: (tgl) =>
     `All questions here are original practice questions. The category labels (OSN/KSN, SEAMO, KMNR, OMNAS, KOSSMI, KSM) show which competition style inspired each question; they are not official questions from those competitions. Answers are calculated automatically from the numbers in each question and checked before they are added to the bank. Every question is available in Indonesian, English and Traditional Chinese. The olympiad question sets come from collected practice documents; their answers were worked out again, and wrong options in the original documents were corrected and marked with a note. Question bank updated ${tgl}.`,
 
-  modeNama: { latihan: "Untimed practice", simulasi: "Competition simulation", ulang: "Retry wrong answers", osn: "OSN/KSN style", paket: "Question set", jalur: "Learning path" },
+  modeNama: { latihan: "Untimed practice", simulasi: "Competition simulation", ulang: "Retry wrong answers", osn: "OSN/KSN style", paket: "Question set", jalur: "Learning path", main: "Game" },
   menyiapkan: "Getting questions ready…",
   kosongJudul: "No questions to do yet",
   kosongUlang: (k) => `No wrong answers for Grade ${k}. Well done!`,
@@ -732,6 +739,13 @@ const en: Kamus = {
     bangkit: ["Bounce Back", "Fix 5 questions you once got wrong"],
     jelajah: ["Explorer", "Try questions from 3 different grades"],
     tuntas: ["Completed", "Finish every question in one question group"],
+    juara: ["Race Champion", "Win 3 races against Bibi"],
+    detektif: ["Number Detective", "Solve 9 cases without a wrong tap"],
+    cepat: ["Topic Explorer", "Finish the Quick challenge in 5 topics"],
+    kebunku: ["Gardener", "Grow 3 flowers in the Daily Garden"],
+    inggris: ["English Star", "Finish 3 English games"],
+    hanzi: ["Character Expert", "Grow every character in the Character Garden"],
+    ilmuwan: ["Little Scientist", "Finish 3 experiments in Bibi’s Lab"],
   },
 };
 
@@ -871,7 +885,7 @@ const zh: Kamus = {
   menuProfil: "我的",
   menuBelajar: "學習",
   cobaGratis: "免帳號免費試用",
-  cobaIsi: "各年級可免費體驗第一個主題和第一個英語遊戲，還可閱讀一篇英文故事、三篇中文故事，觀看一部中文影片，並試做 Mini TOCFL。",
+  cobaIsi: "各年級可免費體驗第一個主題和所有英語遊戲的第 1 關，還可閱讀一篇英文故事、三篇中文故事，觀看一部中文影片，並試做 Mini TOCFL。",
   cobaLabel: "免費試用",
   cobaBanner: (n: number) => `主題 1 可免費試用。訂閱後可解鎖本年級另外 ${n} 個主題,以及所有題組。`,
   jalurPremium: "這個主題僅限訂閱者。訂閱即可解鎖。",
@@ -890,7 +904,7 @@ const zh: Kamus = {
   mapelEng: "英語",
   mapelZh: "繁體中文",
   mapelTab: { mtk: "數學", eng: "英語", zh: "中文", sains: "自然", bio: "生物", kim: "化學", fis: "物理" },
-  englishGames: "遊戲",
+  permainan: "遊戲",
   mandarinTabs: ["地圖", "故事", "影片", "TOCFL"],
   kartuKata: "生字卡",
   balik: "翻面",
@@ -1006,7 +1020,7 @@ const zh: Kamus = {
   sumberIsi: (tgl) =>
     `這裡的題目都是為練習而編寫的原創題。分類標籤（OSN/KSN、SEAMO、KMNR、OMNAS、KOSSMI、KSM）表示題目參考的競賽風格，並不是這些競賽的正式考題。答案由題目中的數字自動計算，並在加入題庫前經過檢查。每一題都有印尼文、英文和繁體中文版本。奧林匹亞試題來自收集的練習文件，答案都重新算過，原始文件中錯誤的選項已更正並附上說明。題庫更新日期：${tgl}。`,
 
-  modeNama: { latihan: "自由練習", simulasi: "模擬競賽", ulang: "重做錯題", osn: "OSN/KSN 風格", paket: "題組", jalur: "學習路徑" },
+  modeNama: { latihan: "自由練習", simulasi: "模擬競賽", ulang: "重做錯題", osn: "OSN/KSN 風格", paket: "題組", jalur: "學習路徑", main: "遊戲" },
   menyiapkan: "正在準備題目……",
   kosongJudul: "目前沒有題目",
   kosongUlang: (k) => `${k} 年級沒有錯題，太棒了！`,
@@ -1093,6 +1107,13 @@ const zh: Kamus = {
     bangkit: ["東山再起", "訂正 5 道曾經答錯的題目"],
     jelajah: ["探險家", "嘗試 3 個不同年級的題目"],
     tuntas: ["全部完成", "完成一組題目中的所有題目"],
+    juara: ["比賽冠軍", "和 Bibi 比賽贏 3 次"],
+    detektif: ["數學偵探", "一次就找對，解開 9 個案件"],
+    cepat: ["主題探險家", "在 5 個主題完成小挑戰"],
+    kebunku: ["小園丁", "在每日花園種出 3 朵花"],
+    inggris: ["英語高手", "完成 3 個英語遊戲"],
+    hanzi: ["漢字專家", "種出漢字花園裡的每一個字"],
+    ilmuwan: ["小小科學家", "在 Bibi 的實驗室完成 3 個實驗"],
   },
 };
 

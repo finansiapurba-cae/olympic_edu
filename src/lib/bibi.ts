@@ -1,4 +1,5 @@
 import type { Bahasa, Huruf, Soal } from "../types";
+import { acakPilihan } from "./permainan";
 import { acak } from "./util";
 
 export const labels: Huruf[] = ["A", "B", "C", "D"];
@@ -11,25 +12,68 @@ export const levels = [
   { seconds: 8, accuracy: .88 },
 ];
 
-export function planRace(pool: Soal[], level: number) {
+/** The wording of a question without its numbers, names of characters and quoted words. */
+const shape = (q: Soal) => new Set((q.teks.en.pertanyaan.toLowerCase()
+  .replace(/[“"‘'][^”"’']*[”"’']/g, " _ ").replace(/\d[\d.,{}]*/g, "#").replace(/[^a-z#_\s-]/g, " ")
+  .match(/\S+/g) ?? []));
+/** 1 for the same kind of question, 0 for nothing in common. */
+export function alike(a: Soal, b: Soal) {
+  const x = shape(a), y = shape(b);
+  const both = [...x].filter(word => y.has(word)).length;
+  return both / Math.max(1, x.size + y.size - both);
+}
+
+/** Two questions this alike differ only in their numbers. */
+const SAME_KIND = 0.75;
+
+/**
+ * Questions of different kinds. Anything in `recent` only returns when the topic has nothing else left.
+ * A topic with few kinds borrows some from `earlier`, topics the child has already passed.
+ */
+export function pickVaried(pool: Soal[], count: number, recent: (q: Soal) => boolean = () => false, earlier: Soal[] = []) {
+  const spare = acak(earlier.filter(q => !recent(q))).slice(0, 80);
+  const mixed = acak(pool);
+  const waiting = [...mixed.filter(q => !recent(q)), ...mixed.filter(recent)];
+  const chosen: Soal[] = [];
+  while (chosen.length < count && waiting.length) {
+    const fresh = waiting.filter(q => !recent(q)).slice(0, 60);
+    const options = fresh.length ? fresh : waiting.slice(0, 60);
+    const score = (q: Soal) => Math.max(0, ...chosen.map(c => alike(q, c)));
+    const best = options.reduce((a, b) => score(b) < score(a) ? b : a);
+    if (score(best) > SAME_KIND && chosen.length >= Math.ceil(count / 2)) {
+      const other = spare.find(q => score(q) <= SAME_KIND);
+      if (other) { chosen.push(other); continue; }
+    }
+    chosen.push(best);
+    waiting.splice(waiting.indexOf(best), 1);
+  }
+  return chosen;
+}
+
+export function planRace(pool: Soal[], level: number, recent?: (q: Soal) => boolean, earlier?: Soal[]) {
   const { seconds, accuracy } = levels[level];
-  return acak(pool).slice(0, 5).map(q => {
+  return pickVaried(pool, 5, recent, earlier).map(source => {
+    const { soal: q, asal } = acakPilihan(source);
     const wrong = labels.filter(h => h !== q.kunci);
     const bot = Math.random() < accuracy ? q.kunci : wrong[Math.floor(Math.random() * wrong.length)];
     const extra = q.tingkat === "sulit" ? 1.8 : q.tingkat === "sedang" ? 1.35 : 1;
-    return { q, bot, ms: Math.round(seconds * extra * (.85 + Math.random() * .3)) * 1000 };
+    return { q, asal, source, bot, ms: Math.round(seconds * extra * (.85 + Math.random() * .3)) * 1000 };
   });
 }
 
 export type Round = ReturnType<typeof planRace>[number];
 
-export function scoreRound(round: Round, pick: Huruf, elapsed: number) {
+/** Some questions cannot be answered without their picture. */
+export const needsPicture = (q: Soal) => q.mapel === "eng" || /\bpicture\b/i.test(q.teks.en.pertanyaan);
+
+/** Asking for help gives up the point for being fastest. */
+export function scoreRound(round: Pick<Round, "q" | "bot" | "ms">, pick: Huruf, elapsed: number, helped = false) {
   const right = pick === round.q.kunci;
   const botRight = round.bot === round.q.kunci;
   const first = elapsed < round.ms;
   return {
     pick,
-    you: right ? 2 + Number(botRight && first) : 0,
+    you: right ? 2 + Number(botRight && first && !helped) : 0,
     bibi: botRight ? 2 + Number(right && !first) : 0,
   };
 }

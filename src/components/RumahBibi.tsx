@@ -3,7 +3,7 @@ import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import { sisaMadu } from "../lib/misi";
 import { HIASAN, beli, rumahDari, simpanHiasan, taruh } from "../lib/rumah";
-import type { ActivityProps } from "./Activities";
+import type { Progres } from "../types";
 import GambarHiasan from "./GambarHiasan";
 import Lebah, { IkonMadu } from "./Lebah";
 import "./RumahBibi.css";
@@ -11,7 +11,7 @@ import "./RumahBibi.css";
 const GESER: Record<string, [number, number]> = { ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] };
 
 /** Dunia kecil milik murid: hiasan dibeli dengan madu dari belajar, lalu digeser ke mana saja. */
-export default function RumahBibi({ progress, update }: ActivityProps) {
+export default function RumahBibi({ progress, update }: { progress: Progres; update: (fn: (p: Progres) => Progres) => void }) {
   const { bahasa, t } = useBahasa();
   const tr = translate(bahasa);
   const rumah = rumahDari(progress);

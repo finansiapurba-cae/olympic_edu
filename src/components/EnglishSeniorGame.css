@@ -5,7 +5,8 @@
   display: grid;
   grid-template-columns: minmax(230px, 0.7fr) minmax(0, 1.35fr);
   gap: clamp(14px, 2.5vw, 30px);
-  align-items: start;
+  align-items: stretch;
+  min-height: 100%;
   color: var(--senior-ink);
   text-align: left;
 }

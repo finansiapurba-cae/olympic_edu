@@ -1,4 +1,4 @@
-import type { Hitungan, Progres, RiwayatSesi } from "../types";
+import type { CatatanGame, Hitungan, Progres, RiwayatSesi } from "../types";
 import { jalurDari, MADU } from "./jalur";
 import { AWALAN } from "./mapel";
 import { HADIAH_MISI, MADU_KEBUN } from "./misi";
@@ -17,10 +17,26 @@ function gabungCatatan<T>(a: Catatan<T>, b: Catatan<T>, pilih: (x: T, y: T) => T
   for (const [k, v] of Object.entries(b ?? {})) n[k] = k in n ? pilih(n[k], v) : v;
   return n;
 }
+/** Sesi peta dan permainan mencatat madu di kolom skor. */
+const isMadu = (r: RiwayatSesi) => r.mode === "jalur" || r.mode === "main";
 const terbesar = (x: number, y: number) => Math.max(x, y);
 const pertama = <T>(x: T) => x;
 const unik = <T>(...daftar: (T[] | undefined)[]) => [...new Set(daftar.flatMap((d) => d ?? []))];
 const terbanyak = <T extends Hitungan>(x: T, y: T) => (y.dijawab > x.dijawab ? y : x);
+
+/** Rekor permainan tidak pernah turun saat dua perangkat disatukan. */
+const rekor = (x: CatatanGame, y: CatatanGame): CatatanGame => ({
+  main: terbesar(x.main, y.main),
+  bintang: terbesar(x.bintang, y.bintang),
+  terbaik: terbesar(x.terbaik, y.terbaik),
+  ...(["benar", "menang", "level"] as const).reduce<Partial<CatatanGame>>((n, k) =>
+    x[k] === undefined && y[k] === undefined ? n : { ...n, [k]: terbesar(x[k] ?? 0, y[k] ?? 0) }, {}),
+  ...(x.terakhir || y.terakhir ? { terakhir: x.terakhir ?? y.terakhir } : {}),
+});
+type HariMain = Progres["permainanHari"];
+const hariMain = (x: HariMain, y: HariMain): HariMain =>
+  !x || !y || x.hari !== y.hari ? (!x || (y && y.hari > x.hari) ? y : x)
+    : { hari: x.hari, madu: gabungCatatan(x.madu as Record<string, number>, y.madu as Record<string, number>, terbesar) };
 
 /** Benar bila perangkat ini menyimpan pelajaran yang belum sampai ke akun. */
 export function adaYangBelumTerkirim(lokal: Progres, akun: Progres) {
@@ -76,7 +92,7 @@ export function gabungProgres(lokal: Progres, akun: Progres): Progres {
     totalSalah: total.salah,
     totalDilewati: terbesar(lokal.totalDilewati, akun.totalDilewati + jumlah((r) => r.dilewati)),
     // Sesi peta mencatat madu, bukan poin; poinnya dihitung paling sedikit dari jawaban benar.
-    skor: terbesar(lokal.skor, akun.skor + jumlah((r) => (r.mode === "jalur" ? r.benar * POIN.mudah : r.skor))),
+    skor: terbesar(lokal.skor, akun.skor + jumlah((r) => (isMadu(r) ? r.benar * POIN.mudah : r.skor))),
     waktuDetik: terbesar(lokal.waktuDetik, akun.waktuDetik + jumlah((r) => r.durasiDetik)),
     streak: baru.length ? lokal.streak : akun.streak,
     streakTerbaik: terbesar(lokal.streakTerbaik, akun.streakTerbaik),
@@ -102,13 +118,15 @@ export function gabungProgres(lokal: Progres, akun: Progres): Progres {
     review: gabungCatatan(akun.review, lokal.review, (x, y) => (y.day > x.day ? y : x)),
     daily: gabungCatatan(akun.daily, lokal.daily, (x, y) => (y.day > x.day || (y.day === x.day && y.picks.length > x.picks.length) ? y : x)),
     misi: misiSama ? { hari: ml.hari, selesai: unik(ma!.selesai, ml.selesai), hadiah: !!(ma!.hadiah || ml.hadiah) } : misiLokalBaru ? ml : ma,
+    permainan: gabungCatatan(akun.permainan, lokal.permainan, rekor),
+    permainanHari: hariMain(akun.permainanHari, lokal.permainanHari),
     rumah: rl && ra
       ? { ...ra, dipakai: terbesar(rl.dipakai, ra.dipakai), punya: unik(ra.punya, rl.punya), taruh: { ...rl.taruh, ...ra.taruh } }
       : ra ?? rl,
     jalur: {
       ...ja,
       selesai: gabungCatatan(ja.selesai, jl.selesai, terbesar),
-      madu: terbesar(jl.madu, ja.madu + jumlah((r) => (r.mode === "jalur" ? r.skor : 0)) + peti * MADU.peti + maduMisi),
+      madu: terbesar(jl.madu, ja.madu + jumlah((r) => (isMadu(r) ? r.skor : 0)) + peti * MADU.peti + maduMisi),
       // Hati mengikuti perangkat yang sedang dipakai, supaya pelajaran yang berjalan tidak berubah di tengah.
       hati: jl.hati,
       hatiSejak: jl.hatiSejak,

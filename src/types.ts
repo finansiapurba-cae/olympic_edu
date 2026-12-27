@@ -2,7 +2,7 @@ export type Kelas = 1 | 2 | 3 | 4 | 5 | 6;
 export type Tingkat = "mudah" | "sedang" | "sulit";
 export type PilihanTingkat = Tingkat | "campuran";
 export type Huruf = "A" | "B" | "C" | "D";
-export type ModeSesi = "latihan" | "simulasi" | "ulang" | "osn" | "paket" | "jalur";
+export type ModeSesi = "latihan" | "simulasi" | "ulang" | "osn" | "paket" | "jalur" | "main";
 
 export type Bahasa = "id" | "en" | "zh";
 /** English remains readable for historical reports. */
@@ -109,6 +109,19 @@ export interface Hitungan {
   benar: number;
 }
 
+export interface CatatanGame {
+  /** berapa kali selesai dimainkan */
+  main: number;
+  bintang: number;
+  terbaik: number;
+  /** jawaban benar dari semua permainan */
+  benar?: number;
+  menang?: number;
+  level?: number;
+  /** soal yang baru saja dipakai, supaya tidak langsung berulang */
+  terakhir?: string[];
+}
+
 export interface Progres {
   gradeOneMathOrder?: "original" | "foundations";
   theoryStars?: Record<string, true>;
@@ -120,6 +133,10 @@ export interface Progres {
   discoveries?: Record<string, true>;
   /** misi hari ini: langkah yang sudah selesai dan hadiah yang sudah dibuka */
   misi?: { hari: string; selesai: string[]; hadiah?: boolean };
+  /** catatan terbaik tiap permainan, misalnya "race:K1-bilangan" atau "english:101" */
+  permainan?: Record<string, CatatanGame>;
+  /** madu dari permainan hari ini, untuk batas harian */
+  permainanHari?: { hari: string; madu: Partial<Record<"race" | "find" | "try" | "english" | "grow" | "lab", number>> };
   /** Rumah Bibi: madu yang sudah dipakai, hiasan milik murid, dan letaknya (persen) */
   rumah?: { dipakai: number; punya: string[]; taruh: Record<string, [number, number]>; malam?: boolean };
   mandarin?: Record<string, number>;
