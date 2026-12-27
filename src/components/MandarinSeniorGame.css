@@ -1,0 +1,40 @@
+.mand-senior { --ms-ink:#453255; --ms-accent:#754073; --ms-paper:#fff6fc; color:var(--ms-ink); max-width:850px; margin-inline:auto; background:white; border:2px solid #eadde9; border-radius:22px; box-shadow:0 4px 0 #ddcedd; overflow:hidden; padding:0 clamp(13px,2.5vw,26px) clamp(15px,2.5vw,25px); }
+.mand-senior[data-grade="5"] { --ms-ink:#563144; --ms-accent:#a23e61; --ms-paper:#fff3f3; }
+.mand-senior[data-grade="6"] { --ms-ink:#284953; --ms-accent:#1d6864; --ms-paper:#effaf5; }
+.ms-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 clamp(-26px,-2.5vw,-13px) 14px; padding:12px clamp(13px,2.5vw,26px); background:linear-gradient(115deg,#fffcf5ed,#fff8f7c9),url("../assets/garden.webp") center 50% / cover; border-bottom:2px solid #ebe1df; }
+.ms-head h2 { margin:0 0 5px; color:var(--ms-ink); font:650 clamp(22px,3vw,30px)/1.2 "Fredoka Variable","Nunito Variable",sans-serif; }
+.ms-head img { width:58px; height:auto; }
+.ms-progress,.ms-actions,.ms-success,.ms-success p,.ms-bank,.ms-line,.ms-answers,.ms-voice { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.ms-progress span { width:24px; height:24px; border:1px solid #cebdc9; display:inline-grid; place-items:center; background:white; color:#564b5b; border-radius:50%; font-size:.8rem; font-weight:850; }
+.ms-progress span[data-active="true"] { background:var(--ms-accent); color:white; }
+.ms-progress span[data-done="true"] { background:#217450; color:white; }
+.ms-task { display:grid; gap:12px; text-align:left; }
+.ms-task h3 { margin:0; font:850 clamp(17px,2vw,22px)/1.4 "Nunito Variable",sans-serif; color:var(--ms-ink); }
+.ms-task p,.ms-success p { margin:0; }
+.mand-senior button { touch-action:manipulation; min-height:44px; padding:7px 12px; border:2px solid #dbcedd; border-radius:12px; font-weight:800; background:white; color:var(--ms-ink); }
+.mand-senior button:focus-visible,.ms-head h2:focus-visible { outline:3px solid #a76512; outline-offset:2px; }
+.mand-senior button:disabled { cursor:default; }
+.ms-voice button,.ms-next,.ms-notes button { display:inline-flex; align-items:center; gap:7px; }
+.ms-voice button { font-size:.9rem; }.ms-voice svg { width:18px; height:18px; }
+.ms-voice small,.ms-gloss { display:block; font:.88rem/1.4 "Nunito Variable", sans-serif; color:#5e5763; }
+.ms-meaning { margin:0 0 12px; }.ms-meaning[aria-pressed="true"] { background:var(--ms-paper); border-color:var(--ms-accent); }
+.ms-line { padding:12px; min-height:72px; border:2px dashed #b69eb2; border-radius:14px; background:var(--ms-paper); }
+.ms-line > span { font-size:.95rem; color:#635868; }.ms-line button { border-color:var(--ms-accent); }
+.ms-bank button:not(:disabled),.ms-line button:not(:disabled) { box-shadow:0 3px 0 #d5c5d5; }
+.ms-bank button:disabled,.ms-replies button:disabled:not([data-solved="true"]),.ms-answers button:disabled:not([data-solved="true"]) { color:#67626b; background:#f2f0f2; border-style:dashed; }
+.ms-task .annotated,.ms-success .annotated { line-height:1.9; }.ms-task [lang="zh-Hant"] { font-size:1.12rem; }.ms-task rt { font-size:.6em; font-weight:600; }
+.ms-actions .ms-check,.ms-success .ms-next { color:white; background:var(--ms-accent); border-color:var(--ms-accent); }
+.ms-actions .ms-check:disabled { background:#e9e4e9; border-color:#d5ced5; color:#675e69; }
+.ms-bubble { display:flex; gap:10px; align-items:flex-start; }
+.ms-bubble > img { object-fit:contain; width:45px; flex:none; }
+.ms-bubble > div { padding:10px 13px; background:var(--ms-paper); border:2px solid #e7cfdb; border-radius:4px 17px 17px; font-weight:800; }
+.ms-replies,.ms-notes { display:grid; gap:8px; }
+.ms-replies button { justify-self:end; width:min(100%,37em); text-align:left; border-radius:15px 4px 15px 15px; }
+.ms-notes { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.ms-notes button { align-items:flex-start; justify-content:flex-start; text-align:left; padding:10px; background:#fffbee; border-color:#e2d3a9; }
+.ms-notes svg { width:18px; height:18px; flex-shrink:0; margin-top:6px; }
+.ms-notes [aria-pressed="true"] { background:var(--ms-paper); border-color:var(--ms-accent); }.ms-notes button:disabled:not([aria-pressed="true"]) { color:#5b6365; border-style:dashed; }
+.ms-tip { border-left:3px solid var(--ms-accent); padding:8px 12px; background:var(--ms-paper); border-radius:4px 12px 12px 4px; }
+.ms-success { justify-content:space-between; padding-top:14px; margin-top:12px; border-top:2px solid #dcebe1; }.ms-success p { color:#17603f; font-weight:800; }
+.ms-replies button[data-solved="true"],.ms-answers button[data-solved="true"] { border-color:#4a926a; background:#e4f4e8; }
+@media(max-width:620px) { .ms-notes { grid-template-columns:1fr; }.ms-notes button { padding:8px 10px; }.ms-bubble { gap:6px; }.ms-head img { width:45px; } }

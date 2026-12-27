@@ -1,4 +1,4 @@
-name: English games browser check
+name: English and Mandarin games browser check
 
 on:
   push:
@@ -7,19 +7,24 @@ on:
       - 'src/components/EnglishGames.*'
       - 'src/components/EnglishJuniorGame.*'
       - 'src/components/EnglishSeniorGame.*'
+      - 'src/components/Mandarin*Game*'
       - 'src/data/englishSeniorGames.ts'
+      - 'src/data/mandarin*Game*'
       - 'src/data/adventures.ts'
+      - 'src/data/films.ts'
       - 'src/pages/Jalur.tsx'
       - 'scripts/check-english-games.mjs'
+      - 'scripts/check-mandarin-games.mjs'
       - '.github/workflows/english-games.yml'
 
 permissions:
   contents: read
+  checks: read
 
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,6 +43,19 @@ jobs:
         run: |
           export CHROME_PATH="$(command -v google-chrome)"
           node scripts/check-english-games.mjs
+      - name: Wait for this commit's Cloudflare preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..36}; do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" --jq '[.check_runs[] | select(.name == "Workers Builds: olympic-edu")][0].conclusion // "pending"')
+            case "$result" in
+              success) exit 0 ;;
+              pending) sleep 5 ;;
+              *) echo "Cloudflare build concluded with $result"; exit 1 ;;
+            esac
+          done
+          echo "Timed out waiting for the Cloudflare check on $GITHUB_SHA"; exit 1
       - name: Check the public branch site in isolated browser sessions
         env:
           BASE_URL: https://codex-creative-upgrade-olympic-edu.pucciedu21.workers.dev

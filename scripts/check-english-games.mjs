@@ -2,6 +2,7 @@
 // a separate playwright-core install, or CHROME_PATH to choose a Chromium executable.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { checkMandarinGames, firstMandarinGames } from "./check-mandarin-games.mjs";
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH || "playwright-core");
 const firstGames = [101, 102, 103, 106, 124, 123];
@@ -38,6 +39,7 @@ async function runViewport(browser, base, width, account) {
     await visible(page.getByRole("heading", { name: "English games", exact: true }));
   };
   const grade = value => page.locator(".map-toolbar select").selectOption(String(value));
+  const mandarin = () => checkMandarinGames({ page, account, width, grade, activate, tap, choose, locale, visible, textIs, validateLayout });
   async function validateLayout() {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "Page overflows at " + width);
     await visible(page.locator(".language-picker:visible"));
@@ -135,17 +137,13 @@ async function runViewport(browser, base, width, account) {
         }
       }
       assert.ok(routes.has("/rest/v1/progres"), "Signed-in session did not load account progress");
+      await mandarin();
       return;
     }
     for (const lang of ["id", "zh-Hant", "en"]) {
       await locale(lang);
       assert.deepEqual(await page.locator(".english-tabs button").allTextContents(), tabs[lang]);
     }
-    // Keep Mandarin videos reachable after replacing the English tab.
-    await choose(".map-toolbar", "Chinese");
-    await visible(button(page.locator(".chinese-tools"), "Videos"));
-    await english();
-    await games();
     for (const [index, id] of firstGames.entries()) {
       const n = index + 1;
       await grade(n);
@@ -170,6 +168,7 @@ async function runViewport(browser, base, width, account) {
       await textIs("#english-game-" + id, "✓ Completed");
       console.log("Passed grade", n, "at", width);
     }
+    await mandarin();
     await page.reload();
     await english();
     await games();
@@ -179,6 +178,11 @@ async function runViewport(browser, base, width, account) {
     assert.equal(saved.englishMedia.stories0, 1);
     assert.equal(saved.mandarin.video0, 1);
     for (const id of firstGames) assert.equal(saved.englishMedia["game" + id], 1);
+    for (const id of firstMandarinGames) {
+      assert.equal(saved.mandarin["game" + id], 1);
+      assert.equal(saved.englishMedia["game" + id], undefined);
+    }
+    for (const id of firstGames) assert.equal(saved.mandarin["game" + id], undefined);
     assert.equal(routes.size, 0, "Guest play unexpectedly contacted the account API");
   } finally {
     await context.close();
@@ -195,11 +199,10 @@ try {
   const base = new URL(process.env.BASE_URL || ("http://127.0.0.1:" + server.httpServer.address().port));
   browser = await chromium.launch({ ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" }),
     headless: true, args: ["--mute-audio"] });
-  for (const width of [390, 1280]) {
-    await runViewport(browser, base, width, false);
-    await runViewport(browser, base, width, true);
+  for (const account of [false, true]) {
+    for (const width of [390, 1280]) await runViewport(browser, base, width, account);
   }
-  console.log("English games passed in both viewports, signed in and guest.");
+  console.log("English and Mandarin games passed in both viewports, signed in and guest.");
 } finally {
   await browser?.close();
   if (server) await new Promise(resolve => server.httpServer.close(resolve));

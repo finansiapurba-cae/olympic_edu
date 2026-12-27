@@ -36,6 +36,7 @@ import type { Huruf, Kelas, Mapel, Progres, Sains, Soal, PengaturanSesi } from "
 
 const KelasMandarin = loadScreen(() => import("../components/KelasMandarin"));
 const EnglishGames = loadScreen(() => import("../components/EnglishGames"));
+const MandarinGames = loadScreen(() => import("../components/MandarinGames"));
 
 export interface SesiJalur {
   jenis: "pelajaran" | "ujian" | "hati";
@@ -258,7 +259,7 @@ export default function Jalur({
       {mapel === "zh" && (
         <div className="chinese-tools">
           <div className="chinese-tabs" role="group" aria-label={t.mapelZh}>
-            {(["map","stories","video","tocfl"] as const).map((id,i) => (
+            {(["map","stories","games","tocfl"] as const).map((id,i) => (
               <button key={id} aria-pressed={mode===id} onClick={() => setMode(id)}>
                 {t.mandarinTabs[i]}
               </button>
@@ -283,8 +284,14 @@ export default function Jalur({
             ...p, englishMedia: { ...p.englishMedia, [id]: 1 },
           }, "jelajah"))} />
       )}
+      {mapel === "zh" && mode === "games" && (
+        <MandarinGames key={"mandarin-games-" + kelas} grade={kelas} completed={progres.mandarin ?? {}} trial={!!batasUnit}
+          onSubscribe={onLangganan} onComplete={id => ubah(p => catatMisi({
+            ...p, mandarin: { ...p.mandarin, [id]: 1 },
+          }, "jelajah"))} />
+      )}
       {((mapel === "eng" && mode === "stories") ||
-        (mapel === "zh" && (mode === "stories" || mode === "video" || mode === "tocfl"))) && (
+        (mapel === "zh" && (mode === "stories" || mode === "tocfl"))) && (
         <KelasMandarin key={mapel+mode} mode={mode} english={mapel==="eng"} storageKey={storageKey}
             completed={(mapel==="eng"?progres.englishMedia:progres.mandarin) ?? {}}
             trial={!!batasUnit} onLangganan={onLangganan}
