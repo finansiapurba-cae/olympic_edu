@@ -89,6 +89,14 @@ export function lookup(input: string, words: Soal[]) {
 export function wordHint(q: Soal, lang: Bahasa) {
   const tr = translate(lang);
   const [word, reading] = q.teks.en.pembahasan[0].split(" · ");
+  if (q.susunan) {
+    const last = q.susunan[q.susunan.length - 1];
+    return tr(`Kalimat ini berakhir dengan “${last}”.`, `The sentence ends with “${last}”.`, `這個句子的最後是「${last}」。`);
+  }
+  if (q.pola === "baca" && lang !== "zh") {
+    const letter = q.teks[lang].pilihan[q.kunci][0];
+    return tr(`Artinya dimulai dengan huruf “${letter}”.`, `The meaning starts with the letter “${letter}”.`, "");
+  }
   const first = reading.split(" ")[0];
   const initial = normalize(first)[0];
   return tr(`Cari ${word.length} karakter. Bunyi pertama dimulai dengan “${initial}”.`,

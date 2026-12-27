@@ -46,7 +46,16 @@ export interface Soal {
   suara?: string;
   /** suara baru boleh diputar setelah jawaban diperiksa (agar tidak membocorkan jawaban) */
   suaraAkhir?: boolean;
+  /** kata Mandarin yang dilatih soal ini */
+  kata?: string;
+  /** jenis soal Mandarin tambahan; soal asli (arti dan kalimat) tidak memakainya */
+  pola?: PolaMandarin;
+  /** potongan kalimat untuk disusun, dalam urutan yang benar */
+  susunan?: string[];
 }
+
+/** dialog: isi kalimat baru. gambar: cocokkan dengan gambar. baca: tulisan ke arti. dengar: suara ke tulisan. susun: urutkan kata. */
+export type PolaMandarin = "dialog" | "gambar" | "baca" | "dengar" | "susun";
 
 export type KategoriPaket = "indonesia" | "internasional" | "standar";
 

@@ -44,7 +44,7 @@ export default function BibiChat({ pool, words = [], lesson }: BibiContext) {
   const active = history.find(m => m.question && !m.pick)?.question;
   const last = [...history].reverse().find(m => m.solution)?.solution;
   const focus = active ?? lesson?.question ?? last ?? current;
-  const example = chinese ? current.teks.en.pilihan[current.kunci] : "34 − 12";
+  const example = chinese ? current.kata ?? current.teks.en.pilihan[current.kunci] : "34 − 12";
   const help = lesson && !lesson.checked
     ? tr("Aku bisa kasih petunjuk. Coba jawab dulu, nanti kita bahas bareng!", "I can give a clue. Try the question first, then we can go through the answer.", "我可以給你提示。先試試看，答完再一起看解法。")
     : english ? tr("Coba kuis, lihat contoh, atau ketik frasa bahasa Inggris dari topik ini.",
@@ -96,6 +96,8 @@ export default function BibiChat({ pool, words = [], lesson }: BibiContext) {
     if (intent === "explain" && !active && (lesson?.checked || last)) return { solution: lesson?.question ?? last };
     if (intent === "example" && !active) {
       if (chinese) {
+        // The sentence to put in order is the answer itself.
+        if (lesson && !lesson.checked && current.susunan) return { text: tip(current) };
         if (lesson && !lesson.checked) {
           return { text: tr("Yang pas di sini apa, ya?", "What would fit here?", "這裡可以填什麼？"),
             phrase: [current.teks.en.pembahasan[1].replace(example, "＿"), ""] };

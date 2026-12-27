@@ -17,6 +17,9 @@ export const voiceIsOff = () => {
 // Pengucapan kata/kalimat memakai suara bawaan browser (Web Speech API), tanpa file audio.
 export const bisa = typeof window !== "undefined" && !!window.speechSynthesis && typeof SpeechSynthesisUtterance !== "undefined";
 
+/** Whether a listening question can be heard here: a Mandarin voice exists and the voice is switched on. */
+export const bisaDengarMandarin = () => bisa && voiceGain() > 0 && mandarinVoices(window.speechSynthesis.getVoices()).length > 0;
+
 function suaraInggris(): SpeechSynthesisVoice | undefined {
   const v = window.speechSynthesis.getVoices();
   const en = v.filter((x) => /^en[-_](US|GB|AU)/i.test(x.lang));

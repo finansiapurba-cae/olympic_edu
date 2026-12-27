@@ -15,14 +15,14 @@ Olympic Edu is a learning app for grades 1–6. Students choose **Math**, **Engl
 3. For Chinese, open **Word cards** to hear each word. Flip a card for an example sentence. In lessons, pronunciation guides start on. Choose Pinyin or Zhuyin beside **Readings**. After checking an answer, use the switch on the [pink answer card](docs/pinyin-idiom.png) to show or hide readings above the word and its example sentence. On pronunciation questions, the choices reveal their readings only after you answer.
 4. Finish lessons to collect honey, open a chest, and unlock the topic test. Passing the test makes the flower bloom. You can replay a lesson without losing completed steps.
 
-There are 10,573 map questions across six grades. In Math, English and Chinese, each grade ends with six extra math topics, five English topics and five Chinese topics. Existing lesson identifiers and completion records stay in place.
+There are 12,066 map questions across six grades. In Math, English and Chinese, each grade ends with six extra math topics, five English topics and five Chinese topics. Existing lesson identifiers and completion records stay in place.
 
 Each Math topic has 50 to 60 questions in five or six lessons, from easy to hard. A lesson has about ten questions: choose an answer, type a number, or decide whether Bibi is right. The topic test opens after two lessons and the honey chest. Passing it opens the next topic, and the remaining lessons stay open for more practice.
 
 - In **Learn → Math**, use **Map** for guided lessons or **Question sets** for the eight sets with 139 questions. **Mixed practice**, below the map, has [random questions](docs/math-practice.jpg), timed simulations, retries and OSN challenges. The math bank contains 8,498 questions. Select a grade at the top of Learn.
 - **English** has 875 questions. The added topics pair listening and spelling with sentence completion.
 - **Science** has 540 questions in 54 topics: three topics per grade in each of Biology, Chemistry and Physics. The first lesson of a topic matches five ideas to clues. The second uses them in everyday situations.
-- **Traditional Chinese** has 330 vocabulary cards and 660 exercises across 66 topics. Mandarin speech depends on the voices available on the device. Pinyin and transcripts are available for practice.
+- **Traditional Chinese** has 330 vocabulary cards and 2,153 exercises across 66 topics. A lesson picks seven questions each time, so replaying it asks about the same words in new ways: match a picture, read a word, listen for it, complete a mini dialogue, build a sentence from word tiles, or decide whether Bibi is right. Questions a learner has not seen come first. A missed word returns in a different question. Mandarin speech depends on the voices available on the device. Pinyin and transcripts are available for practice.
 
 Tap the [speaker button](docs/sound-panel.jpg) on the map, in a lesson or in Exams to set how loud the app is. **Voice** covers words, stories and videos. **Sound effects** covers button taps and answer sounds. Each has its own slider, and one switch mutes everything. The app starts at 55% voice and 30% effects and remembers your choice on the device. On iPhones and iPads the app mixes audio for stories and videos. The device's speech settings also affect Bibi’s narration. Exam answers stay hidden until submission.
 
@@ -195,7 +195,7 @@ Edit [kosakata.ts](src/data/bank/kosakata.ts). Each grade contains topic names i
 ["謝謝", "xiè xie", "terima kasih", "thank you", "收到禮物，我說：「＿你！」"]
 ```
 
-[mandarin.ts](src/data/bank/mandarin.ts) builds a recognition question and a sentence question for each word when the grade loads. The sentence audio plays after the answer is checked. Append new topics at the end of a grade to keep existing question IDs stable. Run `npm run pinyin` and `npm test` after editing content and update the expected counts if you expand the course.
+[mandarin.ts](src/data/bank/mandarin.ts) builds the questions for each word when the grade loads: a recognition question and a sentence question from [kosakata.ts](src/data/bank/kosakata.ts), and the other kinds from the second sentence, word tiles and picture in [kalimat.ts](src/data/bank/kalimat.ts). The sentence audio plays after the answer is checked. Append new topics at the end of a grade to keep existing question IDs stable. Run `npm run pinyin` and `npm test` after editing content and update the expected counts if you expand the course.
 
 ### Math and competition sets
 

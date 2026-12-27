@@ -15,7 +15,7 @@ const vite = await createServer({
 });
 try {
   const { muatSoal, mapelDariId, meta } = await vite.ssrLoadModule("/src/data/bank/index.ts");
-  const { gradeOneMathOrder, susunJalur, jalurBaru, selesaikanSimpul, simpulKini, soalUjian, statusSimpul, lulus, tumbuh, bentukSoal, jawabanAngka, tebakanBibi } = await vite.ssrLoadModule("/src/lib/jalur.ts");
+  const { gradeOneMathOrder, susunJalur, jalurBaru, selesaikanSimpul, simpulKini, soalUjian, pilihSoal, soalPengganti, catatTampil, soalLatihanHati, banyakSoal, semuaSoal, SOAL_MANDARIN, statusSimpul, lulus, tumbuh, bentukSoal, jawabanAngka, tebakanBibi } = await vite.ssrLoadModule("/src/lib/jalur.ts");
   const { progresBaru, catatJawaban } = await vite.ssrLoadModule("/src/lib/progres.ts");
   {
     const bank = await muatSoal(1, "mtk");
@@ -363,6 +363,24 @@ try {
       for (const [word, , , , gap] of words) sentences.push(gap, gap.replace("＿", word));
     }
   }
+  const { latihan } = await vite.ssrLoadModule("/src/data/bank/kalimat.ts");
+  for (const [grade, topics] of Object.entries(latihan)) {
+    assert.equal(topics.length, vocabulary[grade].length);
+    topics.forEach((rows, i) => {
+      assert.equal(rows.length, vocabulary[grade][i][3].length, vocabulary[grade][i][1]);
+      const pictures = rows.map(row => row[4]).filter(Boolean);
+      assert.equal(new Set(pictures).size, pictures.length, "One picture for two words in " + vocabulary[grade][i][1]);
+      rows.forEach(([gap, tiles, indonesia, english], n) => {
+        const word = vocabulary[grade][i][3][n][0];
+        assert(gap.split("＿").length === 2 && !gap.includes(word), gap);
+        assert(tiles.replaceAll(" ", "").includes(word) && /[。？！]$/.test(tiles), tiles);
+        const pieces = tiles.slice(0, -1).split(" ");
+        assert(pieces.length >= 4 && new Set(pieces).size === pieces.length, tiles);
+        assert(indonesia && english && !/\p{Script=Han}/u.test(indonesia + english), tiles);
+        sentences.push(gap, gap.replace("＿", word), tiles.replaceAll(" ", ""));
+      });
+    });
+  }
   sentences.push(...blooms.map(b => b.sentence));
   for (const text of sentences) {
     const parts = sentenceWords(text);
@@ -521,7 +539,9 @@ try {
       const bank = await muatSoal(grade, subject);
       if (subject === "zh") {
         assert.deepEqual(bank, mandarin(grade));
-        assert.equal(bank.length, 110);
+        assert.equal(bank.filter(q => !q.pola).length, 110);
+        for (const kind of ["dialog", "baca", "dengar", "susun"]) assert.equal(bank.filter(q => q.pola === kind).length, 55, kind);
+        for (const h of labels) assert(bank.filter(q => q.kunci === h).length >= bank.length / 6, h + grade);
       }
       for (const question of bank) {
         assert.equal(question.kelas, grade);
@@ -548,9 +568,24 @@ try {
           const { pertanyaan, pilihan, pembahasan } = question.teks[locale];
           const answer = pilihan[question.kunci];
           assert.equal(new Set(Object.values(pilihan)).size, 4);
-          assert(answer && pembahasan[0].startsWith(answer + " · "));
-          assert(pembahasan[1].includes(answer));
-          if (question.suaraAkhir) {
+          assert(answer && pertanyaan && pembahasan[0].startsWith(question.kata + " · "));
+          assert(pembahasan[1].includes(question.kata));
+          if (question.susunan) {
+            assert.equal(answer, question.suara);
+            assert(answer.startsWith(question.susunan.join("")));
+            // The first word is given, so every choice begins with it.
+            assert(Object.values(pilihan).every(x => x.startsWith(question.susunan[0])), question.id);
+            continue;
+          }
+          if (question.pola === "baca") {
+            assert(pertanyaan.endsWith("\n" + question.kata) && question.suara === question.kata);
+            assert(locale === "zh" ? pembahasan[0].endsWith(answer) : pembahasan[0].endsWith(" · " + answer), question.id);
+            continue;
+          }
+          assert.equal(answer, question.kata);
+          if (question.pola === "gambar") {
+            assert(!pertanyaan.includes(answer) && question.suara === answer && question.suaraAkhir);
+          } else if (question.suaraAkhir) {
             assert.equal(pertanyaan.split("＿").length, 2);
             assert(pertanyaan.replace("＿", answer).endsWith(question.suara));
           } else {
@@ -564,7 +599,7 @@ try {
       assert.deepEqual(units.slice(0,original.length),original);
       const added=subject==="mtk"?6:5;
       assert.equal(units.length,original.length+added);
-      if (subject !== "mtk") assert(units.slice(-added).every(u=>u.soal.length===10 && u.simpul.length===4));
+      if (subject !== "mtk") assert(units.slice(-added).every(u=>u.soal.filter(q=>!q.pola).length===10 && u.simpul.length===4));
       else {
         const more = bank.filter(q => q.more);
         // Saved progress points at these ids, so the same id must always mean the same question.
@@ -675,7 +710,7 @@ try {
               assert(mathTip(unit.topik[0].en, locale), unit.id);
               for (const q of unit.soal) assert.doesNotMatch(problemTip(q, locale), /undefined|NaN/);
             }
-            else for (const q of unit.soal) assert(wordHint(q, locale));
+            else for (const q of semuaSoal(unit)) assert(wordHint(q, locale), q.id);
           }
           for (const level of [0, 1, 2]) {
             const rounds = planRace(unit.soal, level);
@@ -696,10 +731,38 @@ try {
         const lessons = unit.simpul.filter((s) => s.jenis === "pelajaran");
         assert(lessons.length >= 2 && lessons.length <= (subject === "mtk" ? 6 : 4));
         if (subject === "zh") {
-          assert.deepEqual(lessons.map((s) => s.soal.length), [5, 5]);
-          assert(lessons[0].soal.every((q) => !q.suaraAkhir));
-          assert(lessons[1].soal.every((q) => q.suaraAkhir));
-          assert.equal(soalUjian(unit).length, 8);
+          const kind = q => q.pola ?? (q.suaraAkhir ? "kalimat" : "arti");
+          assert.deepEqual(lessons.map((s) => s.soal.filter(q => !q.pola).length), [5, 5]);
+          assert(lessons[0].soal.every(q => ["arti", "baca", "dengar", "gambar"].includes(kind(q))));
+          assert(lessons[1].soal.every(q => ["kalimat", "dialog", "susun"].includes(kind(q))));
+          // Games, the test and the Daily Garden only get questions whose answer is the word itself.
+          assert(unit.soal.every(q => q.teks.en.pilihan[q.kunci] === q.kata));
+          let learner = progresBaru();
+          const spare = semuaSoal(unit).filter(q => q.pola !== "dengar");
+          for (const lesson of lessons) {
+            assert.equal(banyakSoal(lesson), SOAL_MANDARIN);
+            // Also without a Mandarin voice, two rounds in a row are mostly different.
+            const pool = lesson.soal.filter(q => q.pola !== "dengar");
+            const rounds = [0, 1].map(() => {
+              const round = pilihSoal(pool, learner);
+              assert.equal(new Set(round.map(q => q.id)).size, SOAL_MANDARIN);
+              assert.equal(new Set(round.map(q => q.kata)).size, 5, unit.id);
+              assert(new Set(round.map(kind)).size >= 2, unit.id);
+              round.forEach((q, i) => assert(!i || q.kata !== round[i - 1].kata, unit.id));
+              const again = soalPengganti(round[0], spare, round, learner);
+              assert(again.kata === round[0].kata && !round.includes(again), round[0].id);
+              for (const q of round) { catatTampil(q); learner = catatJawaban(learner, q, true, "ulang", ""); }
+              return round.map(q => q.id);
+            });
+            const fresh = Math.min(SOAL_MANDARIN, pool.length - SOAL_MANDARIN);
+            assert(rounds[1].filter(id => !rounds[0].includes(id)).length >= Math.min(5, fresh), unit.id);
+          }
+          const exam = soalUjian(unit, learner);
+          assert.equal(exam.length, 8);
+          assert(new Set(exam.map(q => q.kata)).size === 5 && exam.every(q => unit.soal.includes(q)));
+          const missed = unit.simpul[0].soal.find(q => q.pola === "dengar").id;
+          assert.equal(soalLatihanHati([unit], jalurBaru(), [missed])[0].id, missed);
+          assert(soalLatihanHati([unit], jalurBaru(), [missed], false).every(q => q.pola !== "dengar"));
         }
         for (const step of unit.simpul) {
           assert(!nodes.has(step.id), step.id);

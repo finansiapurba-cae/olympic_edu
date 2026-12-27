@@ -34,6 +34,23 @@ const add = (text) => {
   table.set(text, value);
 };
 
+// The library reads some characters by their most common sound. These patterns name the character
+// and its neighbours, and give the reading that fits.
+const corrections = [
+  [/(?<![兩])得(?![到出])|(?<=做)得(?=到)/gu, "de"], [/(?<=[心靜慢訝」])地(?=[哭傾散叫搖張])/gu, "de"],
+  [/(?<=[下村板棒稻箱粽肚蚊鏟餃])子/gu, "zi"], [/(?<=[戴圍])著/gu, "zhe"],
+  [/(?<=地上|得)長(?=出|得)|(?<=[物胎])長(?=得)/gu, "zhǎng"], [/(?<=太陽|姐姐)轉(?!頭)/gu, "zhuàn"],
+  [/數(?=綿羊|小星)/gu, "shǔ"], [/只(?=等了|會說|寫事)/gu, "zhǐ"], [/彈(?=珠)/gu, "dàn"],
+  [/背(?=書包)/gu, "bēi"], [/咳/gu, "ké"], [/垃(?=圾)/gu, "lè"], [/(?<=垃)圾/gu, "sè"],
+];
+function correct(text) {
+  const sounds = new Map();
+  for (const [pattern, sound] of corrections) for (const { index } of text.matchAll(pattern)) sounds.set(index, sound);
+  const han = [...text.matchAll(/\p{Script=Han}/gu)].map(m => m.index);
+  let i = 0;
+  table.set(text, table.get(text).replace(/\p{Script=Latin}+/gu, old => sounds.get(han[i++]) ?? old));
+}
+
 const server = await createServer({
   server: { middlewareMode: true, hmr: false, watch: null },
   optimizeDeps: { noDiscovery: true, include: [] },
@@ -81,34 +98,46 @@ try {
   const { films } = await server.ssrLoadModule("/src/data/films.ts");
   for (const film of films) film.words.forEach(add);
   table.set("鞋子", "xié zi");
-  function writeReadings(file) {
-    for (const [text, reading] of table) {
+  function writeReadings(file, skip = new Set()) {
+    const entries = [...table].filter(([text]) => !skip.has(text));
+    for (const [text, reading] of entries) {
       const characters = text.match(/\p{Script=Han}/gu);
       const syllables = reading.match(/\p{Script=Latin}+/gu);
       if (!characters?.length || characters.length !== syllables?.length) {
         throw Error("Unaligned reading for " + text);
       }
     }
-    const json = JSON.stringify(Object.fromEntries(table), null, 2) + "\n";
+    const json = JSON.stringify(Object.fromEntries(entries), null, 2) + "\n";
     if (process.argv.includes("--check")) {
       if (readFileSync(file, "utf8").replaceAll("\r\n", "\n") !== json) throw Error("Run npm run pinyin to refresh " + file);
     } else writeFileSync(file, json);
-    console.log(table.size, "pinyin entries in", file);
+    console.log(entries.length, "pinyin entries in", file);
   }
   writeReadings("src/data/pinyin.json");
+  // The extra practice sentences load with the Chinese lessons, not with the main bundle.
+  const base=new Set(table.keys());
+  const { latihan } = await server.ssrLoadModule("/src/data/bank/kalimat.ts");
+  for (const [grade, topics] of Object.entries(latihan)) {
+    topics.forEach((rows, i) => rows.forEach(([gap, tiles], n) => {
+      for (const text of [gap, gap.replace("＿", vocabulary[grade][i][3][n][0]), tiles.replaceAll(" ", "")]) {
+        add(text);
+        if (!base.has(text)) correct(text);
+      }
+    }));
+  }
+  writeReadings("src/data/bank/kalimatPinyin.json", base);
+  for (const key of [...table.keys()]) if (!base.has(key)) table.delete(key);
   // Keep exam-only readings out of the main lesson bundle.
   customPinyin({ "明天还我":"míng tiān huán wǒ", "他得":"tā děi", "我得":"wǒ děi", "只留":"zhǐ liú", "只看到":"zhǐ kàn dào", "只有":"zhǐ yǒu", "只要":"zhǐ yào", "只卖":"zhǐ mài", "只送":"zhǐ sòng" });
   customPinyin({ "猜得最":"cāi de zuì", "高兴得":"gāo xìng de", "晚还":"wǎn huán", "还给同学":"huán gěi tóng xué", "有多重":"yǒu duō zhòng",
     "一盆一盆地":"yì pén yì pén de", "数一数":"shǔ yi shǔ", "只有白色":"zhǐ yǒu bái sè" });
-  const base=new Set(table.keys());
   const { bandAForms } = await server.ssrLoadModule("/src/data/bandAForms.ts");
   for (const form of bandAForms) {
     for (const q of [...form.listening,...form.reading,...form.mini]) {
       [q.audio,q.text,q.clue,...q.choices].forEach(add);
     }
   }
-  for(const key of base) table.delete(key);
-  writeReadings("src/data/bandAPinyin.json");
+  writeReadings("src/data/bandAPinyin.json", base);
 } finally {
   await server.close();
 }

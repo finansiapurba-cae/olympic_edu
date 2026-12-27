@@ -1,6 +1,6 @@
 import { vocabulary } from "../data/bank/kosakata";
 import { wordMeanings } from "../data/wordMeanings";
-import readings from "../data/pinyin.json";
+import { readings } from "./readings";
 
 const meanings = new Map<string, [string, string]>();
 for (const topics of Object.values(vocabulary)) {
@@ -10,14 +10,13 @@ for (const topics of Object.values(vocabulary)) {
 }
 for (const [word, value] of Object.entries(wordMeanings)) meanings.set(word, value);
 const longest = Math.max(...Array.from(meanings.keys(), word => word.length));
-const dictionary: Record<string, string> = readings;
 
 export type WordPart = { text: string; reading: string; meaning?: [string, string] };
 
 // Keep compounds and idioms together. Take syllables from the full sentence
 // so e.g. 種 in 種子 and 種 in 種在 retain their different pronunciations.
 export function sentenceWords(text: string): WordPart[] {
-  const syllables = dictionary[text]?.match(/\p{Script=Latin}+/gu) ?? [];
+  const syllables = readings[text]?.match(/\p{Script=Latin}+/gu) ?? [];
   let sound = 0;
   const parts: WordPart[] = [];
   for (let i = 0; i < text.length;) {

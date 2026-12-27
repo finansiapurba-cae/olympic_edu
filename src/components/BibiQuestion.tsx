@@ -26,7 +26,7 @@ export function Explanation({ q, pinyin }: { q: Soal; pinyin: boolean }) {
   const { bahasa } = useBahasa();
   const text = q.teks[bahasa];
   if (q.mapel === "zh") {
-    const word = text.pilihan[q.kunci];
+    const word = q.kata ?? text.pilihan[q.kunci];
     const meaning = q.teks[bahasa === "id" ? "id" : "en"].pembahasan[0].split(" · ")[2];
     return <div className="bee-word">
       <strong><WordSentence show={pinyin} text={word} /> · {meaning} <Speak text={word} /></strong>
@@ -59,6 +59,7 @@ export default function BibiQuestion({ q, choose, pinyin, pick, lookup = true }:
     <div className="bee-question">
       <div className="bee-prompt">
         {q.mapel === "eng" && lookup ? <EnglishPrompt question={q} checked={!!pick} /> :
+          q.pola === "gambar" ? <>{instruction}<span className="mt-1 block text-5xl leading-tight">{gap}</span></> :
           chinese && gap ? <>{instruction}<br/>{lookup ? <WordSentence text={gap} show={pinyin} /> :
           <Pinyin text={gap} show={pinyin} />}</> : chinese && bahasa === "zh" ? <ReadingPrompt text={text.pertanyaan} /> : <MathText text={text.pertanyaan} />}
         {!q.suaraAkhir && q.suara && <Speak text={q.suara} chinese={chinese} />}
