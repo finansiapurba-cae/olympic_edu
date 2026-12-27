@@ -5,6 +5,7 @@ import bee from "../assets/bee.webp";
 import "./Masuk.css";
 import Tombol from "../components/Tombol";
 import Ikon from "../components/Ikon";
+import InstallApp from "../components/InstallApp";
 import LanguagePicker from "../components/LanguagePicker";
 import { useBahasa } from "../i18n";
 import { AkunError, masuk, simpanProfil, type Sesi } from "../lib/akun";
@@ -67,6 +68,7 @@ export default function Masuk({ onMasuk, onCoba }: { onMasuk: (s: Sesi) => void;
   const { t, bahasa, setBahasa } = useBahasa();
   const c = parentCopy[bahasa];
   const [grade, setGrade] = useState<Kelas>(() => muatProgres("coba").jalur?.kelas ?? 1);
+  const [hasTrial] = useState(() => { const trial = muatProgres("coba"); return trial.totalDijawab > 0 || (trial.activities ?? 0) > 0; });
   const [login, setLogin] = useState(() => window.location.hash === "#login");
   const [username, setUsername] = useState("");
   const [sandi, setSandi] = useState("");
@@ -106,7 +108,8 @@ export default function Masuk({ onMasuk, onCoba }: { onMasuk: (s: Sesi) => void;
 
   return (
     <>
-      <Landing language={bahasa} grade={grade} onGrade={setGrade} onLanguage={setBahasa} onTrial={onCoba && (() => onCoba(grade))} onLogin={() => setLogin(true)} />
+      <Landing language={bahasa} grade={grade} onGrade={setGrade} onLanguage={setBahasa} onTrial={onCoba && (() => onCoba(grade))} onLogin={() => setLogin(true)}
+        install={<InstallApp className="parent-login" guest={hasTrial} />} />
       {login && <Dialog judul={t.akunMasuk} onTutup={proses ? undefined : closeLogin}>
       <p className="welcome-intro">{t.sapaMasuk}</p>
       <form className="login-form" onSubmit={kirim} noValidate>

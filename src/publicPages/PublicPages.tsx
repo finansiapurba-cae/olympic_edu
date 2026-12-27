@@ -1,4 +1,4 @@
-import type { MouseEvent } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import type { Bahasa, Kelas } from "../types";
 import Ikon, { type NamaIkon } from "../components/Ikon";
 import Logo from "../components/Logo";
@@ -59,9 +59,10 @@ interface LandingProps {
   onLanguage?: (lang: Bahasa) => void;
   onTrial?: () => void;
   onLogin?: () => void;
+  install?: ReactNode;
 }
 
-export function Landing({ language, grade = 1, onGrade, onLanguage, onTrial, onLogin }: LandingProps) {
+export function Landing({ language, grade = 1, onGrade, onLanguage, onTrial, onLogin, install }: LandingProps) {
   const c = parentCopy[language];
   return <div className="parent-page">
     <div className="parent-sky">
@@ -73,6 +74,7 @@ export function Landing({ language, grade = 1, onGrade, onLanguage, onTrial, onL
           <div className="parent-actions">
             <a className="login-action trial" href="?start=trial" onClick={e => activate(e, onTrial)}><Ikon nama="roket" />{c.trial}</a>
             <a className="parent-login" href="#login" onClick={e => activate(e, onLogin)}>{c.login}</a>
+            {install}
           </div>
           <a className="parent-jump" href="#packages">{c.plans}</a>
         </div>
