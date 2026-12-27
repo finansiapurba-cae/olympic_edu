@@ -7,6 +7,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
 async function run(browser, base, width) {
   const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: "reduce" });
   const page = await context.newPage();
+  await page.clock.install();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await context.addInitScript(() => {
@@ -44,10 +45,11 @@ async function run(browser, base, width) {
   });
   const tap = locator => locator.click();
   const play = page.locator(".reader .story-play");
+  const waitForPlay = text => play.filter({hasText:text}).waitFor();
   const waitForLine = async pattern => page.waitForFunction(source =>
     new RegExp(source).test(window.utterances.at(-1)?.text || ""), pattern);
   const lastEnds = () => page.evaluate(() => window.utterances.at(-1).onend?.());
-  const progress = () => page.locator(".reader .page-text > small").innerText();
+  const waitForPage = number => page.locator(".reader .page-text > small").filter({hasText:number + "/6"}).waitFor();
   const choose = name => page.getByRole("button", { name, exact: true });
   try {
     await page.goto(new URL("/en/", base).href);
@@ -55,10 +57,11 @@ async function run(browser, base, width) {
     await tap(page.locator(".english-tabs").getByRole("button", { name: "Stories", exact: true }));
     await tap(page.locator("#story-stage"));
     await waitForLine("^Dino knew every word");
-    assert.match(await play.innerText(), /device voice/i);
+    await waitForPlay(/device voice/i);
     assert.match(await page.evaluate(() => window.utterances.at(-1).voice?.name), /Natural/);
     const initial = await page.evaluate(() => window.utterances.length);
     await tap(play);
+    await waitForPlay(/pause/i);
     assert.equal(await page.evaluate(() => window.utterances.length), initial, "Play should continue the current line");
     await page.evaluate(() => {
       const last = window.utterances.at(-1);
@@ -66,53 +69,59 @@ async function run(browser, base, width) {
       last.onboundary({ name: "word", charIndex: last.text.indexOf("every") });
     });
     await tap(play);
-    assert.match(await play.innerText(), /resume/i);
+    await waitForPlay(/resume/i);
+    // Freeze time while the reader is paused and has no pending speech deadline.
+    // A busy CI runner can then exercise the inter-page beat at its own pace.
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60_000));
     await page.evaluate(() => window.staleEnd());
-    assert.match(await progress(), /1\/6/);
-    await tap(play);
+    await page.clock.runFor(600);
+    await waitForPage(1);
+    await play.dispatchEvent("click");
     await waitForLine("^every word");
     await lastEnds();
-    assert.match(await progress(), /2\/6/);
+    await waitForPage(2);
     // Page two is visible before its voice begins; pausing during the beat cancels that line.
-    await tap(play);
-    assert.match(await play.innerText(), /resume/i);
-    await page.waitForTimeout(650);
+    await play.dispatchEvent("click");
+    await waitForPlay(/resume/i);
+    await page.clock.runFor(650);
     assert.match(await page.evaluate(() => window.utterances.at(-1).text), /^every word/);
+    await page.clock.resume();
     await tap(play);
     await waitForLine("^On stage,");
     // A lookup interrupts continuous reading. The glossary can replay independently.
     await tap(page.locator(".reader .lookup-word").first());
     await page.locator(".word-gloss").waitFor();
-    assert.match(await play.innerText(), /resume/i);
+    await waitForPlay(/resume/i);
     await tap(page.locator(".word-gloss .gloss-head button"));
     await tap(play);
     await tap(page.locator(".reader .page-nav .primary"));
     await waitForLine("^Then he saw");
     await lastEnds();
-    assert.match(await progress(), /3\/6/);
-    assert.match(await play.innerText(), /device voice/i);
+    await waitForPlay(/device voice/i);
+    await page.clock.runFor(650);
+    await waitForPage(3);
     // Continuous reading stays stopped when the learner asks for the microphone.
     await tap(play);
     await tap(page.locator(".reader button.record"));
-    assert.equal(await play.isDisabled(), true);
+    await page.locator(".reader .story-play:disabled").waitFor();
     await tap(choose("Cancel"));
-    assert.match(await play.innerText(), /device voice/i);
+    await waitForPlay(/device voice/i);
     await tap(play);
     await page.evaluate(() => window.utterances.at(-1).onerror({error:"synthesis-failed"}));
     await page.getByRole("status").filter({hasText:"device voice couldn't play"}).waitFor();
     await tap(page.locator(".reader").getByRole("button", {name:"Try again", exact:true}));
-    assert.match(await play.innerText(), /pause/i);
+    await waitForPlay(/pause/i);
     await lastEnds();
     await waitForLine("^He sang");
     await lastEnds();
     await page.locator(".reader h2").filter({hasText: "What went wrong"}).waitFor();
-    assert.equal(await play.count(), 0);
+    await play.waitFor({state:"detached"});
     await tap(page.locator(".library-heading button.soft"));
     // A book with a healthy recording must still use the recorded-player controls.
     const beforeRecording = await page.evaluate(() => window.utterances.length);
     await tap(page.locator("#story-0"));
-    await play.waitFor();
-    assert.match(await play.innerText(), /Listen to story/i);
+    await waitForPlay(/Listen to story/i);
+    await page.clock.runFor(350);
     assert.equal(await page.evaluate(() => window.utterances.length), beforeRecording);
     // The Mandarin reader uses its own target voice while the controls follow the interface language.
     await tap(page.locator(".map-toolbar").getByRole("button", {name:"Chinese",exact:true}));
@@ -121,7 +130,7 @@ async function run(browser, base, width) {
     await page.waitForFunction(() => window.utterances.at(-1)?.lang === "zh-TW");
     for (const [lang, label] of [["id", "Bacakan cerita dengan suara perangkat"], ["zh-Hant", "用裝置語音朗讀故事"]]) {
       await tap(page.locator('.language-picker button[lang="' + lang + '"]:visible').first());
-      assert.ok((await play.innerText()).includes(label));
+      await waitForPlay(label);
     }
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
