@@ -6,7 +6,6 @@ import { catatMisi, sisaMadu, type Tugas } from "../lib/misi";
 import { SoundButton } from "../components/SoundPanel";
 import type { ModeMandarin } from "../components/KelasMandarin";
 import MandarinVoice from "../components/MandarinVoice";
-import { bisaDengarMandarin } from "../components/Suara";
 import { useCallback, useEffect, useRef, useState, type ButtonHTMLAttributes } from "react";
 import Dialog from "../components/Dialog";
 import Peta from "../components/Peta";
@@ -32,6 +31,7 @@ import {
   type Unit,
 } from "../lib/jalur";
 import Lipat from "../components/Lipat";
+import { bisaDengarMandarin } from "../components/Suara";
 import { translate } from "../lib/bibi";
 import MathPractice from "./Beranda";
 import { RUMPUN, SAINS, isSains, rumpunDari, type Rumpun } from "../lib/mapel";
