@@ -1,0 +1,140 @@
+// Run against a production build. Set BASE_URL for an existing preview.
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { preview } from "vite";
+
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH || "playwright-core");
+async function run(browser, base, width) {
+  const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await context.addInitScript(() => {
+    localStorage.setItem("kms-sesi", JSON.stringify({
+      id: "read-along-fixture", username: "fixture", nama: "Fixture", kelas: 4,
+      token: "test", refresh: "test", kedaluwarsa: Date.now() + 3600000,
+    }));
+    const voices = [
+      { lang: "en-US", name: "English default", default: true },
+      { lang: "en-US", name: "Fixture Natural English" },
+      { lang: "zh-TW", name: "Fixture Chinese" },
+    ];
+    window.utterances = [];
+    Object.defineProperty(window, "SpeechSynthesisUtterance", { value: class {
+      constructor(text) { this.text = text; }
+    } });
+    Object.defineProperty(window, "speechSynthesis", { value: Object.assign(new EventTarget(), {
+      getVoices: () => voices,
+      cancel() {},
+      speak(utterance) { window.utterances.push(utterance); utterance.onstart?.(); },
+    }) });
+    Object.defineProperty(navigator.mediaDevices, "getUserMedia", { value: () => new Promise(() => {}) });
+  });
+  await context.route("**/*", route => {
+    const url = new URL(route.request().url());
+    if (/^\/(?:auth|rest)\/v1\//.test(url.pathname)) {
+      const headers = { "access-control-allow-origin": base.origin, "access-control-allow-methods": "GET, POST, OPTIONS",
+        "access-control-allow-headers": route.request().headers()["access-control-request-headers"] || "*" };
+      return route.fulfill({ status: 200, headers, json: url.pathname.endsWith("is_guru") ? false : [] });
+    }
+    if (url.origin !== base.origin) return route.abort();
+    // This also exercises device fallback if Dino later gains a dedicated recording.
+    if (url.pathname.includes("/sounds/stories/") && !url.pathname.endsWith("/fish-lunchbox.mp3")) return route.abort("failed");
+    return route.continue();
+  });
+  const tap = locator => locator.click();
+  const play = page.locator(".reader .story-play");
+  const waitForLine = async pattern => page.waitForFunction(source =>
+    new RegExp(source).test(window.utterances.at(-1)?.text || ""), pattern);
+  const lastEnds = () => page.evaluate(() => window.utterances.at(-1).onend?.());
+  const progress = () => page.locator(".reader .page-text > small").innerText();
+  const choose = name => page.getByRole("button", { name, exact: true });
+  try {
+    await page.goto(new URL("/en/", base).href);
+    await tap(page.locator(".map-toolbar").getByRole("button", { name: "English", exact: true }));
+    await tap(page.locator(".english-tabs").getByRole("button", { name: "Stories", exact: true }));
+    await tap(page.locator("#story-stage"));
+    await waitForLine("^Dino knew every word");
+    assert.match(await play.innerText(), /device voice/i);
+    assert.match(await page.evaluate(() => window.utterances.at(-1).voice?.name), /Natural/);
+    const initial = await page.evaluate(() => window.utterances.length);
+    await tap(play);
+    assert.equal(await page.evaluate(() => window.utterances.length), initial, "Play should continue the current line");
+    await page.evaluate(() => {
+      const last = window.utterances.at(-1);
+      window.staleEnd = last.onend;
+      last.onboundary({ name: "word", charIndex: last.text.indexOf("every") });
+    });
+    await tap(play);
+    assert.match(await play.innerText(), /resume/i);
+    await page.evaluate(() => window.staleEnd());
+    assert.match(await progress(), /1\/6/);
+    await tap(play);
+    await waitForLine("^every word");
+    await lastEnds();
+    assert.match(await progress(), /2\/6/);
+    // Page two is visible before its voice begins; pausing during the beat cancels that line.
+    await tap(play);
+    assert.match(await play.innerText(), /resume/i);
+    await page.waitForTimeout(650);
+    assert.match(await page.evaluate(() => window.utterances.at(-1).text), /^every word/);
+    await tap(play);
+    await waitForLine("^On stage,");
+    // A lookup interrupts continuous reading. The glossary can replay independently.
+    await tap(page.locator(".reader .lookup-word").first());
+    await page.locator(".word-gloss").waitFor();
+    assert.match(await play.innerText(), /resume/i);
+    await tap(page.locator(".word-gloss .gloss-head button"));
+    await tap(play);
+    await tap(page.locator(".reader .page-nav .primary"));
+    await waitForLine("^Then he saw");
+    await lastEnds();
+    assert.match(await progress(), /3\/6/);
+    assert.match(await play.innerText(), /device voice/i);
+    // Continuous reading stays stopped when the learner asks for the microphone.
+    await tap(play);
+    await tap(page.locator(".reader button.record"));
+    assert.equal(await play.isDisabled(), true);
+    await tap(choose("Cancel"));
+    assert.match(await play.innerText(), /device voice/i);
+    await tap(play);
+    await page.evaluate(() => window.utterances.at(-1).onerror({error:"synthesis-failed"}));
+    await page.getByRole("status").filter({hasText:"device voice couldn't play"}).waitFor();
+    await tap(page.locator(".reader").getByRole("button", {name:"Try again", exact:true}));
+    assert.match(await play.innerText(), /pause/i);
+    await lastEnds();
+    await waitForLine("^He sang");
+    await lastEnds();
+    await page.locator(".reader h2").filter({hasText: "What went wrong"}).waitFor();
+    assert.equal(await play.count(), 0);
+    await tap(page.locator(".library-heading button.soft"));
+    // A book with a healthy recording must still use the recorded-player controls.
+    const beforeRecording = await page.evaluate(() => window.utterances.length);
+    await tap(page.locator("#story-0"));
+    await play.waitFor();
+    assert.match(await play.innerText(), /Listen to story/i);
+    assert.equal(await page.evaluate(() => window.utterances.length), beforeRecording);
+    // The Mandarin reader uses its own target voice while the controls follow the interface language.
+    await tap(page.locator(".map-toolbar").getByRole("button", {name:"Chinese",exact:true}));
+    await tap(page.locator(".chinese-tools").getByRole("button", {name:"Stories",exact:true}));
+    await tap(page.locator(".shelf .cover").first());
+    await page.waitForFunction(() => window.utterances.at(-1)?.lang === "zh-TW");
+    for (const [lang, label] of [["id", "Bacakan cerita dengan suara perangkat"], ["zh-Hant", "用裝置語音朗讀故事"]]) {
+      await tap(page.locator('.language-picker button[lang="' + lang + '"]:visible').first());
+      assert.ok((await play.innerText()).includes(label));
+    }
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+}
+
+let server, browser;
+try {
+  if (!process.env.BASE_URL) server = await preview({configFile:false, preview:{host:"127.0.0.1",port:0}, build:{outDir:process.env.BUILD_DIR || "dist"}});
+  const base = new URL(process.env.BASE_URL || "http://127.0.0.1:" + server.httpServer.address().port);
+  browser = await chromium.launch({ ...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:"chrome"}), args:["--mute-audio"] });
+  for (const width of [390, 1280]) await run(browser, base, width);
+  console.log("Read-along controls, device speech events and recording preference passed at 390px and 1280px.");
+} finally {
+  await browser?.close();
+  if (server) await new Promise(resolve => server.httpServer.close(resolve));
+}

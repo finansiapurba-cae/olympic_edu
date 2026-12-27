@@ -12,9 +12,17 @@ on:
       - 'src/data/mandarin*Game*'
       - 'src/data/adventures.ts'
       - 'src/data/films.ts'
+      - 'src/data/englishStories.ts'
+      - 'src/components/KelasMandarin.tsx'
+      - 'src/components/Speaking.tsx'
+      - 'src/components/Suara.tsx'
+      - 'src/components/WordSentence.tsx'
+      - 'src/components/use*StoryAudio.ts'
+      - 'public/sounds/stories/*'
       - 'src/pages/Jalur.tsx'
       - 'scripts/check-english-games.mjs'
       - 'scripts/check-mandarin-games.mjs'
+      - 'scripts/check-story-read-along.mjs'
       - '.github/workflows/english-games.yml'
 
 permissions:
@@ -43,6 +51,7 @@ jobs:
         run: |
           export CHROME_PATH="$(command -v google-chrome)"
           node scripts/check-english-games.mjs
+          node scripts/check-story-read-along.mjs
       - name: Wait for this commit's Cloudflare preview
         env:
           GH_TOKEN: ${{ github.token }}
@@ -63,3 +72,4 @@ jobs:
         run: |
           export CHROME_PATH="$(command -v google-chrome)"
           node scripts/check-english-games.mjs
+          node scripts/check-story-read-along.mjs

@@ -6,6 +6,7 @@ import { LOAD_TIMEOUT_MS } from "../lib/loading";
 
 type Mode = "idle" | "line" | "story" | "paused";
 export type StoryAudio = {
+  source: "recording" | "device";
   mode: Mode;
   failed: boolean;
   loading: boolean;
@@ -134,7 +135,7 @@ export function useStoryAudio(track: StoryTrack | undefined, page: number, turnP
 
   if (!track || typeof Audio === "undefined") return;
   return {
-    mode, stop, failed, loading,
+    source: "recording", mode, stop, failed, loading,
     retry: () => {
       stop();
       setFailed(false);

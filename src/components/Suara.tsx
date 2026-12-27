@@ -18,9 +18,10 @@ export const voiceIsOff = () => {
 export const bisa = typeof window !== "undefined" && !!window.speechSynthesis && typeof SpeechSynthesisUtterance !== "undefined";
 
 function suaraInggris(): SpeechSynthesisVoice | undefined {
-  const v = window.speechSynthesis.getVoices();
-  const en = v.filter((x) => /^en[-_](US|GB|AU)/i.test(x.lang));
-  return en.find((x) => /google|samantha|daniel|karen|natural/i.test(x.name)) ?? en[0] ?? v.find((x) => /^en/i.test(x.lang));
+  const en = window.speechSynthesis.getVoices().filter(v => /^en(?:[-_]|$)/i.test(v.lang));
+  return en.find(v => /natural|enhanced|premium|neural/i.test(v.name))
+    ?? en.find(v => /samantha|daniel|karen|google/i.test(v.name))
+    ?? en.find(v => v.default) ?? en[0];
 }
 
 let lastText = "";
@@ -53,15 +54,23 @@ export function utterance(teks: string, lang: Bahasa, pelan: boolean, turn?: num
   return u;
 }
 
-export function ucapkan(teks: string, pelan = false, chinese = false, onError?: () => void, turn?: number) {
+export function ucapkan(teks: string, pelan = false, chinese = false, onError?: () => void, turn?: number,
+  events?: { started?: () => void; boundary?: (character: number) => void; ended: () => void; interrupted: () => void }) {
   if (!bisa) return;
   const id = ++speechId;
   const ss = window.speechSynthesis;
   ss.cancel();
   if (voiceIsOff()) return;
   const u = utterance(teks, chinese ? "zh" : "en", pelan, turn);
+  if (events) {
+    u.onstart = () => { if (id === speechId) events.started?.(); };
+    u.onboundary = e => { if (id === speechId && e.name === "word") events.boundary?.(e.charIndex); };
+    u.onend = () => { if (id === speechId) events.ended(); };
+  }
   u.onerror = (e) => {
-    if (id === speechId && !["interrupted", "canceled"].includes(e.error)) onError?.();
+    if (id !== speechId) return;
+    if (["interrupted", "canceled"].includes(e.error)) events?.interrupted();
+    else onError?.();
   };
   ss.speak(u);
   // A card can close after a different word or a new page has already started.

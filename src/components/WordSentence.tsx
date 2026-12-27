@@ -55,8 +55,9 @@ export default function WordSentence({ text, show = false, english = false, reco
   const help = lookupHint(bahasa);
 
   function listen(word: string, slow = false) {
-    if (!bisa || recording) return;
+    if (recording) return;
     beforeListen?.();
+    if (!bisa) return;
     setFailed(false);
     // Start from the original tap, including on phones that require a user gesture.
     try {

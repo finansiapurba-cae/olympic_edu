@@ -7,9 +7,9 @@ import type { StoryAudio } from "./useStoryAudio";
 import { LOAD_TIMEOUT_MS } from "../lib/loading";
 
 // Mount one recorder per story line. Audio never enters progress, storage or requests.
-export default function Speaking({line,limit=15,oral=false,english=false,onRecorded,narration,children,renderLine}: {
+export default function Speaking({line,limit=15,oral=false,english=false,onRecorded,narration,retryRecording,children,renderLine}: {
   line:string; limit?:number; oral?:boolean; english?:boolean; onRecorded?:()=>void;
-  narration?: StoryAudio; children?: ReactNode;
+  narration?: StoryAudio; retryRecording?: () => void; children?: ReactNode;
   renderLine?: (controls: { recording: boolean; beforeListen: () => void }) => ReactNode;
 }) {
   const tr = translate(useBahasa().bahasa);
@@ -126,7 +126,7 @@ export default function Speaking({line,limit=15,oral=false,english=false,onRecor
   {renderLine?.({recording:busy, beforeListen:() => {
     player.current?.pause();
     if (reading) narration.toggle();
-    else if (narration?.mode === "line") narration.stop();
+    else if (narration?.mode !== "paused") narration?.stop();
   }})}
   {!oral && <div className="tools">
     {narration && !narration.failed && !narration.loading && <button type="button" data-no-tap className="primary story-play" disabled={busy}
@@ -134,10 +134,16 @@ export default function Speaking({line,limit=15,oral=false,english=false,onRecor
       <span aria-hidden="true">{reading ? "Ⅱ" : "▶"}</span>
       {reading ? tr("Jeda cerita","Pause story","暫停故事")
         : narration.mode === "paused" ? tr("Lanjutkan cerita","Resume story","繼續聽故事")
+        : narration.source === "device" ? tr("Bacakan cerita dengan suara perangkat", "Read story with device voice", "用裝置語音朗讀故事")
         : tr("Dengarkan cerita","Listen to story","聽故事")}
     </button>}
+    {retryRecording && <button type="button" className="soft" disabled={busy} onClick={retryRecording}>
+      {tr("Coba lagi rekaman cerita", "Retry story recording", "重試故事錄音")}
+    </button>}
     {narration && (narration.failed || narration.loading) && <>
-      <p role="status">{narration.failed
+      <p role="status">{narration.failed && narration.source === "device"
+        ? tr("Suara perangkat belum bisa diputar. Kamu tetap bisa membaca dan mencoba lagi.", "The device voice couldn't play. You can keep reading or try again.", "裝置語音暫時無法播放。你可以繼續閱讀，或再試一次。")
+        : narration.failed
         ? tr("Audio cerita belum bisa diputar. Kamu bisa membaca atau mencoba suara perangkat.", "The story recording could not play. You can read along or try the device voice.", "故事錄音暫時無法播放。你可以自己閱讀，或使用裝置語音。")
         : tr("Menyiapkan audio cerita…", "Loading story audio…", "正在載入故事錄音…")}</p>
       <button type="button" className="soft" disabled={busy} onClick={narration.retry}>{tr("Coba lagi", "Try again", "再試一次")}</button>
@@ -155,7 +161,7 @@ export default function Speaking({line,limit=15,oral=false,english=false,onRecor
       "聆聽、跟讀，再比較聲調。錄音只留在本機，離開這一句就會刪除。")}</p>
     <div className="tools">
       {!oral && <fieldset disabled={busy} onClick={()=>player.current?.pause()}>
-        {narration && !narration.failed ? <ListenButtons play={narration.replay}/> :
+        {narration && (!narration.failed || narration.source === "device") ? <ListenButtons play={narration.replay}/> :
           <TombolSuara teks={line} chinese={!english} autoPlay={!busy && !url && phase!=="failed" && !document.hidden} />}
       </fieldset>}
       {supported && (phase==="live" ? <button className="record live" onClick={finish}>
