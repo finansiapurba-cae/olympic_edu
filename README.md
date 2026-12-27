@@ -58,7 +58,7 @@ In both language subjects, tap the word again or use **Listen** to replay it. Ch
 
 Choose **English** in Learn, then open **Stories**. Browse 25 books by genre, from comedy to mystery. Each sentence has its own illustration. On [page six of The Fish Lunchbox](docs/fish-lunchbox.jpg), for example, you can see the sheet of paper inside the open box. Answer two questions at the end to earn a check mark. **Back** returns you to the same book and genre.
 
-The first four English books have prerecorded AI narration. **Listen to story** turns pages with the narrator and stops at the questions. Pause and resume at any time. The 21 shorter books use your device's voice for individual sentences, as do the four longer books if their recordings cannot load. Use the speaker to replay a sentence or the turtle to hear it more slowly. Recording your own voice stops the narrator.
+All 25 English books have prerecorded AI narration. **Listen to story** turns pages with the narrator and stops at the questions. Pause and resume at any time. If a recording cannot load, the book uses your device's voice for individual sentences. Use the speaker to replay a sentence or the turtle to hear it more slowly. Recording your own voice stops the narrator.
 
 Under **Learn → English → Games**, choose a grade to see its games. There are 27 games across the six grades. The first game in each grade is free. Existing English adventure completion records remain in saved progress.
 

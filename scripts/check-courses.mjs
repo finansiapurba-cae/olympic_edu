@@ -475,7 +475,6 @@ try {
     assert.equal(new Set(books.map(book => book.title[language])).size, books.length);
     assert.equal(new Set(books.map(book => book.lines.map(line => line[language]).join(""))).size, books.length);
   }
-  assert.equal(books.filter(book => book.englishAudio).length, 4);
   for (const story of books) {
     const english = englishStories.includes(story);
     assert(genres[story.genre] && story.title.every(Boolean));
@@ -498,15 +497,15 @@ try {
         frames.add(frame);
       }
     }
-    if (!story.englishAudio) continue;
-    assert(english);
+    assert.equal(!!story.englishAudio, english, story.id);
+    if (!english) continue;
     const { file, pages } = story.englishAudio;
     assert(statSync("public/sounds/stories/"+file+".mp3").size > 0);
     assert.equal(pages.length, story.lines.length, file);
     assert.equal(pages[0], 0);
     assert(pages.every((time,i)=>Number.isFinite(time) && (!i || time > pages[i-1])),file);
   }
-  console.log("Checked 1,500 Band A questions and 150 mini questions, sound effects, 50 stories,", frames.size, "illustrated lines and four narration tracks.");
+  console.log("Checked 1,500 Band A questions and 150 mini questions, sound effects, 50 stories,", frames.size, "illustrated lines and 25 narration tracks.");
   const ids = new Set();
   const nodes = new Set();
   const { mathModels } = await vite.ssrLoadModule("/src/data/theoryMath.ts");
