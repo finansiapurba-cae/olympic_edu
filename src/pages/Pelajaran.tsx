@@ -9,7 +9,8 @@ import Bibi from "../components/Bibi";
 import Bunga from "../components/Bunga";
 import MathText from "../components/MathText";
 import Visualisasi from "../components/Visualisasi";
-import TombolSuara from "../components/Suara";
+import TombolSuara, { ucapkan } from "../components/Suara";
+import { prepareRecordings } from "../lib/mandarinAudio";
 import Dialog from "../components/Dialog";
 import QuestionReader, { useReadAloud } from "../components/QuestionReader";
 import PemutarVideo from "../components/PemutarVideo";
@@ -109,6 +110,16 @@ export default function Pelajaran({
     : tebakan ? setuju === (tebakan === soal.kunci) : pilihan === soal.kunci);
   const tercatat = !soal ? "" : benar ? soal.kunci : angka ? ketikan : tebakan ? (setuju ? tebakan : "≠" + tebakan) : pilihan ?? "";
 
+  // A chosen Chinese word is read aloud.
+  const chinese = soal?.mapel === "zh" ? soal.teks[bahasa].pilihan : null;
+  const pilih = useCallback((h: Huruf) => {
+    setPilihan(h);
+    if (chinese) ucapkan(chinese[h], false, true);
+  }, [chinese]);
+  useEffect(() => {
+    if (chinese) prepareRecordings([...Object.values(chinese), soal?.suara ?? ""]);
+  }, [chinese, soal]);
+
   const periksa = useCallback(() => {
     if (!soal || !siap || diperiksa || akhir) return;
     const giliran = `${idx}:${soal.id}`;
@@ -207,7 +218,7 @@ export default function Pelajaran({
       const k = e.key.toUpperCase();
       const i = HURUF.indexOf(k as Huruf) >= 0 ? HURUF.indexOf(k as Huruf) : ["1", "2", "3", "4"].indexOf(k);
       if (i >= 0 && !diperiksa && bentuk !== "ketik") {
-        if (bentuk === "pilih") setPilihan(HURUF[i]);
+        if (bentuk === "pilih") pilih(HURUF[i]);
         else if (i < 2) setSetuju(i === 0);
       }
       else if (e.key === "Enter" && (e.target as HTMLElement).tagName !== "BUTTON") {
@@ -217,7 +228,7 @@ export default function Pelajaran({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [akhir, soal, video, confirmExit, diperiksa, bentuk, lanjut, periksa]);
+  }, [akhir, soal, video, confirmExit, diperiksa, bentuk, lanjut, periksa, pilih]);
 
   if (akhir)
     return (
@@ -360,7 +371,7 @@ export default function Pelajaran({
                 role="radio"
                 aria-checked={dipilih}
                 disabled={diperiksa}
-                onClick={() => setPilihan(h)}
+                onClick={() => pilih(h)}
                 className={`flex min-h-[64px] items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left font-bold transition-transform active:translate-y-[3px] disabled:active:translate-y-0 ${emoji ? "justify-center py-4 text-5xl leading-none" : pendek ? "justify-center text-center text-xl" : "text-base"} ${gaya}`}
               >
                 {!pendek && <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 border-current text-xs font-extrabold opacity-70">{h}</span>}
@@ -373,7 +384,7 @@ export default function Pelajaran({
         </div>}
 
         {diperiksa && soal.mapel === "zh" && (
-          <div ref={answerCard} className="lesson-reading mt-5 rounded-2xl bg-rose-50 p-4 font-bold text-rose-900">
+          <div ref={answerCard} className={`lesson-reading mt-5 rounded-2xl p-4 font-bold ${benar ? "bg-[#E8F3FF] text-[#144BB5]" : "bg-rose-50 text-rose-900"}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xl">
                 <WordSentence text={teks.pilihan[soal.kunci]} show={hints} />

@@ -3,7 +3,7 @@ import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import { onVolume, voiceGain } from "../lib/volume";
 import type { Bahasa, Kelas, Soal } from "../types";
-import { bisa, SpeakerIcon, utterance, voiceIsOff } from "./Suara";
+import { bisa, noChineseVoice, SpeakerIcon, speechTurn, ucapkan, usesRecording, utterance, voiceIsOff } from "./Suara";
 
 export function useReadAloud(grade: Kelas) {
   const key = "olympic.read-questions." + (grade <= 2 ? "junior" : "senior");
@@ -47,30 +47,55 @@ export default function QuestionReader({ question, auto, toggle, active = true }
   const tr = translate(bahasa);
   const [failed, setFailed] = useState(false);
   const reading = useRef(false);
+  const stopRecorded = useRef<() => void>();
   const stop = useCallback(() => {
     if (reading.current) {
       reading.current = false;
       window.speechSynthesis?.cancel();
+      stopRecorded.current?.();
     }
   }, []);
   const play = useCallback(() => {
     stop();
-    if (!bisa) return setFailed(true);
     if (voiceIsOff()) return;
-    const synth = window.speechSynthesis;
     const parts = voices(question, bahasa);
     if (question.suara && !question.suaraAkhir) parts.push([question.suara, question.mapel === "zh" ? "zh" : "en"]);
-    synth.cancel();
+    // The recorded word follows the question, even where the device cannot read the question itself.
+    const word = question.mapel === "zh" && !question.suaraAkhir && question.suara && usesRecording(question.suara) ? question.suara : undefined;
+    if (word) parts.pop();
+    const turn = speechTurn();
+    let watch: number | undefined;
+    const readWord = () => {
+      window.clearTimeout(watch);
+      if (!reading.current || turn !== speechTurn()) return;
+      reading.current = false;
+      if (word) stopRecorded.current = ucapkan(word, false, true, () => setFailed(true));
+    };
     reading.current = true;
     setFailed(false);
-    parts.forEach(([line, language], index) => {
+    window.speechSynthesis?.cancel();
+    const lines = bisa ? parts.filter(([, language]) => language !== "zh" || !noChineseVoice()) : [];
+    if (lines.length < parts.length && !word) setFailed(true);
+    if (!lines.length) return readWord();
+    lines.forEach(([line, language], index) => {
+      const last = index === lines.length - 1;
       const speech = utterance(spoken(line, language), language, false);
+      speech.onstart = () => window.clearTimeout(watch);
       speech.onerror = event => {
-        if (reading.current && !["interrupted", "canceled"].includes(event.error)) setFailed(true);
+        window.clearTimeout(watch);
+        if (!reading.current || ["interrupted", "canceled"].includes(event.error)) return;
+        if (!word) setFailed(true);
+        if (last) readWord();
       };
-      if (index === parts.length - 1) speech.onend = () => { reading.current = false; };
-      synth.speak(speech);
+      if (last) speech.onend = readWord;
+      window.speechSynthesis.speak(speech);
     });
+    // Some browsers accept speech and never start it. The word should still be heard.
+    if (word) watch = window.setTimeout(() => {
+      if (!reading.current || turn !== speechTurn()) return;
+      window.speechSynthesis.cancel();
+      readWord();
+    }, 2000);
   }, [bahasa, question, stop]);
   useEffect(() => {
     setFailed(false);

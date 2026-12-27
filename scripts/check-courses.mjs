@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import katex from "katex";
 import { createServer } from "vite";
 
@@ -507,6 +507,13 @@ try {
     assert(pages.every((time,i)=>Number.isFinite(time) && (!i || time > pages[i-1])),file);
   }
   console.log("Checked 1,500 Band A questions and 150 mini questions, sound effects, 50 stories,", frames.size, "illustrated lines and four narration tracks.");
+  const { recordingId, hasRecording } = await vite.ssrLoadModule("/src/lib/mandarinAudio.ts");
+  assert.equal(recordingId("你好"), "86938da3");
+  const clips = JSON.parse(readFileSync("src/data/mandarinAudio.json", "utf8"));
+  assert.deepEqual(readdirSync("public/sounds/zh").sort(), clips.map(id => id + ".mp3").sort(), "Listed recordings and files differ");
+  for (const id of clips) assert(statSync("public/sounds/zh/" + id + ".mp3").size > 1000, id);
+  const spoken = [1,2,3,4,5,6].flatMap(grade => mandarin(grade)).map(q => q.suara);
+  assert(spoken.filter(hasRecording).length > spoken.length * .95, "Too few Chinese words and sentences have a recording");
   const ids = new Set();
   const nodes = new Set();
   const { mathModels } = await vite.ssrLoadModule("/src/data/theoryMath.ts");

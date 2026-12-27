@@ -15,6 +15,7 @@ import type { ActivityProps } from "./Activities";
 import BibiQuestion, { Explanation } from "./BibiQuestion";
 import Bunga from "./Bunga";
 import { PinyinSwitch, readingAllowed } from "./Pinyin";
+import { stopSpeaking } from "./Suara";
 
 export default function Daily({grade,limit,progress,update,onJawab}: ActivityProps & {limit?:number; onJawab?:(soal:Soal,pilihan:Huruf,benar:boolean)=>void}) {
   const { t, bahasa } = useBahasa();
@@ -43,12 +44,12 @@ export default function Daily({grade,limit,progress,update,onJawab}: ActivityPro
     return questions as Soal[];
   }, [initial, grade, limit, day]);
   const { value: cards, error, retry } = useResource(loadCards);
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  useEffect(() => stopSpeaking, []);
   if (!cards) return <LoadPanel error={error} retry={retry} />;
   const q = cards[i];
   const pick = picks[i];
   const score = picks.filter((h,n)=>h===cards[n].kunci).length;
-  const next = (n:number) => {window.speechSynthesis?.cancel();setIndex(n);};
+  const next = (n:number) => {stopSpeaking();setIndex(n);};
   if (!q) return <div className="bee-scroll daily-end">
     <Bunga nomor={grade} selesai={6} total={6}/>
     <h3>{tr("Bunga hari ini mekar!","Today’s flower bloomed!","今天的花開了！")}</h3>
@@ -66,7 +67,7 @@ export default function Daily({grade,limit,progress,update,onJawab}: ActivityPro
       {i===0 && !pick && <p>{tr("Jawab enam soal buat menyiram bunga. Hatimu aman, kok.","Water a flower with six answers. No hearts lost.","答六題就能澆花，不扣愛心。")}</p>}
       <BibiQuestion q={q} pick={pick} pinyin={hints && pinyin}
         choose={h=>{ if(pick) return; update(p=>jawabKebun(p,grade,day,cards,i,h)); onJawab?.(q,h,h===q.kunci); }}/>
-      {pick && <div role="status" className="bee-reveal">
+      {pick && <div role="status" className={"bee-reveal" + (pick===q.kunci ? " right" : "")}>
         <strong>{pick===q.kunci ? tr("Benar!","Nice work!","答對了！") : tr("Coba lihat lagi","Let’s look again","再看一次")}</strong>
         <Explanation q={q} pinyin={pinyin}/>
       </div>}

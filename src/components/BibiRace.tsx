@@ -128,7 +128,7 @@ export default function BibiRace({ pool }: { pool: Soal[] }) {
           {tr("Kamu","You","你")} {result.pick} +{result.you} · Bibi {current.bot} +{result.bibi}
         </div> : <Clock key={i} start={start} duration={current.ms} />}
         <BibiQuestion q={current.q} pick={result?.pick} choose={answer} pinyin={!!result && pinyin} lookup={!!result} />
-        {result && <div className="bee-reveal">
+        {result && <div className={"bee-reveal" + (result.you ? " right" : "")}>
           <strong>{result.you ? tr("Benar!", "You got it!", "答對了！") : tr("Ayo lihat caranya", "Let’s work it out", "一起看看解法")}</strong>
           <Explanation q={current.q} pinyin={pinyin} />
         </div>}

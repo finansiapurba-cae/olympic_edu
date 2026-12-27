@@ -22,7 +22,7 @@ Each Math topic has 50 to 60 questions in five or six lessons, from easy to hard
 - In **Learn → Math**, use **Map** for guided lessons or **Question sets** for the eight sets with 139 questions. **Mixed practice**, below the map, has [random questions](docs/math-practice.jpg), timed simulations, retries and OSN challenges. The math bank contains 8,498 questions. Select a grade at the top of Learn.
 - **English** has 875 questions. The added topics pair listening and spelling with sentence completion.
 - **Science** has 540 questions in 54 topics: three topics per grade in each of Biology, Chemistry and Physics. The first lesson of a topic matches five ideas to clues. The second uses them in everyday situations.
-- **Traditional Chinese** has 330 vocabulary cards and 660 exercises across 66 topics. Mandarin speech depends on the voices available on the device. Pinyin and transcripts are available for practice.
+- **Traditional Chinese** has 330 vocabulary cards and 660 exercises across 66 topics. Course words and sentences have recorded Mandarin audio. Stories and videos use the voices available on the device. Pinyin and transcripts are available for practice.
 
 Tap the [speaker button](docs/sound-panel.jpg) on the map, in a lesson or in Exams to set how loud the app is. **Voice** covers words, stories and videos. **Sound effects** covers button taps and answer sounds. Each has its own slider, and one switch mutes everything. The app starts at 55% voice and 30% effects and remembers your choice on the device. On iPhones and iPads the app mixes audio for stories and videos. The device's speech settings also affect Bibi’s narration. Exam answers stay hidden until submission.
 
@@ -54,7 +54,7 @@ Each animation has six four-second scenes. The app times the scenes to the selec
 
 Tap an underlined English word in a lesson, reading passage or story to hear it and see its meaning. With the interface set to **EN**, tapping [**backpack**](docs/english-word.jpg) shows both *ransel* and *背包*. Choose **ID** or **中文** to see just that language. Phrases such as *put on* stay together. Answer choices and timed exams do not open word cards.
 
-In both language subjects, tap the word again or use **Listen** to replay it. Choose **Slow** to practise at a gentler pace. A lookup pauses story narration or a Mandarin video. Pronunciation uses the device’s English or Mandarin voices. The translation remains available when speech is unavailable or while you record your own voice.
+In both language subjects, tap the word again or use **Listen** to replay it. Choose **Slow** to practise at a gentler pace. A lookup pauses story narration or a Mandarin video. Chinese course words play a recording. Other words use the device’s English or Mandarin voices. The translation remains available when speech is unavailable or while you record your own voice.
 
 Choose **English** in Learn, then open **Stories**. Browse 25 books by genre, from comedy to mystery. Each sentence has its own illustration. On [page six of The Fish Lunchbox](docs/fish-lunchbox.jpg), for example, you can see the sheet of paper inside the open box. Answer two questions at the end to earn a check mark. **Back** returns you to the same book and genre.
 
@@ -195,7 +195,7 @@ Edit [kosakata.ts](src/data/bank/kosakata.ts). Each grade contains topic names i
 ["謝謝", "xiè xie", "terima kasih", "thank you", "收到禮物，我說：「＿你！」"]
 ```
 
-[mandarin.ts](src/data/bank/mandarin.ts) builds a recognition question and a sentence question for each word when the grade loads. The sentence audio plays after the answer is checked. Append new topics at the end of a grade to keep existing question IDs stable. Run `npm run pinyin` and `npm test` after editing content and update the expected counts if you expand the course.
+[mandarin.ts](src/data/bank/mandarin.ts) builds a recognition question and a sentence question for each word when the grade loads. The sentence audio plays after the answer is checked. Tapping an option says its word. Recordings are in `public/sounds/zh`, named by a hash of the text and listed in [mandarinAudio.json](src/data/mandarinAudio.json). Text without a recording falls back to a device voice, so new words work without one if the device has a Mandarin voice. Append new topics at the end of a grade to keep existing question IDs stable. Run `npm run pinyin` and `npm test` after editing content and update the expected counts if you expand the course.
 
 ### Math and competition sets
 
@@ -243,4 +243,5 @@ When a custom domain is ready, attach it to the deployed Cloudflare Worker, set 
 
 - [finansiapurba-cae](https://github.com/finansiapurba-cae) owns and maintains Olympic Edu.
 - Claude reviewed the app, contributed fixes for English access, trial restrictions, pinyin and mobile navigation, and helped design the five activities.
+- Mandarin word and sentence recordings were generated with [MeloTTS](https://github.com/myshell-ai/MeloTTS) (MIT) and, for a few clips, [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) (Apache 2.0).
 - OpenAI Codex assisted with the illustrated learning maps, Traditional Chinese course, Bibi tutor and races, the five activities, browser testing, and English documentation. See the [illustration notes](docs/illustrations.md) for asset details.
