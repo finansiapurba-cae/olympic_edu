@@ -76,7 +76,7 @@ export function MaduMasuk({ sebelum, sesudah, dapat }: { sebelum: number; sesuda
     return () => window.clearTimeout(timer);
   }, [isi, sebelum, sesudah]);
   return <div className="madu-masuk">
-    <strong className="madu-dapat" role="status">+{dapat} {t.jalurMadu.toLowerCase()}</strong>
+    <strong className="madu-dapat" role="status">{dapat ? `+${dapat} ${t.jalurMadu.toLowerCase()}` : t.jalurMadu}</strong>
     <span className="madu-terbang" aria-hidden="true">{Array.from({ length: Math.min(dapat, 8) }, (_, i) =>
       <i key={i} style={{ animationDelay: i * 170 + "ms" }}><IkonMadu className="h-6 w-6" /></i>)}</span>
     <span className={"madu-hitung" + (isi > sebelum ? " naik" : "")} key={isi}><IkonMadu className="h-6 w-6" /><span aria-hidden="true">{isi}</span>
@@ -130,10 +130,10 @@ export function HasilGame({ hasil, judul, isi, terbaik, badge, utama, kedua, bin
   useEffect(() => { tombol.current?.focus({ preventScroll: true }); }, []);
   return <>
     <div className="bee-scroll hasil-game">
-      <div className="hasil-atas">
+      <div className="hasil-atas" role="status">
         {gambar ?? <Lebah ukuran={104} className="hasil-lebah" />}
         {bintang && <Bintang jumlah={hasil.bintang} besar />}
-        <h3 role="status">{judul}</h3>
+        <h3>{judul}</h3>
         <p>{isi}</p>
       </div>
       <Hadiah hasil={hasil} badge={badge} terbaik={terbaik} />

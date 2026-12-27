@@ -3,7 +3,8 @@ import { LoadPanel, loadScreen } from "../components/Recovery";
 import Activities, { ActivityDialog, type Kegiatan } from "../components/Activities";
 import Misi from "../components/Misi";
 import { catatMisi, sisaMadu, type Tugas } from "../lib/misi";
-import { PenyediaGame, type DuniaGame } from "../components/Permainan";
+import { playEffect } from "../components/AnswerSound";
+import { MaduMasuk, Percikan, PenyediaGame, type DuniaGame } from "../components/Permainan";
 import RuangMain from "../components/RuangMain";
 import { SoundButton } from "../components/SoundPanel";
 import type { ModeMandarin } from "../components/KelasMandarin";
@@ -103,6 +104,8 @@ export default function Jalur({
   const { value: units, error: pathError, retry: retryPath } = useResource(loadUnits);
   const [hatiHabis, setHatiHabis] = useState(false);
   const [kegiatan, setKegiatan] = useState<Kegiatan | null>(null);
+  /** honey before the chest was opened, while its window is up */
+  const [peti, setPeti] = useState<number | null>(null);
   const [unitGame, setUnitGame] = useState<Unit>();
 
   // Kembali dari latihan campuran: buka lagi bagian itu di bawah peta.
@@ -124,7 +127,7 @@ export default function Jalur({
     if (m === mapel) return;
     setMapel(m);
     if (isSains(m)) setSainsKini(m);
-    setMode("map");
+    setMode(mode === "games" ? "games" : "map");
     ubah((p) => ubahJalur(p, (x) => ({ ...x, mapel: m })));
   };
 
@@ -134,7 +137,10 @@ export default function Jalur({
 
   const mulai = (u: Unit, s: Simpul) => {
     if (s.jenis === "peti") {
+      if (j.selesai[s.id]) return;
       ubah((p) => ubahJalur(p, x => x.selesai[s.id] ? x : selesaikanSimpul(x, s.id, MADU.peti)));
+      playEffect("correct");
+      setPeti(sisaMadu(progres));
       return;
     }
     if (kelas > 2 && j.hati <= 0) return setHatiHabis(true);
@@ -265,11 +271,19 @@ export default function Jalur({
           ))}
         </div>
       )}
+      {sains && (
+        <div className="chinese-tabs math-tabs" role="group" aria-label={t.mapelTab.sains}>
+          {(["map","games"] as const).map((id,i)=>
+            <button type="button" key={id} aria-pressed={mode===id} onClick={()=>setMode(id)}>
+              {[t.mandarinTabs[0],t.permainan][i]}
+            </button>)}
+        </div>
+      )}
       {mapel==="mtk" && (
         <div className="chinese-tabs math-tabs" role="group" aria-label={t.mapelTab.mtk}>
-          {(["map","sets","games"] as const).map((id,i)=>
+          {(["map","games","sets"] as const).map((id,i)=>
             <button type="button" key={id} aria-pressed={mode===id} onClick={()=>setMode(id)}>
-              {[t.mandarinTabs[0],t.paketJudul,t.permainan][i]}
+              {[t.mandarinTabs[0],t.permainan,t.paketJudul][i]}
             </button>)}
         </div>
       )}
@@ -290,9 +304,9 @@ export default function Jalur({
       )}
       {mapel==="eng" && (
         <div className="chinese-tabs english-tabs" role="group" aria-label={t.mapelTab.eng}>
-          {(["map", "stories", "games"] as const).map((id, i) => (
+          {(["map", "games", "stories"] as const).map((id, i) => (
             <button key={id} aria-pressed={mode === id} onClick={() => setMode(id)}>
-              {id === "games" ? t.permainan : t.mandarinTabs[i]}
+              {[t.mandarinTabs[0], t.permainan, t.mandarinTabs[1]][i]}
             </button>
           ))}
         </div>
@@ -350,7 +364,20 @@ export default function Jalur({
         </>
       )}
 
-      <ActivityDialog key={kelas} activity={kegiatan} onClose={() => setKegiatan(null)} limit={batasUnit} />
+      <ActivityDialog key={kelas} activity={kegiatan} onClose={() => { setKegiatan(null); setUnitGame(undefined); }} limit={batasUnit} />
+      {peti !== null && (
+        <Dialog judul={tr("Peti madu terbuka!", "Honey chest open!", "蜂蜜寶箱打開了！")} onTutup={() => setPeti(null)}>
+          <div className="relative mt-2">
+            <MaduMasuk sebelum={peti} sesudah={peti + MADU.peti} dapat={MADU.peti} />
+            <Percikan />
+          </div>
+          <p className="mt-3 text-sm leading-relaxed text-redup">{tr("Pakai madumu untuk menghias Rumah Bibi, atau lanjut ke pelajaran berikutnya.", "Spend your honey on Bibi’s Home, or go on to the next lesson.", "可以用蜂蜜裝飾 Bibi 的家，或繼續下一課。")}</p>
+          <div className="mt-5 grid gap-2.5">
+            <TombolTebal onClick={() => setPeti(null)}>{tr("Lanjut", "Continue", "繼續")}</TombolTebal>
+            <button type="button" className="min-h-11 rounded-2xl font-extrabold text-[#2563EB]" onClick={() => { setPeti(null); buka("home"); }}>{tr("Buka Rumah Bibi", "Open Bibi’s Home", "打開 Bibi 的家")}</button>
+          </div>
+        </Dialog>
+      )}
       {hatiHabis && (
         <Dialog judul={j.hati <= 0 ? t.hatiHabis : t.hatiLatihJudul} onTutup={() => setHatiHabis(false)}>
           <div className="flex items-center gap-3">

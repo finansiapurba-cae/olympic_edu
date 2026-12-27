@@ -195,7 +195,7 @@ export default function BibiRace({ pool }: { pool: Soal[] }) {
         <strong>{tr("Soal","Question","題目")} {i + 1} / {rounds.length}</strong>
         {chinese && result && <PinyinSwitch active={pinyin} toggle={togglePinyin} />}
       </div>
-      {result ? <div role="status" className="bee-tally">{story}{result.you > 0 && <Percikan />}</div> : <Clock key={i} start={start} duration={current.ms} />}
+      {result ? <div role="status" className="bee-tally">{story}{result.you > 0 && <Percikan />}</div> : <Clock key={"clock" + i} start={start} duration={current.ms} />}
       <div key={i}><BibiQuestion q={current.q} pick={result?.pick} choose={answer} pinyin={!!result && pinyin} lookup={!!result} picture={essential || helped} /></div>
       {!result && visual && !essential && !helped && <button type="button" className="bee-assist" onClick={() => setHelped(true)}>
         <Ikon nama="mata" tebal={2.6} /><span>{tr("Minta gambar bantu", "Ask for a helping picture", "看圖提示")}

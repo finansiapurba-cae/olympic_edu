@@ -49,7 +49,7 @@
 @keyframes ej-melayang { 0%,100% { transform:translate(-13px,calc(var(--turun) + 9px)) rotate(-5deg) } 33% { transform:translate(12px,calc(var(--turun) - 11px)) rotate(4deg) } 66% { transform:translate(5px,calc(var(--turun) + 4px)) } }
 
 /* ---------- grade 2: the race ---------- */
-.ej-rink { display:flex; padding:12px 8px; background:linear-gradient(#d8efffcc,#f1fbffcc),url("../assets/meadow.webp") center 45% / cover }
+.ej-rink { display:flex; flex-direction:column; gap:6px; padding:12px 8px; background:linear-gradient(#d8efffcc,#f1fbffcc),url("../assets/meadow.webp") center 45% / cover }
 .ej-lintasan { position:relative; flex:1; display:flex; flex-direction:column; gap:4px }
 .ej-finis { position:absolute; z-index:0; right:1%; top:0; bottom:0; width:16px; border-radius:4px; background:conic-gradient(#173461 25%,#fff 0 50%,#173461 0 75%,#fff 0) 0 0 / 16px 16px }
 .ej-jalur { position:relative; flex:1; min-height:42px; border-radius:14px; background:#ffffff8c; border-bottom:2px dashed #9dc4e2 }
@@ -59,7 +59,8 @@
 .ej-jalur .benar,.ej-tempat .benar { background:#d8fbe6!important; box-shadow:0 0 0 4px #3ace8a!important }
 .ej-medali { position:absolute; right:-9px; top:-5px; display:grid; place-items:center; width:25px; height:25px; border-radius:50%; font:900 14px/1 "Nunito Variable",sans-serif; background:#d79b71; color:#3c2a14; box-shadow:0 0 0 2px #fff }
 .ej-medali.m0 { background:#ffc93c } .ej-medali.m1 { background:#cfdbe6 }
-.ej-rink .ej-bubble { bottom:16px }
+.ej-rink .ej-bubble { position:static; align-self:center; min-height:44px; transform:scale(.8) } .ej-rink .ej-bubble[data-ada] { transform:none }
+.ej-rink .ej-bubble::after { display:none }
 .ej-tempat { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; min-height:58px }
 .ej-tempat button,.ej-words button { min-height:54px; padding:8px 16px; border-radius:16px; background:#fff; border:2px solid #b9cde6; box-shadow:0 4px #b9cde6; font-weight:900; font-size:18px; color:#17396d; transition:transform .1s }
 .ej-tempat small { margin-right:7px; padding:2px 7px; border-radius:9px; background:#ffe59b; color:#7a4306 }

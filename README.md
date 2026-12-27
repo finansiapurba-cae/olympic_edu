@@ -60,7 +60,7 @@ Choose **English** in Learn, then open **Stories**. Browse 25 books by genre, fr
 
 The first four English books have prerecorded AI narration. **Listen to story** turns pages with the narrator and stops at the questions. Pause and resume at any time. The 21 shorter books use your device's voice for individual sentences, as do the four longer books if their recordings cannot load. Use the speaker to replay a sentence or the turtle to hear it more slowly. Recording your own voice stops the narrator.
 
-Under **Learn → English → Games**, choose a grade to see its games. There are 27 games across the six grades. The first game in each grade is free. Existing English adventure completion records remain in saved progress.
+Under **Learn → English → Games**, choose a grade to see its games. There are 27 games across the six grades. Each has levels: three in grades 1–3, where every level adds words and the last one is listening first, and two in grades 4–6. In grades 1–3 one tap answers, and the next round starts by itself. Without a subscription, level 1 of every game and all levels of the first one are free. Existing English adventure completion records remain in saved progress.
 
 ### English exams
 
@@ -83,11 +83,13 @@ Only questions with an answer key contribute to the raw score. Written and spoke
 
 ## Take a short challenge
 
-Below the lesson start button, choose an activity.
+Every subject has a **Games** tab. It lists its games with stars and the best result, and shortcuts stay below the map. Games follow the topic you are learning and shuffle their answers.
 
-- **Daily Garden** mixes six questions from unlocked topics. Every subject appears each day, and two of the four have a second card. Subjects with waiting mistakes come first, and the others take turns. The garden then mixes earlier mistakes, older successes, and previews. Missed items return after one day. Successful recalls move them to three days, then seven. Finish the set to water a flower. Each grade has its own collection, and taking a day off keeps your flowers intact.
-- **Find Bibi’s Mistake** on the Math map has three cases per grade. Tap the incorrect step, choose a repair, and read why it works.
-- [**Bibi’s Lab**](docs/bibi-lab.jpg) on the Science map has nine experiments, one for each science in grades 1–2, 3–4 and 5–6. Guess whether something floats, dissolves or lights a bulb, then watch the result. Wrong guesses cost nothing.
+A finished game pays honey, keeps your best result and can earn a badge. One star pays 1 honey, so guessing is not worth it. All games together pay at most 20 a day; the Daily Garden pays 10 once a day on top. Lessons pay 10–15 each. Every amount is in [src/config/games.ts](src/config/games.ts).
+
+- **Daily Garden** mixes six questions from the subjects you have started. Subjects with waiting mistakes come first, and the others take turns. The garden then mixes earlier mistakes, older successes, and previews. Missed items return after one day. Successful recalls move them to three days, then seven. Finish the set to water a flower. Each grade has its own collection, and taking a day off keeps your flowers intact.
+- **Find Bibi’s Mistake** in Math builds three new cases from the current topic each time. Tap the step or answer that is wrong, choose a repair, and read why it works.
+- [**Bibi’s Lab**](docs/bibi-lab.jpg) in Science has an experiment for each of the 54 topics, plus nine classics with water, magnets and batteries. Predict, tap **Test it!**, then watch the result. Wrong guesses cost nothing.
 - **Character Garden** on the Chinese map has 12 Traditional characters. Pick a component, see the character bloom, and hear it in a sentence. These are visual building blocks for practice.
 
 | Daily review | Fix a step | Grow a character |
@@ -101,9 +103,9 @@ Open an unlocked topic on any map. Tap the bee or **Ask Bibi** for a hint, a wor
 - In Math, try `87 - 29`, `17 ÷ 5`, or `What are fractions?`. The calculator accepts one operation on two whole numbers up to 9,999. Division shows the remainder.
 - In English, enter a phrase from the current topic, try a quiz, or play back a model answer.
 - In Traditional Chinese, try `早安`, `zao an`, or `good morning` in the Greetings topic. Bibi looks up words from unlocked topics in the selected grade. Toggle pinyin, tap the speaker, or choose **Let’s chat** for a short greeting exchange.
-- Choose **Race Bibi** for five questions from that topic. Pick Easy, Steady, or Fast. Bibi chooses its answer and time in advance. Each correct answer scores two points. When both answers are correct, the faster player gets one extra point. You can keep thinking after Bibi finishes. Review any round or start a rematch.
+- Choose **Race Bibi** for five questions from that topic. Pick Easy, Steady, or Fast. Bibi chooses its answer and time in advance. Each correct answer moves you two steps. When both answers are correct, the faster player moves one more. A helping picture is there if you ask for it, but you give up that extra step. You can keep thinking after Bibi finishes. Review any round or start a rematch.
 
-Bibi uses local rules and course material. It handles the activities above and has no general AI service or API key. The app keeps the conversation in memory only while the chat is open. Bot practice and races leave hearts, scores, teacher reports, and lesson progress unchanged.
+Bibi uses local rules and course material. It handles the activities above and has no general AI service or API key. The app keeps the conversation in memory only while the chat is open. Bot practice leaves hearts, scores, teacher reports, and lesson progress unchanged. Races count your answers and never take hearts.
 
 | Ask Bibi | Race Bibi |
 | --- | --- |
@@ -221,7 +223,7 @@ The map's extra Math questions are not stored in a file. [more.ts](src/data/bank
 | [Jalur.tsx](src/pages/Jalur.tsx) and [Peta.tsx](src/components/Peta.tsx) | Subject selection, lesson map, and garden |
 | [Pelajaran.tsx](src/pages/Pelajaran.tsx) and [KartuKata.tsx](src/components/KartuKata.tsx) | Guided lessons, tests, feedback, and Chinese flashcards |
 | [Activities.tsx](src/components/Activities.tsx) and [garden.ts](src/lib/garden.ts) | Daily practice and spaced review |
-| [Discover.tsx](src/components/Discover.tsx), [mistakes.ts](src/data/mistakes.ts) and [characters.ts](src/data/characters.ts) | Math puzzles and character recipes |
+| [Discover.tsx](src/components/Discover.tsx), [Detektif.tsx](src/components/Detektif.tsx), [detektif.ts](src/lib/detektif.ts) and [characters.ts](src/data/characters.ts) | Math puzzles and character recipes |
 | [Speaking.tsx](src/components/Speaking.tsx) | Local recording and playback |
 | [KelasMandarin.tsx](src/components/KelasMandarin.tsx), [adventures.ts](src/data/adventures.ts) and [AdventurePlayer.tsx](src/components/AdventurePlayer.tsx) | Illustrated readers and interactive Mandarin episodes. Mandarin episode IDs 0–29 preserve earlier progress. Clips 1–29 load from `public/video`, and the first episode animates in the browser. |
 | [English books](src/data/englishStories.ts) and [Traditional Chinese books](src/data/chineseStories.ts) | Titles and lines are ordered by Indonesian, English and Traditional Chinese. Keep book IDs stable for completion records. Run `npm run pinyin` after changing Chinese text. |

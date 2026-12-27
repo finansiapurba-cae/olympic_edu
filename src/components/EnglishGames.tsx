@@ -4,7 +4,7 @@ import { ceritaMisi, jumlahLevel, kataMisi, TAHAP } from "../data/englishJuniorG
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import { bintangDari, catatLain, catatanGame, NAMA_GAME, type HasilPermainan } from "../lib/permainan";
-import type { Kelas, Progres } from "../types";
+import type { Bahasa, Kelas, Progres } from "../types";
 import Cartoon from "./Cartoon";
 import EnglishJuniorGame from "./EnglishJuniorGame";
 import EnglishSeniorGame from "./EnglishSeniorGame";
@@ -31,6 +31,7 @@ const instructions: Record<Kelas, [string, string, string]> = {
   5: ["Temukan kata yang keliru di catatan misi, lalu ganti dengan bentuk yang tepat.", "Find the word that needs fixing in each mission note, then correct it.", "找出任務筆記中用錯的單字，再換成正確的寫法。"],
   6: ["Hubungkan dua petunjuk, lalu pilih kesimpulan yang didukung keduanya.", "Connect two clues, then choose the conclusion they support.", "連結兩條線索，再選出它們共同支持的結論。"],
 };
+const namaLevel = (bahasa: Bahasa, n: number) => (bahasa === "zh" ? `第 ${n} 關` : `Level ${n}`);
 const kunci = (id: number, level: number) => id + "-" + level;
 /** Stars collected in one mission, over all its levels. */
 const bintangMisi = (p: Progres, kelas: Kelas, id: number) =>
@@ -75,7 +76,7 @@ export default function EnglishGames({ trial, onSubscribe }: Props) {
           <span className="eg-words" lang="en">{words.join(" · ")}</span>
           <span className="eg-stars"><Bintang jumlah={bintangMisi(progress, grade, game.id)} dari={maks * 3} /></span>
           {!played && progress.englishMedia?.["video" + game.id] ? <span className="eg-history">{tr("Pernah ditonton", "Watched before", "以前看過")}</span> : null}
-          <span className="eg-play"><span aria-hidden="true">▶</span>{played ? `Level ${terkunci(game, level) ? 1 : level}` : tr("Main", "Play", "開始玩")}</span>
+          <span className="eg-play"><span aria-hidden="true">▶</span>{played ? namaLevel(bahasa, terkunci(game, level) ? 1 : level) : tr("Main", "Play", "開始玩")}</span>
           {trial && index > 0 && <span className="eg-locked">{tr("Level 1 gratis", "Level 1 is free", "第 1 關免費")}</span>}
         </span>
       </button>;
@@ -133,19 +134,19 @@ function Misi({ mission, terkunci, onSubscribe, onLain, berikut, onBerikut }: {
       <div className="bee-scroll eg-mulai">
         <div className="eg-mulai-art" aria-hidden="true"><Cartoon film={mission} scene={0} poster /></div>
         <h3>{ceritaMisi[mission.id]?.[bahasa] ?? tr(...instructions[grade])}</h3>
-        <div className="eg-level" role="group" aria-label="Level">{Array.from({ length: maks }, (_, i) => {
+        <div className="eg-level" role="group" aria-label={tr("Pilih level", "Choose a level", "選擇關卡")}>{Array.from({ length: maks }, (_, i) => {
           const l = i + 1;
           const c = catatanGame(progress, "english", kunci(mission.id, l));
           const tutup = terkunci(l), belum = !tutup && l > lanjut;
           return <button type="button" key={l} onClick={() => main(l)} disabled={belum} className={l === pilihan ? "kini" : ""}>
-            <strong>{tutup ? "🔒 " : ""}Level {l}</strong>
+            <strong>{tutup ? "🔒 " : ""}{namaLevel(bahasa, l)}</strong>
             <Bintang jumlah={c.bintang} />
             <small>{tutup ? tr("Berlangganan", "Subscribe", "訂閱") : belum ? tr("Selesaikan level sebelumnya", "Finish the level before", "先完成前一關") : grade > 3 ? tr("3 ronde", "3 rounds", "3 回合")
               : TAHAP[grade as 1 | 2 | 3][i].dengar ? tr(`${kata(l).length} kata, dengarkan`, `${kata(l).length} words, listening`, `${kata(l).length} 個字，聽力`) : tr(`${kata(l).length} kata`, `${kata(l).length} words`, `${kata(l).length} 個字`)}</small>
           </button>;
         })}</div>
       </div>
-      <div className="bee-foot"><button type="button" className="bee-main eg-go" onClick={() => main(pilihan)}>{tr("Main", "Play", "開始玩")} · Level {pilihan}<Ikon nama="maju" tebal={3} /></button></div>
+      <div className="bee-foot"><button type="button" className="bee-main eg-go" onClick={() => main(pilihan)}>{tr("Main", "Play", "開始玩")} · {namaLevel(bahasa, pilihan)}<Ikon nama="maju" tebal={3} /></button></div>
     </>;
   }
   if (hasil) {
@@ -157,8 +158,8 @@ function Misi({ mission, terkunci, onSubscribe, onLain, berikut, onBerikut }: {
       isi={tr(...mission.ending) + " " + tr(`${benar[0]} dari ${benar[1]} langsung benar.`, `${benar[0]} of ${benar[1]} right first time.`, `${benar[1]} 題中有 ${benar[0]} 題一次答對。`)}
       terbaik={tr(`${hasil.terbaik} dari ${benar[1]} langsung benar`, `${hasil.terbaik} of ${benar[1]} right first time`, `${benar[1]} 題中 ${hasil.terbaik} 題一次答對`)}
       utama={adaLagi && terkunci(level + 1) ? { label: tr("Permainan berikutnya", "Next game", "下一個遊戲"), onClick: () => onBerikut(berikut.id) }
-        : adaLagi ? { label: `Level ${level + 1}`, onClick: () => main(level + 1) } : { label: tr("Permainan lain", "Other games", "其他遊戲"), onClick: onLain }}
-      kedua={adaLagi && terkunci(level + 1) ? { label: `🔒 Level ${level + 1}`, onClick: onSubscribe } : lagi}>
+        : adaLagi ? { label: namaLevel(bahasa, level + 1), onClick: () => main(level + 1) } : { label: tr("Permainan lain", "Other games", "其他遊戲"), onClick: onLain }}
+      kedua={adaLagi && terkunci(level + 1) ? { label: "🔒 " + namaLevel(bahasa, level + 1), onClick: onSubscribe } : lagi}>
       <ul className="eg-kata">{kata(level).map((k) => <li key={k.en}><b lang="en">{k.en}</b>{bahasa !== "en" && <span>{k.arti[bahasa]}</span>}</li>)}</ul>
     </HasilGame>;
   }

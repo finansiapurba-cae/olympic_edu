@@ -90,7 +90,7 @@ type Ronde = ReturnType<typeof useRonde>;
 /** What to do now, in English, with a button to hear it again. */
 function Perintah({ r, awal, kata, akhir, petunjuk, gambar }: { r: Ronde; awal: string; kata: string; akhir?: string; petunjuk: string; gambar?: boolean }) {
   const tr = translate(useBahasa().bahasa);
-  return <header className="ej-perintah">
+  return <div className="ej-perintah">
     <div className="ej-dots" role="img" aria-label={tr(`Ronde ${r.ronde + 1} dari ${r.tahap.ronde}`, `Round ${r.ronde + 1} of ${r.tahap.ronde}`, `第 ${r.ronde + 1} 回合，共 ${r.tahap.ronde} 回合`)}>
       {Array.from({ length: r.tahap.ronde }, (_, i) => <i key={i} className={i < r.ronde + Number(r.beres) ? "done" : i === r.ronde ? "current" : ""} />)}
     </div>
@@ -101,7 +101,7 @@ function Perintah({ r, awal, kata, akhir, petunjuk, gambar }: { r: Ronde; awal: 
     </div>
     <p>{petunjuk}</p>
     {!r.suara && <small role="status">{tr("Suaranya sedang mati atau belum ada di perangkat ini.", "The voice is off or not available on this device.", "語音已關閉，或此裝置沒有英文語音。")}</small>}
-  </header>;
+  </div>;
 }
 
 function Balon({ r }: { r: Ronde }) {
@@ -176,7 +176,9 @@ function Tangkap(props: Props) {
     const s = seret.current;
     seret.current = undefined;
     if (!s?.gerak) return;
-    abaikan.current = true; // The click that follows a drag is not a tap.
+    // The click that follows a drag is not a tap. It may never come, so only skip it right now.
+    abaikan.current = true;
+    window.setTimeout(() => { abaikan.current = false; });
     const b = keranjang.current!.getBoundingClientRect();
     const kena = e.type === "pointerup" && e.clientX > b.left - 20 && e.clientX < b.right + 20 && e.clientY > b.top - 30;
     if (kena) tangkap(s.i, e.currentTarget);
@@ -190,7 +192,7 @@ function Tangkap(props: Props) {
         {!hilang.includes(i) && <button type="button" className="ej-object" aria-label={kata.arti[bahasa]} disabled={r.beres}
           style={{ "--geser": (x - .5) * 14 + "px", "--turun": (y - .5) * 22 + "px", "--mulai": -(x + y) * 3 + "s", "--lama": 3.4 + x * 1.6 + "s" } as CSSProperties}
           onPointerDown={(e) => turun(e, i)} onPointerMove={geser} onPointerUp={lepas} onPointerCancel={lepas}
-          onClick={(e) => { if (abaikan.current) abaikan.current = false; else tangkap(i, e.currentTarget); }}>
+          onClick={(e) => { if (!abaikan.current) tangkap(i, e.currentTarget); }}>
           <span className="ej-apung"><Gambar kata={kata} /></span>
         </button>}
       </span>)}</div>
