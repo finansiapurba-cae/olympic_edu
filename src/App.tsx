@@ -237,6 +237,8 @@ function Aplikasi({
   const [practiceStart,setPracticeStart]=useState(false);
   const [examSection, setExamSection] = useState<ExamSection | null>(null);
   const [sesiJalur, setSesiJalur] = useState<SesiJalur | null>(null);
+  /** topik Mandarin yang ceritanya dibuka begitu peta tampil */
+  const [bukaCerita, setBukaCerita] = useState<string>();
   // Menu Guru hanya muncul untuk akun yang terdaftar di tabel "guru" di Supabase.
   const [guru, setGuru] = useState(false);
   const idSesi = sesi?.id;
@@ -415,10 +417,10 @@ function Aplikasi({
       </div>
       {sesi && halaman === "profil" && <div className="sm:hidden" style={{ height: "env(safe-area-inset-top, 0px)" }} aria-hidden="true" />}
       {gagalSimpan && <p className="bg-[#FEF3C7] px-4 py-2 text-center text-sm font-semibold text-[#92400E]">{t.akunGagalSimpan}</p>}
-      {halaman === "belajar" && <Jalur practiceStart={practiceStart} settings={pengaturan} onPractice={mulai}
+      {halaman === "belajar" && <Jalur bukaCerita={bukaCerita} onCeritaTerbuka={() => setBukaCerita(undefined)} practiceStart={practiceStart} settings={pengaturan} onPractice={mulai}
         onFeedback={sesi ? () => setMasukan({}) : undefined} storageKey={learner} progres={progres} kelasAwal={sesi?.kelas ?? pengaturan.kelas} ubah={ubah} onMulai={mulaiJalur} batasUnit={coba ? 1 : undefined} onLangganan={() => setLangganan(true)} onJawabKebun={recordAnswer("jalur")} />}
       {halaman === "pelajaran" && sesiJalur && (
-        <Pelajaran key={kunciSesi} learner={learner} onShare={setShareTitle} sesi={sesiJalur} progres={progres} ubah={ubah} onKeluar={() => pindah("belajar")} onMulai={mulaiJalur} onJawab={recordAnswer("jalur")} />
+        <Pelajaran key={kunciSesi} learner={learner} onShare={setShareTitle} sesi={sesiJalur} progres={progres} ubah={ubah} onKeluar={() => pindah("belajar")} onCerita={(id) => { setBukaCerita(id); pindah("belajar"); }} onMulai={mulaiJalur} onJawab={recordAnswer("jalur")} />
       )}
       {halaman === "ujian" && (
         <ExamCenter key={kunciSimpan} learner={kunciSimpan ?? "local"} trial={coba} subscribe={() => setLangganan(true)}

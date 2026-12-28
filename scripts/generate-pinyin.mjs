@@ -43,9 +43,15 @@ const corrections = [
   [/數(?=綿羊|小星)/gu, "shǔ"], [/只(?=等了|會說|寫事)/gu, "zhǐ"], [/彈(?=珠)/gu, "dàn"],
   [/背(?=書包)/gu, "bēi"], [/咳/gu, "ké"], [/垃(?=圾)/gu, "lè"], [/(?<=垃)圾/gu, "sè"],
 ];
-function correct(text) {
+const storyCorrections = [
+  [/(?<=睡不)著/gu, "zháo"], [/(?<=[背睜寫])著/gu, "zhe"], [/背(?=著)/gu, "bēi"], [/只(?=吃)/gu, "zhǐ"], [/隻(?=當中|怕水)/gu, "zhī"],
+  [/(?<=爺)爺/gu, "ye"], [/(?<=弟)弟/gu, "di"], [/夾/gu, "jiā"], [/(?<=[帶爐哨錘])子/gu, "zi"],
+  [/(?<=生氣|安靜|誠實|謙虛|大方)地/gu, "de"], [/得(?=意)/gu, "dé"], [/^長(?=高)|(?<=蛋糕)長(?=得)/gu, "zhǎng"],
+  [/(?<=沒)種(?=出)/gu, "zhòng"], [/(?<=知道)了/gu, "le"], [/更/gu, "gèng"], [/(?<=一直)轉/gu, "zhuàn"],
+];
+function correct(text, patterns = corrections) {
   const sounds = new Map();
-  for (const [pattern, sound] of corrections) for (const { index } of text.matchAll(pattern)) sounds.set(index, sound);
+  for (const [pattern, sound] of patterns) for (const { index } of text.matchAll(pattern)) sounds.set(index, sound);
   const han = [...text.matchAll(/\p{Script=Han}/gu)].map(m => m.index);
   let i = 0;
   table.set(text, table.get(text).replace(/\p{Script=Latin}+/gu, old => sounds.get(han[i++]) ?? old));
@@ -126,6 +132,27 @@ try {
     }));
   }
   writeReadings("src/data/bank/kalimatPinyin.json", base);
+  for (const key of [...table.keys()]) if (!base.has(key)) table.delete(key);
+  // The fill-in stories at the end of the Chinese topics load when a story is opened.
+  const { ceritaKata } = await server.ssrLoadModule("/src/data/ceritaKata.ts");
+  for (const [grade, topics] of Object.entries(ceritaKata)) {
+    topics.forEach(({ judul, baris }, i) => {
+      for (const line of [judul[0], ...baris.map(b => b[0])]) {
+        const text = line.replace(/[{}]/g, "");
+        if (base.has(text)) continue;
+        add(text);
+        correct(text, [...corrections, ...storyCorrections]);
+        // The missing word is read the way the topic teaches it.
+        const word = /\{(.+)\}/.exec(line)?.[1];
+        if (!word) continue;
+        const before = line.split("{")[0].match(/\p{Script=Han}/gu)?.length ?? 0;
+        const taught = vocabulary[grade][i][3].find(([w]) => w === word)[1].split(" ");
+        let n = 0;
+        table.set(text, table.get(text).replace(/\p{Script=Latin}+/gu, old => taught[n++ - before] ?? old));
+      }
+    });
+  }
+  writeReadings("src/data/ceritaPinyin.json", base);
   for (const key of [...table.keys()]) if (!base.has(key)) table.delete(key);
   // Keep exam-only readings out of the main lesson bundle.
   customPinyin({ "明天还我":"míng tiān huán wǒ", "他得":"tā děi", "我得":"wǒ děi", "只留":"zhǐ liú", "只看到":"zhǐ kàn dào", "只有":"zhǐ yǒu", "只要":"zhǐ yào", "只卖":"zhǐ mài", "只送":"zhǐ sòng" });

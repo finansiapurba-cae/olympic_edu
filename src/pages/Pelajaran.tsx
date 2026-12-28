@@ -39,6 +39,7 @@ export default function Pelajaran({
   progres,
   ubah,
   onKeluar,
+  onCerita,
   onMulai,
   onJawab,
 }: {
@@ -48,6 +49,8 @@ export default function Pelajaran({
   progres: Progres;
   ubah: (fn: (p: Progres) => Progres) => void;
   onKeluar: () => void;
+  /** buka cerita isian di ujung topik Mandarin (id topik) */
+  onCerita: (id: string) => void;
   /** mulai sesi jalur lain (latihan isi hati saat hati habis) */
   onMulai: (s: SesiJalur) => void;
   /** pilihan: huruf, angka yang diketik, atau "≠A" bila murid menolak jawaban A yang benar */
@@ -232,6 +235,8 @@ export default function Pelajaran({
       <LayarAkhir
         akhir={akhir} sesi={sesi} dijawab={dicoba.length} salah={salahPertama.length} hari={hariTampil(j)} hati={j.hati} salahUjian={salahUjian}
         onLanjut={onKeluar}
+        onCerita={akhir.jenis === "selesai" && sesi.jenis === "ujian" && sesi.soal[0]?.mapel === "zh" && sesi.simpulId
+          ? () => onCerita(sesi.simpulId!.replace(/-ujian$/, "")) : undefined}
         onShare={onShare}
         onLatihHati={() => {
           // Latihan isi hati memakai soal pelajaran ini, dimulai dari yang tadi salah.
@@ -498,6 +503,7 @@ function LayarAkhir({
   hati,
   salahUjian,
   onLanjut,
+  onCerita,
   onLatihHati,
   onShare,
 }: {
@@ -509,6 +515,7 @@ function LayarAkhir({
   hati: number;
   salahUjian: number;
   onLanjut: () => void;
+  onCerita?: () => void;
   onLatihHati: () => void;
   onShare: (title: string) => void;
 }) {
@@ -569,7 +576,8 @@ function LayarAkhir({
             {t.hatiLatih}
           </TombolTebal>
         )}
-        <TombolTebal varian={akhir.jenis === "hatiHabis" ? "garis" : undefined} onClick={onLanjut}>{akhir.jenis === "hatiHabis" || sesi.jenis === "hati" ? t.hatiKembali : t.pljLanjut}</TombolTebal>
+        {onCerita && <TombolTebal onClick={onCerita}>{tr("Lengkapi ceritanya", "Fill in the story", "完成故事")}</TombolTebal>}
+        <TombolTebal varian={akhir.jenis === "hatiHabis" || onCerita ? "garis" : undefined} onClick={onLanjut}>{akhir.jenis === "hatiHabis" || sesi.jenis === "hati" ? t.hatiKembali : t.pljLanjut}</TombolTebal>
       </div>
     </div>
   );

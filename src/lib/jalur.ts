@@ -11,7 +11,7 @@ export const MS_PER_HATI = 60 * 60 * 1000;
 export const SOAL_UJIAN = 8;
 /** ujian gagal bila salah sebanyak ini */
 export const BATAS_SALAH_UJIAN = 3;
-export const MADU = { pelajaran: 10, sempurna: 5, ulangi: 5, ujian: 20, peti: 20 };
+export const MADU = { pelajaran: 10, sempurna: 5, ulangi: 5, ujian: 20, peti: 20, cerita: 10 };
 const SOAL_PER_PELAJARAN = 5;
 /** Topik dengan latihan tambahan memakai pelajaran yang lebih panjang. */
 const SOAL_PELAJARAN_PANJANG = 10;
@@ -176,6 +176,9 @@ export function simpulKini(units: Unit[], j: StatusJalur): string | null {
   const topik = units.find((u) => !lulus(u, j));
   return (topik ? topik.simpul : semuaSimpul(units)).find((s) => !j.selesai[s.id])?.id ?? null;
 }
+
+/** Cerita isian di ujung topik Mandarin. Bukan simpul, jadi topik tetap lulus lewat ujiannya. */
+export const idCerita = (u: Unit) => `${u.id}-cerita`;
 
 export type StatusSimpul = "selesai" | "kini" | "terbuka" | "terkunci";
 /** Ujian terbuka setelah dua pelajaran pertama dan peti, jadi murid yang sudah paham boleh maju lebih cepat. */

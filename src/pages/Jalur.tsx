@@ -16,6 +16,7 @@ import {
   MADU,
   gradeOneMathOrder,
   hariTampil,
+  idCerita,
   jalurDari,
   lulus,
   pilihSoal,
@@ -67,6 +68,7 @@ export default function Jalur({
   storageKey,
   ubah,
   onMulai,
+  bukaCerita, onCeritaTerbuka,
   batasUnit,
   onLangganan,
   onJawabKebun,
@@ -80,6 +82,9 @@ export default function Jalur({
   storageKey: string;
   ubah: (fn: (p: Progres) => Progres) => void;
   onMulai: (s: SesiJalur) => void;
+  /** id topik yang ceritanya langsung dibuka, setelah ujiannya lulus */
+  bukaCerita?: string;
+  onCeritaTerbuka: () => void;
   /** mode coba gratis: hanya topik sampai nomor ini yang terbuka */
   batasUnit?: number;
   onLangganan?: () => void;
@@ -306,6 +311,9 @@ export default function Jalur({
       {mode === "map" && units && units.length > 0 && (
         <>
           <Peta key={mapel + kelas} units={units} j={j} batasUnit={batasUnit} onMulai={mulai} onLangganan={onLangganan}
+            bukaCerita={bukaCerita} onCeritaTerbuka={onCeritaTerbuka}
+            onCerita={u => ubah(p => catatMisi(ubahJalur(p, x =>
+              selesaikanSimpul(x, idCerita(u), x.selesai[idCerita(u)] ? 0 : MADU.cerita)), "jelajah"))}
             stars={progres.theoryStars ?? {}} watched={progres.filmsWatched ?? {}} explored={progres.theoryRead ?? {}}
             mark={(id,kind)=>ubah(p=>p[kind]?.[id]?p:{
               ...p,[kind]:{...p[kind],[id]:true},activities:(p.activities??0)+1,
