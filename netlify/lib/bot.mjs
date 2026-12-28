@@ -3,7 +3,7 @@ import { polos, angkaDari } from "./teks.mjs";
 import { soalUntuk, pilihanPolos } from "./soal.mjs";
 import { buatThreads } from "./threads.mjs";
 
-const SITUS = "olympicedu.netlify.app";
+const SITUS = "olympic-edu.netlify.app";
 const BATAS = 500; // panjang maksimum satu post Threads
 const HURUF = ["A", "B", "C", "D"];
 const potong = (s, n) => (s.length <= n ? s : s.slice(0, n - 1).trimEnd() + "…");

@@ -11,7 +11,7 @@ export const business = {
   maintainer: "finansiapurba-cae", // Public owner listed in README.md under Contributors.
   customDomain: "", // [FILL IN] Public HTTPS origin once the domain is connected.
   // The live site, never a preview: search engines, shared cards and WhatsApp messages use this address.
-  currentOrigin: "https://olympic-edu.pucciedu21.workers.dev",
+  currentOrigin: "https://olympic-edu.netlify.app",
 };
 
 const canonical = new URL(business.customDomain || business.currentOrigin);

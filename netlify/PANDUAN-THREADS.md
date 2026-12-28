@@ -21,7 +21,7 @@ renewed token) is kept in Netlify Blobs, store `threads-bot`.
    - `THREADS_BOT_KEY` = any long random text (password for the test page)
    - `THREADS_AKTIF` = `tidak` (turn on later)
    Then Deploys → Trigger deploy.
-6. Test: `https://olympicedu.netlify.app/.netlify/functions/threads-uji?kunci=THREADS_BOT_KEY&aksi=contoh` shows today's posts
+6. Test: `https://olympic-edu.netlify.app/.netlify/functions/threads-uji?kunci=THREADS_BOT_KEY&aksi=contoh` shows today's posts
    without posting; `aksi=status` checks the token and account; `aksi=kuota` shows posting limits;
    `aksi=harian` posts now; `aksi=balas` replies to comments now.
 7. Turn on: set `THREADS_AKTIF` = `ya` and redeploy. Turn off the same way with `tidak`.
