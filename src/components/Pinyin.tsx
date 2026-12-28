@@ -1,17 +1,16 @@
 import { memo } from "react";
-import readings from "../data/pinyin.json";
 import { useBahasa } from "../i18n";
 import type { Bahasa, Soal } from "../types";
 import { translate } from "../lib/bibi";
+import { readings } from "../lib/readings";
 import { zhuyin } from "../lib/zhuyin";
 import { useReadingPreference } from "./ReadingPreference";
 
 /** Only the Chinese interface prints the answer's own reading in word questions, so only there must
- * the readings of the choices wait until the question has been answered. */
+ * the readings of the choices wait until the question has been answered. In listening questions the
+ * readings would answer for the learner in every language. */
 export const readingAllowed = (q: Soal, language: Bahasa, answered: boolean) =>
-  q.mapel === "zh" && (!!q.suaraAkhir || answered || language !== "zh");
-
-const dictionary: Record<string, string> = readings;
+  q.mapel === "zh" && (!!q.suaraAkhir || answered || (language !== "zh" && q.pola !== "dengar"));
 
 // Use a full sentence for pronunciation lookup, but keep each reading attached
 // to its own character. Punctuation, numbers and blanks consume no syllables.
@@ -21,7 +20,7 @@ export const Pinyin = memo(function Pinyin({ text, show, reading }: {
   reading?: string;
 }) {
   const {notation} = useReadingPreference();
-  const raw = show ? (reading ?? dictionary[text])?.match(/\p{Script=Latin}+/gu) : null;
+  const raw = show ? (reading ?? readings[text])?.match(/\p{Script=Latin}+/gu) : null;
   const syllables = notation === "zhuyin" ? raw?.map(zhuyin) : raw;
   if (!syllables?.length) return <span lang="zh-Hant">{text}</span>;
   let i = 0;

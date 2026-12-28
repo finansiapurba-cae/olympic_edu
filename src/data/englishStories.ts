@@ -78,6 +78,7 @@ export const englishStories: Story[] = [
     id: "sneeze", genre: "comedy", level: "A1",
     title: ["Bersin Gelembung", "The Bubble Sneeze", "泡泡噴嚏"],
     art: { sheet: "en1", row: 0 },
+    englishAudio: { file: "sneeze", pages: [0, 2.9, 6.62, 10.14] },
     lines: [
       ["Robot Pip meluncur melintasi taman.", "Pip the robot rolled through the garden.", "機器人皮皮一路滑過花園。"],
       ["Seekor kupu-kupu hinggap di hidungnya. Geli!", "A butterfly landed on his nose. It tickled!", "一隻蝴蝶停在他的鼻子上。好癢！"],
@@ -93,6 +94,7 @@ export const englishStories: Story[] = [
     id: "rocket", genre: "adventure", level: "A1",
     title: ["Roket Sebelum Tidur", "The Bedtime Rocket", "睡前火箭"],
     art: { sheet: "en1", row: 1 },
+    englishAudio: { file: "rocket", pages: [0, 3.39, 6.68, 9.71] },
     lines: [
       ["Maya ingin mengunjungi bintang sebelum tidur.", "Maya wanted to visit the stars before bed.", "瑪雅想在睡前去拜訪星星。"],
       ["Ia melukis bintang kuning di roket kardus.", "She painted yellow stars on a cardboard rocket.", "她在紙板火箭上畫了黃色的星星。"],
@@ -108,6 +110,7 @@ export const englishStories: Story[] = [
     id: "sock", genre: "comedy", level: "A1",
     title: ["Kaus Kaki Kepiting", "The Striped Sock", "螃蟹的襪子"],
     art: { sheet: "en1", row: 2 },
+    englishAudio: { file: "sock", pages: [0, 3.19, 5.98, 9.24] },
     lines: [
       ["Kepiting menemukan kaus kaki bergaris di pantai.", "Crab found a striped sock on the beach.", "螃蟹在沙灘上找到一隻條紋襪。"],
       ["“Terlalu besar untuk jadi topi,” katanya.", "“Too big for a hat,” he said.", "「當帽子太大了。」他說。"],
@@ -123,6 +126,7 @@ export const englishStories: Story[] = [
     id: "crumbs", genre: "mystery", level: "A2",
     title: ["Jejak Remah", "The Crumb Trail", "蛋糕屑的線索"],
     art: { sheet: "en1", row: 3 },
+    englishAudio: { file: "crumbs", pages: [0, 3.4, 5.99, 9.68] },
     lines: [
       ["Leo menyimpan potongan terakhir kue wortel.", "Leo had saved the last slice of carrot cake.", "里歐留下了最後一塊胡蘿蔔蛋糕。"],
       ["Ia berbalik untuk mengambil garpu.", "He turned around to get a fork.", "他轉過身去拿叉子。"],
@@ -138,6 +142,7 @@ export const englishStories: Story[] = [
     id: "boo", genre: "spooky", level: "A1",
     title: ["Hantu Pelawak", "Boo Gets a Laugh", "愛逗人笑的小鬼"],
     art: { sheet: "en2", row: 0 },
+    englishAudio: { file: "boo", pages: [0, 3.15, 5.75, 8.72] },
     lines: [
       ["Boo berlatih membuat wajah terseram di depan cermin.", "Boo practised his scariest face in the mirror.", "小鬼對著鏡子練習最可怕的表情。"],
       ["Ia melayang mendekati bayi. “HUU!”", "He floated up to the baby. “BOO!”", "他飄到寶寶面前。「哇！」"],
@@ -153,6 +158,7 @@ export const englishStories: Story[] = [
     id: "kite", genre: "adventure", level: "A1",
     title: ["Layang-Layang Ungu", "A Little More Wind", "再來一點風"],
     art: { sheet: "en2", row: 1 },
+    englishAudio: { file: "kite", pages: [0, 2.81, 5.96, 9.24] },
     lines: [
       ["Layang-layang ungu Nell tersangkut di dahan.", "A branch caught Nell’s purple kite.", "小奈的紫色風箏卡在樹枝上了。"],
       ["Tongkat terpanjangnya pun nyaris tak sampai.", "Even her longest stick could barely reach it.", "連她最長的棍子也差點搆不到。"],
@@ -168,6 +174,7 @@ export const englishStories: Story[] = [
     id: "stage", genre: "family", level: "A2",
     title: ["Suara Dino", "Dino Finds His Voice", "小恐龍開口唱"],
     art: { sheet: "en2", row: 2 },
+    englishAudio: { file: "stage", pages: [0, 3.78, 7.51, 10.53] },
     lines: [
       ["Dalam perjalanan ke sekolah, Dino hafal seluruh lirik lagunya.", "Dino knew every word of his song on the way to school.", "上學路上，小恐龍記得每一句歌詞。"],
       ["Di panggung, kata pertama pun ia lupa.", "On stage, he could not remember the first word.", "一上台，他連第一個字都想不起來。"],
@@ -183,6 +190,7 @@ export const englishStories: Story[] = [
     id: "nap", genre: "nature", level: "A1",
     title: ["Tidur Sebentar", "Just Five Minutes", "再睡五分鐘"],
     art: { sheet: "en2", row: 3 },
+    englishAudio: { file: "nap", pages: [0, 3.5, 6.74, 9.62] },
     lines: [
       ["Salju pertama turun di luar jendela Beruang.", "The first snow fell outside Bear’s window.", "熊的窗外飄起了第一場雪。"],
       ["“Lima menit saja,” katanya sambil menarik selimut.", "“Just five minutes,” he said, pulling up his blanket.", "「只睡五分鐘。」他拉起了被子。"],
@@ -198,6 +206,7 @@ export const englishStories: Story[] = [
     id: "music-box", genre: "family", level: "A1",
     title: ["Kotak Musik Kakek", "Grandpa’s Music Box", "爺爺的音樂盒"],
     art: { sheet: "en3", row: 0 },
+    englishAudio: { file: "music-box", pages: [0, 2.77, 6.47, 9.84] },
     lines: [
       ["Ivy menemukan kotak kayu kecil.", "Ivy found a little wooden box.", "艾薇找到了一個小木盒。"],
       ["Saat dibuka, penari emas di dalamnya berputar.", "When she opened it, a golden dancer spun round.", "她一打開盒子，金色的小舞者就轉了起來。"],
@@ -213,6 +222,7 @@ export const englishStories: Story[] = [
     id: "scarf", genre: "friends", level: "A2",
     title: ["Simpul di Laut", "A Bow Below", "海底的蝴蝶結"],
     art: { sheet: "en3", row: 1 },
+    englishAudio: { file: "scarf", pages: [0, 3.47, 6.22, 10.57] },
     lines: [
       ["Otto berenang memakai syal kuning kesayangannya.", "Otto wore his favourite yellow scarf for a swim.", "小章魚圍著最愛的黃色圍巾去游泳。"],
       ["Salah satu ujungnya tersangkut di karang.", "One end caught on a piece of coral.", "圍巾的一端被珊瑚勾住了。"],
@@ -228,6 +238,7 @@ export const englishStories: Story[] = [
     id: "parcel", genre: "mystery", level: "A2",
     title: ["Paket Tengah Malam", "Midnight Delivery", "午夜的包裹"],
     art: { sheet: "en3", row: 2 },
+    englishAudio: { file: "parcel", pages: [0, 3.8, 8.39, 11.88] },
     lines: [
       ["Ollie masih harus mengantar satu paket di bawah sinar bulan.", "Ollie had one last parcel to deliver by moonlight.", "小貓頭鷹趁著月光去送最後一個包裹。"],
       ["Dua pondok berdiri berdampingan. Pintu mana yang harus ia ketuk?", "Two cabins stood side by side. Which door should he try?", "兩間木屋並排在一起。該敲哪一扇門呢？"],
@@ -243,6 +254,7 @@ export const englishStories: Story[] = [
     id: "blocks", genre: "comedy", level: "A1",
     title: ["Menara Ben", "Ben’s New Plan", "小班的新計畫"],
     art: { sheet: "en3", row: 3 },
+    englishAudio: { file: "blocks", pages: [0, 3.33, 6.62, 9.43] },
     lines: [
       ["Ben memasang atap merah di menara tertingginya.", "Ben put a red roof on his tallest tower.", "小班替最高的積木塔加上紅屋頂。"],
       ["Bruk! Mobil kuning menabrak menara.", "Bump! A yellow car hit the tower.", "砰！黃色小車撞上了塔。"],
@@ -258,6 +270,7 @@ export const englishStories: Story[] = [
     id: "skates", genre: "friends", level: "A1",
     title: ["Meluncur Bersama Penny", "The Belly Slide", "肚皮溜冰"],
     art: { sheet: "en4", row: 0 },
+    englishAudio: { file: "skates", pages: [0, 2.81, 5.91, 9.22] },
     lines: [
       ["Penny mencoba sepatu luncur barunya yang berkilau.", "Penny tried out her shiny new skates.", "小企鵝試穿了亮晶晶的新冰鞋。"],
       ["Ups! Kedua kakinya terangkat ke udara.", "Whoops! Her feet flew up in the air.", "哎呀！她滑了一跤，雙腳朝天。"],
@@ -273,6 +286,7 @@ export const englishStories: Story[] = [
     id: "berries", genre: "nature", level: "A2",
     title: ["Pemetik Beri Kedua", "The Other Berry Picker", "另一個摘莓果的朋友"],
     art: { sheet: "en4", row: 1 },
+    englishAudio: { file: "berries", pages: [0, 3.14, 6.68, 10.77] },
     lines: [
       ["Rose mengisi ember merahnya dengan buah beri hitam.", "Rose filled her red bucket with blackberries.", "蘿絲把黑莓裝進紅色的小桶子。"],
       ["Lalu ia melihat jejak kaki baru di lumpur.", "Then she spotted fresh paw prints in the mud.", "接著她在泥地上發現了新鮮的腳印。"],
@@ -288,6 +302,7 @@ export const englishStories: Story[] = [
     id: "toast", genre: "comedy", level: "A2",
     title: ["Naga dan Roti Hangus", "A Dragon in the Kitchen", "廚房裡的小龍"],
     art: { sheet: "en4", row: 2 },
+    englishAudio: { file: "toast", pages: [0, 3.24, 5.72, 9.77] },
     lines: [
       ["Saat Dot bersin, semburan api kecil keluar.", "When Dot sneezed, a little flame shot out.", "小龍一打噴嚏，就噴出一小團火。"],
       ["Roti panggangnya hangus lagi.", "Her toast was black again.", "她的吐司又烤焦了。"],
@@ -303,6 +318,7 @@ export const englishStories: Story[] = [
     id: "knock", genre: "mystery", level: "A1",
     title: ["Ketukan Kecil", "The Tiniest Knock", "小小的敲門聲"],
     art: { sheet: "en4", row: 3 },
+    englishAudio: { file: "knock", pages: [0, 3.13, 6.45, 9.6] },
     lines: [
       ["Tok, tok. Rusty mendengar ketukan pelan.", "Tap, tap. Rusty heard a tiny knock.", "小狗聽到輕輕的敲門聲，叩、叩。"],
       ["Ia membuka pintu. Tak ada siapa-siapa.", "He opened the door. Nobody was there.", "他打開門，外面沒有人。"],
@@ -318,6 +334,7 @@ export const englishStories: Story[] = [
     id: "whale", genre: "nature", level: "A1",
     title: ["Salam Paus", "A Whale Says Hello", "鯨魚打招呼"],
     art: { sheet: "en5", row: 0 },
+    englishAudio: { file: "whale", pages: [0, 2.93, 5.77, 9.57] },
     lines: [
       ["Seekor paus muncul di samping perahu Sam.", "A whale popped up beside Sam’s boat.", "一隻鯨魚在山姆的小船旁邊探出頭。"],
       ["Sam melambaikan kedua tangannya untuk menyapa.", "Sam waved both arms to say hello.", "山姆揮動雙手打招呼。"],
@@ -333,6 +350,7 @@ export const englishStories: Story[] = [
     id: "acorn", genre: "nature", level: "A2",
     title: ["Camilan yang Tumbuh", "The Snack That Grew", "會長大的點心"],
     art: { sheet: "en5", row: 1 },
+    englishAudio: { file: "acorn", pages: [0, 3.51, 5.93, 9.81] },
     lines: [
       ["Nutmeg menemukan biji ek hampir sebesar kepalanya.", "Nutmeg found an acorn nearly as big as his head.", "小松鼠找到了一顆幾乎跟頭一樣大的橡實。"],
       ["Ia menguburnya untuk camilan musim dingin.", "He buried it for a winter snack.", "他把橡實埋起來，想留到冬天當點心。"],
@@ -348,6 +366,7 @@ export const englishStories: Story[] = [
     id: "attic", genre: "spooky", level: "A2",
     title: ["Singa di Loteng", "The Attic Lion", "閣樓裡的獅子"],
     art: { sheet: "en5", row: 2 },
+    englishAudio: { file: "attic", pages: [0, 3.28, 7.12, 10.52] },
     lines: [
       ["Nina membawa senter ke loteng berdebu.", "Nina took a torch up to the dusty attic.", "妮娜帶著手電筒走上滿是灰塵的閣樓。"],
       ["Dua mata berkilau menatapnya dari peti tua.", "Two bright eyes stared at her from an old chest.", "一雙亮晶晶的眼睛從舊箱子裡盯著她。"],
@@ -363,6 +382,7 @@ export const englishStories: Story[] = [
     id: "island", genre: "adventure", level: "A2",
     title: ["Pulau yang Berenang", "The Island That Swam", "會游泳的小島"],
     art: { sheet: "en5", row: 3 },
+    englishAudio: { file: "island", pages: [0, 3.16, 6.54, 10.1] },
     lines: [
       ["Kapten Kit mengamati lautan melalui teropongnya.", "Captain Kit searched the sea through her telescope.", "小船長用望遠鏡搜尋海面。"],
       ["Ia melihat pulau berbentuk topi bajak laut.", "She spotted an island shaped like a pirate hat.", "她發現一座形狀像海盜帽的小島。"],
@@ -378,6 +398,7 @@ export const englishStories: Story[] = [
     id: "bedtime-book", genre: "friends", level: "A1",
     title: ["Satu Cerita Lagi", "One More Story", "再講一個故事"],
     art: { sheet: "en6", row: 1 },
+    englishAudio: { file: "bedtime-book", pages: [0, 3.51, 6.09, 8.68] },
     lines: [
       ["Lily membawa tiga buku ke perpustakaan.", "Lily carried three books into the library.", "小羊莉莉帶著三本書走進圖書館。"],
       ["“Pada zaman dahulu,” ia memulai.", "“Once upon a time,” she began.", "「很久很久以前……」她開始講故事。"],

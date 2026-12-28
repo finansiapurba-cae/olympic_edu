@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { isSains } from "../lib/mapel";
 import { translate } from "../lib/bibi";
 import { useBahasa } from "../i18n";
-import { BATAS_SALAH_UJIAN, MADU, SOAL_UJIAN, lulus, simpulKini, statusSimpul, tumbuh, type Simpul, type Unit } from "../lib/jalur";
+import { BATAS_SALAH_UJIAN, MADU, SOAL_UJIAN, banyakSoal, lulus, semuaSoal, simpulKini, statusSimpul, tumbuh, type Simpul, type Unit } from "../lib/jalur";
 import type { StatusJalur } from "../types";
 import KartuKata from "./KartuKata";
 import Bibi from "./Bibi";
@@ -129,7 +129,7 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
     : simpul.jenis === "ujian" ? unit.soal[0].kelas <= 2
       ? tr("Jawab semua soalnya, yuk! Kalau belum tepat, boleh coba lagi.", "Answer each question. If you miss one, you can try it again.", "每題都試試看，答錯的題目還可以再試一次。")
       : t.jalurUjianIsi(Math.min(SOAL_UJIAN, unit.soal.length), BATAS_SALAH_UJIAN)
-    : t.jalurNSoal(simpul.soal.length);
+    : t.jalurNSoal(banyakSoal(simpul));
   const tombol = premium(unit) ? t.jalurBerlangganan
     : st === "terkunci" || (simpul.jenis === "peti" && st === "selesai") ? t.jalurKeKini
     : simpul.jenis === "peti" ? t.jalurBukaPeti
@@ -154,7 +154,7 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
         <div className="map-heading">
           <button type="button" aria-label={t.sebelumTopik} disabled={!nomor} onClick={() => lihat(nomor - 1)}><Ikon nama="kembali" tebal={3} /></button>
           <div>
-            <p>{t.jalurBagian(unit.bagian, unit.nomor)} · {t.jalurNSoal(unit.soal.length)}</p>
+            <p>{t.jalurBagian(unit.bagian, unit.nomor)} · {t.jalurNSoal(semuaSoal(unit).length)}</p>
             <h1>{nama(unit)}</h1>
           </div>
           <button type="button" aria-label={t.sesudahTopik} disabled={nomor === units.length - 1} onClick={() => lihat(nomor + 1)}><Ikon nama="kembali" className="h-5 w-5 rotate-180" tebal={3} /></button>

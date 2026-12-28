@@ -31,6 +31,8 @@ function spoken(text: string, language: Bahasa) {
 /** English courses mix languages: hand English sentences and "quoted" words to an English voice. */
 function voices(question: Soal, bahasa: Bahasa): [string, Bahasa][] {
   const lines = question.teks[bahasa].pertanyaan.split("\n").filter(Boolean);
+  if (question.pola === "gambar") return [[lines[0], bahasa]];
+  if (question.susunan) return lines.map(line => [line, bahasa]);
   if (question.mapel === "zh") return lines.map((line, i) => [line, i > 0 ? "zh" : bahasa]);
   if (question.mapel !== "eng" || bahasa === "en") return lines.map(line => [line, bahasa]);
   const english = question.teks.en.pertanyaan;
@@ -59,7 +61,7 @@ export default function QuestionReader({ question, auto, toggle, active = true }
     if (voiceIsOff()) return;
     const synth = window.speechSynthesis;
     const parts = voices(question, bahasa);
-    if (question.suara && !question.suaraAkhir) parts.push([question.suara, question.mapel === "zh" ? "zh" : "en"]);
+    if (question.suara && !question.suaraAkhir && question.pola !== "baca") parts.push([question.suara, question.mapel === "zh" ? "zh" : "en"]);
     synth.cancel();
     reading.current = true;
     setFailed(false);

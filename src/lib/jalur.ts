@@ -1,4 +1,4 @@
-import type { Bahasa, Huruf, Kelas, Progres, Soal, StatusJalur, Teks3, Tingkat } from "../types";
+import type { Bahasa, Huruf, Kelas, PolaMandarin, Progres, Soal, StatusJalur, Teks3, Tingkat } from "../types";
 import { AWALAN } from "./mapel";
 import { acak } from "./util";
 
@@ -15,12 +15,15 @@ export const MADU = { pelajaran: 10, sempurna: 5, ulangi: 5, ujian: 20, peti: 20
 const SOAL_PER_PELAJARAN = 5;
 /** Topik dengan latihan tambahan memakai pelajaran yang lebih panjang. */
 const SOAL_PELAJARAN_PANJANG = 10;
+/** Pelajaran Mandarin memilih sebanyak ini dari kumpulan soalnya, supaya tiap main terasa baru. */
+export const SOAL_MANDARIN = 7;
 const UNIT_PER_BAGIAN = 4;
 
 export type JenisSimpul = "pelajaran" | "peti" | "ujian";
 export interface Simpul {
   id: string;
   jenis: JenisSimpul;
+  /** Isi pelajaran. Di pelajaran Mandarin ini kumpulan soal, dan tiap main memilih SOAL_MANDARIN darinya. */
   soal: Soal[];
   /** nomor pelajaran di topik ini (1, 2, ...) */
   nomor: number;
@@ -30,6 +33,7 @@ export interface Unit {
   nomor: number;
   bagian: number;
   topik: Teks3[];
+  /** Soal untuk ujian, permainan, dan Kebun Harian. Jenis yang butuh layar pelajaran hanya ada di simpul. */
   soal: Soal[];
   simpul: Simpul[];
 }
@@ -46,6 +50,11 @@ export function gradeOneMathOrder(p: Progres): NonNullable<Progres["gradeOneMath
   return hasGradeOneMath ? "original" : "foundations";
 }
 
+/** Jenis soal Mandarin tambahan di pelajaran pertama (kata) dan kedua (kalimat). */
+const POLA_PELAJARAN: PolaMandarin[][] = [["baca", "dengar", "gambar"], ["dialog", "susun"]];
+/** Jawabannya selalu kata itu sendiri, jadi cocok juga untuk ujian, permainan, dan Kebun Harian. */
+const jawabanKata = (s: Soal) => !s.pola || s.pola === "dialog" || s.pola === "gambar";
+
 const foundations = ["Bilangan", "Penjumlahan", "Pengurangan"];
 export function susunJalur(kelas: Kelas, bank: Soal[], order: Progres["gradeOneMathOrder"] = "foundations"): Unit[] {
   // Satu topik = satu unit, urut sesuai kemunculan di bank soal.
@@ -58,7 +67,7 @@ export function susunJalur(kelas: Kelas, bank: Soal[], order: Progres["gradeOneM
   // Topik yang rata-rata soalnya lebih mudah muncul lebih dulu.
   // Latihan tambahan tidak ikut dihitung, supaya urutan topik murid lama tidak berubah.
   const rerata = (xs: Soal[]) => {
-    const asli = xs.filter((s) => !s.more);
+    const asli = xs.filter((s) => !s.more && !s.pola);
     return asli.reduce((n, s) => n + URUT_TINGKAT[s.tingkat], 0) / asli.length;
   };
   const topik = [...perTopik.entries()].sort(([, a], [, b]) =>
@@ -72,7 +81,7 @@ export function susunJalur(kelas: Kelas, bank: Soal[], order: Progres["gradeOneM
 
   return topik.map(([nama, g], i) => {
     const id = `${AWALAN[g.soal[0].mapel ?? "mtk"] || "K"}${kelas}-${slug(nama)}`;
-    const urut = [...g.soal].sort((a, b) => URUT_TINGKAT[a.tingkat] - URUT_TINGKAT[b.tingkat]);
+    const urut = g.soal.filter((s) => !s.pola).sort((a, b) => URUT_TINGKAT[a.tingkat] - URUT_TINGKAT[b.tingkat]);
     if (beginWithCounting && nama === "Bilangan") {
       const count = (q: Soal) => q.visual?.j === "hitung" && q.tingkat === "mudah" ? Number(q.visual.hasil) : Number.MAX_SAFE_INTEGER;
       urut.sort((a, b) => count(a) - count(b));
@@ -82,17 +91,76 @@ export function susunJalur(kelas: Kelas, bank: Soal[], order: Progres["gradeOneM
     for (let p = 0; p < banyak; p++) {
       const dari = Math.round((p * urut.length) / banyak);
       const ke = Math.round(((p + 1) * urut.length) / banyak);
-      pelajaran.push({ id: `${id}-p${p + 1}`, jenis: "pelajaran", soal: urut.slice(dari, ke), nomor: p + 1 });
+      pelajaran.push({ id: `${id}-p${p + 1}`, jenis: "pelajaran", soal: [...urut.slice(dari, ke), ...g.soal.filter((s) => s.pola && POLA_PELAJARAN[p]?.includes(s.pola))], nomor: p + 1 });
     }
+    const soal = g.soal.filter(jawabanKata);
     const simpul: Simpul[] = [...pelajaran];
     simpul.splice(2, 0, { id: `${id}-peti`, jenis: "peti", soal: [], nomor: 0 });
-    simpul.push({ id: `${id}-ujian`, jenis: "ujian", soal: g.soal, nomor: 0 });
-    return { id, nomor: i + 1, bagian: Math.floor(i / UNIT_PER_BAGIAN) + 1, topik: [g.nama], soal: g.soal, simpul };
+    simpul.push({ id: `${id}-ujian`, jenis: "ujian", soal, nomor: 0 });
+    return { id, nomor: i + 1, bagian: Math.floor(i / UNIT_PER_BAGIAN) + 1, topik: [g.nama], soal, simpul };
   });
 }
 
+// ---------- Soal yang berbeda setiap main ----------
+
+const jenisSoal = (s: Soal) => s.pola ?? (s.suaraAkhir ? "kalimat" : "arti");
+const berpola = (soal: Soal[]) => soal.some((s) => s.pola);
+/** Banyak soal sekali main. */
+export const banyakSoal = (s: Simpul) => berpola(s.soal) ? Math.min(SOAL_MANDARIN, s.soal.length) : s.soal.length;
+/** Semua soal sebuah topik, termasuk yang hanya muncul di pelajaran. */
+export const semuaSoal = (u: Unit) => [...new Set([...u.soal, ...u.simpul.flatMap((s) => s.soal)])];
+
+// Progres hanya mencatat harinya. Catatan ini membedakan soal yang muncul di hari yang sama.
+const tampil = new Map<string, number>();
+let main = 0;
+export const catatTampil = (s: Soal) => { tampil.set(s.id, main); };
+/** Yang belum pernah muncul lebih dulu, yang baru saja dimainkan paling akhir, dan sisanya diacak. */
+const barusan = (s: Soal) => tampil.has(s.id) ? tampil.get(s.id) === main ? 2 : 1 : 0;
+const palingLama = (p: Progres) => (a: Soal, b: Soal) =>
+  barusan(a) - barusan(b) || (p.review?.[a.id]?.day ?? "").localeCompare(p.review?.[b.id]?.day ?? "");
+
+/** Pilih soal Mandarin: setiap kata kebagian, soal baru didahulukan, dan jenisnya berganti-ganti. */
+export function pilihSoal(kumpulan: Soal[], p: Progres, banyak = SOAL_MANDARIN): Soal[] {
+  const lama = palingLama(p);
+  const sisa = acak(kumpulan);
+  const baru = !kumpulan.some((s) => p.review?.[s.id] || tampil.has(s.id));
+  const pilih: Soal[] = [];
+  const jumlah = (f: (s: Soal) => boolean) => pilih.filter(f).length;
+  while (pilih.length < banyak && sisa.length) {
+    const nilai = (s: Soal) => jumlah((x) => x.kata === s.kata);
+    const pola = (s: Soal) => jumlah((x) => jenisSoal(x) === jenisSoal(s));
+    const [s] = [...sisa].sort((a, b) => nilai(a) - nilai(b) || lama(a, b) || pola(a) - pola(b));
+    sisa.splice(sisa.indexOf(s), 1);
+    pilih.push(s);
+  }
+  main++;
+  // Kata dan jenis yang sama tidak berurutan. Topik yang baru dibuka mulai dari soal arti dan gambar.
+  const ganjalan = (xs: Soal[]) => xs.reduce((n, x, i) => {
+    const lalu = xs[i - 1];
+    return n + (lalu?.kata === x.kata ? 10 : 0) + (lalu && jenisSoal(lalu) === jenisSoal(x) ? 2 : 0)
+      + (baru && i < 2 && x.pola && x.pola !== "gambar" ? 1 : 0);
+  }, 0);
+  let urut = acak(pilih);
+  for (let i = 0; i < 200 && ganjalan(urut); i++) {
+    const lain = acak(pilih);
+    if (ganjalan(lain) < ganjalan(urut)) urut = lain;
+  }
+  return urut;
+}
+
+/** Setelah salah: soal lain tentang kata yang sama, supaya yang diulang katanya, bukan soalnya. */
+export function soalPengganti(s: Soal, cadangan: Soal[], antrean: Soal[], p: Progres): Soal {
+  if (!s.kata) return s;
+  const lama = palingLama(p);
+  // Sebaiknya sama sulitnya, tetapi dengan jenis yang lain.
+  const beda = (x: Soal) => (x.tingkat === s.tingkat ? 0 : 2) + (jenisSoal(x) === jenisSoal(s) ? 1 : 0);
+  return acak(cadangan.filter((x) => x.kata === s.kata && !antrean.includes(x)))
+    .sort((a, b) => beda(a) - beda(b) || lama(a, b))[0] ?? s;
+}
+
 /** Soal ujian topik: acak, paling banyak SOAL_UJIAN. */
-export const soalUjian = (u: Unit) => acak(u.soal).slice(0, SOAL_UJIAN);
+export const soalUjian = (u: Unit, p: Progres) =>
+  berpola(u.soal) ? pilihSoal(u.soal, p, SOAL_UJIAN) : acak(u.soal).slice(0, SOAL_UJIAN);
 
 export const semuaSimpul = (units: Unit[]) => units.flatMap((u) => u.simpul);
 
@@ -123,8 +191,8 @@ export function statusSimpul(u: Unit, s: Simpul, j: StatusJalur, kini: string | 
 
 // ---------- Bentuk soal di pelajaran ----------
 
-/** pilih: empat pilihan. ketik: tulis angkanya. tebak: jawaban Bibi benar atau salah? */
-export type Bentuk = "pilih" | "ketik" | "tebak";
+/** pilih: empat pilihan. ketik: tulis angkanya. tebak: jawaban Bibi benar atau salah? susun: urutkan kata jadi kalimat. */
+export type Bentuk = "pilih" | "ketik" | "tebak" | "susun";
 const ANGKA = /^(\d{1,5})(\s?[^\d\s$.,/:][^\d$]*)?$/;
 
 /** Angka dan satuan jawaban yang bisa diketik, kalau semua pilihan berupa angka dengan satuan yang sama. */
@@ -137,8 +205,10 @@ export function jawabanAngka(s: Soal, bahasa: Bahasa) {
   return { angka, satuan: satuan.trim() };
 }
 
-/** Bentuk soal menurut urutannya di pelajaran Matematika. Soal yang diulang selalu memakai pilihan biasa. */
+/** Bentuk soal menurut jenisnya (Mandarin) atau urutannya di pelajaran (Matematika). Soal yang diulang memakai pilihan biasa. */
 export function bentukSoal(s: Soal, urutan: number, total: number): Bentuk {
+  if (s.susunan) return "susun";
+  if (s.pola === "baca") return urutan < total && urutan % 2 ? "tebak" : "pilih";
   if ((s.mapel ?? "mtk") !== "mtk" || total < 8 || urutan >= total) return "pilih";
   if (urutan % 5 === 2) return "tebak";
   if (urutan % 5 === 4 || urutan === 6) return (["id", "en", "zh"] as const).every((b) => jawabanAngka(s, b)) ? "ketik" : "pilih";
@@ -213,12 +283,13 @@ export function selesaikanSimpul(j: StatusJalur, id: string, madu: number): Stat
 }
 
 /** Soal untuk latihan isi hati: soal yang pernah salah di kelas ini, kalau tidak ada soal dari pelajaran yang sudah selesai. */
-export function soalLatihanHati(units: Unit[], j: StatusJalur, salahIds: string[], banyak = 5): Soal[] {
-  const semua = units.flatMap((u) => u.soal);
+export function soalLatihanHati(units: Unit[], j: StatusJalur, salahIds: string[], bolehDengar = true, banyak = 5): Soal[] {
+  const boleh = (s: Soal) => bolehDengar || s.pola !== "dengar";
+  const semua = units.flatMap(semuaSoal).filter(boleh);
   const salah = new Set(salahIds);
   const dariSalah = acak(semua.filter((s) => salah.has(s.id)));
   if (dariSalah.length >= banyak) return dariSalah.slice(0, banyak);
-  const sudah = acak(units.flatMap((u) => u.simpul.filter((s) => j.selesai[s.id]).flatMap((s) => s.soal)).filter((s) => !salah.has(s.id)));
+  const sudah = acak(units.flatMap((u) => u.simpul.filter((s) => j.selesai[s.id]).flatMap((s) => s.soal)).filter((s) => boleh(s) && !salah.has(s.id)));
   const isi = [...dariSalah, ...sudah];
   if (isi.length < banyak) isi.push(...acak(units[0]?.soal ?? []).filter((s) => !isi.includes(s)));
   return isi.slice(0, banyak);

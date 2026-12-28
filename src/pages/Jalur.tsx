@@ -18,6 +18,8 @@ import {
   hariTampil,
   jalurDari,
   lulus,
+  pilihSoal,
+  semuaSoal,
   selesaikanSimpul,
   simpulKini,
   sisaMsHati,
@@ -29,6 +31,7 @@ import {
   type Unit,
 } from "../lib/jalur";
 import Lipat from "../components/Lipat";
+import { bisaDengarMandarin } from "../components/Suara";
 import { translate } from "../lib/bibi";
 import MathPractice from "./Beranda";
 import { RUMPUN, SAINS, isSains, rumpunDari, type Rumpun } from "../lib/mapel";
@@ -41,6 +44,8 @@ export interface SesiJalur {
   jenis: "pelajaran" | "ujian" | "hati";
   kelas: Kelas;
   soal: Soal[];
+  /** Soal Mandarin lain di topik ini, untuk mengulang kata yang salah dengan soal berbeda. */
+  cadangan?: Soal[];
   simpulId?: string;
   /** simpul yang sudah pernah selesai dikerjakan ulang */
   ulang?: boolean;
@@ -135,10 +140,13 @@ export default function Jalur({
       return;
     }
     if (kelas > 2 && j.hati <= 0) return setHatiHabis(true);
+    const suara = bisaDengarMandarin();
+    const bisa = (q: Soal) => q.pola !== "dengar" || suara;
     onMulai({
       jenis: s.jenis === "ujian" ? "ujian" : "pelajaran",
       kelas,
-      soal: s.jenis === "ujian" ? soalUjian(u) : s.soal,
+      soal: s.jenis === "ujian" ? soalUjian(u, progres) : mapel === "zh" ? pilihSoal(s.soal.filter(bisa), progres) : s.soal,
+      cadangan: mapel === "zh" ? semuaSoal(u).filter(bisa) : undefined,
       simpulId: s.id,
       ulang: !!j.selesai[s.id],
       topik: u.topik,
@@ -165,7 +173,7 @@ export default function Jalur({
   const latihanHati = () => {
     if (!units) return;
     setHatiHabis(false);
-    onMulai({ jenis: "hati", kelas, soal: soalLatihanHati(units.slice(0, batasUnit), j, progres.salahIds) });
+    onMulai({ jenis: "hati", kelas, soal: soalLatihanHati(units.slice(0, batasUnit), j, progres.salahIds, bisaDengarMandarin()) });
   };
 
   return (
