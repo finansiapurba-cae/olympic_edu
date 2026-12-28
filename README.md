@@ -2,7 +2,7 @@
 
 Olympic Edu is a learning app for grades 1–6. Students choose **Math**, **English**, **Traditional Chinese**, or **Science** (Biology, Chemistry and Physics), follow a map of short lessons, and grow a flower for each topic they complete. The interface is available in Indonesian, English, and Traditional Chinese.
 
-[Open Olympic Edu](https://olympic-edu.pucciedu21.workers.dev/) · [Run locally](#run-locally) · [Add learning content](#add-learning-content)
+[Open Olympic Edu](https://olympic-edu.netlify.app/) · [Run locally](#run-locally) · [Add learning content](#add-learning-content)
 
 | Math meadow | English skyline | Traditional Chinese garden |
 | --- | --- | --- |
@@ -241,7 +241,7 @@ Edit [the business configuration](src/config/business.ts) and rebuild to update 
 
 The normal build publishes Indonesian at `/`, English at `/en/`, and Traditional Chinese at `/zh-hant/`. Each has an HTML privacy page under `privacy/`. The same configuration supplies the canonical and social links, `sitemap.xml`, `robots.txt`, and achievement-card address.
 
-When a custom domain is ready, attach it to the deployed Cloudflare Worker, set `customDomain` to its HTTPS origin, rebuild, and deploy. Keep the current origin available for returning families. Browser storage belongs to each origin, so guest progress saved on the Workers address remains accessible there. Signed-in learners can retrieve their synchronized progress on the new domain.
+When a custom domain is ready, attach it to the Netlify project, set `customDomain` to its HTTPS origin, rebuild, and deploy. Keep the current origin available for returning families. Browser storage belongs to each origin, so guest progress saved on the Workers address remains accessible there. Signed-in learners can retrieve their synchronized progress on the new domain.
 
 ## Contributors
 

@@ -92,7 +92,7 @@ export default function SampulLebah({ onMulai, onPaket, jumlahSoal, jumlahPaket 
                       <path d="M2.5 10h15M10 2.5c2.2 2.2 2.2 12.8 0 15M10 2.5c-2.2 2.2-2.2 12.8 0 15" />
                     </svg>
                   </span>
-                  olympicedu.netlify.app
+                  olympic-edu.netlify.app
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[#BAE6FD] to-[#38BDF8] text-[#0B1F4B]" aria-hidden="true">
