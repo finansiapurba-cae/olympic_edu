@@ -17,6 +17,7 @@ import {
   gradeOneMathOrder,
   hariTampil,
   idCerita,
+  idTulis,
   jalurDari,
   lulus,
   pilihSoal,
@@ -314,6 +315,8 @@ export default function Jalur({
             bukaCerita={bukaCerita} onCeritaTerbuka={onCeritaTerbuka}
             onCerita={u => ubah(p => catatMisi(ubahJalur(p, x =>
               selesaikanSimpul(x, idCerita(u), x.selesai[idCerita(u)] ? 0 : MADU.cerita)), "jelajah"))}
+            onTulis={u => ubah(p => catatMisi(ubahJalur(p, x =>
+              selesaikanSimpul(x, idTulis(u), x.selesai[idTulis(u)] ? 0 : MADU.tulis)), "jelajah"))}
             stars={progres.theoryStars ?? {}} watched={progres.filmsWatched ?? {}} explored={progres.theoryRead ?? {}}
             mark={(id,kind)=>ubah(p=>p[kind]?.[id]?p:{
               ...p,[kind]:{...p[kind],[id]:true},activities:(p.activities??0)+1,

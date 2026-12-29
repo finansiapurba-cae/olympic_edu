@@ -405,6 +405,19 @@ try {
       }
     });
   }
+  // Every character of every word can be written, and a second round of writing brings new words.
+  const { kataTulis, KATA_TULIS } = await vite.ssrLoadModule("/src/lib/jalur.ts");
+  for (const [grade, topics] of Object.entries(vocabulary)) {
+    const strokes = (await vite.ssrLoadModule(`/src/data/goresan/${grade}.json`)).default;
+    for (const [, name, , words] of topics) {
+      for (const char of words.flatMap(([w]) => [...w])) {
+        assert(strokes[char]?.strokes.length && strokes[char].strokes.length === strokes[char].medians.length, "Strokes of " + char);
+      }
+      const rounds = [0, 1].map(n => kataTulis(words, n).map(([w]) => w));
+      assert(rounds.every(r => new Set(r).size === KATA_TULIS), name);
+      assert.equal(new Set(rounds.flat()).size, words.length, "Two rounds cover the words of " + name);
+    }
+  }
   for (const text of sentences) {
     const parts = sentenceWords(text);
     assert.equal(parts.map(p => p.text).join(""), text);
@@ -889,6 +902,8 @@ try {
     assert.deepEqual(gabungProgres(both, both), both);
     const read = { ...shared, jalur: { ...shared.jalur, madu: shared.jalur.madu + 10, selesai: { ...shared.jalur.selesai, "C1-a-cerita": 1 } } };
     assert.equal(gabungProgres(read, account).jalur.madu, account.jalur.madu + 10, "Honey for a story is kept");
+    const wrote = { ...shared, jalur: { ...shared.jalur, madu: shared.jalur.madu + 10, selesai: { ...shared.jalur.selesai, "C1-a-tulis": 1 } } };
+    assert.equal(gabungProgres(wrote, account).jalur.madu, account.jalur.madu + 10, "Honey for writing is kept");
     const stale = gabungProgres(shared, account);
     assert.deepEqual([stale.totalDijawab, stale.jalur.madu, stale.riwayat.length], [30, 30, 3]);
     const { siteOrigin } = await vite.ssrLoadModule("/src/config/business.ts");

@@ -129,6 +129,7 @@
 .landscape .watch { --tile:#7140d7; --edge:#44209a }
 .landscape .theory { --tile:#077d68; --edge:#074d46 }
 .landscape .try { --tile:#ef810b; --edge:#af4b03 }
+.landscape .write { --tile:#2c8a3f; --edge:#1c5c2a }
 .landscape .story { --tile:#1f6fd1; --edge:#154a8f }
 .landscape .path-extra b {
   position: absolute;

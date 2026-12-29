@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node scripts/check-courses.mjs && node scripts/generate-pinyin.mjs --check",
     "pinyin": "node scripts/generate-pinyin.mjs",
+    "strokes": "node scripts/generate-strokes.mjs",
     "gen": "node scripts/generate-bank.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -16,6 +17,7 @@
     "@fontsource-variable/fredoka": "^5.3.1",
     "@fontsource-variable/nunito": "^5.3.1",
     "@netlify/blobs": "11.1.4",
+    "hanzi-writer": "^3.7.3",
     "katex": "0.16.11",
     "react": "18.3.1",
     "react-dom": "18.3.1",
