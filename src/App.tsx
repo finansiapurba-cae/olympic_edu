@@ -35,7 +35,8 @@ import { ubahJalur } from "./lib/jalur";
 import { muatProgres, progresBaru, readSave, simpanProgres } from "./lib/progres";
 import { parentCopy, localeForPath } from "./publicPages/copy";
 import { Privacy, privacyHref } from "./publicPages/PublicPages";
-import type { PengaturanSesi, Progres, Soal } from "./types";
+import { readTrialRequest, type TrialSubject } from "./publicPages/trial";
+import type { Kelas, PengaturanSesi, Progres, Soal } from "./types";
 
 const ExamCenter = loadScreen(() => import("./components/EnglishExam"));
 
@@ -72,6 +73,8 @@ const tulisCoba = (ya: boolean) => {
 };
 
 /** Bila fitur akun aktif, murid harus masuk (atau daftar) dulu sebelum berlatih. */
+type TrialPick = { grade: Kelas; subject: TrialSubject };
+
 function Gerbang() {
   const { t, bahasa } = useBahasa();
   const tr = translate(bahasa);
@@ -79,6 +82,17 @@ function Gerbang() {
   const [awal, setAwal] = useState<AccountStart | null>(null);
   const [guest, setGuest] = useState<{ source: string; progress: Progres } | null>(null);
   const [coba, setCoba] = useState(bacaCoba);
+  const [trialPick, setTrialPick] = useState<TrialPick | undefined>(() => {
+    const intent = readTrialRequest(window.location.search);
+    return intent?.grade && intent.subject ? { grade: intent.grade, subject: intent.subject } : undefined;
+  });
+  useEffect(() => {
+    if (!coba || !trialPick) return;
+    const url = new URL(window.location.href);
+    if (!readTrialRequest(url.search)) return;
+    for (const key of ["start", "grade", "subject"]) url.searchParams.delete(key);
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }, [coba, trialPick]);
   const [loadFailed, setLoadFailed] = useState(false);
   const request = useRef(0);
   const allowTrial = useRef(false);
@@ -151,6 +165,7 @@ function Gerbang() {
     return (
       <Aplikasi
         key={AKUN_COBA}
+        trialPick={trialPick}
         coba
         onKeluar={() => {
           tulisCoba(false);
@@ -161,7 +176,8 @@ function Gerbang() {
   if (!sesi)
     return (
       <Masuk
-        onCoba={grade => {
+        onCoba={(grade, subject) => {
+          setTrialPick(grade && subject ? { grade, subject } : undefined);
           const trialProgress = muatProgres(AKUN_COBA);
           if (grade && grade !== (trialProgress.jalur?.kelas ?? 1)) {
             simpanProgres(ubahJalur(trialProgress, j => ({ ...j, kelas: grade })), AKUN_COBA);
@@ -229,14 +245,20 @@ function Aplikasi({
   onSesi,
   onKeluar,
   coba = false,
-}: { sesi?: Sesi; awal?: AccountStart; onSesi?: (s: Sesi) => void; onKeluar?: () => void; coba?: boolean } = {}) {
+  trialPick,
+}: { sesi?: Sesi; awal?: AccountStart; onSesi?: (s: Sesi) => void; onKeluar?: () => void; coba?: boolean; trialPick?: TrialPick } = {}) {
   const { t, bahasa } = useBahasa();
   const copy = parentCopy[bahasa];
   const kunciSimpan = sesi?.id ?? (coba ? AKUN_COBA : undefined);
   const learner = kunciSimpan ?? "local";
   const tr = translate(useBahasa().bahasa);
   const [shareTitle, setShareTitle] = useState<string | null>(null);
-  const [progres, setProgres] = useState<Progres>(() => awal?.progress ?? muatProgres(kunciSimpan));
+  const [progres, setProgres] = useState<Progres>(() => {
+    const saved = awal?.progress ?? muatProgres(kunciSimpan);
+    return trialPick ? ubahJalur(saved, j => ({ ...j, kelas: trialPick.grade, mapel: trialPick.subject })) : saved;
+  });
+  const [startPickedLesson, setStartPickedLesson] = useState(!!trialPick);
+  const [openWeek, setOpenWeek] = useState(false);
   const [langganan, setLangganan] = useState(false);
   const [masukan, setMasukan] = useState<{ soalId?: string } | null>(null);
   const [halaman, setHalaman] = useState<Halaman>("belajar");
@@ -316,6 +338,8 @@ function Aplikasi({
   }, [badgeBaru, dialogBuka]);
 
   const pindah = (h: Halaman, practice=false) => {
+    setOpenWeek(false);
+    setStartPickedLesson(false);
     // Mode coba: latihan bebas dan paket soal hanya untuk pelanggan.
     if (coba && (h === "latihan" || h === "profil")) return setLangganan(true);
     setExamSection(null);
@@ -357,6 +381,10 @@ function Aplikasi({
     setKunciSesi((k) => k + 1);
     pindah("pelajaran");
   };
+  const backToWeek = () => { pindah("statistik"); setOpenWeek(true); };
+  const practiseWeek = (questions: Soal[]) => {
+    if (questions.length) mulaiJalur({ jenis: "review", kelas: questions[0].kelas, topik: [questions[0].topik], soal: questions });
+  };
   const mulai = (s: PengaturanSesi) => {
     setPengaturan(s);
     setKunciSesi((k) => k + 1);
@@ -397,10 +425,10 @@ function Aplikasi({
       {sync.unsaved && <div className="bg-amber-100 px-4 py-2 text-center text-sm font-semibold text-amber-950" role="alert">
         {t.akunGagalSimpan} <button className="ml-1 p-2 font-bold underline" onClick={sync.syncNow}>{t.cobaLagi}</button>
       </div>}
-      {halaman === "belajar" && <Jalur bukaCerita={bukaCerita} onCeritaTerbuka={() => setBukaCerita(undefined)} practiceStart={practiceStart} settings={pengaturan} onPractice={mulai}
+      {halaman === "belajar" && <Jalur startPickedLesson={startPickedLesson} onPickHandled={() => setStartPickedLesson(false)} bukaCerita={bukaCerita} onCeritaTerbuka={() => setBukaCerita(undefined)} practiceStart={practiceStart} settings={pengaturan} onPractice={mulai}
         onFeedback={sesi ? () => setMasukan({}) : undefined} storageKey={learner} progres={progres} kelasAwal={sesi?.kelas ?? pengaturan.kelas} ubah={ubah} onMulai={mulaiJalur} batasUnit={coba ? 1 : undefined} onLangganan={() => setLangganan(true)} onJawabKebun={recordAnswer("jalur")} />}
       {halaman === "pelajaran" && sesiJalur && (
-        <Pelajaran onReport={sesi ? (soalId) => setMasukan({ soalId }) : undefined} key={kunciSesi} learner={learner} onShare={setShareTitle} sesi={sesiJalur} progres={progres} ubah={ubah} onKeluar={() => pindah("belajar")} onCerita={(id) => { setBukaCerita(id); pindah("belajar"); }} onMulai={mulaiJalur} onJawab={recordAnswer("jalur")} />
+        <Pelajaran onReport={sesi ? (soalId) => setMasukan({ soalId }) : undefined} key={kunciSesi} learner={learner} onShare={setShareTitle} sesi={sesiJalur} progres={progres} ubah={ubah} onKeluar={sesiJalur.jenis === "review" ? backToWeek : () => pindah("belajar")} onCerita={(id) => { setBukaCerita(id); pindah("belajar"); }} onMulai={mulaiJalur} onJawab={recordAnswer(sesiJalur.jenis === "review" ? "ulang" : "jalur")} />
       )}
       {halaman === "ujian" && (
         <ExamCenter key={kunciSimpan} learner={kunciSimpan ?? "local"} trial={coba} subscribe={() => setLangganan(true)}
@@ -429,7 +457,7 @@ function Aplikasi({
         />
       )}
       {halaman === "guru" && guru && sesi && <Guru sesi={sesi} onSesi={(s) => onSesi?.(s)} />}
-      {halaman === "statistik" && <Statistik learner={learner} onShare={setShareTitle} progres={progres} username={sesi?.username} onManage={manageProgress} keBeranda={() => pindah("belajar")} />}
+      {halaman === "statistik" && <Statistik onPractiseWeek={practiseWeek} openWeek={openWeek} learner={learner} onShare={setShareTitle} progres={progres} username={sesi?.username} onManage={manageProgress} keBeranda={() => pindah("belajar")} />}
 
       {!sedangLatihan && <MenuBawah aktif={halaman as TujuanMenu} guru={guru} coba={coba} onPilih={pilihMenu} />}
 

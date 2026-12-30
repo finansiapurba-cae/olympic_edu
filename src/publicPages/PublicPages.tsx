@@ -1,9 +1,15 @@
+import { useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 import type { Bahasa, Kelas } from "../types";
 import Ikon, { type NamaIkon } from "../components/Ikon";
 import Logo from "../components/Logo";
 import { adminChat, business, siteOrigin } from "../config/business";
 import { htmlLang, parentCopy, publicPaths } from "./copy";
+
+import { trialGrades, trialSubjects, type TrialSamples, type TrialSubject } from "./trial";
+import { TrialPreview, trialLabels } from "./TrialPreview";
+
+declare const __OLYMPIC_TRIAL_SAMPLES__: TrialSamples;
 
 const languageNames = { id: "Bahasa Indonesia", en: "English", zh: "繁體中文" };
 const languageCodes = { id: "ID", en: "EN", zh: "繁中" };
@@ -57,13 +63,21 @@ interface LandingProps {
   grade?: Kelas;
   onGrade?: (grade: Kelas) => void;
   onLanguage?: (lang: Bahasa) => void;
-  onTrial?: () => void;
+  onTrial?: (grade: Kelas, subject: TrialSubject) => void;
+  previews?: TrialSamples;
   onLogin?: () => void;
   install?: ReactNode;
 }
 
-export function Landing({ language, grade = 1, onGrade, onLanguage, onTrial, onLogin, install }: LandingProps) {
+export function Landing({ language, grade: controlledGrade, onGrade, onLanguage, onTrial, onLogin, previews, install }: LandingProps) {
   const c = parentCopy[language];
+  const [localGrade, setLocalGrade] = useState<Kelas>(1);
+  const grade = controlledGrade ?? localGrade;
+  const [subject, setSubject] = useState<TrialSubject>("mtk");
+  const chooseGrade = onGrade ?? setLocalGrade;
+  const labels = trialLabels[language];
+  const names = { mtk: c.courses[0][0], eng: c.courses[1][0], zh: c.courses[2][0], bio: labels.science };
+  const sample = (previews ?? __OLYMPIC_TRIAL_SAMPLES__)[grade][subject];
   return <div className="parent-page">
     <div className="parent-sky">
       <PublicHeader language={language} onLanguage={onLanguage} />
@@ -71,8 +85,29 @@ export function Landing({ language, grade = 1, onGrade, onLanguage, onTrial, onL
         <div className="parent-hero-copy">
           <h1 id="parent-title">{c.headline}</h1>
           <p>{c.intro}</p>
-          <div className="parent-actions">
-            <a className="login-action trial" href="?start=trial" onClick={e => activate(e, onTrial)}><Ikon nama="roket" />{c.trial}</a>
+          <form method="get" className="trial-entry" onSubmit={event => {
+            if (onTrial) { event.preventDefault(); onTrial(grade, subject); }
+          }}>
+            <input type="hidden" name="start" value="trial"/>
+            <div className="trial-fields">
+              <label>{c.gradeLabel}
+                <select name="grade" value={grade} onChange={e => chooseGrade(Number(e.target.value) as Kelas)}>
+                  {trialGrades.map(k => <option key={k} value={k}>{c.grade(k)}</option>)}
+                </select>
+              </label>
+              <label>{labels.subject}
+                <select name="subject" value={subject} onChange={e => setSubject(e.target.value as TrialSubject)}>
+                  {trialSubjects.map(s => <option key={s} value={s}>{names[s]}</option>)}
+                </select>
+              </label>
+            </div>
+            <p className="trial-included">{labels.free}</p>
+            <div className="parent-actions">
+              <button className="login-action trial" type="submit"><Ikon nama="roket" />{c.trial}</button>
+              <a className="parent-login" href="#trial-preview">{c.sample}</a>
+            </div>
+          </form>
+          <div className="trial-account">
             <a className="parent-login" href="#login" onClick={e => activate(e, onLogin)}>{c.login}</a>
             {install}
           </div>
@@ -83,42 +118,20 @@ export function Landing({ language, grade = 1, onGrade, onLanguage, onTrial, onL
     </div>
     <main className="parent-body">
       <noscript><p className="parent-card">{c.noScript}</p></noscript>
+      <div className="parent-pair">
+        <TrialPreview key={sample.id + language} sample={sample} grade={grade} language={language} subjectLabel={names[subject]}/>
+        <section className="parent-card" id="packages">
+          <h2>{c.plans}</h2>
+          <PackagePrices language={language} />
+          <AdminLink language={language} message={c.subscribeMessage(grade)} />
+        </section>
+      </div>
       <section aria-labelledby="parent-subjects">
         <h2 id="parent-subjects">{c.subjects}</h2>
         <div className="parent-courses">
           {c.courses.map(([name, detail], i) => <article key={name} className="parent-card"><Ikon nama={subjectIcons[i]} /><h3>{name}</h3><p>{detail}</p></article>)}
         </div>
       </section>
-      <div className="parent-pair">
-        <section className="parent-card parent-sample">
-          <h2>{c.sample}</h2><p className="sample-level">{c.sampleLevel}</p>
-          <p className="sample-question">{c.sampleQuestion}</p>
-          <svg className="mx-auto my-3 w-full max-w-sm" viewBox="0 0 328 80" aria-hidden="true">
-            <rect x="1" y="1" width="183" height="78" rx="16" fill="#e1f4ff"/>
-            <path d="M195 40h18m-9-9v18" fill="none" stroke="#284667" strokeWidth="5" strokeLinecap="round"/>
-            <rect x="224" y="1" width="103" height="78" rx="16" fill="#d8f7ed"/>
-            {Array.from({length:10},(_,i)=><g key={i} transform={"translate("+(i<7?16+i*23:242+(i-7)*26)+" 10) rotate(7 7 30)"}>
-              <rect width="14" height="48" rx="3" fill={i<7?"#eeab23":"#15867a"}/>
-              <rect width="14" height="9" rx="3" fill="#e96968"/>
-              <path d="M0 8h14v5H0z" fill="#526984"/>
-              <path d="M0 48h14L7 61Z" fill="#e4bd88"/>
-              <path d="M4 55h6l-3 6Z" fill="#34475b"/>
-              <path d="M4 15v30" stroke="#fff" strokeWidth="2" opacity=".52"/>
-            </g>)}
-          </svg>
-          <details><summary>{c.answer}</summary><p>{c.solution}</p></details>
-        </section>
-        <section className="parent-card" id="packages">
-          <h2>{c.plans}</h2>
-          <PackagePrices language={language} />
-          <label className="parent-grade">{c.gradeLabel}
-            <select value={grade} disabled={!onGrade} onChange={e => onGrade?.(Number(e.target.value) as Kelas)}>
-              {[1,2,3,4,5,6].map(k => <option key={k} value={k}>{c.grade(k)}</option>)}
-            </select>
-          </label>
-          <AdminLink language={language} message={c.subscribeMessage(grade)} />
-        </section>
-      </div>
       <section className="parent-card parent-faq">
         <h2>{c.faq}</h2>
         {c.questions.map(([question, answer], i) => <details key={question}>

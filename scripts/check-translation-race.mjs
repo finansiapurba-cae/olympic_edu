@@ -24,8 +24,7 @@ async function run(browser, base, width) {
     await prompt.waitFor();
   };
   try {
-    await page.goto(new URL("/en/",base).href,{waitUntil:"domcontentloaded"});
-    await page.locator(".parent-actions .trial").click();
+    await page.goto(new URL("/en/?start=trial",base).href,{waitUntil:"domcontentloaded"});
     await openRace();
     let checked = 0;
     for (let n=1;n<=5;n++) {

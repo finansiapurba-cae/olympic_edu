@@ -230,3 +230,23 @@
   .account-help { margin-top: 12px }
   .login-or { margin: 15px 0 10px }
 }
+
+.trial-entry { margin-top: 18px; }
+.trial-fields { display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); gap: 12px; }
+.trial-fields label { display: grid; align-content: end; gap: 4px; font-weight: 800; }
+.trial-fields select { width: 100%; min-width: 0; min-height: 44px; border: 1px solid #a7bdd7; border-radius: 12px; padding: 7px 9px; color: #193454; background: white; font: inherit; font-size: 16px; }
+.trial-entry .trial-included { font-size: 14px; margin-top: 9px; color: #37516a; }
+.trial-entry .parent-actions { margin: 14px 0; }
+.trial-account { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 12px 8px 0; }
+.trial-account a.parent-login { border: 0; padding: 4px 0; min-height: 32px; text-decoration: underline; text-underline-offset: 3px; background: transparent; }
+.parent-sample { scroll-margin-top: 18px; }
+.parent-sample fieldset { min-width: 0; }
+.parent-sample legend { white-space: pre-line; }
+.trial-picture { margin: 6px 0 10px; font-size: 25px; line-height: 1.35; }
+.trial-answers { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
+.trial-answers label { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 9px; background: white; border: 1px solid #e4d6a8; border-radius: 10px; cursor: pointer; overflow-wrap: anywhere; }
+.trial-answers label:focus-within { outline: 2px solid #1755bd; }
+.trial-answers label:has(:checked) { background: #e8f2ff; border-color: #527fb6; }
+.trial-answers input { flex-shrink: 0; }
+.trial-feedback:not(:empty) { margin-top: 8px; font-weight: 750; }
+@media (max-width: 380px) { .trial-fields { grid-template-columns: minmax(0, 1fr); gap: 8px; } }

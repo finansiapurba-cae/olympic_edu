@@ -85,3 +85,4 @@
   .uji-calon i { width:58px; height:58px; font-size:31px }
   .uji-panggung { height:184px }
 }
+.uji .uji-observe { min-height:44px; padding:.4rem .8rem; margin-top:.5rem; border:1px solid #43708a; border-radius:.6rem; background:#fff; color:#174a61; font-weight:800 }

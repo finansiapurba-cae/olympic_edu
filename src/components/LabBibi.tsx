@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { experimentFor, labFor, type Experiment, type Specimen } from "../data/experiments";
+import { scienceIdeas } from "../data/bank/science/ideas";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import { bintangDari, catatLain, catatanGame, type HasilPermainan } from "../lib/permainan";
@@ -38,12 +39,30 @@ export default function LabBibi() {
   const [uji, setUji] = useState(() => siapkan(topik));
   const [i, setI] = useState(0);
   const [tebak, setTebak] = useState<number>();
+  const [firstGuess, setFirstGuess] = useState<number>();
   const [tahap, setTahap] = useState<"tebak" | "uji" | "lihat">("tebak");
   const [benar, setBenar] = useState(0);
   const [hasil, setHasil] = useState<HasilPermainan>();
   const kaki = useRef<HTMLButtonElement>(null);
   const { item, tebakan } = uji[i];
   const result = lab.results[item.result];
+  const retrying = firstGuess !== undefined && tahap === "tebak";
+  const clue = scienceIdeas[lab.id]?.[bahasa] ?? ({
+    bulb: tr("Ikuti kabelnya. Bisakah arus melewati benda di celah?", "Trace the wire. Can current cross the object in the gap?", "沿著電線看看。電流能穿過缺口中的物品嗎？"),
+    tank: tr("Bandingkan berat benda dengan air yang volumenya sama.", "Compare the object with the weight of the same volume of water.", "比較物品和同體積水的重量。"),
+    cup: tr("Bayangkan sesudah diaduk. Apakah bahannya masih tampak terpisah?", "Imagine stirring. Would the material still be visible separately?", "想像攪拌後的樣子，還看得到分開的材料嗎？"),
+    magnet: tr("Periksa bahannya. Apakah mengandung besi?", "Look at its material. Does it contain iron?", "看看物品的材質，有含鐵嗎？"),
+    acid: tr("Ingat warna indikator kubis untuk asam dan basa.", "Recall the cabbage indicator colours for acids and bases.", "想一想高麗菜指示劑遇酸或鹼時的顏色。"),
+    sort: tr("Bandingkan ciri benda dengan kedua kelompok.", "Compare a feature of the item with the two groups.", "比較物品的特徵和兩個類別。"),
+    search: tr("Bandingkan satu ciri benda dengan tiap pilihan.", "Compare one feature of the item with each choice.", "比較物品的一項特徵和每個選項。"),
+  }[lab.scene]);
+  function predict() {
+    if (tebak === undefined || tahap !== "tebak") return;
+    if (firstGuess === undefined && tebak !== item.result) {
+      setFirstGuess(tebak); setTebak(undefined); return;
+    }
+    setTahap("uji");
+  }
 
   // The result appears once the thing has moved. Without animation it appears right away.
   useEffect(() => {
@@ -58,14 +77,15 @@ export default function LabBibi() {
   useEffect(() => { if (tahap === "lihat") kaki.current?.focus({ preventScroll: true }); }, [tahap]);
 
   function lanjut() {
-    const total = benar + Number(tebak === item.result);
+    const firstRight = (firstGuess ?? tebak) === item.result;
+    const total = benar + Number(firstRight);
     setBenar(total);
-    update((p) => catatLain(p, grade, subject, "mudah", tebak === item.result));
-    if (i < uji.length - 1) { setI(i + 1); setTebak(undefined); setTahap("tebak"); return; }
+    update((p) => catatLain(p, grade, subject, "mudah", firstRight));
+    if (i < uji.length - 1) { setI(i + 1); setTebak(undefined); setFirstGuess(undefined); setTahap("tebak"); return; }
     setHasil(selesai({ kunci: `${unit!.id}${lab === topik || lab.id === topik.id ? "" : "-" + lab.id}`, benar: total, dijawab: uji.length, bintang: bintangDari(total, uji.length), tugas: "jelajah:percobaan" }));
   }
   function mulaiLab(l: Experiment) {
-    mulai(); setLab(l); setUji(siapkan(l)); setI(0); setTebak(undefined); setTahap("tebak"); setBenar(0); setHasil(undefined);
+    mulai(); setLab(l); setUji(siapkan(l)); setI(0); setTebak(undefined); setFirstGuess(undefined); setTahap("tebak"); setBenar(0); setHasil(undefined);
   }
 
   if (hasil) {
@@ -104,6 +124,9 @@ export default function LabBibi() {
         {lihat && tebak === item.result && <Percikan />}
       </div>
       <p className="uji-nama">{item.name[bahasa]}</p>
+      {retrying && <div className="bee-reveal" role="status"><strong>{tr("Coba prediksi lagi", "Try your prediction again", "再預測一次")}</strong>
+        <p>{clue}</p><button type="button" className="uji-observe" onClick={()=>{setTebak(firstGuess);setTahap("uji");}}>
+          {tr("Lihat hasil percobaan", "Show the experiment result", "看看實驗結果")}</button></div>}
       <p className="uji-tanya">{tahap === "tebak" ? tr("Apa tebakanmu?", "What is your prediction?", "你猜是什麼？") : tahap === "uji" ? tr("Bibi sedang menguji...", "Bibi is testing...", "Bibi 正在試……") : ""}</p>
       <div className="uji-pilihan" role="group" aria-label={lab.question[bahasa]} data-tiga={tebakan.length > 2 || undefined}>
         {tebakan.map((r) => <button type="button" key={r} disabled={tahap !== "tebak"} aria-pressed={tebak === r}
@@ -118,7 +141,7 @@ export default function LabBibi() {
     </div>
     <div className="bee-foot">
       {lihat ? <button type="button" ref={kaki} className="bee-main" onClick={lanjut}>{i === uji.length - 1 ? tr("Lihat hasil", "See results", "看結果") : tr("Uji berikutnya", "Test the next one", "試下一個")}<Ikon nama="maju" tebal={3} /></button>
-        : <button type="button" className="bee-main uji-tombol" disabled={tebak === undefined || tahap === "uji"} onClick={() => setTahap("uji")}><span aria-hidden="true">🧪</span>{tr("Uji!", "Test it!", "試試看！")}</button>}
+        : <button type="button" className="bee-main uji-tombol" disabled={tebak === undefined || tahap === "uji"} onClick={predict}><span aria-hidden="true">🧪</span>{tr("Uji!", "Test it!", "試試看！")}</button>}
     </div>
   </>;
 }

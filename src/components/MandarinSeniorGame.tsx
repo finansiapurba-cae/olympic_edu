@@ -44,6 +44,16 @@ function Gloss({ line, show }: {line: MeaningLine; show: boolean}) {
   return <small className="ms-gloss" lang={bahasa === "id" ? "id" : "en"}>{bahasa === "id" ? line.id : line.en}</small>;
 }
 
+function LineMeaning({ line, all }: { line: MeaningLine; all: boolean }) {
+  const tr = useWords();
+  return all ? <Gloss line={line} show /> : <details className="ms-line-meaning">
+    <summary aria-label={tr("Arti petunjuk: ", "Meaning of clue: ", "提示翻譯：") + line.text}>
+      {tr("Lihat arti", "Show meaning", "查看翻譯")}
+    </summary>
+    <Gloss line={line} show />
+  </details>;
+}
+
 function TileDesk({ data, zhGoal, readings, solved, success }: {
   data: TileRound; zhGoal: string; readings: boolean; solved: boolean; success: () => void;
 }) {
@@ -99,7 +109,7 @@ function Conversation({ rounds, index, readings, meaning, solved, success }: {
   const [tried, setTried] = useState<string[]>([]);
   return <div className="ms-task">
     <h3>{tr(...data.situation)}</h3>
-    <div className="ms-bubble"><Lebah ukuran={45}/><div><Pinyin {...data.partner} show={readings}/><Gloss line={data.partner} show={meaning}/></div></div>
+    <div className="ms-bubble"><Lebah ukuran={45}/><div><Pinyin {...data.partner} show={readings}/><LineMeaning line={data.partner} all={meaning}/></div></div>
     <Voice text={solved ? data.response.text : data.partner.text} />
     <p>{tr("Apa yang akan kamu katakan?", "What would you say?", "你會怎麼回答？")}</p>
     <div className="ms-replies">{(solved ? [data.reply] : choices).map(choice =>
@@ -134,11 +144,11 @@ function Detective({ cases, index, words, readings, meaning, solved, success }: 
     <p>{linked ? tr("Apa jawaban dari kedua petunjuk ini?", "What do these two clues point to?", "根據這兩條線索，答案是什麼？")
       : tr("Ketuk dua catatan Mandarin yang bersama-sama menjawab pertanyaan.", "Tap two Mandarin notes that together solve the case.", "選出兩張能一起解開謎題的線索卡。")}</p>
     <div className="ms-notes">{(linked ? problem.clues : notes).map(note =>
-      <button type="button" key={note.text} aria-pressed={picked.includes(note)} data-zh={note.text}
+      <div className="ms-clue" key={note.text}><button type="button" aria-pressed={picked.includes(note)} data-zh={note.text}
         disabled={linked || (picked.length === 2 && !picked.includes(note))}
         onClick={() => { if (!picked.includes(note)) ucapkan(note.text, false, true); setPicked(picked.includes(note) ? picked.filter(n => n !== note) : [...picked, note]); }}>
-        <Ikon nama={picked.includes(note) ? "centang" : "buku"}/><span><Pinyin {...note} show={readings}/><Gloss line={note} show={meaning}/></span>
-      </button>)}</div>
+        <Ikon nama={picked.includes(note) ? "centang" : "buku"}/><span><Pinyin {...note} show={readings}/></span>
+      </button><LineMeaning line={note} all={meaning}/></div>)}</div>
     {linked ? <>
       <Voice text={problem.clues.map(note => note.text).join("")}/>
       <div className="ms-answers">{(solved ? [problem.answer] : choices).map(word =>

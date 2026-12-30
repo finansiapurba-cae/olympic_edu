@@ -23,6 +23,24 @@ function Cells({count,filled,icon,columns=count,unknown=false}:{
   </div>;
 }
 
+function CountGroups({groups, fraction}: {groups:{icon:string;count:number;size:number}[]; fraction?:boolean}) {
+  const tr = translate(useBahasa().bahasa);
+  const [marked,setMarked] = useState<string[]>([]);
+  const sum = groups.reduce((v,g,row)=>v+marked.filter(id=>id.startsWith(row+"-")).length*g.size,0);
+  return <div className="oe-stack">
+    {groups.map((g,row)=><div className="oe-count-row" key={row}>{times(g.count,i=>{
+      const id=row+"-"+i;
+      const active=marked.includes(id);
+      return <button type="button" key={id} className="oe-count-group" aria-pressed={active}
+        aria-label={tr(`Kelompok ${row+1}, gambar ${i+1}, berisi ${g.size}`, `Group ${row+1}, picture ${i+1}, contains ${g.size}`, `第 ${row+1} 組，第 ${i+1} 張，有 ${g.size} 個`)}
+        onClick={()=>setMarked(active?marked.filter(n=>n!==id):[...marked,id])}>
+        <b aria-hidden="true">{g.icon}</b><span aria-hidden="true">{g.size<=12 ? "●".repeat(g.size) : "× "+g.size}</span>
+      </button>;
+    })}</div>)}
+    <output>{fraction ? tr("Buku yang dipilih","Books selected","選取的書本") : tr("Jumlah yang dihitung","Counted so far","目前計數")} · {sum}</output>
+  </div>;
+}
+
 function FactorBoard({total,candidates}:{total:number;candidates:number[]}) {
   const [group,setGroup]=useState<number>();
   const tr=translate(useBahasa().bahasa);
@@ -101,11 +119,9 @@ export default function MathSupport({soal,revealed}:Props) {
       const first=legs?(prompt.includes("rabbit")?"🐇":prompt.includes("goat")?"🐐":"🐈"):"🚲";
       const second=legs?(prompt.includes("hen")?"🐔":"🦆"):"🛺";
       const x=legs?4:2,y=legs?2:3;
-      return card(legs?tr("Satu titik untuk tiap kaki.","Each dot stands for one leg.","每個圓點代表一隻腳。"):
-        tr("Satu titik untuk tiap roda.","Each dot stands for one wheel.","每個圓點代表一個輪子。"),
-        <div className="oe-stack">{[[first,x,a],[second,y,b]].map(([icon,n,count])=>
-          <Row key={icon}><Token>{icon}<small>{"●".repeat(Number(n))}</small></Token>
-          <span>× {count}</span></Row>)}</div>,a+" × "+x+" + "+b+" × "+y);
+      return card(legs?tr("Ketuk hewan untuk menghitung kakinya. Satu titik berarti satu kaki.","Tap each animal to count its legs. Each dot is one leg.","點選動物來數腳。一個圓點代表一隻腳。"):
+        tr("Ketuk kendaraan untuk menghitung rodanya. Satu titik berarti satu roda.","Tap each vehicle to count its wheels. Each dot is one wheel.","點選車輛來數輪子。一個圓點代表一個輪子。"),
+        <CountGroups key={soal.id} groups={[{icon:first,count:a,size:x},{icon:second,count:b,size:y}]}/>,a+" × "+x+" + "+b+" × "+y);
     }
     case "Number neighbours":
       return card(tr("Maju satu langkah tiap kali.","Move one step at a time.","每次往前走一格。"),
@@ -206,8 +222,8 @@ export default function MathSupport({soal,revealed}:Props) {
         <div className="oe-stack"><Row><Token>🐔<small>● ●</small></Token><Token alt>🐐<small>● ● ● ●</small></Token></Row>
           <Row>{a} {tr("kepala","heads","個頭")} · {b} {tr("kaki","legs","隻腳")}</Row></div>);
     case "Fractions of an amount":
-      return card(tr("Bagian hijau menunjukkan buku cerita.","Green parts represent storybooks.","綠色部分代表故事書。"),
-        <div className="oe-stack"><Row>📚 {a}</Row><Cells count={c} filled={b} icon="✓"/></div>,a+" ÷ "+c+" × "+b);
+      return card(tr(`Ada ${a} buku. Pilih ${b} dari ${c} kelompok yang sama besar.`,`There are ${a} books. Select ${b} of the ${c} equal groups.`,`共有 ${a} 本書。從 ${c} 個相等的組中選 ${b} 組。`),
+        <CountGroups key={soal.id} groups={[{icon:"📚",count:c,size:a/c}]} fraction/>,a+" ÷ "+c+" × "+b);
     case "Path around a pool":
       return card(tr("Hanya tepi berwarna kuning yang menjadi jalan.","Only the yellow border is the path.","只有黃色外框是步道。"),<Garden length={a} width={b} path/>);
     case "Volume of a cube": {

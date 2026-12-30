@@ -15,8 +15,7 @@ createRoot(document.getElementById("root")!).render(
     <AppBoundary>
       {new URLSearchParams(window.location.search).get("home") === "1"
         ? <Landing language={localeForPath(window.location.pathname)}
-            onLogin={() => window.location.assign(window.location.pathname + "#login")}
-            onTrial={() => window.location.assign(window.location.pathname + "?start=trial")} />
+            onLogin={() => window.location.assign(window.location.pathname + "#login")} />
         : <ReadingProvider><App /></ReadingProvider>}
     </AppBoundary>
   </StrictMode>,

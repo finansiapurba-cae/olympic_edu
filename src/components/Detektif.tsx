@@ -6,10 +6,32 @@ import { bintangDari, catatLain, catatanGame, type HasilPermainan } from "../lib
 import { answerSound } from "./AnswerSound";
 import Ikon from "./Ikon";
 import MathText from "./MathText";
+import QuestionVisual from "./QuestionVisual";
+import type { Huruf, Soal } from "../types";
 import { HasilGame, Percikan, useGame, useSesiGame } from "./Permainan";
 
 /** How many case ids a topic remembers, so finished cases do not return at once. */
 const INGAT = 24;
+
+function TransferQuestion({question:q}: {question:Soal}) {
+  const {bahasa} = useBahasa();
+  const tr = translate(bahasa);
+  const [open,setOpen] = useState(false);
+  const [attempts,setAttempts] = useState<Huruf[]>([]);
+  const correct = attempts.includes(q.kunci);
+  const text = q.teks[bahasa];
+  return <div className="kasus-transfer">
+    <button type="button" aria-expanded={open} onClick={()=>setOpen(!open)}>{tr("Coba soal serupa", "Try a similar question", "試試類似的題目")}</button>
+    {open && <div><p><MathText text={text.pertanyaan}/></p>
+      <QuestionVisual soal={q} revealed={correct}/>
+      <div className="case-lines repairs">{(["A","B","C","D"] as const).map(h=>
+        <button type="button" key={h} disabled={correct || attempts.includes(h)} onClick={()=>setAttempts([...attempts,h])}>
+          <MathText text={text.pilihan[h]}/></button>)}</div>
+      {attempts.length>0 && <p role="status">{correct ? tr("Tepat!", "Correct!", "答對了！") :
+        tr("Cek gambar dan coba lagi.", "Check the picture and try again.", "看看圖再試一次。")}</p>}
+    </div>}
+  </div>;
+}
 
 /** Bibi made one mistake. Find it, then mend it. Every round has new cases from the current topic. */
 export default function Detektif() {
@@ -28,12 +50,13 @@ export default function Detektif() {
   const [aman, setAman] = useState<number[]>([]);
   const [gagal, setGagal] = useState<(number | string)[]>([]);
   const [bersih, setBersih] = useState(0);
+  const [hintLevel,setHintLevel] = useState(0);
   const [hasil, setHasil] = useState<HasilPermainan>();
   const area = useRef<HTMLDivElement>(null);
   const k = kasus[n];
 
   function reset(i: number) {
-    setN(i); setKetemu(false); setBeres(false); setAman([]); setGagal([]);
+    setN(i); setKetemu(false); setBeres(false); setAman([]); setGagal([]); setHintLevel(0);
     if (area.current) area.current.scrollTop = 0;
   }
   function ulangi() {
@@ -48,7 +71,7 @@ export default function Detektif() {
   function perbaiki(nilai: number | string, benar: boolean) {
     answerSound(benar);
     if (!benar) return setGagal([...gagal, nilai]);
-    const tanpaSalah = !aman.length && !gagal.length;
+    const tanpaSalah = !aman.length && !gagal.length && hintLevel < 2;
     setBeres(true);
     setBersih(bersih + Number(tanpaSalah));
     update((p) => catatLain(p, grade, "mtk", (k.jenis === "langkah" ? k.soal : k.soal[k.salah]).tingkat, tanpaSalah));
@@ -80,6 +103,10 @@ export default function Detektif() {
   const terakhir = gagal[gagal.length - 1];
   const alasan = terakhir === undefined ? "" : k.jenis === "langkah" ? alasanMeleset(k, terakhir as number, bahasa) : alasanCatatan(k, terakhir as "A", bahasa);
   const penjelasan = langkah ? [`$${k.kiri} = ${k.benar}$`] : langkahKasus(k.soal[k.salah], bahasa);
+  const question = k.jenis === "langkah" ? k.soal : k.soal[k.salah];
+  const usedPrompts = new Set(kasus.flatMap(c=>(c.jenis==="langkah"?[c.soal]:c.soal).map(q=>q.teks.en.pertanyaan)));
+  const similar = unit!.soal.filter(q=>q.topik.en===question.topik.en && !usedPrompts.has(q.teks.en.pertanyaan));
+  const extra = similar.length ? similar[n % similar.length] : undefined;
   return <>
     <div className="bee-scroll discover detektif" ref={area} key={n}>
       <div className="bee-row"><strong>{tr("Kasus", "Case", "案件")} {n + 1}/{kasus.length}</strong><span className="kasus-topik">{unit!.topik[0][bahasa]}</span></div>
@@ -103,11 +130,18 @@ export default function Detektif() {
       {ketemu && !beres && <>
         <div className="case-lines repairs">{pilihan.map((x) =>
           <button key={x.nilai} type="button" disabled={gagal.includes(x.nilai)} className={gagal.includes(x.nilai) ? "oops" : ""} onClick={() => perbaiki(x.nilai, x.benar)}><MathText text={x.isi} /></button>)}</div>
-        {alasan && <p role="status" className="kasus-kata"><MathText text={alasan} /></p>}
+        {(alasan || hintLevel>0) && <div className="kasus-kata" role="status">
+          {tr("Coba kerjakan lagi dengan gambar. Periksa angka yang diketahui sebelum memilih.", "Try the picture. Check the given quantities before choosing again.", "試著看圖，先檢查題目給的數量，再選一次。")}
+        </div>}
+        {(alasan || hintLevel>0) && <QuestionVisual soal={question} revealed={false}/>}
+        {hintLevel<2 && <button type="button" className="kasus-hint" onClick={()=>setHintLevel(alasan ? 2 : hintLevel+1)}>
+          {hintLevel || alasan ? tr("Lihat satu langkah", "Show one step", "看一個步驟") : tr("Petunjuk bergambar", "Picture hint", "看圖提示")}</button>}
+        {hintLevel===2 && <p className="kasus-kata" role="status"><MathText text={alasan || penjelasan[0]}/></p>}
       </>}
       {beres && <div className="bee-reveal" role="status">
         <strong>{tr("Begini yang benar", "Here is how it works", "正確的算法")}</strong>
         <ol className="bee-steps">{penjelasan.map((l, i) => <li key={i}><MathText text={l} /></li>)}</ol>
+        {extra && <TransferQuestion key={k.id} question={extra}/>}
       </div>}
     </div>
     {beres && <div className="bee-foot"><button type="button" className="bee-main" onClick={lanjut}>

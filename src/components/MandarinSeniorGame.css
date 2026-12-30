@@ -38,3 +38,10 @@
 .ms-success { justify-content:space-between; padding-top:14px; margin-top:12px; border-top:2px solid #dcebe1; }.ms-success p { color:#17603f; font-weight:800; }
 .ms-replies button[data-solved="true"],.ms-answers button[data-solved="true"] { border-color:#4a926a; background:#e4f4e8; }
 @media(max-width:620px) { .ms-notes { grid-template-columns:1fr; }.ms-notes button { padding:8px 10px; }.ms-bubble { gap:6px; }.ms-head img { width:45px; } }
+
+.ms-clue { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ms-clue > button { flex: 1; }
+.ms-line-meaning { margin-top: 3px; font-size: .85rem; font-weight: 700; color: #594565; }
+.ms-line-meaning summary { cursor: pointer; padding: 6px 5px; width: fit-content; text-decoration: underline; text-underline-offset: 3px; }
+.ms-line-meaning summary:focus-visible { outline: 2px solid currentColor; border-radius: 4px; }
+.ms-line-meaning .ms-gloss { padding: 0 5px 6px; }

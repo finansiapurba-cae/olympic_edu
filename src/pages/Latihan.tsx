@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type
 import BarKemajuan from "../components/BarKemajuan";
 import Dialog from "../components/Dialog";
 import MathText from "../components/MathText";
+import ChoiceAudio from "../components/ChoiceAudio";
 import QuestionReader, { useReadAloud } from "../components/QuestionReader";
 import { sebutPilihan } from "../components/Suara";
 import Tombol from "../components/Tombol";
@@ -395,18 +396,19 @@ export default function Latihan({
             } else gaya = "border-[1.5px] border-garis bg-white opacity-60";
           }
           return (
-            <button
-              key={h}
-              type="button"
-              role="radio"
-              aria-checked={dipilih}
-              disabled={diperiksa}
-              onClick={() => pilih(h)}
-              className={`flex min-h-[60px] items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-base font-bold text-tinta transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-utama/25 disabled:cursor-default ${gaya}`}
-            >
-              <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-sm font-extrabold ${bulat}`}>{h}</span>
-              <MathText text={teks.pilihan[h]} className="min-w-0" />
-            </button>
+            <ChoiceAudio key={soal.id + h} enabled={soal.kelas <= 2 && !soal.mapel && !diperiksa && mode !== "simulasi"} text={teks.pilihan[h]} letter={h}>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={dipilih}
+                disabled={diperiksa}
+                onClick={() => pilih(h)}
+                className={`flex min-h-[60px] items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-base font-bold text-tinta transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-utama/25 disabled:cursor-default ${gaya}`}
+              >
+                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-sm font-extrabold ${bulat}`}>{h}</span>
+                <MathText text={teks.pilihan[h]} className="min-w-0" />
+              </button>
+            </ChoiceAudio>
           );
         })}
       </div>
