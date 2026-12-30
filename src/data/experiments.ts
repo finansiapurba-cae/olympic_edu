@@ -1,14 +1,16 @@
 import type { Kelas, Sains, Teks3 } from "../types";
+import { scienceTopics } from "./bank/science";
+import { topicLabs } from "./topicLabs";
 
 type Row = [id: string, en: string, zh: string];
 /** A thing to test. The note explains results that often surprise children. */
-export interface Specimen { emoji: string; name: Teks3; result: 0 | 1; note?: Teks3 }
+export interface Specimen { emoji: string; name: Teks3; result: number; note?: Teks3 }
 export interface Experiment {
   id: string;
   /** which moving picture shows the result */
-  scene: "sort" | "tank" | "cup" | "acid" | "magnet" | "bulb";
+  scene: "search" | "sort" | "tank" | "cup" | "acid" | "magnet" | "bulb";
   question: Teks3;
-  results: [{ emoji: string; label: Teks3; why: Teks3 }, { emoji: string; label: Teks3; why: Teks3 }];
+  results: { emoji: string; label: Teks3; why: Teks3 }[];
   items: Specimen[];
   /** something a child should know before trying this at home */
   safety?: Teks3;
@@ -19,7 +21,7 @@ const side = (emoji: string, label: Row, why: Row) => ({ emoji, label: teks(labe
 const a = (emoji: string, name: Row, note?: Row): Specimen => ({ emoji, name: teks(name), result: 0, note: note && teks(note) });
 const b = (emoji: string, name: Row, note?: Row): Specimen => ({ ...a(emoji, name, note), result: 1 });
 
-/** One experiment for grades 1–2, 3–4 and 5–6 in every science. */
+/** A classic experiment with things from home, for grades 1–2, 3–4 and 5–6 in every science. */
 const experiments: Record<Sains, [Experiment, Experiment, Experiment]> = {
   bio: [{
     id: "hidup", scene: "sort",
@@ -107,4 +109,23 @@ const experiments: Record<Sains, [Experiment, Experiment, Experiment]> = {
   }],
 };
 
+/** The classic experiment of this grade. */
 export const experimentFor = (subject: Sains, grade: Kelas) => experiments[subject][Math.floor((grade - 1) / 2)];
+
+/** Topics whose own experiment is one of the classics: these really are done with water, a magnet or a battery. */
+const klasik: Record<string, [Sains, Kelas]> = {
+  "Mixtures and solutions": ["kim", 3],
+  "Electric circuits": ["fis", 5],
+};
+
+/** The experiment that belongs to a topic. */
+export function labFor(subject: Sains, grade: Kelas, topic: string): Experiment {
+  if (klasik[topic]) return experimentFor(...klasik[topic]);
+  const { question, items } = topicLabs[topic];
+  const { concepts } = scienceTopics(subject, grade).find((t) => t.name.en === topic)!;
+  return {
+    id: topic, scene: "search", question,
+    results: concepts.map((c) => ({ emoji: c.emoji, label: c.term, why: c.clue })),
+    items,
+  };
+}

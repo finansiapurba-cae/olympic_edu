@@ -1,8 +1,7 @@
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
-import { HADIAH_MISI, TUGAS, bukaHadiah, misiHari, type Tugas } from "../lib/misi";
+import { HADIAH_MISI, bukaHadiah, jelajahUntuk, misiHari, misiSelesai, misiTuntas, tugasUntuk, type Tugas } from "../lib/misi";
 import { tanggalLokal } from "../lib/jalur";
-import { isSains } from "../lib/mapel";
 import type { Kelas, Mapel, Progres } from "../types";
 import Bunga from "./Bunga";
 import Ikon from "./Ikon";
@@ -23,12 +22,10 @@ export default function Misi({ progress, grade, subject, update, onPilih, onRuma
   const m = misiHari(progress);
   const kebun = progress.daily?.[grade];
   const siram = kebun?.day === tanggalLokal() ? kebun.picks.length : 0;
-  const semua = TUGAS.every((x) => m.selesai.includes(x));
-  const nama: Record<Tugas, string> = {
-    pelajaran: tr("Pelajaran", "Lesson", "課程"),
-    kebun: tr("Kebun", "Garden", "花園"),
-    jelajah: isSains(subject) ? tr("Percobaan", "Experiment", "實驗") : subject === "mtk" ? tr("Detektif", "Detective", "偵探") : tr("Cerita", "Story", "故事"),
-  };
+  const semua = misiTuntas(m);
+  const jelajah = jelajahUntuk(subject);
+  const nama = (x: Tugas) => x === "pelajaran" ? tr("Pelajaran", "Lesson", "課程") : x === "kebun" ? tr("Kebun", "Garden", "花園")
+    : x === "jelajah:percobaan" ? tr("Percobaan", "Experiment", "實驗") : x === "jelajah:detektif" ? tr("Detektif", "Detective", "偵探") : tr("Cerita", "Story", "故事");
   const judul = tr("Misi hari ini", "Today’s mission", "今日任務");
   return (
     <section className={`misi ${semua ? "tuntas" : ""}`} aria-label={judul}>
@@ -46,14 +43,14 @@ export default function Misi({ progress, grade, subject, update, onPilih, onRuma
         </button>
       ) : (
         <ol>
-          {TUGAS.map((x) => {
-            const beres = m.selesai.includes(x);
+          {tugasUntuk(subject).map((x) => {
+            const beres = misiSelesai(m, x);
             return <li key={x}>
               <button type="button" className={beres ? "beres" : ""} onClick={() => onPilih(x)}
-                aria-label={nama[x] + (beres ? " · " + tr("selesai", "done", "已完成") : "")}>
+                aria-label={nama(x) + (beres ? " · " + tr("selesai", "done", "已完成") : "")}>
                 <span className="misi-ikon">{beres ? <Ikon nama="centang" tebal={3.5} /> : x === "kebun" ? <Bunga nomor={grade} selesai={siram} total={6} />
-                  : <Ikon nama={x === "pelajaran" ? "pencil" : isSains(subject) ? "labu" : subject === "mtk" ? "mata" : "buku"} tebal={2.5} />}</span>
-                {nama[x]}
+                  : <Ikon nama={x === "pelajaran" ? "pencil" : jelajah === "jelajah:percobaan" ? "labu" : jelajah === "jelajah:detektif" ? "mata" : "buku"} tebal={2.5} />}</span>
+                {nama(x)}
               </button>
             </li>;
           })}

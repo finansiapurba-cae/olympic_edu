@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import katex from "katex";
 import { createServer } from "vite";
 
@@ -53,9 +53,8 @@ try {
   const { mini } = await vite.ssrLoadModule("/src/data/tocfl.ts");
   const { readBook, score, tocflTests } = await vite.ssrLoadModule("/src/lib/papers.ts");
   const { pickReview, answerHistory, unlocked, water } = await vite.ssrLoadModule("/src/lib/garden.ts");
-  const { jawabKebun, catatMisi, misiHari, bukaHadiah, sisaMadu, TUGAS } = await vite.ssrLoadModule("/src/lib/misi.ts");
+  const { jawabKebun, catatMisi, misiHari, bukaHadiah, sisaMadu, tugasUntuk, misiSelesai } = await vite.ssrLoadModule("/src/lib/misi.ts");
   const { HIASAN, beli, taruh, simpanHiasan, rumahDari } = await vite.ssrLoadModule("/src/lib/rumah.ts");
-  const { mistakes } = await vite.ssrLoadModule("/src/data/mistakes.ts");
   const { blooms } = await vite.ssrLoadModule("/src/data/characters.ts");
   const { resetPractice, practiceKey, bandASelectionKey, englishKey, englishSelectionKey } = await vite.ssrLoadModule("/src/lib/practice.ts");
   const { englishTests, testSections, attemptId } = await vite.ssrLoadModule("/src/data/englishTests.ts");
@@ -287,15 +286,6 @@ try {
     const slip=jawabKebun(progresBaru(),g,day(0),cards,0,other);
     assert.deepEqual(slip.salahIds,[cards[0].id]);
     assert.equal(jawabKebun(slip,g,day(0),cards,0,cards[0].kunci),slip);
-    for(const lang of ["id","en","zh"]) {
-      const cases = mistakes(g,lang);
-      assert.equal(new Set(cases.map(c=>c.index)).size,3);
-      for(const c of cases) {
-        assert.equal(new Set(c.fixes).size,3);
-        assert(c.fixes.includes(c.repaired) && c.repaired!==c.lines[c.index]);
-        assert(c.why && c.question);
-      }
-    }
     for (const [, , name, words] of vocabulary[g]) {
       const topic=mandarin(g).filter(q=>q.topik.zh===name);
       for (const [word,pinyin,,,gap] of words) {
@@ -312,10 +302,14 @@ try {
   {
     let kid=progresBaru();
     assert.equal(bukaHadiah(kid,"2026-12-25"),kid);
-    for(const task of TUGAS) { kid=catatMisi(kid,task,"2026-12-25"); assert.equal(catatMisi(kid,task,"2026-12-25"),kid); }
+    for(const task of tugasUntuk("mtk")) { kid=catatMisi(kid,task,"2026-12-25"); assert.equal(catatMisi(kid,task,"2026-12-25"),kid); }
     kid=bukaHadiah(kid,"2026-12-25");
     assert.equal(sisaMadu(kid),15);
     assert.equal(bukaHadiah(kid,"2026-12-25"),kid);
+    // Each explore mission has its own check mark; the shared one saved by earlier versions still counts.
+    const only=catatMisi(progresBaru(),"jelajah:detektif","2026-12-25").misi;
+    assert(misiSelesai(only,"jelajah:detektif") && !misiSelesai(only,"jelajah:cerita") && !misiSelesai(only,"jelajah:percobaan"));
+    assert(misiSelesai({hari:"2026-12-25",selesai:["jelajah"]},"jelajah:cerita"));
     assert.deepEqual(misiHari(kid,"2026-12-26").selesai,[]);
     assert.equal(new Set(HIASAN.map(h=>h.id)).size,12);
     assert.equal(beli(kid,"jamur"),kid);
@@ -329,7 +323,7 @@ try {
     assert(!rumahDari(simpanHiasan(home,"jamur")).taruh.jamur && rumahDari(simpanHiasan(home,"jamur")).punya.includes("jamur"));
   }
   console.log("Checked the daily mission, its gift and Bibi's home.");
-  console.log("Checked review intervals, daily progress, 18 math cases in three languages, character recipes, mini questions and answer migration.");
+  console.log("Checked review intervals, daily progress, character recipes, mini questions and answer migration.");
   const { storyFrame, genres } = await vite.ssrLoadModule("/src/data/stories.ts");
   const { chineseStories } = await vite.ssrLoadModule("/src/data/chineseStories.ts");
   const { englishStories } = await vite.ssrLoadModule("/src/data/englishStories.ts");
@@ -382,6 +376,42 @@ try {
     });
   }
   sentences.push(...blooms.map(b => b.sentence));
+  // The story at the end of each topic leaves out each of its five words once.
+  const { ceritaKata } = await vite.ssrLoadModule("/src/data/ceritaKata.ts");
+  const storyReadings = { ...readings, ...(await vite.ssrLoadModule("/src/data/ceritaPinyin.json")).default };
+  for (const [grade, topics] of Object.entries(vocabulary)) {
+    assert.equal(ceritaKata[grade].length, topics.length);
+    topics.forEach(([, name, , words], i) => {
+      const { judul, baris, gambar } = ceritaKata[grade][i];
+      const gaps = baris.flatMap(([zh]) => [...zh.matchAll(/\{(.+?)\}/g)].map(m => m[1]));
+      assert.deepEqual([...gaps].sort(), words.map(([w]) => w).sort(), "Story words in " + name);
+      assert(gambar && judul.every(Boolean), name);
+      const rest = baris.map(([zh]) => zh.replace(/\{.+?\}/g, "＿")).join("");
+      for (const [w] of words) assert(w.length === 1 || !rest.includes(w), w + " is given away in " + name);
+      for (const line of baris) {
+        assert.equal(line.length, 3);
+        const marks = line.map(x => x.split("{").length - 1);
+        assert(marks[0] <= 1 && new Set(marks).size === 1, line[0]);
+        assert(!/\p{Script=Han}/u.test(line[1] + line[2]), line[0]);
+      }
+      for (const text of [judul[0], ...baris.map(line => line[0].replace(/[{}]/g, ""))]) {
+        assert.equal(storyReadings[text]?.match(/\p{Script=Latin}+/gu).length, text.match(/\p{Script=Han}/gu).length, text);
+      }
+    });
+  }
+  // Every character of every word can be written, and a second round of writing brings new words.
+  const { kataTulis, KATA_TULIS } = await vite.ssrLoadModule("/src/lib/jalur.ts");
+  for (const [grade, topics] of Object.entries(vocabulary)) {
+    const strokes = (await vite.ssrLoadModule(`/src/data/goresan/${grade}.json`)).default;
+    for (const [, name, , words] of topics) {
+      for (const char of words.flatMap(([w]) => [...w])) {
+        assert(strokes[char]?.strokes.length && strokes[char].strokes.length === strokes[char].medians.length, "Strokes of " + char);
+      }
+      const rounds = [0, 1].map(n => kataTulis(words, n).map(([w]) => w));
+      assert(rounds.every(r => new Set(r).size === KATA_TULIS), name);
+      assert.equal(new Set(rounds.flat()).size, words.length, "Two rounds cover the words of " + name);
+    }
+  }
   for (const text of sentences) {
     const parts = sentenceWords(text);
     assert.equal(parts.map(p => p.text).join(""), text);
@@ -524,8 +554,15 @@ try {
     assert(pages.every((time,i)=>Number.isFinite(time) && (!i || time > pages[i-1])),file);
   }
   console.log("Checked 1,500 Band A questions and 150 mini questions, sound effects, 50 stories,", frames.size, "illustrated lines and 25 narration tracks.");
+  const { recordingId, hasRecording } = await vite.ssrLoadModule("/src/lib/mandarinAudio.ts");
+  assert.equal(recordingId("你好"), "86938da3");
+  const clips = JSON.parse(readFileSync("src/data/mandarinAudio.json", "utf8"));
+  assert.deepEqual(readdirSync("public/sounds/zh").sort(), clips.map(id => id + ".mp3").sort(), "Listed recordings and files differ");
+  for (const id of clips) assert(statSync("public/sounds/zh/" + id + ".mp3").size > 1000, id);
+  const spoken = [1,2,3,4,5,6].flatMap(grade => mandarin(grade)).filter(q => !q.pola || !q.suaraAkhir).map(q => q.suara);
+  assert(spoken.filter(hasRecording).length > spoken.length * .95, "Too few Chinese words and sentences have a recording");
   const ids = new Set();
-  const nodes = new Set();
+  const nodes = new Set(), rightLetters = { A: 0, B: 0, C: 0, D: 0 };
   const { mathModels } = await vite.ssrLoadModule("/src/data/theoryMath.ts");
   const { englishLabs, chineseIdeas } = await vite.ssrLoadModule("/src/data/theoryLanguage.ts");
   const { filmPlan, cutCount } = await vite.ssrLoadModule("/src/lib/theoryFilm.ts");
@@ -716,12 +753,18 @@ try {
             const rounds = planRace(unit.soal, level);
             assert.equal(new Set(rounds.map(r => r.q.id)).size, 5);
             for (const r of rounds) {
-              assert(unit.soal.includes(r.q) && r.ms > 0 && labels.includes(r.bot));
+              // The race shuffles its options, so the letters differ from the bank but the answer does not.
+              const bank = unit.soal.find(q => q.id === r.q.id);
+              assert(bank && r.ms > 0 && labels.includes(r.bot));
+              for (const lang of ["id", "en", "zh"]) assert.equal(r.q.teks[lang].pilihan[r.q.kunci], bank.teks[lang].pilihan[bank.kunci]);
+              assert.equal(r.asal[r.q.kunci], bank.kunci);
+              rightLetters[r.q.kunci]++;
               const right = r.q.kunci;
               const wrong = labels.find(letter => letter !== right);
               const rival = { ...r, bot: right };
               assert.deepEqual(scoreRound(rival, right, 0), {pick:right, you:3, bibi:2});
               assert.deepEqual(scoreRound(rival, right, r.ms + 1), {pick:right, you:2, bibi:3});
+              assert.deepEqual(scoreRound(rival, right, 0, true), {pick:right, you:2, bibi:2});
               assert.deepEqual(scoreRound(rival, wrong, 0), {pick:wrong, you:0, bibi:2});
               assert.deepEqual(scoreRound({...r, bot:wrong}, right, 0), {pick:right, you:2, bibi:0});
               assert.deepEqual(scoreRound({...r, bot:wrong}, wrong, 0), {pick:wrong, you:0, bibi:0});
@@ -777,11 +820,13 @@ try {
       assert.deepEqual(progress.perKelas[prefix + grade], { dijawab: 1, benar: 1 });
     }
   }
+  const allLetters = Object.values(rightLetters).reduce((a, b) => a + b);
+  for (const n of Object.values(rightLetters)) assert(Math.abs(n / allLetters - 0.25) < 0.05, "Race answers favour a letter");
   console.log(`Checked ${theoryTopics.size} topic films and activities, ${examples} examples and all three interface languages.`);
   // Science: three topics per branch and grade, each with five clues and five everyday questions.
   const { scienceTopics } = await vite.ssrLoadModule("/src/data/bank/science/index.ts");
   const { scienceIdeas } = await vite.ssrLoadModule("/src/data/bank/science/ideas.ts");
-  const { experimentFor } = await vite.ssrLoadModule("/src/data/experiments.ts");
+  const { experimentFor, labFor } = await vite.ssrLoadModule("/src/data/experiments.ts");
   const scienceNames = new Set(), leaks = [], labs = new Set();
   let scienceQuestions = 0;
   for (const subject of SAINS) for (let grade = 1; grade <= 6; grade++) {
@@ -839,9 +884,80 @@ try {
     const lab = experimentFor(subject, grade);
     labs.add(lab);
     for (const r of [0, 1]) assert(lab.items.filter(x => x.result === r).length >= 5, lab.id);
-    assert.equal(new Set(lab.items.map(x => x.name.en)).size, lab.items.length);
-    for (const row of [lab.question, ...lab.results.flatMap(r => [r.label, r.why]), ...lab.items.flatMap(x => [x.name, ...(x.note ? [x.note] : [])])])
-      assert(row.id && row.en && row.zh, lab.id);
+    // Every topic has its own experiment, and the thing tested never names its result.
+    for (const x of [lab, ...topics.map(t => labFor(subject, grade, t.name.en))]) {
+      assert(x.items.length >= 6 && new Set(x.items.map(i => i.result)).size >= 2, x.id);
+      assert(x.items.every(i => x.results[i.result]), x.id);
+      assert.equal(new Set(x.items.map(i => i.name.en)).size, x.items.length, x.id);
+      for (const row of [x.question, ...x.results.flatMap(r => [r.label, r.why]), ...x.items.flatMap(i => [i.name, ...(i.note ? [i.note] : [])])]) {
+        assert(row.id && row.en && row.zh, x.id);
+        assert(!/\p{Script=Han}/u.test(row.id + row.en) && /\p{Script=Han}/u.test(row.zh), x.id + " " + row.en);
+      }
+      if (x.scene === "search") for (const i of x.items) for (const lang of ["id", "en", "zh"]) {
+        const name = i.name[lang].toLowerCase(), term = x.results[i.result].label[lang].toLowerCase();
+        if (lang === "zh" ? name.includes(term) : ` ${name.replace(/[^\p{L}\d]+/gu, " ")} `.includes(` ${term} `)) leaks.push(["lab", x.id, lang, name, term].join(" | "));
+      }
+    }
+  }
+  // Games: honey limits, records, shuffled options and cases for every Math topic.
+  {
+    const { selesaiGame, catatanGame, acakPilihan, angkaDari, catatLain } = await vite.ssrLoadModule("/src/lib/permainan.ts");
+    const { MADU_GAME, BATAS_MADU_HARIAN, MADU_SATU_BINTANG } = await vite.ssrLoadModule("/src/config/games.ts");
+    const { rencanaKasus, langkahKasus, hitungRumus, LANGKAH_MIN } = await vite.ssrLoadModule("/src/lib/detektif.ts");
+    const play = (p, id, game, right, stars, day, extra = {}) => selesaiGame(p, { id, game, kunci: "K1-x", kelas: 1, mapel: "mtk", benar: right, dijawab: 5, bintang: stars, durasiDetik: 40, ...extra }, day);
+    let kid = progresBaru(), day = "2026-12-25", n = 0;
+    const first = play(kid, "g0", "race", 4, 2, day, { menang: true });
+    assert.deepEqual([first.hasil.madu, first.hasil.sesudah, first.hasil.rekor, first.progres.riwayat.length], [5, 5, false, 1]);
+    assert.equal(play(kid, "g0", "race", 1, 1, day).hasil.madu, MADU_SATU_BINTANG);
+    for (const game of Object.keys(MADU_GAME)) {
+      let earned = 0;
+      for (let i = 0; i < 12; i++) { const r = play(kid, "g" + ++n, game, 5, 3, day); earned += r.hasil.madu; kid = r.progres; }
+      assert(earned <= MADU_GAME[game].batas, game);
+    }
+    assert.equal(sisaMadu(kid), BATAS_MADU_HARIAN, "All games together stay under the daily limit");
+    assert(play(kid, "again", "race", 5, 3, day).hasil.penuh);
+    assert.equal(play(kid, "next", "race", 5, 3, "2026-12-26").hasil.madu, MADU_GAME.race.main);
+    assert.equal(catatanGame(kid, "race", "K1-x").main, 12);
+    assert.equal(catatLain({ ...progresBaru(), streak: 4 }, 1, "eng", "mudah", false).streak, 4, "A miss in a game never ends the streak");
+    for (let grade = 1; grade <= 6; grade++) {
+      const bank = await muatSoal(grade, "mtk");
+      const same = acakPilihan(bank[0], angkaDari("x"));
+      assert.deepEqual(same, acakPilihan(bank[0], angkaDari("x")), "The same seed gives the same order");
+      for (const unit of susunJalur(grade, bank)) for (let i = 0; i < 4; i++) {
+        const cases = rencanaKasus(unit.soal, grade, () => false);
+        assert.equal(cases.length, 3, unit.id);
+        for (const c of cases) {
+          for (const own of [c.soal].flat()) assert(unit.soal.some(q => q.id === own.id), unit.id);
+          if (c.jenis === "langkah") for (const lang of ["id", "en", "zh"]) assert(langkahKasus(c.soal, lang).length >= LANGKAH_MIN, unit.id);
+        }
+      }
+    }
+    assert.equal(hitungRumus("3 + 5"), 8);
+    console.log("Checked honey limits, best results, shuffled options and detective cases in every Math topic.");
+  }
+  // English word games: enough distinct words for each level and complete second levels.
+  {
+    const { kataMisi, TAHAP, ceritaMisi } = await vite.ssrLoadModule("/src/data/englishJuniorGames.ts");
+    const { sentencesFor, editsFor, evidenceFor } = await vite.ssrLoadModule("/src/data/englishSeniorGames.ts");
+    const { missions } = await vite.ssrLoadModule("/src/components/EnglishGames.tsx");
+    for (const grade of [1, 2, 3]) for (const id of missions[grade]) {
+      const words = kataMisi(id);
+      assert(words.length >= Math.max(...TAHAP[grade].map(t => t.kata)), id);
+      for (const part of [w => w.en, w => w.arti.id, w => w.arti.zh, w => w.gambar + (w.warna ?? "")]) assert.equal(new Set(words.map(part)).size, words.length, String(id));
+      assert(ceritaMisi[id].id && ceritaMisi[id].en && ceritaMisi[id].zh);
+    }
+    for (const level of [1, 2]) {
+      for (const id of missions[4]) for (const tiles of sentencesFor(id, level)) assert.equal(new Set(tiles).size, tiles.length);
+      for (const id of missions[5]) for (const e of editsFor(id, level)) {
+        assert.equal(e.draft.split(" ").filter(w => w === e.mistaken).length, 1, e.draft);
+        assert.equal(new Set([e.mistaken, e.correct, ...e.alternatives]).size, 4, e.draft);
+      }
+      for (const id of missions[6]) for (const e of evidenceFor(id, level)) {
+        assert.equal(new Set([...e.evidence, ...e.otherNotes]).size, 4);
+        assert.equal(new Set([e.answer, ...e.alternatives]).size, 3);
+      }
+    }
+    console.log("Checked the levels of all 27 English games.");
   }
   // Two devices on one account: neither device's lessons may disappear, and nothing counts twice.
   {
@@ -864,6 +980,13 @@ try {
     assert.deepEqual([...both.salahIds].sort(), ["K1-002", "K1-003"], "A question already fixed on the other device stays fixed");
     assert.deepEqual(gabungProgres(both, account), both, "Merging again changes nothing");
     assert.deepEqual(gabungProgres(both, both), both);
+    const game = (terbaik, bintang) => ({ main: 2, bintang, terbaik });
+    const played = gabungProgres({ ...device, permainan: { "race:K1-a": game(5, 2), "find:K1-a": game(3, 3) } }, { ...account, permainan: { "race:K1-a": game(9, 1) } });
+    assert.deepEqual([played.permainan["race:K1-a"].terbaik, played.permainan["race:K1-a"].bintang, played.permainan["find:K1-a"].bintang], [9, 2, 3], "The best result of both devices is kept");
+    const read = { ...shared, jalur: { ...shared.jalur, madu: shared.jalur.madu + 10, selesai: { ...shared.jalur.selesai, "C1-a-cerita": 1 } } };
+    assert.equal(gabungProgres(read, account).jalur.madu, account.jalur.madu + 10, "Honey for a story is kept");
+    const wrote = { ...shared, jalur: { ...shared.jalur, madu: shared.jalur.madu + 10, selesai: { ...shared.jalur.selesai, "C1-a-tulis": 1 } } };
+    assert.equal(gabungProgres(wrote, account).jalur.madu, account.jalur.madu + 10, "Honey for writing is kept");
     const stale = gabungProgres(shared, account);
     assert.deepEqual([stale.totalDijawab, stale.jalur.madu, stale.riwayat.length], [30, 30, 3]);
     const { siteOrigin } = await vite.ssrLoadModule("/src/config/business.ts");

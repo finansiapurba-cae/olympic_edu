@@ -10,7 +10,8 @@ import Bunga from "../components/Bunga";
 import MathText from "../components/MathText";
 import SusunKata from "../components/SusunKata";
 import Visualisasi from "../components/Visualisasi";
-import TombolSuara from "../components/Suara";
+import TombolSuara, { sebutPilihan } from "../components/Suara";
+import { prepareRecordings } from "../lib/mandarinAudio";
 import Dialog from "../components/Dialog";
 import QuestionReader, { useReadAloud } from "../components/QuestionReader";
 import PemutarVideo from "../components/PemutarVideo";
@@ -39,6 +40,7 @@ export default function Pelajaran({
   progres,
   ubah,
   onKeluar,
+  onCerita,
   onMulai,
   onJawab,
 }: {
@@ -48,6 +50,8 @@ export default function Pelajaran({
   progres: Progres;
   ubah: (fn: (p: Progres) => Progres) => void;
   onKeluar: () => void;
+  /** buka cerita isian di ujung topik Mandarin (id topik) */
+  onCerita: (id: string) => void;
   /** mulai sesi jalur lain (latihan isi hati saat hati habis) */
   onMulai: (s: SesiJalur) => void;
   /** pilihan: huruf, angka yang diketik, atau "≠A" bila murid menolak jawaban A yang benar */
@@ -113,6 +117,16 @@ export default function Pelajaran({
   const benar = !!soal && siap && (soal.susunan ? kalimat === soal.teks.zh.pilihan[soal.kunci] : angka ? Number(ketikan) === Number(angka.angka)
     : tebakan ? setuju === (tebakan === soal.kunci) : pilihan === soal.kunci);
   const tercatat = !soal ? "" : benar ? soal.kunci : kalimat || (angka ? ketikan : tebakan ? (setuju ? tebakan : "≠" + tebakan) : pilihan ?? "");
+
+  // A chosen Chinese word is read aloud.
+  const chinese = soal?.mapel === "zh" ? soal.teks[bahasa].pilihan : null;
+  const pilih = useCallback((h: Huruf) => {
+    setPilihan(h);
+    if (soal && chinese) sebutPilihan(soal, chinese[h]);
+  }, [chinese, soal]);
+  useEffect(() => {
+    if (chinese) prepareRecordings([...Object.values(chinese), soal?.suara ?? ""]);
+  }, [chinese, soal]);
 
   const periksa = useCallback(() => {
     if (!soal || !siap || diperiksa || akhir) return;
@@ -215,7 +229,7 @@ export default function Pelajaran({
       const k = e.key.toUpperCase();
       const i = HURUF.indexOf(k as Huruf) >= 0 ? HURUF.indexOf(k as Huruf) : ["1", "2", "3", "4"].indexOf(k);
       if (i >= 0 && !diperiksa && (bentuk === "pilih" || bentuk === "tebak")) {
-        if (bentuk === "pilih") setPilihan(HURUF[i]);
+        if (bentuk === "pilih") pilih(HURUF[i]);
         else if (i < 2) setSetuju(i === 0);
       }
       else if (e.key === "Enter" && (e.target as HTMLElement).tagName !== "BUTTON") {
@@ -225,13 +239,15 @@ export default function Pelajaran({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [akhir, soal, video, confirmExit, diperiksa, bentuk, lanjut, periksa]);
+  }, [akhir, soal, video, confirmExit, diperiksa, bentuk, lanjut, periksa, pilih]);
 
   if (akhir)
     return (
       <LayarAkhir
         akhir={akhir} sesi={sesi} dijawab={dicoba.length} salah={salahPertama.length} hari={hariTampil(j)} hati={j.hati} salahUjian={salahUjian}
         onLanjut={onKeluar}
+        onCerita={akhir.jenis === "selesai" && sesi.jenis === "ujian" && sesi.soal[0]?.mapel === "zh" && sesi.simpulId
+          ? () => onCerita(sesi.simpulId!.replace(/-ujian$/, "")) : undefined}
         onShare={onShare}
         onLatihHati={() => {
           // Latihan isi hati memakai soal pelajaran ini, dimulai dari yang tadi salah.
@@ -379,7 +395,7 @@ export default function Pelajaran({
                 role="radio"
                 aria-checked={dipilih}
                 disabled={diperiksa}
-                onClick={() => setPilihan(h)}
+                onClick={() => pilih(h)}
                 className={`flex min-h-[64px] items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left font-bold transition-transform active:translate-y-[3px] disabled:active:translate-y-0 ${emoji ? "justify-center py-4 text-5xl leading-none" : pendek ? "justify-center text-center text-xl" : "text-base"} ${gaya}`}
               >
                 {!pendek && <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 border-current text-xs font-extrabold opacity-70">{h}</span>}
@@ -392,7 +408,7 @@ export default function Pelajaran({
         </div>}
 
         {diperiksa && soal.mapel === "zh" && (
-          <div ref={answerCard} className="lesson-reading mt-5 rounded-2xl bg-rose-50 p-4 font-bold text-rose-900">
+          <div ref={answerCard} className={`lesson-reading mt-5 rounded-2xl p-4 font-bold ${benar ? "bg-[#E8F3FF] text-[#144BB5]" : "bg-rose-50 text-rose-900"}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xl">
                 <WordSentence text={soal.kata ?? teks.pilihan[soal.kunci]} show={hints} />
@@ -498,6 +514,7 @@ function LayarAkhir({
   hati,
   salahUjian,
   onLanjut,
+  onCerita,
   onLatihHati,
   onShare,
 }: {
@@ -509,6 +526,7 @@ function LayarAkhir({
   hati: number;
   salahUjian: number;
   onLanjut: () => void;
+  onCerita?: () => void;
   onLatihHati: () => void;
   onShare: (title: string) => void;
 }) {
@@ -569,7 +587,8 @@ function LayarAkhir({
             {t.hatiLatih}
           </TombolTebal>
         )}
-        <TombolTebal varian={akhir.jenis === "hatiHabis" ? "garis" : undefined} onClick={onLanjut}>{akhir.jenis === "hatiHabis" || sesi.jenis === "hati" ? t.hatiKembali : t.pljLanjut}</TombolTebal>
+        {onCerita && <TombolTebal onClick={onCerita}>{tr("Lengkapi ceritanya", "Fill in the story", "完成故事")}</TombolTebal>}
+        <TombolTebal varian={akhir.jenis === "hatiHabis" || onCerita ? "garis" : undefined} onClick={onLanjut}>{akhir.jenis === "hatiHabis" || sesi.jenis === "hati" ? t.hatiKembali : t.pljLanjut}</TombolTebal>
       </div>
     </div>
   );

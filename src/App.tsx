@@ -1,4 +1,5 @@
 import { AppBoundary, LoadPanel, loadScreen } from "./components/Recovery";
+import { useDialogBuka } from "./lib/dialog";
 import SoundPanel from "./components/SoundPanel";
 import ShareAchievement from "./components/ShareAchievement";
 import { translate } from "./lib/bibi";
@@ -237,6 +238,8 @@ function Aplikasi({
   const [practiceStart,setPracticeStart]=useState(false);
   const [examSection, setExamSection] = useState<ExamSection | null>(null);
   const [sesiJalur, setSesiJalur] = useState<SesiJalur | null>(null);
+  /** topik Mandarin yang ceritanya dibuka begitu peta tampil */
+  const [bukaCerita, setBukaCerita] = useState<string>();
   // Menu Guru hanya muncul untuk akun yang terdaftar di tabel "guru" di Supabase.
   const [guru, setGuru] = useState(false);
   const idSesi = sesi?.id;
@@ -252,6 +255,8 @@ function Aplikasi({
   const [pengaturan, setPengaturan] = useState<PengaturanSesi>({ kelas: 1, tingkat: "campuran", mode: "latihan", durasiMenit: 20 });
   const [kunciSesi, setKunciSesi] = useState(0);
   const [badgeBaru, setBadgeBaru] = useState<Badge[]>([]);
+  // A new badge waits until the game window is closed, so it never sits behind it.
+  const dialogBuka = useDialogBuka(badgeBaru.length > 0);
 
   const ubah = useCallback((fn: (p: Progres) => Progres) => setProgres(fn), []);
   // Nama di progres selalu mengikuti nama akun.
@@ -337,10 +342,10 @@ function Aplikasi({
   }, [sesi, kirimKeServer]);
 
   useEffect(() => {
-    if (!badgeBaru.length) return;
+    if (!badgeBaru.length || dialogBuka) return;
     const t = setTimeout(() => setBadgeBaru((b) => b.slice(1)), 10000);
     return () => clearTimeout(t);
-  }, [badgeBaru]);
+  }, [badgeBaru, dialogBuka]);
 
   const pindah = (h: Halaman, practice=false) => {
     // Mode coba: latihan bebas dan paket soal hanya untuk pelanggan.
@@ -415,10 +420,10 @@ function Aplikasi({
       </div>
       {sesi && halaman === "profil" && <div className="sm:hidden" style={{ height: "env(safe-area-inset-top, 0px)" }} aria-hidden="true" />}
       {gagalSimpan && <p className="bg-[#FEF3C7] px-4 py-2 text-center text-sm font-semibold text-[#92400E]">{t.akunGagalSimpan}</p>}
-      {halaman === "belajar" && <Jalur practiceStart={practiceStart} settings={pengaturan} onPractice={mulai}
+      {halaman === "belajar" && <Jalur bukaCerita={bukaCerita} onCeritaTerbuka={() => setBukaCerita(undefined)} practiceStart={practiceStart} settings={pengaturan} onPractice={mulai}
         onFeedback={sesi ? () => setMasukan({}) : undefined} storageKey={learner} progres={progres} kelasAwal={sesi?.kelas ?? pengaturan.kelas} ubah={ubah} onMulai={mulaiJalur} batasUnit={coba ? 1 : undefined} onLangganan={() => setLangganan(true)} onJawabKebun={recordAnswer("jalur")} />}
       {halaman === "pelajaran" && sesiJalur && (
-        <Pelajaran key={kunciSesi} learner={learner} onShare={setShareTitle} sesi={sesiJalur} progres={progres} ubah={ubah} onKeluar={() => pindah("belajar")} onMulai={mulaiJalur} onJawab={recordAnswer("jalur")} />
+        <Pelajaran key={kunciSesi} learner={learner} onShare={setShareTitle} sesi={sesiJalur} progres={progres} ubah={ubah} onKeluar={() => pindah("belajar")} onCerita={(id) => { setBukaCerita(id); pindah("belajar"); }} onMulai={mulaiJalur} onJawab={recordAnswer("jalur")} />
       )}
       {halaman === "ujian" && (
         <ExamCenter key={kunciSimpan} learner={kunciSimpan ?? "local"} trial={coba} subscribe={() => setLangganan(true)}
@@ -470,7 +475,7 @@ function Aplikasi({
 
       {masukan && sesi && <Masukan sesi={sesi} soalId={masukan.soalId} halaman={halaman} onTutup={() => setMasukan(null)} />}
 
-      {badgeBaru[0] && (
+      {badgeBaru[0] && !dialogBuka && (
         <div
           className="pointer-events-none fixed right-4 z-40 flex w-[calc(100%-2rem)] max-w-sm items-center gap-3 rounded-2xl bg-gradient-to-br from-[#1E3A8A] via-[#2563EB] to-[#0EA5E9] p-4 text-white shadow-kartu ring-2 ring-[#7DD3FC]"
           style={{ top: "calc(env(safe-area-inset-top, 0px) + 12px)" }}

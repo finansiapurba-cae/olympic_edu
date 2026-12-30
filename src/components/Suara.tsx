@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
-import type { Bahasa } from "../types";
+import type { Bahasa, Soal } from "../types";
 import { chooseSpeaker, mandarinSettings, mandarinVoices, voicePreference } from "../lib/mandarinVoice";
 import { voiceGain } from "../lib/volume";
+import { hasRecording, playRecording, stopRecording } from "../lib/mandarinAudio";
 
 /** Told when someone asks to hear something while the voice is switched off. */
 const silentListeners = new Set<() => void>();
@@ -17,8 +18,8 @@ export const voiceIsOff = () => {
 // Pengucapan kata/kalimat memakai suara bawaan browser (Web Speech API), tanpa file audio.
 export const bisa = typeof window !== "undefined" && !!window.speechSynthesis && typeof SpeechSynthesisUtterance !== "undefined";
 
-/** Whether a listening question can be heard here: a Mandarin voice exists and the voice is switched on. */
-export const bisaDengarMandarin = () => bisa && voiceGain() > 0 && mandarinVoices(window.speechSynthesis.getVoices()).length > 0;
+/** Listening questions use the recorded course words, so they only need the voice to be switched on. */
+export const bisaDengarMandarin = () => voiceGain() > 0;
 
 function suaraInggris(): SpeechSynthesisVoice | undefined {
   const v = window.speechSynthesis.getVoices();
@@ -56,12 +57,49 @@ export function utterance(teks: string, lang: Bahasa, pelan: boolean, turn?: num
   return u;
 }
 
+/** Recordings are the default. A voice the learner picked from this device still wins. */
+export function usesRecording(teks: string) {
+  if (!hasRecording(teks)) return false;
+  if (!bisa) return true;
+  const { voice, speaker } = voicePreference();
+  return (!voice && speaker === "both") || !mandarinVoices(window.speechSynthesis.getVoices()).length;
+}
+
+/** Without any Chinese voice, browsers skip the characters in silence instead of reporting an error. */
+export function noChineseVoice() {
+  const voices = window.speechSynthesis.getVoices();
+  return voices.length > 0 && !voices.some(v => /^(zh|cmn|yue)/i.test(v.lang));
+}
+
+/** Changes whenever something new starts or stops speaking. */
+export const speechTurn = () => speechId;
+
+export function stopSpeaking() {
+  speechId++;
+  stopRecording();
+  if (bisa) window.speechSynthesis.cancel();
+}
+
 export function ucapkan(teks: string, pelan = false, chinese = false, onError?: () => void, turn?: number) {
-  if (!bisa) return;
-  const id = ++speechId;
+  if (chinese && usesRecording(teks)) {
+    stopSpeaking();
+    if (voiceIsOff()) return;
+    const mine = speechId;
+    let stop = playRecording(teks, pelan, () => {
+      if (mine === speechId) stop = speakWithDevice(teks, pelan, chinese, onError, turn) ?? (() => {});
+    });
+    return () => stop();
+  }
+  return speakWithDevice(teks, pelan, chinese, onError, turn);
+}
+
+function speakWithDevice(teks: string, pelan: boolean, chinese: boolean, onError?: () => void, turn?: number) {
+  if (!bisa) { onError?.(); return; }
+  stopSpeaking();
+  const id = speechId;
   const ss = window.speechSynthesis;
-  ss.cancel();
   if (voiceIsOff()) return;
+  if (chinese && noChineseVoice()) { onError?.(); return; }
   const u = utterance(teks, chinese ? "zh" : "en", pelan, turn);
   u.onerror = (e) => {
     if (id === speechId && !["interrupted", "canceled"].includes(e.error)) onError?.();
@@ -69,6 +107,49 @@ export function ucapkan(teks: string, pelan = false, chinese = false, onError?: 
   ss.speak(u);
   // A card can close after a different word or a new page has already started.
   return () => {
+    if (id !== speechId) return;
+    speechId++;
+    ss.cancel();
+  };
+}
+
+/** Reads a tapped option in a Chinese question. Meanings are not Chinese, and in a listening question the sound is the answer. */
+export function sebutPilihan(soal: Soal, teks: string, dijawab = false) {
+  if (soal.mapel !== "zh" || soal.pola === "baca" || (soal.pola === "dengar" && !dijawab)) return;
+  ucapkan(teks, false, true);
+}
+
+/** Says a short word right after a tap. Stays quiet when the voice is switched off. */
+export function katakan(teks: string, bahasa: Bahasa) {
+  if (!bisa || !voiceGain()) return;
+  stopSpeaking();
+  window.speechSynthesis.speak(utterance(teks, bahasa, false, 0));
+}
+
+/** Reads Chinese lines one after another with the same voice. onLine gets the line being read, then null at the end. */
+export function bacakan(lines: string[], onLine: (n: number | null) => void, onError: () => void) {
+  if (!bisa) return;
+  stopSpeaking();
+  const id = speechId;
+  const ss = window.speechSynthesis;
+  if (voiceIsOff()) return;
+  if (noChineseVoice()) { onError(); return; }
+  const next = (n: number) => {
+    if (id !== speechId) return;
+    if (n >= lines.length) return onLine(null);
+    onLine(n);
+    const u = utterance(lines[n], "zh", false, 0);
+    u.onend = () => next(n + 1);
+    u.onerror = (e) => {
+      if (id !== speechId) return;
+      onLine(null);
+      if (!["interrupted", "canceled"].includes(e.error)) onError();
+    };
+    ss.speak(u);
+  };
+  next(0);
+  return () => {
+    onLine(null);
     if (id !== speechId) return;
     speechId++;
     ss.cancel();
@@ -94,10 +175,10 @@ export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPla
     }, 250);
     return () => window.clearTimeout(pending.current);
   }, [teks, chinese, autoPlay]);
-  useEffect(() => () => bisa ? window.speechSynthesis.cancel() : undefined, []);
+  useEffect(() => stopSpeaking, []);
 
-  if (chinese && !bisa) return <p role="status" className="mt-3 text-sm text-redup">{fallback ?? t.tanpaSuara}</p>;
-  if (!bisa)
+  if (chinese && !bisa && !hasRecording(teks)) return <p role="status" className="mt-3 text-sm text-redup">{fallback ?? t.tanpaSuara}</p>;
+  if (!bisa && !chinese)
     return (
       <p className="mt-4 rounded-2xl bg-[#FFF7E0] px-4 py-3 text-sm font-semibold text-[#92400E]">
         {t.suaraTidakAda}{" "}

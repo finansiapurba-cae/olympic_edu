@@ -47,16 +47,41 @@
 [data-scene=bulb] .uji-benda { top:80%; font-size:48px }
 [data-scene=bulb][data-result="0"] .uji-lampu { filter:drop-shadow(0 0 16px #ffc928) drop-shadow(0 0 30px #ffd95c) }
 
-.uji-akhir { text-align:center }
-.uji-akhir > p { margin:8px 0 16px; font-weight:800; color:#476383 }
-.uji-hasil { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+.uji-hasil { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; text-align:center }
 .uji-hasil section { padding:12px 8px; border-radius:20px; background:var(--tint,#e5f7ec) }
 .uji-hasil strong { font-weight:900; color:#173461 }
 .uji-hasil li { display:flex; flex-direction:column; align-items:center; margin-top:10px; font-size:15px; line-height:1.25; font-weight:800; color:#34506f }
 .uji-hasil li span { font-size:34px; line-height:1.2 }
-.uji-akhir .uji-aman { margin-top:14px; padding:11px; border-radius:16px; font-size:15px; background:#fff3cd; color:#7a4306 }
-.uji-akhir .bee-main { margin-top:16px }
+.uji-aman { margin-top:14px; padding:11px; border-radius:16px; font-size:15px; background:#fff3cd; color:#7a4306 }
 @keyframes uji-datang { from { transform:translate(-50%,-50%) scale(.3) rotate(-20deg) } }
 @keyframes uji-apung { to { transform:translate(-50%,-38%) rotate(5deg) } }
 @keyframes uji-diam { 25%,75% { transform:translate(-56%,-50%) } 50% { transform:translate(-44%,-50%) } }
 @media(prefers-reduced-motion:reduce) { .uji * { animation:none!important; transition:none!important } }
+
+/* prediction, then the test itself */
+.uji-tanya { text-align:center; min-height:24px; font-weight:850; color:#476383 }
+.uji-pilihan[data-tiga] { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.uji-pilihan button { overflow-wrap:anywhere; hyphens:auto }
+.uji-pilihan [aria-pressed=true]:enabled { background:var(--tint); border-color:var(--accent); color:var(--base); box-shadow:0 4px var(--accent) }
+.uji-pilihan [aria-pressed=true]:disabled:not(.tepat,.meleset) { background:var(--tint); border-color:var(--accent) }
+.uji-tombol:disabled { opacity:.45; box-shadow:none }
+.uji-tombol span { font-size:20px }
+/* searching: Bibi carries the thing past every idea until one lights up */
+[data-scene=search] .uji-benda { top:27% }
+.uji-calon { position:absolute; left:8%; right:8%; bottom:9%; display:flex; justify-content:space-around }
+.uji-calon i { display:grid; place-items:center; width:70px; height:70px; border-radius:20px; font-size:38px; font-style:normal; background:#ffffffe0; box-shadow:0 3px #b99864; transition:transform .3s,opacity .3s }
+.uji-calon .cocok { background:#d8fbe6; box-shadow:0 0 0 4px #3ace8a,0 0 26px #3ace8a; transform:scale(1.14) }
+.uji-calon .bukan { opacity:.45 }
+.uji-lebah { position:absolute; left:50%; top:10%; font-size:30px; transform:translateX(18px) }
+[data-scene=search] .ketemu { transform:translate(-50%,-50%) scale(1.12) }
+@keyframes uji-cari { 0%,100% { left:50%; top:27% } 22% { left:22% } 50% { left:50%; top:38% } 78% { left:78% } }
+@keyframes uji-goyang { 0%,100% { transform:none } 50% { transform:translateY(-9px) scale(1.08) } }
+@keyframes uji-lebah { 0%,100% { left:50% } 22% { left:22% } 78% { left:78% } }
+[data-scene=search][data-uji] .uji-benda { animation:uji-cari 1.5s ease-in-out }
+[data-uji] .uji-lebah { animation:uji-lebah 1.5s ease-in-out }
+[data-uji] .uji-calon i { animation:uji-goyang .4s calc(.2s + var(--giliran) * .4s) }
+@media(max-width:600px) {
+  .uji-pilihan button { font-size:15px; min-height:78px }
+  .uji-calon i { width:58px; height:58px; font-size:31px }
+  .uji-panggung { height:184px }
+}

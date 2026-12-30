@@ -11,6 +11,7 @@ import ScienceTheory from "../components/ScienceTheory";
 import { mathModels } from "../data/theoryMath";
 import { englishLabs, chineseIdeas } from "../data/theoryLanguage";
 import { vocabulary } from "../data/bank/kosakata";
+import TetesMadu from "../components/TetesMadu";
 import TheoryDiagram from "../components/TheoryDiagram";
 import { answerSound } from "../components/AnswerSound";
 import { Pinyin, PinyinSwitch } from "../components/Pinyin";
@@ -32,7 +33,6 @@ function Star({filled=true}:{filled?:boolean}){
 
 interface TheoryProps {
   unit:Unit;
-  quick:boolean;
   collected:boolean;
   onMap:()=>void;
   earn:()=>void;
@@ -42,7 +42,7 @@ interface TheoryProps {
   toggle:()=>void;
 }
 
-export default function Theory({unit,quick,collected,onMap,earn,watched,advance,pinyin,toggle}:TheoryProps){
+export default function Theory({unit,collected,onMap,earn,watched,advance,pinyin,toggle}:TheoryProps){
   const subject=unit.soal[0].mapel??"mtk";
   const dialog=useRef<HTMLDialogElement>(null);
   const {t,bahasa}=useBahasa();
@@ -59,14 +59,14 @@ export default function Theory({unit,quick,collected,onMap,earn,watched,advance,
     <div className="lab-book">
       <div className="lab-heading">
         <div>
-          <small>{quick?tr("Tantangan singkat","Quick challenge","小挑戰"):t.menuTeori}</small>
+          <small>{t.menuTeori}</small>
           <h2 id="theory-heading">{unit.topik[0][bahasa]}{collected&&<Star/>}</h2>
         </div>
         <button type="button" aria-label={tr("Kembali ke peta","Back to map","回到地圖")} onClick={onMap}><Ikon nama="silang" tebal={3}/></button>
       </div>
-      {isSains(subject) ? <ScienceTheory unit={unit} subject={subject} quick={quick} star={<Star/>} replay={collected}
+      {isSains(subject) ? <ScienceTheory unit={unit} subject={subject} star={<Star/>} replay={collected}
         earn={earn} onMap={onMap} advance={advance}/> :
-      <Activity unit={unit} collected={collected} subject={subject} quick={quick}
+      <Activity unit={unit} collected={collected} subject={subject}
         pinyin={pinyin} toggle={toggle} earn={earn} onMap={onMap} advance={advance} watched={watched}/>}
     </div>
   </dialog>;
@@ -92,8 +92,8 @@ function Listen({text,zh}:{text:string;zh:boolean}){
   </div>;
 }
 
-function Activity({quick,watched,unit,collected,subject,pinyin,toggle,earn,onMap,advance}:{
-  unit:Unit;quick:boolean;watched:()=>void;collected:boolean;subject:Mapel;pinyin:boolean;toggle:()=>void;earn:()=>void;onMap:()=>void;advance?:(()=>void);
+function Activity({watched,unit,collected,subject,pinyin,toggle,earn,onMap,advance}:{
+  unit:Unit;watched:()=>void;collected:boolean;subject:Mapel;pinyin:boolean;toggle:()=>void;earn:()=>void;onMap:()=>void;advance?:(()=>void);
 }) {
   const {bahasa}=useBahasa();
   const tr=translate(bahasa);
@@ -153,13 +153,6 @@ function Activity({quick,watched,unit,collected,subject,pinyin,toggle,earn,onMap
     }
     focusActivity();
   }
-  const opened=useRef(false);
-  useEffect(()=>{
-    if(quick&&!opened.current){
-      opened.current=true;
-      start();
-    }
-  },[quick]);
   function pick(i:number){
     const correct=lesson?tokens[i]===tokens[built.length]:i===sample;
     setWrong(correct?undefined:i);
@@ -199,7 +192,7 @@ function Activity({quick,watched,unit,collected,subject,pinyin,toggle,earn,onMap
     <div className="lab-scene">
       <div className="lab-board">
         {model?<div className="lab-numbers" aria-live="polite">
-          {typeof diagram==="string"?<div className="lab-formula" key={sample}>{diagram}</div>:diagram&&<TheoryDiagram data={diagram}/>}
+          {typeof diagram==="string"?<div className="lab-formula" key={sample}>{diagram}</div>:diagram&&(diagram[0]==="honey"?<TetesMadu key={sample} data={diagram}/>:<TheoryDiagram data={diagram}/>)}
           <p>{expression} {/[≈→…]$/.test(expression!)?"":"="} <strong key={sample}>{exercise?"?":result}</strong></p>
           {!challenge&&<button type="button" className="lab-flip" aria-label={nextExample} onClick={()=>explore((sample+1)%5)}/>}
         </div>:<>

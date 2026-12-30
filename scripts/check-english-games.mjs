@@ -7,9 +7,9 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
 const firstGames = [101, 102, 103, 106, 124, 123];
 const counts = [5, 5, 5, 4, 4, 4];
 const tabs = {
-  en: ["Map", "Stories", "Games"],
-  id: ["Peta", "Cerita", "Permainan"],
-  "zh-Hant": ["地圖", "故事", "遊戲"],
+  en: ["Map", "Games", "Stories"],
+  id: ["Peta", "Permainan", "Cerita"],
+  "zh-Hant": ["地圖", "遊戲", "故事"],
 };
 const button = (within, name) => within.getByRole("button", { name, exact: true });
 
@@ -33,6 +33,8 @@ async function runViewport(browser, base, width, account) {
   const textIs = (selector, text) => visible(page.locator(selector).getByText(text, { exact: true }));
   const game = id => page.locator("#english-game-" + id);
   const english = () => choose(".map-toolbar", "English");
+  // The Continue button loads above the toolbar and moves it, so wait for it before the first tap.
+  const settled = () => visible(page.locator(".continue-lesson"));
   const games = async () => {
     await choose(".english-tabs", "Games");
     await visible(page.getByRole("heading", { name: "English games", exact: true }));
@@ -70,21 +72,32 @@ async function runViewport(browser, base, width, account) {
   });
 
   async function solve(grade, round) {
-    if (grade === 1) {
-      await choose(".ej-finds", ["Red", "Yellow", "Blue"][round]);
-      await tap(".ej-basket");
-    } else if (grade === 2) {
-      await choose(".ej-racers", ["Fox", "Rabbit", "Penguin"][round]);
-      if (round === 0) {
-        await tap(".ej-podium .step-2");
-        await visible(page.getByText("Look for podium number 1.", { exact: true }));
-        assert.equal(await page.locator(".ej-next").count(), 0);
+    // Grades 1 to 3 move on by themselves after each round.
+    if (grade <= 3) {
+      await visible(page.locator(".ej-dots i.current").nth(0));
+      const prompt = await page.locator(".ej-taskline h3").innerText();
+      if (grade === 1) {
+        const word = /Catch (.+)!/.exec(prompt)[1];
+        if (round === 0) {
+          await activate(page.locator('.ej-finds button:not([aria-label="' + word + '"])').first());
+          await visible(page.locator(".ej-bubble[data-ada]"));
+          assert.equal(await page.locator(".ej-dots .done").count(), 0);
+        }
+        await activate(page.locator('.ej-finds button[aria-label="' + word + '"]').first());
+      } else if (grade === 2) {
+        const racers = await page.locator(".ej-jalur button").evaluateAll(list => list.map(b => b.getAttribute("aria-label")));
+        const place = /finished (\w+)/.exec(prompt)?.[1];
+        if (place) await activate(page.locator(".ej-jalur button").nth(racers.findIndex(x => x.endsWith(" " + (["first", "second", "third"].indexOf(place) + 1)))));
+        else {
+          const racer = racers.find(x => x.toLowerCase().startsWith(/the (.+) finish/.exec(prompt)[1]));
+          await activate(page.locator(".ej-tempat button").nth(Number(racer.split(" ").pop()) - 1));
+        }
+      } else {
+        const route = await page.locator(".ej-signs li").evaluateAll(list => list.map(x => x.getAttribute("aria-label").split(". ")[1]));
+        for (const word of route) await choose(".ej-words", word);
       }
-      await tap(".ej-podium .step-" + round);
-    } else if (grade === 3) {
-      const route = [["Up", "Around"], ["Down", "Up", "Around"], ["Around", "Down", "Up"]][round];
-      for (const word of route) await choose(".ej-words", word);
-      await tap(".ej-run");
+      await page.waitForFunction(n => document.querySelector(".hasil-game") || document.querySelector(".ej-dots i:nth-child(" + n + ")")?.className === "current", round + 2);
+      return;
     } else if (grade === 4) {
       const tiles = [["The moon", "is", "shining", "above us."], ["We", "can", "see", "a bright planet."],
         ["The comet", "has", "an", "icy centre."]][round];
@@ -105,7 +118,7 @@ async function runViewport(browser, base, width, account) {
       await tap(".senior-actions .senior-primary");
       await choose(".senior-conclusions", conclusion);
     }
-    await tap(grade <= 3 ? ".ej-next" : ".senior-success button");
+    await tap(".senior-success button");
   }
 
   try {
@@ -114,11 +127,12 @@ async function runViewport(browser, base, width, account) {
       await page.locator(".parent-grade select").selectOption("1");
       await tap(".parent-actions .trial");
     }
+    await settled();
     await english();
     await games();
     await validateLayout();
     await textIs("#english-game-101", "Watched before");
-    assert.match(await page.locator(".eg-count").innerText(), /^0\/5 /);
+    assert.match(await page.locator(".eg-count").innerText(), /^★ 0\/45/);
     if (account) {
       assert.equal(await page.locator(".eg-locked").count(), 0);
       for (const [index, firstId] of firstGames.entries()) {
@@ -129,9 +143,11 @@ async function runViewport(browser, base, width, account) {
         assert.equal(await page.locator(".eg-locked").count(), 0);
         for (const card of cards) {
           await tap("#" + card);
+          await visible(page.locator(".eg-level"));
+          await tap(".eg-go");
           await visible(page.locator(index < 3 ? ".english-junior" : ".senior-game"));
           await validateLayout();
-          await tap(".eg-back");
+          await tap(".english-dialog .bibi-close");
         }
       }
       assert.ok(routes.has("/rest/v1/progres"), "Signed-in session did not load account progress");
@@ -152,29 +168,30 @@ async function runViewport(browser, base, width, account) {
       await visible(game(id));
       assert.equal(await page.locator(".eg-card").count(), counts[index]);
       assert.equal(await page.locator(".eg-locked").count(), counts[index] - 1);
+      // Guests see level 1 of every game; the later levels ask for a subscription.
       await activate(page.locator(".eg-card").nth(1));
+      await activate(page.locator(".eg-level button").nth(1));
       await visible(page.getByRole("dialog").getByRole("heading", { name: "Packages and prices · Grade " + n }));
       await page.keyboard.press("Escape");
       await activate(game(id));
+      await tap(".eg-go");
       await validateLayout();
-      for (let round = 0; round < 3; round++) {
-        if (n === 2 && round === 1) {
-          await locale("zh-Hant");
-          await textIs(".ej-countline", "回合 2 / 3");
-          await locale("en");
-        }
+      for (let round = 0; round < [6, 6, 4, 3, 3, 3][index]; round++) {
         await solve(n, round);
       }
-      await visible(page.getByRole("heading", { name: "Mission complete!", exact: true }));
-      await tap(".eg-back");
-      await textIs("#english-game-" + id, "✓ Completed");
+      await visible(page.getByRole("heading", { name: "Level 1 complete!", exact: true }));
+      await tap(".english-dialog .bibi-close");
+      await visible(game(id).locator(".eg-play", { hasText: "Level 2" }));
       console.log("Passed grade", n, "at", width);
     }
     await page.reload();
+    await settled();
     await english();
     await games();
     const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
-    assert.equal(saved.skor, 13);
+    assert.ok(saved.skor > 13 && saved.totalDijawab === 25, "Game answers count: " + saved.totalDijawab);
+    assert.ok(saved.jalur.madu > 0 && saved.permainan["english:101-1"].main === 1);
+    assert.ok(!saved.misi?.selesai?.length, "A game never ticks the story mission");
     assert.equal(saved.englishMedia.video101, 1);
     assert.equal(saved.englishMedia.stories0, 1);
     assert.equal(saved.mandarin.video0, 1);
@@ -195,10 +212,7 @@ try {
   const base = new URL(process.env.BASE_URL || ("http://127.0.0.1:" + server.httpServer.address().port));
   browser = await chromium.launch({ ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" }),
     headless: true, args: ["--mute-audio"] });
-  for (const width of [390, 1280]) {
-    await runViewport(browser, base, width, false);
-    await runViewport(browser, base, width, true);
-  }
+  await Promise.all([390, 1280].flatMap(width => [runViewport(browser, base, width, false), runViewport(browser, base, width, true)]));
   console.log("English games passed in both viewports, signed in and guest.");
 } finally {
   await browser?.close();

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useBahasa } from "../i18n";
 import { scienceTopics } from "../data/bank/science";
 import { scienceIdeas } from "../data/bank/science/ideas";
@@ -11,8 +11,8 @@ import Ikon from "./Ikon";
 import Lebah from "./Lebah";
 
 /** Explore five picture cards, then match one of them to its clue. */
-export default function ScienceTheory({ unit, subject, star, replay, quick, earn, onMap, advance }: {
-  unit: Unit; subject: Sains; star: ReactNode; quick: boolean; replay: boolean;
+export default function ScienceTheory({ unit, subject, star, replay, earn, onMap, advance }: {
+  unit: Unit; subject: Sains; star: ReactNode; replay: boolean;
   earn: () => void; onMap: () => void; advance?: () => void;
 }) {
   const { bahasa } = useBahasa();
@@ -41,13 +41,6 @@ export default function ScienceTheory({ unit, subject, star, replay, quick, earn
     setChoices(acak([i, ...acak([0, 1, 2, 3, 4].filter(n => n !== i)).slice(0, 2)]));
     show();
   }
-  const initialized = useRef(false);
-  useEffect(() => {
-    if (quick && !initialized.current) {
-      initialized.current = true;
-      start();
-    }
-  }, [quick]);
   function pick(i: number) {
     answerSound(i === sample);
     if (i !== sample) return setWrong([...wrong, i]);

@@ -137,3 +137,123 @@ export const evidenceRounds: Record<number, EvidenceRound[]> = {
       ["It is in the tower.", "It is in the hall."]),
   ],
 };
+
+// Second level: three more rounds for every mission, with the same words in new sentences.
+const sentenceMore: typeof sentenceRounds = {
+  106: [
+    ["The planets", "are", "moving", "around the sun."],
+    ["A telescope", "can", "show", "a small planet."],
+    ["Fox", "draws", "an", "orange comet."],
+  ],
+  108: [
+    ["The children", "are", "looking for", "shells", "on the beach."],
+    ["A crab", "can", "walk", "past the starfish."],
+    ["The oyster", "hides", "a", "round pearl."],
+  ],
+  111: [
+    ["Two whales", "are", "singing", "in the deep sea."],
+    ["The dolphins", "can", "swim", "very fast."],
+    ["A seal", "eats", "an", "early breakfast."],
+  ],
+  117: [
+    ["Bibi", "is", "washing", "the big pot."],
+    ["Hot soup", "can", "keep", "us", "warm."],
+    ["Fox", "wants", "an", "extra spoon."],
+  ],
+};
+const editMore: typeof editRounds = {
+  119: [
+    edit("Every day, my sister draw on clean paper.", "draw", "draws", ["drawing", "drawn"], "every"),
+    edit("Last week, we paint the garden wall.", "paint", "painted", ["paints", "painting"], "past"),
+    edit("The new frame is strong than the old one.", "strong", "stronger", ["strongest", "strongly"], "compare"),
+  ],
+  120: [
+    edit("Every evening, the rabbit hide in the hat.", "hide", "hides", ["hiding", "hidden"], "every"),
+    edit("Yesterday, the magician find her wand under the bed.", "find", "found", ["finds", "finding"], "past"),
+    edit("The red flower is small than the yellow one.", "small", "smaller", ["smallest", "smallness"], "compare"),
+  ],
+  124: [
+    edit("Every Friday, Bibi read a letter from her friend.", "read", "reads", ["reading", "reader"], "every"),
+    edit("Last month, Fox buy a stamp with a bird on it.", "buy", "bought", ["buys", "buying"], "past"),
+    edit("My street is quiet than the street with the mailbox.", "quiet", "quieter", ["quietest", "quietly"], "compare"),
+  ],
+  127: [
+    edit("Every morning, the driver sell tickets.", "sell", "sells", ["selling", "sold"], "every"),
+    edit("Last night, Fox leave his bag at the station.", "leave", "left", ["leaves", "leaving"], "past"),
+    edit("The fast train is long than the old train.", "long", "longer", ["longest", "length"], "compare"),
+  ],
+};
+const evidenceMore: typeof evidenceRounds = {
+  121: [
+    investigate("Where should we put the tent?",
+      ["The tent must stay dry tonight.", "Only the ground under the big tree is dry."],
+      ["The ground near the river is flat.", "The ground on the hill is soft."],
+      "Put it under the big tree.",
+      ["Put it near the river.", "Put it on the hill."]),
+    investigate("Who has the torch now?",
+      ["Bibi gave the torch to the tallest camper.", "Fox is taller than all the other campers."],
+      ["Rabbit carries the water bottle.", "Bear has the warmest coat."],
+      "Fox has the torch.",
+      ["Rabbit has the torch.", "Bear has the torch."]),
+    investigate("When will the campers reach the lake?",
+      ["The map says the walk takes two hours.", "The campers leave at nine o'clock."],
+      ["The lake is very cold at eight o'clock.", "Lunch is at twelve o'clock."],
+      "They will arrive at eleven o'clock.",
+      ["They will arrive at eight o'clock.", "They will arrive at twelve o'clock."]),
+  ],
+  123: [
+    investigate("Which path on the map is safe?",
+      ["The safe path goes past three trees.", "Only the short path goes past three trees."],
+      ["The long path goes past a river.", "The dark path goes past a cave."],
+      "Take the short path.",
+      ["Take the long path.", "Take the dark path."]),
+    investigate("Where is the captain's key?",
+      ["The captain keeps the key in her left boot.", "Her left boot is under the bed."],
+      ["Her right boot is near the door.", "Her hat is on the table."],
+      "The key is under the bed.",
+      ["The key is near the door.", "The key is on the table."]),
+    investigate("Who found the gold coin?",
+      ["The gold coin was in the sand.", "Only Rabbit looked in the sand."],
+      ["Fox looked in the boat.", "Bear looked behind the rocks."],
+      "Rabbit found it.",
+      ["Fox found it.", "Bear found it."]),
+  ],
+  125: [
+    investigate("Which wheel needs new air?",
+      ["The wheel with a hole needs new air.", "The front wheel has a small hole."],
+      ["The back wheel is dirty.", "The extra wheel is blue."],
+      "The front wheel needs new air.",
+      ["The back wheel needs new air.", "The extra wheel needs new air."]),
+    investigate("Which box has the long bolt?",
+      ["The long bolt is in the heaviest box.", "The green box is heavier than all the others."],
+      ["The red box is on the table.", "The white box is open."],
+      "It is in the green box.",
+      ["It is in the red box.", "It is in the white box."]),
+    investigate("Why did the lamp stop?",
+      ["The lamp stops when its battery is empty.", "Fox used the battery all night."],
+      ["The lamp is on the table.", "The window is open."],
+      "The battery is empty.",
+      ["The table is broken.", "The window is too small."]),
+  ],
+  126: [
+    investigate("Which key opens the garden gate?",
+      ["The gate opens with the smallest key.", "The gold key is smaller than all the others."],
+      ["The green key is new.", "The black key is heavy."],
+      "Use the gold key.",
+      ["Use the green key.", "Use the black key."]),
+    investigate("Who wore the crown at the party?",
+      ["Only the winner of the dance wore the crown.", "Bibi won the dance."],
+      ["Fox played the drum.", "Rabbit made the cake."],
+      "Bibi wore the crown.",
+      ["Fox wore the crown.", "Rabbit wore the crown."]),
+    investigate("When did the diamond disappear?",
+      ["The diamond was in its box at six o'clock.", "The box was empty at seven o'clock."],
+      ["The party started at eight o'clock.", "The guard woke up at five o'clock."],
+      "It disappeared between six and seven.",
+      ["It disappeared before six.", "It disappeared after eight."]),
+  ],
+};
+/** Rounds of a mission; level 2 uses new sentences. */
+export const sentencesFor = (id: number, level: number) => (level > 1 ? sentenceMore : sentenceRounds)[id];
+export const editsFor = (id: number, level: number) => (level > 1 ? editMore : editRounds)[id];
+export const evidenceFor = (id: number, level: number) => (level > 1 ? evidenceMore : evidenceRounds)[id];

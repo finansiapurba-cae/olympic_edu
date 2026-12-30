@@ -22,7 +22,7 @@ Each Math topic has 50 to 60 questions in five or six lessons, from easy to hard
 - In **Learn → Math**, use **Map** for guided lessons or **Question sets** for the eight sets with 139 questions. **Mixed practice**, below the map, has [random questions](docs/math-practice.jpg), timed simulations, retries and OSN challenges. The math bank contains 8,498 questions. Select a grade at the top of Learn.
 - **English** has 875 questions. The added topics pair listening and spelling with sentence completion.
 - **Science** has 540 questions in 54 topics: three topics per grade in each of Biology, Chemistry and Physics. The first lesson of a topic matches five ideas to clues. The second uses them in everyday situations.
-- **Traditional Chinese** has 330 vocabulary cards and 2,153 exercises across 66 topics. A lesson picks seven questions each time, so replaying it asks about the same words in new ways: match a picture, read a word, listen for it, complete a mini dialogue, build a sentence from word tiles, or decide whether Bibi is right. Questions a learner has not seen come first. A missed word returns in a different question. Mandarin speech depends on the voices available on the device. Pinyin and transcripts are available for practice.
+- **Traditional Chinese** has 330 vocabulary cards and 2,153 exercises across 66 topics. A lesson picks seven questions each time, so replaying it asks about the same words in new ways: match a picture, read a word, listen for it, complete a mini dialogue, build a sentence from word tiles, or decide whether Bibi is right. Questions a learner has not seen come first. A missed word returns in a different question. Course words and most lesson sentences have recorded Mandarin audio. Stories, videos and the newest sentences use the voices available on the device. Pinyin and transcripts are available for practice.
 
 Tap the [speaker button](docs/sound-panel.jpg) on the map, in a lesson or in Exams to set how loud the app is. **Voice** covers words, stories and videos. **Sound effects** covers button taps and answer sounds. Each has its own slider, and one switch mutes everything. The app starts at 55% voice and 30% effects and remembers your choice on the device. On iPhones and iPads the app mixes audio for stories and videos. The device's speech settings also affect Bibi’s narration. Exam answers stay hidden until submission.
 
@@ -58,13 +58,13 @@ Each animation has six four-second scenes. The app times the scenes to the selec
 
 Tap an underlined English word in a lesson, reading passage or story to hear it and see its meaning. With the interface set to **EN**, tapping [**backpack**](docs/english-word.jpg) shows both *ransel* and *背包*. Choose **ID** or **中文** to see just that language. Phrases such as *put on* stay together. Answer choices and timed exams do not open word cards.
 
-In both language subjects, tap the word again or use **Listen** to replay it. Choose **Slow** to practise at a gentler pace. A lookup pauses story narration or a Mandarin video. Pronunciation uses the device’s English or Mandarin voices. The translation remains available when speech is unavailable or while you record your own voice.
+In both language subjects, tap the word again or use **Listen** to replay it. Choose **Slow** to practise at a gentler pace. A lookup pauses story narration or a Mandarin video. Chinese course words play a recording. Other words use the device’s English or Mandarin voices. The translation remains available when speech is unavailable or while you record your own voice.
 
 Choose **English** in Learn, then open **Stories**. Browse 25 books by genre, from comedy to mystery. Each sentence has its own illustration. On [page six of The Fish Lunchbox](docs/fish-lunchbox.jpg), for example, you can see the sheet of paper inside the open box. Answer two questions at the end to earn a check mark. **Back** returns you to the same book and genre.
 
 All 25 English books have prerecorded AI narration. **Listen to story** turns pages with the narrator and stops at the questions. Pause and resume at any time. If a recording cannot load, the book uses your device's voice for individual sentences. Use the speaker to replay a sentence or the turtle to hear it more slowly. Recording your own voice stops the narrator.
 
-Under **Learn → English → Games**, choose a grade to see its games. There are 27 games across the six grades. The first game in each grade is free. Existing English adventure completion records remain in saved progress.
+Under **Learn → English → Games**, choose a grade to see its games. There are 27 games across the six grades. Each has levels: three in grades 1–3, where every level adds words and the last one is listening first, and two in grades 4–6. In grades 1–3 one tap answers, and the next round starts by itself. Without a subscription, level 1 of every game and all levels of the first one are free. Existing English adventure completion records remain in saved progress.
 
 ### English exams
 
@@ -87,11 +87,13 @@ Only questions with an answer key contribute to the raw score. Written and spoke
 
 ## Take a short challenge
 
-Below the lesson start button, choose an activity.
+Every subject has a **Games** tab. It lists its games with stars and the best result, and shortcuts stay below the map. Games follow the topic you are learning and shuffle their answers.
 
-- **Daily Garden** mixes six questions from unlocked topics. Every subject appears each day, and two of the four have a second card. Subjects with waiting mistakes come first, and the others take turns. The garden then mixes earlier mistakes, older successes, and previews. Missed items return after one day. Successful recalls move them to three days, then seven. Finish the set to water a flower. Each grade has its own collection, and taking a day off keeps your flowers intact.
-- **Find Bibi’s Mistake** on the Math map has three cases per grade. Tap the incorrect step, choose a repair, and read why it works.
-- [**Bibi’s Lab**](docs/bibi-lab.jpg) on the Science map has nine experiments, one for each science in grades 1–2, 3–4 and 5–6. Guess whether something floats, dissolves or lights a bulb, then watch the result. Wrong guesses cost nothing.
+A finished game pays honey, keeps your best result and can earn a badge. One star pays 1 honey, so guessing is not worth it. All games together pay at most 20 a day; the Daily Garden pays 10 once a day on top. Lessons pay 10–15 each. Every amount is in [src/config/games.ts](src/config/games.ts).
+
+- **Daily Garden** mixes six questions from the subjects you have started. Subjects with waiting mistakes come first, and the others take turns. The garden then mixes earlier mistakes, older successes, and previews. Missed items return after one day. Successful recalls move them to three days, then seven. Finish the set to water a flower. Each grade has its own collection, and taking a day off keeps your flowers intact.
+- **Find Bibi’s Mistake** in Math builds three new cases from the current topic each time. Tap the step or answer that is wrong, choose a repair, and read why it works.
+- [**Bibi’s Lab**](docs/bibi-lab.jpg) in Science has an experiment for each of the 54 topics, plus nine classics with water, magnets and batteries. Predict, tap **Test it!**, then watch the result. Wrong guesses cost nothing.
 - **Character Garden** on the Chinese map has 12 Traditional characters. Pick a component, see the character bloom, and hear it in a sentence. These are visual building blocks for practice.
 
 | Daily review | Fix a step | Grow a character |
@@ -105,9 +107,9 @@ Open an unlocked topic on any map. Tap the bee or **Ask Bibi** for a hint, a wor
 - In Math, try `87 - 29`, `17 ÷ 5`, or `What are fractions?`. The calculator accepts one operation on two whole numbers up to 9,999. Division shows the remainder.
 - In English, enter a phrase from the current topic, try a quiz, or play back a model answer.
 - In Traditional Chinese, try `早安`, `zao an`, or `good morning` in the Greetings topic. Bibi looks up words from unlocked topics in the selected grade. Toggle pinyin, tap the speaker, or choose **Let’s chat** for a short greeting exchange.
-- Choose **Race Bibi** for five questions from that topic. Pick Easy, Steady, or Fast. Bibi chooses its answer and time in advance. Each correct answer scores two points. When both answers are correct, the faster player gets one extra point. You can keep thinking after Bibi finishes. Review any round or start a rematch.
+- Choose **Race Bibi** for five questions from that topic. Pick Easy, Steady, or Fast. Bibi chooses its answer and time in advance. Each correct answer moves you two steps. When both answers are correct, the faster player moves one more. A helping picture is there if you ask for it, but you give up that extra step. You can keep thinking after Bibi finishes. Review any round or start a rematch.
 
-Bibi uses local rules and course material. It handles the activities above and has no general AI service or API key. The app keeps the conversation in memory only while the chat is open. Bot practice and races leave hearts, scores, teacher reports, and lesson progress unchanged.
+Bibi uses local rules and course material. It handles the activities above and has no general AI service or API key. The app keeps the conversation in memory only while the chat is open. Bot practice leaves hearts, scores, teacher reports, and lesson progress unchanged. Races count your answers and never take hearts.
 
 | Ask Bibi | Race Bibi |
 | --- | --- |
@@ -117,6 +119,7 @@ Bibi uses local rules and course material. It handles the activities above and h
 
 Select **Chinese** in Learn. See [the same passage with pinyin on](docs/pinyin.jpg) and [with pinyin off](docs/characters.jpg). The map follows your grade. Stories, videos, and practice exams are shared across grades.
 
+- **Write** is a stop on every Chinese map, before the trophy. It opens after lesson 1. Children trace three of the topic's five words stroke by stroke, and the next round brings different words. **Show me** plays the stroke order. The strokes in `src/data/goresan` come from [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data) under the [Arphic Public License](public/licenses/ARPHICPL.txt). After changing the Chinese words, run `npm run strokes` as described in `scripts/generate-strokes.mjs`.
 - **Stories** has 25 illustrated books with different plots from the English collection. Start with **一把藍傘 (Under One Umbrella)** at a rainy market. Each book has four scenes and two questions in Traditional Chinese. Toggle pinyin above the characters on the shelf, in the reader and in the questions. Choose **Translation** for Indonesian or English help. Replay each line at two speeds using the device voice.
 - **Word meanings** are available in Chinese lesson sentences, flashcard examples, stories and study activities. Tap an underlined word, or focus it and press Enter. Either character in 鬧鐘 opens the whole word. The card shows “alarm clock” in the English and Chinese interfaces or “jam weker” in Indonesian. Turn off pinyin to hide it in the card too. Tap outside or press Escape to close. The glossary works offline and stays off during scored races and exams.
 - **Speaking practice** is available on each story line. Listen at normal or slow speed, record up to 15 seconds, then play it back to compare tones. The app does not upload or grade your voice. Recordings stay in memory until you delete them, change lines, hide the tab, or leave the story. Recording requires microphone permission and a compatible browser on HTTPS or localhost. Reading still works without a microphone.
@@ -199,7 +202,7 @@ Edit [kosakata.ts](src/data/bank/kosakata.ts). Each grade contains topic names i
 ["謝謝", "xiè xie", "terima kasih", "thank you", "收到禮物，我說：「＿你！」"]
 ```
 
-[mandarin.ts](src/data/bank/mandarin.ts) builds the questions for each word when the grade loads: a recognition question and a sentence question from [kosakata.ts](src/data/bank/kosakata.ts), and the other kinds from the second sentence, word tiles and picture in [kalimat.ts](src/data/bank/kalimat.ts). The sentence audio plays after the answer is checked. Append new topics at the end of a grade to keep existing question IDs stable. Run `npm run pinyin` and `npm test` after editing content and update the expected counts if you expand the course.
+[mandarin.ts](src/data/bank/mandarin.ts) builds the questions for each word when the grade loads: a recognition question and a sentence question from [kosakata.ts](src/data/bank/kosakata.ts), and the other kinds from the second sentence, word tiles and picture in [kalimat.ts](src/data/bank/kalimat.ts). The sentence audio plays after the answer is checked. Tapping an option says its word. Recordings are in `public/sounds/zh`, named by a hash of the text and listed in [mandarinAudio.json](src/data/mandarinAudio.json). Text without a recording falls back to a device voice, so new words work without one if the device has a Mandarin voice. Append new topics at the end of a grade to keep existing question IDs stable. Run `npm run pinyin` and `npm test` after editing content and update the expected counts if you expand the course.
 
 ### Math and competition sets
 
@@ -225,7 +228,7 @@ The map's extra Math questions are not stored in a file. [more.ts](src/data/bank
 | [Jalur.tsx](src/pages/Jalur.tsx) and [Peta.tsx](src/components/Peta.tsx) | Subject selection, lesson map, and garden |
 | [Pelajaran.tsx](src/pages/Pelajaran.tsx) and [KartuKata.tsx](src/components/KartuKata.tsx) | Guided lessons, tests, feedback, and Chinese flashcards |
 | [Activities.tsx](src/components/Activities.tsx) and [garden.ts](src/lib/garden.ts) | Daily practice and spaced review |
-| [Discover.tsx](src/components/Discover.tsx), [mistakes.ts](src/data/mistakes.ts) and [characters.ts](src/data/characters.ts) | Math puzzles and character recipes |
+| [Discover.tsx](src/components/Discover.tsx), [Detektif.tsx](src/components/Detektif.tsx), [detektif.ts](src/lib/detektif.ts) and [characters.ts](src/data/characters.ts) | Math puzzles and character recipes |
 | [Speaking.tsx](src/components/Speaking.tsx) | Local recording and playback |
 | [KelasMandarin.tsx](src/components/KelasMandarin.tsx), [adventures.ts](src/data/adventures.ts) and [AdventurePlayer.tsx](src/components/AdventurePlayer.tsx) | Illustrated readers and interactive Mandarin episodes. Mandarin episode IDs 0–29 preserve earlier progress. Clips 1–29 load from `public/video`, and the first episode animates in the browser. |
 | [English books](src/data/englishStories.ts) and [Traditional Chinese books](src/data/chineseStories.ts) | Titles and lines are ordered by Indonesian, English and Traditional Chinese. Keep book IDs stable for completion records. Run `npm run pinyin` after changing Chinese text. |
@@ -247,4 +250,5 @@ When a custom domain is ready, attach it to the Netlify project, set `customDoma
 
 - [finansiapurba-cae](https://github.com/finansiapurba-cae) owns and maintains Olympic Edu.
 - Claude reviewed the app, contributed fixes for English access, trial restrictions, pinyin and mobile navigation, and helped design the five activities.
+- Mandarin word and sentence recordings were generated with [MeloTTS](https://github.com/myshell-ai/MeloTTS) (MIT) and, for a few clips, [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) (Apache 2.0).
 - OpenAI Codex assisted with the illustrated learning maps, Traditional Chinese course, Bibi tutor and races, the five activities, browser testing, and English documentation. See the [illustration notes](docs/illustrations.md) for asset details.

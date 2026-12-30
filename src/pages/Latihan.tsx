@@ -7,6 +7,7 @@ import BarKemajuan from "../components/BarKemajuan";
 import Dialog from "../components/Dialog";
 import MathText from "../components/MathText";
 import QuestionReader, { useReadAloud } from "../components/QuestionReader";
+import { sebutPilihan } from "../components/Suara";
 import Tombol from "../components/Tombol";
 import Visualisasi from "../components/Visualisasi";
 import Ikon from "../components/Ikon";
@@ -212,6 +213,12 @@ export default function Latihan({
     setAntrean((a) => [...a.slice(0, idx), ...a.slice(idx + 1), a[idx]]);
   }, [soal, diperiksa, ubah, antrean.length, idx]);
 
+  // A chosen Chinese word is read aloud.
+  const pilih = useCallback((h: Huruf) => {
+    setPilihan(h);
+    if (soal) sebutPilihan(soal, soal.teks[bahasa].pilihan[h]);
+  }, [soal, bahasa]);
+
   // Pintasan papan ketik: A–D atau 1–4 memilih, Enter memeriksa / lanjut.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -219,7 +226,7 @@ export default function Latihan({
       if (e.repeat || ["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName) || ringkasan || selesai || !soal) return;
       const k = e.key.toUpperCase();
       const i = HURUF.indexOf(k as Huruf) >= 0 ? HURUF.indexOf(k as Huruf) : ["1", "2", "3", "4"].indexOf(k);
-      if (i >= 0 && !diperiksa) setPilihan(HURUF[i]);
+      if (i >= 0 && !diperiksa) pilih(HURUF[i]);
       else if (e.key === "Enter" && el.tagName !== "BUTTON") {
         if (diperiksa) lanjut();
         else periksa();
@@ -227,7 +234,7 @@ export default function Latihan({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [ringkasan, selesai, soal, diperiksa, lanjut, periksa]);
+  }, [ringkasan, selesai, soal, diperiksa, lanjut, periksa, pilih]);
 
   const kemajuan = useMemo(() => {
     if (!pool) return { nilai: 0, maks: 0 };
@@ -394,7 +401,7 @@ export default function Latihan({
               role="radio"
               aria-checked={dipilih}
               disabled={diperiksa}
-              onClick={() => setPilihan(h)}
+              onClick={() => pilih(h)}
               className={`flex min-h-[60px] items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-base font-bold text-tinta transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-utama/25 disabled:cursor-default ${gaya}`}
             >
               <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-sm font-extrabold ${bulat}`}>{h}</span>

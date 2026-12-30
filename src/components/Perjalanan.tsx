@@ -22,6 +22,9 @@ function mingguIni(p: Progres) {
   });
 }
 
+/** Answers before the page may praise the child for beating the tricky questions. */
+const AWAL = 20;
+
 /** Halaman hasil untuk murid: toples madu, sarang mingguan, dan satu bunga untuk tiap pelajaran. */
 export default function Perjalanan({ progres: p, onMulai }: { progres: Progres; onMulai: () => void }) {
   const { bahasa, t, locale } = useBahasa();
@@ -42,6 +45,9 @@ export default function Perjalanan({ progres: p, onMulai }: { progres: Progres; 
   });
   const pesan = !p.totalDijawab ? tr("Toples madumu masih kosong. Yuk, kita isi bareng!", "Your honey jar is empty. Let’s fill it together!", "蜂蜜罐還是空的，一起來裝滿吧！")
     : p.salahIds.length ? tr("Soal yang susah aku tanam lagi di Kebun Harian, ya.", "I’ll plant the tricky ones again in your Daily Garden.", "難題會再種進每日花園，下次再試！")
+    // A child who has only just begun has not beaten anything yet.
+    : p.totalDijawab < AWAL ? tr("Awal yang bagus! Setiap jawaban benar mengisi toples ini.", "A good start! Every right answer fills this jar.", "好的開始！每答對一題，罐子就會更滿。")
+    : !p.totalSalah ? tr("Wah, belum ada jawaban yang salah. Teruskan, ya!", "Wow, not one wrong answer so far. Keep going!", "哇，到現在都沒有答錯，繼續加油！")
     : tr("Hebat, semua soal susah sudah kamu kalahkan!", "Amazing, you’ve cleared every tricky question!", "太棒了，難題全部克服了！");
 
   return (

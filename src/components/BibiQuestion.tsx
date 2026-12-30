@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { answerSound } from "./AnswerSound";
 import { useBahasa } from "../i18n";
 import { labels, translate } from "../lib/bibi";
@@ -8,18 +9,24 @@ import { ReadingPrompt } from "./ReadingPreference";
 import WordSentence from "./WordSentence";
 import EnglishPrompt, { EnglishAnswer } from "./EnglishPrompt";
 import Visualisasi from "./Visualisasi";
-import { ucapkan } from "./Suara";
+import { hasRecording, prepareRecordings } from "../lib/mandarinAudio";
+import { sebutPilihan, ucapkan } from "./Suara";
 import Ikon from "./Ikon";
 
 export function Speak({ text, chinese = true }: { text: string; chinese?: boolean }) {
   const { t } = useBahasa();
-  if (!("speechSynthesis" in window)) return null;
-  return <button type="button" className="bee-speak" aria-label={t.suaraDengar} onClick={() => ucapkan(text, false, chinese)}>
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [text]);
+  if (!("speechSynthesis" in window) && !(chinese && hasRecording(text))) return null;
+  return <><button type="button" className="bee-speak" aria-label={t.suaraDengar} onClick={() => {
+    setFailed(false);
+    ucapkan(text, false, chinese, () => setFailed(true));
+  }}>
     <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
       <path fill="currentColor" d="M3 8h5l5-5v18l-5-5H3z" />
       <path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" d="M16 8q4 4 0 8M19 5q6 7 0 14" />
     </svg>
-  </button>;
+  </button>{failed && <small role="status" className="speak-failed">{t.tanpaSuara}</small>}</>;
 }
 
 export function Explanation({ q, pinyin }: { q: Soal; pinyin: boolean }) {
@@ -42,12 +49,14 @@ export function Explanation({ q, pinyin }: { q: Soal; pinyin: boolean }) {
     <li key={i}><MathText text={step} /></li>)}</ol>;
 }
 
-export default function BibiQuestion({ q, choose, pinyin, pick, lookup = true }: {
+export default function BibiQuestion({ q, choose, pinyin, pick, lookup = true, picture = true }: {
   q: Soal;
   choose: (h: Huruf) => void;
   pinyin: boolean;
   pick?: Huruf;
   lookup?: boolean;
+  /** false keeps the helping picture away until the answer is in */
+  picture?: boolean;
 }) {
   const { bahasa, t } = useBahasa();
   const tr = translate(bahasa);
@@ -55,6 +64,9 @@ export default function BibiQuestion({ q, choose, pinyin, pick, lookup = true }:
   const [instruction, gap] = text.pertanyaan.split("\n");
   const visual = text.visual ?? q.visual;
   const chinese = q.mapel === "zh";
+  useEffect(() => {
+    if (chinese) prepareRecordings([...labels.map(h => text.pilihan[h]), q.suara ?? ""]);
+  }, [chinese, q, text]);
   return (
     <div className="bee-question">
       <div className="bee-prompt">
@@ -64,13 +76,13 @@ export default function BibiQuestion({ q, choose, pinyin, pick, lookup = true }:
           <Pinyin text={gap} show={pinyin} />}</> : chinese && bahasa === "zh" ? <ReadingPrompt text={text.pertanyaan} /> : <MathText text={text.pertanyaan} />}
         {!q.suaraAkhir && q.suara && <Speak text={q.suara} chinese={chinese} />}
       </div>
-      {visual && <Visualisasi spes={visual} tampil={!!pick} lookup={lookup && q.mapel === "eng"} />}
+      {visual && (picture || pick) && <Visualisasi spes={visual} tampil={!!pick} lookup={lookup && q.mapel === "eng"} />}
       <div role="group" aria-label={t.pilihanJawaban} className="bee-answers">
         {labels.map(h => {
           const correct = pick && h === q.kunci;
           const wrong = pick === h && !correct;
           return <button type="button" disabled={!!pick} className={correct ? "hit" : wrong ? "miss" : ""}
-            key={h} onClick={() => {answerSound(h===q.kunci); choose(h);}}>
+            key={h} onClick={() => {answerSound(h===q.kunci); choose(h); sebutPilihan(q, text.pilihan[h], true);}}>
             <b>{h}</b>
             {chinese ? <Pinyin text={text.pilihan[h]} show={pinyin && readingAllowed(q, bahasa, !!pick)} /> : <MathText text={text.pilihan[h]} />}
             {(correct || wrong) && <span aria-label={correct ? tr("Benar","Correct","答對") : tr("Salah","Incorrect","答錯")}>

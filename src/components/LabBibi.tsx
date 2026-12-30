@@ -1,72 +1,124 @@
-import { useState } from "react";
-import { experimentFor, type Specimen } from "../data/experiments";
+import { useEffect, useRef, useState } from "react";
+import { experimentFor, labFor, type Experiment, type Specimen } from "../data/experiments";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
-import { catatMisi } from "../lib/misi";
+import { bintangDari, catatLain, catatanGame, type HasilPermainan } from "../lib/permainan";
 import { acak } from "../lib/util";
 import type { Sains } from "../types";
-import type { ActivityProps } from "./Activities";
 import { answerSound } from "./AnswerSound";
+import Ikon from "./Ikon";
+import Lebah from "./Lebah";
+import { HasilGame, Percikan, useGame, useSesiGame } from "./Permainan";
 import "./LabBibi.css";
 
-/** Six things, three of each kind, in a random order. */
-const pilih = (items: Specimen[]) => acak([0, 1].flatMap(r => acak(items.filter(x => x.result === r)).slice(0, 3)));
+const BANYAK = 6;
+const JEDA_UJI = 1500;
 
-/** Guess first, then watch the experiment. Wrong guesses cost nothing. */
-export default function LabBibi({ grade, subject, update }: ActivityProps & { subject: Sains }) {
+/** Six things with as many different results as possible, in a random order. */
+function pilihBenda(lab: Experiment): Specimen[] {
+  const grup = acak(lab.results.map((_, r) => acak(lab.items.filter((x) => x.result === r))).filter((g) => g.length));
+  const urut = Array.from({ length: Math.max(...grup.map((g) => g.length)) }, (_, i) => grup.flatMap((g) => g[i] ?? [])).flat();
+  return acak(urut.slice(0, BANYAK));
+}
+/** The true result and up to two others, in the order of the experiment. */
+const pilihTebakan = (lab: Experiment, item: Specimen) =>
+  [item.result, ...acak(lab.results.map((_, i) => i).filter((i) => i !== item.result)).slice(0, 2)].sort((a, b) => a - b);
+
+/** Predict, press "Test it!", watch what happens. Wrong predictions cost nothing. */
+export default function LabBibi() {
   const { bahasa } = useBahasa();
   const tr = translate(bahasa);
-  const lab = experimentFor(subject, grade);
-  const [items, setItems] = useState(() => pilih(lab.items));
-  const [guesses, setGuesses] = useState<number[]>([]);
-  const [i, setIndex] = useState(0);
-  const item = items[i];
-  const guess = guesses[i];
-  const tested = guess !== undefined;
-  const right = guesses.filter((g, n) => g === items[n].result).length;
-
-  function test(side: number) {
-    if (tested) return;
-    answerSound(side === item.result);
-    setGuesses([...guesses, side]);
-    if (i === items.length - 1) update(p => catatMisi(p, "jelajah"));
-  }
-  if (!item) return <div className="bee-scroll uji uji-akhir">
-    <h3>{tr("Percobaan selesai!", "Experiment complete!", "實驗完成！")}</h3>
-    <p role="status">{tr(`${right} dari 6 tebakanmu tepat.`, `${right} of your 6 guesses were right.`, `六個猜測中，你猜對了 ${right} 個。`)}</p>
-    <div className="uji-hasil">{lab.results.map((r, n) => <section key={r.label.en}>
-      <strong><span aria-hidden="true">{r.emoji}</span> {r.label[bahasa]}</strong>
-      <ul>{items.filter(x => x.result === n).map(x => <li key={x.name.en}><span aria-hidden="true">{x.emoji}</span>{x.name[bahasa]}</li>)}</ul>
-    </section>)}</div>
-    {lab.safety && <p className="uji-aman">⚠️ {lab.safety[bahasa]}</p>}
-    <button className="bee-main" onClick={() => { setItems(pilih(lab.items)); setGuesses([]); setIndex(0); }}>{tr("Percobaan baru", "New experiment", "再做一次實驗")}</button>
-  </div>;
+  const { grade, subject, unit, progress, update, buka } = useGame();
+  const sains = subject as Sains;
+  const topik = labFor(sains, grade, unit!.topik[0].en);
+  const klasik = experimentFor(sains, grade);
+  const { mulai, selesai, badge } = useSesiGame("lab");
+  const siapkan = (l: Experiment) => pilihBenda(l).map((item) => ({ item, tebakan: pilihTebakan(l, item) }));
+  const [lab, setLab] = useState(topik);
+  const [uji, setUji] = useState(() => siapkan(topik));
+  const [i, setI] = useState(0);
+  const [tebak, setTebak] = useState<number>();
+  const [tahap, setTahap] = useState<"tebak" | "uji" | "lihat">("tebak");
+  const [benar, setBenar] = useState(0);
+  const [hasil, setHasil] = useState<HasilPermainan>();
+  const kaki = useRef<HTMLButtonElement>(null);
+  const { item, tebakan } = uji[i];
   const result = lab.results[item.result];
+
+  // The result appears once the thing has moved. Without animation it appears right away.
+  useEffect(() => {
+    if (tahap !== "uji") return;
+    const diam = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = window.setTimeout(() => {
+      answerSound(tebak === item.result);
+      setTahap("lihat");
+    }, diam ? 0 : JEDA_UJI);
+    return () => window.clearTimeout(timer);
+  }, [tahap, tebak, item]);
+  useEffect(() => { if (tahap === "lihat") kaki.current?.focus({ preventScroll: true }); }, [tahap]);
+
+  function lanjut() {
+    const total = benar + Number(tebak === item.result);
+    setBenar(total);
+    update((p) => catatLain(p, grade, subject, "mudah", tebak === item.result));
+    if (i < uji.length - 1) { setI(i + 1); setTebak(undefined); setTahap("tebak"); return; }
+    setHasil(selesai({ kunci: `${unit!.id}${lab === topik || lab.id === topik.id ? "" : "-" + lab.id}`, benar: total, dijawab: uji.length, bintang: bintangDari(total, uji.length), tugas: "jelajah:percobaan" }));
+  }
+  function mulaiLab(l: Experiment) {
+    mulai(); setLab(l); setUji(siapkan(l)); setI(0); setTebak(undefined); setTahap("tebak"); setBenar(0); setHasil(undefined);
+  }
+
+  if (hasil) {
+    const ada = lab.results.map((r, n) => ({ r, items: uji.filter((x) => x.item.result === n).map((x) => x.item) })).filter((x) => x.items.length);
+    const lain = lab.id === topik.id && klasik.id !== topik.id && !catatanGame(progress, "lab", `${unit!.id}-${klasik.id}`).main ? klasik : undefined;
+    return <HasilGame hasil={hasil} badge={badge}
+      judul={tr("Percobaan selesai!", "Experiment complete!", "實驗完成！")}
+      isi={tr(`${benar} dari ${uji.length} tebakanmu tepat.`, `${benar} of your ${uji.length} predictions were right.`, `${uji.length} 個猜測中，你猜對了 ${benar} 個。`)}
+      terbaik={tr(`${hasil.terbaik} dari ${uji.length} tebakan`, `${hasil.terbaik} of ${uji.length} predictions`, `${uji.length} 個中猜對 ${hasil.terbaik} 個`)}
+      utama={lain ? { label: tr("Percobaan berikutnya", "Next experiment", "下一個實驗"), onClick: () => mulaiLab(lain) } : { label: tr("Main lagi", "Play again", "再玩一次"), onClick: () => mulaiLab(topik) }}
+      kedua={lain ? { label: tr("Main lagi", "Play again", "再玩一次"), onClick: () => mulaiLab(lab) } : { label: tr("Lomba lawan Bibi", "Race Bibi", "和 Bibi 比賽"), onClick: () => buka("race", unit) }}>
+      <div className="uji-hasil">{ada.map(({ r, items }) => <section key={r.label.en}>
+        <strong><span aria-hidden="true">{r.emoji}</span> {r.label[bahasa]}</strong>
+        <ul>{items.map((x) => <li key={x.name.en}><span aria-hidden="true">{x.emoji}</span>{x.name[bahasa]}</li>)}</ul>
+      </section>)}</div>
+      {lab.safety && <p className="uji-aman">⚠️ {lab.safety[bahasa]}</p>}
+    </HasilGame>;
+  }
+  const lihat = tahap === "lihat";
+  const cari = lab.scene === "search";
   return <>
-    <div className="bee-scroll uji">
-      <div className="growth-dots" aria-hidden="true">{items.map((x, n) => <i key={x.name.en} className={guesses[n] !== undefined ? "filled" : ""}/>)}</div>
+    <div className="bee-scroll uji" key={lab.id + i}>
+      <div className="growth-dots" role="img" aria-label={tr(`Percobaan ${i + 1} dari ${uji.length}`, `Test ${i + 1} of ${uji.length}`, `第 ${i + 1} 個，共 ${uji.length} 個`)}>{uji.map((_, n) => <i key={n} className={n < i || (n === i && lihat) ? "filled" : ""} />)}</div>
       <h3>{lab.question[bahasa]}</h3>
-      <div className="uji-panggung" data-scene={lab.scene} data-result={tested ? item.result : undefined}>
+      <div className="uji-panggung" data-scene={lab.scene} data-uji={tahap === "uji" || undefined} data-result={tahap === "tebak" || cari ? undefined : item.result}>
         {lab.scene === "magnet" && <span className="uji-magnet" aria-hidden="true">🧲</span>}
-        {lab.scene === "bulb" && <><svg className="uji-kabel" viewBox="0 0 200 120" aria-hidden="true"><path d="M83 96H24V26H86M114 26H176V96H117"/></svg>
+        {lab.scene === "bulb" && <><svg className="uji-kabel" viewBox="0 0 200 120" aria-hidden="true"><path d="M83 96H24V26H86M114 26H176V96H117" /></svg>
           <span className="uji-lampu" aria-hidden="true">💡</span><span className="uji-baterai" aria-hidden="true">🔋</span></>}
-        {(lab.scene === "tank" || lab.scene === "cup" || lab.scene === "acid") && <span className="uji-air" aria-hidden="true"/>}
-        <span key={i} className="uji-benda" aria-hidden="true">{item.emoji}</span>
+        {(lab.scene === "tank" || lab.scene === "cup" || lab.scene === "acid") && <span className="uji-air" aria-hidden="true" />}
+        <span className={"uji-benda" + (cari && lihat ? " ketemu" : "")} aria-hidden="true">{item.emoji}</span>
+        {cari && <>
+          <span className="uji-calon" aria-hidden="true">{tebakan.map((r, n) => <i key={r} style={{ "--giliran": n } as React.CSSProperties}
+            className={lihat ? (r === item.result ? "cocok" : "bukan") : ""}>{lab.results[r].emoji}</i>)}</span>
+          {tahap === "uji" && <span className="uji-lebah" aria-hidden="true"><Lebah ukuran={54} />🔍</span>}
+        </>}
+        {lihat && tebak === item.result && <Percikan />}
       </div>
       <p className="uji-nama">{item.name[bahasa]}</p>
-      <div className="uji-pilihan" role="group" aria-label={lab.question[bahasa]}>
-        {lab.results.map((r, n) => <button type="button" key={r.label.en} disabled={tested}
-          className={!tested ? "" : n === item.result ? "tepat" : n === guess ? "meleset" : "redup"} onClick={() => test(n)}>
-          <span aria-hidden="true">{r.emoji}</span>{r.label[bahasa]}
+      <p className="uji-tanya">{tahap === "tebak" ? tr("Apa tebakanmu?", "What is your prediction?", "你猜是什麼？") : tahap === "uji" ? tr("Bibi sedang menguji...", "Bibi is testing...", "Bibi 正在試……") : ""}</p>
+      <div className="uji-pilihan" role="group" aria-label={lab.question[bahasa]} data-tiga={tebakan.length > 2 || undefined}>
+        {tebakan.map((r) => <button type="button" key={r} disabled={tahap !== "tebak"} aria-pressed={tebak === r}
+          className={!lihat ? "" : r === item.result ? "tepat" : r === tebak ? "meleset" : "redup"} onClick={() => setTebak(r)}>
+          <span aria-hidden="true">{lab.results[r].emoji}</span>{lab.results[r].label[bahasa]}
         </button>)}
       </div>
-      {tested && <div className="bee-reveal" role="status">
-        <strong>{guess === item.result ? tr("Tebakanmu tepat!", "Good guess!", "猜對了！") : tr("Ternyata: ", "Surprise: ", "結果是：") + result.label[bahasa]}</strong>
+      {lihat && <div className="bee-reveal" role="status">
+        <strong>{tebak === item.result ? tr("Tebakanmu tepat! ", "Good prediction! ", "猜對了！") : tr("Ternyata: ", "It turns out: ", "結果是：")}{result.label[bahasa]}</strong>
         <p>{item.note?.[bahasa] ?? result.why[bahasa]}</p>
       </div>}
     </div>
-    {tested && <div className="bee-foot"><button className="bee-main" onClick={() => setIndex(i + 1)}>
-      {i === items.length - 1 ? tr("Lihat hasil", "See results", "看結果") : tr("Uji berikutnya", "Test the next one", "試下一個")} →
-    </button></div>}
+    <div className="bee-foot">
+      {lihat ? <button type="button" ref={kaki} className="bee-main" onClick={lanjut}>{i === uji.length - 1 ? tr("Lihat hasil", "See results", "看結果") : tr("Uji berikutnya", "Test the next one", "試下一個")}<Ikon nama="maju" tebal={3} /></button>
+        : <button type="button" className="bee-main uji-tombol" disabled={tebak === undefined || tahap === "uji"} onClick={() => setTahap("uji")}><span aria-hidden="true">🧪</span>{tr("Uji!", "Test it!", "試試看！")}</button>}
+    </div>
   </>;
 }

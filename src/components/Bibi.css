@@ -205,6 +205,10 @@ dialog.bibi[open] { display: flex; flex-direction: column }
 .bee-answers .annotated { font-size: 20px }
 .bee-question, .bee-steps, .bee-answers button > span, .bee-prompt { min-width: 0; max-width: 100%; overflow-x: auto }
 .bee-reveal { background: var(--tint); padding: 14px; border-radius: 16px }
+/* A correct answer is soft blue in every subject, whatever the subject's own colour. */
+.bee-reveal.right { --accent: #1964ed; --base: #144bb5; --tint: #e8f3ff }
+.bee-reveal.right .bee-speak { background: white }
+.speak-failed { font-size: 13px; font-weight: 700; color: #536881; margin-left: 6px }
 @media(max-width:600px) {
   .bibi-actions { padding: 12px 14px 2px }
   .bibi-actions button { font-size: 14px; gap: 6px }
@@ -235,3 +239,12 @@ dialog.bibi[open] { display: flex; flex-direction: column }
   .bee-chips { padding-bottom: 5px }
   .bee-chat-tools { padding-block: 0 }
 }
+
+/* race: points shown where they land, and help only when asked for */
+.bee-gain { position:absolute; right:-14px; top:-26px; z-index:2; font:620 20px/1 "Fredoka Variable","Nunito Variable",sans-serif; font-style:normal; color:#0f6a43; background:#fff; border-radius:10px; padding:3px 7px; box-shadow:0 2px 4px #17346138; opacity:0; transform:none!important }
+.bee-tally { position:relative; font-size:17px }
+.bee-assist { display:flex; align-items:center; gap:12px; width:100%; min-height:48px; padding:9px 14px; margin-bottom:12px; border-radius:15px; text-align:left; font-weight:900; line-height:1.25; color:#884710; background:#fff4cd; box-shadow:0 3px #f5d795 }
+.bee-assist small { display:block; font-weight:750; font-size:13px }
+@keyframes bee-gain { 0% { opacity:0; margin-top:14px } 25% { opacity:1 } 80% { opacity:1; margin-top:-3px } 100% { opacity:0; margin-top:-10px } }
+.bee-gain { animation:bee-gain 1.9s ease-out }
+@media(prefers-reduced-motion:reduce) { .bee-gain { opacity:1; animation:none } .bee-trail { transition:none } }
