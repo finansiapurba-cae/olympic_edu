@@ -42,12 +42,14 @@ export function Explanation({ q, pinyin }: { q: Soal; pinyin: boolean }) {
     <li key={i}><MathText text={step} /></li>)}</ol>;
 }
 
-export default function BibiQuestion({ q, choose, pinyin, pick, lookup = true }: {
+export default function BibiQuestion({ q, choose, pinyin, pick, lookup = true, picture = true }: {
   q: Soal;
   choose: (h: Huruf) => void;
   pinyin: boolean;
   pick?: Huruf;
   lookup?: boolean;
+  /** false keeps the helping picture away until the answer is in */
+  picture?: boolean;
 }) {
   const { bahasa, t } = useBahasa();
   const tr = translate(bahasa);
@@ -64,7 +66,7 @@ export default function BibiQuestion({ q, choose, pinyin, pick, lookup = true }:
           <Pinyin text={gap} show={pinyin} />}</> : chinese && bahasa === "zh" ? <ReadingPrompt text={text.pertanyaan} /> : <MathText text={text.pertanyaan} />}
         {!q.suaraAkhir && q.suara && <Speak text={q.suara} chinese={chinese} />}
       </div>
-      {visual && <Visualisasi spes={visual} tampil={!!pick} lookup={lookup && q.mapel === "eng"} />}
+      {visual && (picture || pick) && <Visualisasi spes={visual} tampil={!!pick} lookup={lookup && q.mapel === "eng"} />}
       <div role="group" aria-label={t.pilihanJawaban} className="bee-answers">
         {labels.map(h => {
           const correct = pick && h === q.kunci;

@@ -1,4 +1,5 @@
-import type { Huruf, Kelas, Progres, Soal } from "../types";
+import type { Huruf, Kelas, Mapel, Progres, Soal } from "../types";
+import { AWALAN } from "./mapel";
 import { jalurBaru, lulus, tanggalLokal, type Unit } from "./jalur";
 
 const gaps = [1, 3, 7];
@@ -25,6 +26,14 @@ export function unlocked(units: Unit[], p: Progres, limit?: number) {
     if (!lulus(unit, p.jalur ?? jalurBaru())) break;
   }
   return pool;
+}
+
+/** Subjects this child has worked on in this grade. Prefixes are in src/lib/mapel.ts, "K" for Mathematics. */
+export function started(p: Progres, grade: Kelas, subject: Mapel) {
+  const start = `${AWALAN[subject] || "K"}${grade}-`;
+  return [p.jalur?.selesai, p.theoryStars, p.theoryRead, p.filmsWatched].some(items => Object.keys(items ?? {}).some(id => id.startsWith(start)))
+    || Object.keys(p.permainan ?? {}).some(key => key.split(":")[1].startsWith(start))
+    || p.riwayat.some(r => r.kelas === grade && (r.mapel ?? "mtk") === subject);
 }
 
 // Six cards a day, shared between the subjects. With four subjects each gets one card and

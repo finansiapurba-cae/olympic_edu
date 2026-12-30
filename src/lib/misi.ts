@@ -1,19 +1,31 @@
-import type { Huruf, Kelas, Progres, Soal } from "../types";
+import { HADIAH_MISI, MADU_KEBUN } from "../config/games";
+import type { Huruf, Kelas, Mapel, Progres, Soal } from "../types";
+import { isSains } from "./mapel";
 import { water } from "./garden";
 import { catatHari, jalurDari, tanggalLokal, ubahJalur } from "./jalur";
 import { catatJawaban } from "./progres";
 
-/** Tiga langkah kecil setiap hari, bebas urutannya. Tidak ada hukuman kalau terlewat. */
-export const TUGAS = ["pelajaran", "kebun", "jelajah"] as const;
-export type Tugas = (typeof TUGAS)[number];
-export const HADIAH_MISI = 15;
-export const MADU_KEBUN = 10;
+export { HADIAH_MISI, MADU_KEBUN };
+
+/** Tiga langkah kecil setiap hari, bebas urutannya. Langkah ketiga berbeda di tiap pelajaran. */
+export type Jelajah = "jelajah:detektif" | "jelajah:percobaan" | "jelajah:cerita";
+export type Tugas = "pelajaran" | "kebun" | Jelajah;
+export const jelajahUntuk = (m: Mapel): Jelajah => (isSains(m) ? "jelajah:percobaan" : m === "mtk" ? "jelajah:detektif" : "jelajah:cerita");
+export const tugasUntuk = (m: Mapel): Tugas[] => ["pelajaran", "kebun", jelajahUntuk(m)];
 
 export type MisiHari = NonNullable<Progres["misi"]>;
 
 export function misiHari(p: Progres, hari = tanggalLokal()): MisiHari {
   return p.misi?.hari === hari ? p.misi : { hari, selesai: [] };
 }
+
+/** Versi lama hanya menyimpan "jelajah" untuk semua pelajaran; centang hari itu tetap berlaku. */
+export const misiSelesai = (m: MisiHari, tugas: Tugas) =>
+  m.selesai.includes(tugas) || (tugas.startsWith("jelajah") && m.selesai.includes("jelajah"));
+
+/** Hadiah siap setelah pelajaran, kebun, dan satu kegiatan jelajah dari pelajaran mana pun. */
+export const misiTuntas = (m: MisiHari) =>
+  m.selesai.includes("pelajaran") && m.selesai.includes("kebun") && m.selesai.some((x) => x.startsWith("jelajah"));
 
 export function catatMisi(p: Progres, tugas: Tugas, hari = tanggalLokal()): Progres {
   const m = misiHari(p, hari);
@@ -26,7 +38,7 @@ export const tambahMadu = (p: Progres, madu: number) => ubahJalur(p, (j) => ({ .
 /** Hadiah hanya bisa dibuka sekali sehari, setelah ketiga langkah selesai. */
 export function bukaHadiah(p: Progres, hari = tanggalLokal()): Progres {
   const m = misiHari(p, hari);
-  if (m.hadiah || !TUGAS.every((x) => m.selesai.includes(x))) return p;
+  if (m.hadiah || !misiTuntas(m)) return p;
   return tambahMadu({ ...p, activities: (p.activities ?? 0) + 1, misi: { ...m, hadiah: true } }, HADIAH_MISI);
 }
 

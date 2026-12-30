@@ -1,4 +1,5 @@
-import type { Progres } from "../types";
+import { blooms } from "../data/characters";
+import type { CatatanGame, Progres } from "../types";
 
 export interface Badge {
   id: string;
@@ -6,6 +7,9 @@ export interface Badge {
   warna: string;
   tercapai: (p: Progres) => boolean;
 }
+
+const hitung = (p: Progres, awal: string, nilai: (g: CatatanGame) => number) =>
+  Object.entries(p.permainan ?? {}).reduce((n, [k, g]) => n + (k.startsWith(awal) ? nilai(g) : 0), 0);
 
 export const DAFTAR_BADGE: Badge[] = [
   { id: "pertama", simbol: "1", warna: "#3B82F6", tercapai: (p) => p.totalDijawab >= 1 },
@@ -20,6 +24,14 @@ export const DAFTAR_BADGE: Badge[] = [
   { id: "bangkit", simbol: "↻", warna: "#10B981", tercapai: (p) => p.diperbaiki >= 5 },
   { id: "jelajah", simbol: "3", warna: "#EC4899", tercapai: (p) => p.kelasDicoba.length >= 3 },
   { id: "tuntas", simbol: "✓", warna: "#142849", tercapai: (p) => p.poolTuntas >= 1 },
+  // Satu badge untuk tiap permainan.
+  { id: "juara", simbol: "🏁", warna: "#1D4ED8", tercapai: (p) => hitung(p, "race:", (g) => g.menang ?? 0) >= 3 },
+  { id: "detektif", simbol: "🔍", warna: "#B45309", tercapai: (p) => hitung(p, "find:", (g) => g.benar ?? 0) >= 9 },
+  { id: "cepat", simbol: "⭐", warna: "#7C3AED", tercapai: (p) => Object.keys(p.theoryStars ?? {}).length >= 5 },
+  { id: "kebunku", simbol: "🌷", warna: "#15803D", tercapai: (p) => Object.values(p.daily ?? {}).reduce((n, d) => n + (d?.blooms ?? 0), 0) >= 3 },
+  { id: "inggris", simbol: "Aa", warna: "#0369A1", tercapai: (p) => Object.keys(p.englishMedia ?? {}).filter((k) => k.startsWith("game")).length >= 3 },
+  { id: "hanzi", simbol: "字", warna: "#BE123C", tercapai: (p) => blooms.every((b) => p.discoveries?.[b.flower]) },
+  { id: "ilmuwan", simbol: "🧪", warna: "#047857", tercapai: (p) => hitung(p, "lab:", () => 1) >= 3 },
 ];
 
 /** Memberi badge yang baru tercapai. Mengembalikan progres baru dan daftar badge yang baru didapat. */

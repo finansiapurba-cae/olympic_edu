@@ -5,25 +5,27 @@ import { translate } from "../lib/bibi";
 import { sisaMadu } from "../lib/misi";
 import { HIASAN, rumahDari } from "../lib/rumah";
 import { isSains } from "../lib/mapel";
-import type { Huruf, Kelas, Mapel, Progres, Soal } from "../types";
+import { NAMA_GAME } from "../lib/permainan";
+import type { Mapel, Progres, Teks3 } from "../types";
 import Bunga from "./Bunga";
 import Ikon from "./Ikon";
 import GambarHiasan from "./GambarHiasan";
 import Lebah from "./Lebah";
+import { useGame } from "./Permainan";
 import "./Activities.css";
 
 const Daily = loadScreen(() => import("./Daily"));
 const Discover = loadScreen(() => import("./Discover"));
+const Detektif = loadScreen(() => import("./Detektif"));
+const Race = loadScreen(() => import("./BibiRace"));
+const Tantangan = loadScreen(() => import("./Tantangan"));
 const LabBibi = loadScreen(() => import("./LabBibi"));
 const RumahBibi = loadScreen(() => import("./RumahBibi"));
 
-export type Kegiatan = "daily" | "find" | "grow" | "home" | "lab";
-
-export type ActivityProps = {
-  grade: Kelas;
-  progress: Progres;
-  update: (fn: (p: Progres) => Progres) => void;
-};
+/** "hub" is the Permainan tab; everything else opens in the game window. */
+export type Kegiatan = "daily" | "find" | "grow" | "home" | "lab" | "race" | "try" | "hub";
+export const KEBUN_HARIAN: Teks3 = {id:"Kebun Harian", en:"Daily Garden", zh:"每日花園"};
+export const RUMAH_BIBI: Teks3 = {id:"Rumah Bibi", en:"Bibi’s Home", zh:"Bibi 的家"};
 
 /** Tombol kegiatan di bawah peta. Kebun Harian dibuka dari Misi hari ini. */
 export default function Activities({subject,progress,onOpen}: {subject:Mapel; progress:Progres; onOpen:(k:Kegiatan)=>void}) {
@@ -47,33 +49,28 @@ export default function Activities({subject,progress,onOpen}: {subject:Mapel; pr
   </div>;
 }
 
-export function ActivityDialog({activity,subject,onClose,limit,onJawab,...props}: ActivityProps & {
-  activity: Kegiatan | null;
-  subject: Mapel;
-  onClose: () => void;
-  limit?: number;
-  onJawab?: (soal: Soal, pilihan: Huruf, benar: boolean) => void;
-}) {
+/** The window every game plays in. It fills the screen on phones and uses the width on a desktop. */
+export function ActivityDialog({activity,onClose,limit}: {activity: Kegiatan | null; onClose: () => void; limit?: number}) {
   const {t,bahasa} = useBahasa();
-  const tr = translate(bahasa);
+  const {grade,subject,unit,progress,update} = useGame();
   const modal = useRef<HTMLDialogElement>(null);
-  useEffect(()=>{ if (activity && !modal.current?.open) modal.current?.showModal(); },[activity]);
-  const titles: Record<Kegiatan,string> = {
-    daily:tr("Kebun Harian","Daily Garden","每日花園"),
-    find:tr("Cari kesalahan Bibi","Find Bibi’s Mistake","找出 Bibi 的錯誤"),
-    grow:tr("Kebun Hanzi","Character Garden","漢字花園"),
-    lab:tr("Lab Bibi","Bibi’s Lab","Bibi 的實驗室"),
-    home:tr("Rumah Bibi","Bibi’s Home","Bibi 的家"),
-  };
-  return <dialog ref={modal} className="bibi activity" aria-label={activity ? titles[activity] : undefined}
+  const open = !!activity && activity!=="hub";
+  useEffect(()=>{
+    if (open && !modal.current?.open) modal.current?.showModal();
+    if (!open && modal.current?.open) modal.current.close();
+  },[open]);
+  const title = activity==="daily" ? KEBUN_HARIAN : activity==="home" ? RUMAH_BIBI : activity && activity!=="hub" ? NAMA_GAME[activity] : undefined;
+  const topic = activity==="find" || activity==="race" || activity==="lab" || activity==="try" ? unit?.topik[0][bahasa] : undefined;
+  return <dialog ref={modal} className="bibi activity main-game" aria-label={title?.[bahasa]} onKeyDown={event => event.stopPropagation()}
     onClose={()=>{window.speechSynthesis?.cancel(); onClose();}}>
     <header>
-      {activity==="find" || activity==="home" || activity==="lab" ? <Lebah ukuran={52}/> : <div className="bud"><Bunga nomor={props.grade} selesai={6} total={6}/></div>}
-      <div><strong>{activity && titles[activity]}</strong>{activity!=="home" && <small>{t.jalurKelas(props.grade)}{activity==="lab" && " · "+t.mapelTab[subject]}</small>}</div>
-      <button className="bibi-close" aria-label={t.tutupAkun} onClick={()=>modal.current?.close()}><Ikon nama="silang"/></button>
+      {activity==="daily" || activity==="grow" ? <div className="bud"><Bunga nomor={grade} selesai={6} total={6}/></div> : <Lebah ukuran={52}/>}
+      <div><strong>{title?.[bahasa]}</strong>{activity!=="home" && <small>{t.jalurKelas(grade)}{topic && " · "+topic}</small>}</div>
+      <button type="button" className="bibi-close" aria-label={t.tutupAkun} onClick={()=>modal.current?.close()}><Ikon nama="silang" tebal={2.6}/></button>
     </header>
-    {activity==="daily" ? <Daily {...props} limit={limit} onJawab={onJawab}/> : activity==="home" ? <RumahBibi {...props}/>
-        : activity==="lab" ? isSains(subject) && <LabBibi {...props} subject={subject}/>
-        : activity && <Discover {...props} mode={activity}/>}
+    {activity==="daily" ? <Daily limit={limit}/> : activity==="home" ? <RumahBibi progress={progress} update={update}/>
+      : activity==="grow" ? <Discover/> : !unit ? null
+      : activity==="find" ? <Detektif key={unit.id}/> : activity==="race" ? <Race key={unit.id} pool={unit.soal}/>
+      : activity==="try" ? <Tantangan key={unit.id}/> : activity==="lab" && isSains(subject) && <LabBibi key={unit.id}/>}
   </dialog>;
 }
