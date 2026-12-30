@@ -1,8 +1,6 @@
 import { AWALAN } from "../lib/mapel";
-import { useState } from "react";
-import Dialog from "../components/Dialog";
-import { whatsappShare } from "../components/ShareAchievement";
-import { weeklySummary } from "../lib/weeklyReport";
+import { useCallback, useState } from "react";
+import WeeklyReportDialog from "../components/WeeklyReportDialog";
 import { translate } from "../lib/bibi";
 import Lipat from "../components/Lipat";
 import Perjalanan from "../components/Perjalanan";
@@ -14,13 +12,19 @@ import { akurasi } from "../lib/progres";
 import { formatTanggal, pecahDurasi } from "../lib/util";
 import { meta } from "../data/bank";
 import { useBahasa } from "../i18n";
-import type { Mapel, Progres, Tingkat } from "../types";
+import type { Mapel, Progres, Soal, Tingkat } from "../types";
 
-export default function Statistik({ learner, onShare, progres, onManage, username, keBeranda }: ProgressProps & { onShare:(title:string)=>void; progres: Progres; keBeranda: () => void }) {
+export default function Statistik({ learner, onShare, progres, onManage, username, keBeranda, onPractiseWeek, openWeek = false }: ProgressProps & {
+  onShare: (title: string) => void;
+  progres: Progres;
+  keBeranda: () => void;
+  onPractiseWeek: (questions: Soal[]) => void;
+  openWeek?: boolean;
+}) {
   const { t, bahasa, locale } = useBahasa();
   const tr = translate(bahasa);
-  const [showWeek, setShowWeek] = useState(false);
-  const report = showWeek ? weeklySummary(learner, progres, bahasa) : "";
+  const [showWeek, setShowWeek] = useState(openWeek);
+  const closeWeek = useCallback(() => setShowWeek(false), []);
   const dur = (d: number) => t.durasi(...pecahDurasi(d));
   const p = progres;
   const dapat = DAFTAR_BADGE.filter((b) => p.badge[b.id]).length;
@@ -41,6 +45,10 @@ export default function Statistik({ learner, onShare, progres, onManage, usernam
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-12">
+      <button type="button" className="share-action my-4" onClick={() => setShowWeek(true)}>
+        {tr("Lihat laporan minggu ini", "View this week's report", "查看本週學習報告")}
+      </button>
+      {showWeek && <WeeklyReportDialog learner={learner} progress={progres} onPractise={onPractiseWeek} onClose={closeWeek} />}
       <Perjalanan progres={p} onMulai={keBeranda} />
         <section className="dinding-badge">
           <div className="flex items-baseline justify-between">
@@ -67,14 +75,6 @@ export default function Statistik({ learner, onShare, progres, onManage, usernam
         </section>
       <div className="mt-4">
       <Lipat judul={t.angkaLengkap} keterangan={t.angkaLengkapKet}>
-      <button className="share-action" onClick={()=>setShowWeek(true)}>{tr("Bagikan laporan minggu ini", "Share this week’s report", "分享本週學習報告")}</button>
-      {showWeek && <Dialog judul={tr("Laporan minggu ini", "This week’s report", "本週學習報告")} onTutup={()=>setShowWeek(false)}>
-        <p className="mb-4 whitespace-pre-line break-words">{report}</p>
-        <div className="flex flex-wrap gap-2">
-          <a className="share-action primary-share" target="_blank" rel="noopener noreferrer" href={whatsappShare(report)}>{tr("Bagikan lewat WhatsApp", "Share via WhatsApp", "透過 WhatsApp 分享")}</a>
-          <button className="share-action" onClick={()=>setShowWeek(false)}>{tr("Tutup", "Close", "關閉")}</button>
-        </div>
-      </Dialog>}
       <section className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         {kartu.map(([k, v, ket], i) => {
           // Kartu skor ditonjolkan (gelap dengan label madu), seperti desain aplikasi.

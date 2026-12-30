@@ -140,3 +140,5 @@
   .hasil-atas .taman-harian { height:150px }
   .hasil-atas .bunga-hari { width:112px; margin-left:-56px }
 }
+.kasus-transfer { margin-top:.75rem; padding-top:.5rem; border-top:1px solid #92bbac }
+.kasus-hint,.kasus-transfer>button { min-height:44px; padding:.4rem .85rem; font-weight:800; color:#164b60; background:#fff; border:1px solid #618f94; border-radius:.6rem }

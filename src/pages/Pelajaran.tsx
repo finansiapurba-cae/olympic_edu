@@ -17,6 +17,7 @@ import QuestionVisual from "../components/QuestionVisual";
 import TombolSuara, { bisaDengarMandarin, sebutPilihan } from "../components/Suara";
 import { prepareRecordings } from "../lib/mandarinAudio";
 import Dialog from "../components/Dialog";
+import ChoiceAudio from "../components/ChoiceAudio";
 import QuestionReader, { useReadAloud } from "../components/QuestionReader";
 import PemutarVideo from "../components/PemutarVideo";
 import Lebah, { IkonApi, IkonHati } from "../components/Lebah";
@@ -63,6 +64,8 @@ export default function Pelajaran({
 }) {
   const { t, bahasa } = useBahasa();
   const tr = translate(bahasa);
+  const weeklyReview = sesi.jenis === "review";
+  const returnToReport = tr("Kembali ke laporan", "Back to weekly report", "回到本週報告");
   const total = sesi.soal.length;
   const reading = useReadAloud(sesi.kelas);
   const [confirmExit, setConfirmExit] = useState(false);
@@ -90,8 +93,8 @@ export default function Pelajaran({
   const elapsed = () => Math.max(0, Date.now() - mulaiMs.current);
   useEffect(() => {
     // Save shuffled tests and refills even before the first pick.
-    if (!sesi.draft) ubah(p => saveDraft(p, draftKey, initial));
-  }, [draftKey, initial, sesi.draft, ubah]);
+    if (!weeklyReview && !sesi.draft) ubah(p => saveDraft(p, draftKey, initial));
+  }, [draftKey, initial, sesi.draft, ubah, weeklyReview]);
   useEffect(() => {
     let hiddenAt = document.hidden ? Date.now() : 0;
     const pause = () => {
@@ -137,8 +140,8 @@ export default function Pelajaran({
     if (checked) return;
     const draft = { ...current, pick, elapsedMs: elapsed(), updatedAt: Date.now() };
     setCurrent(draft);
-    ubah(p => saveDraft(p, draftKey, draft));
-  }, [checked, current, draftKey, ubah]);
+    if (!weeklyReview) ubah(p => saveDraft(p, draftKey, draft));
+  }, [checked, current, draftKey, ubah, weeklyReview]);
   const pilihan = typeof current.pick === "string" && HURUF.includes(current.pick as Huruf) ? current.pick : null;
   const setuju = typeof current.pick === "boolean" ? current.pick : null;
   const ketikan = typeof current.pick === "string" && /^\d{1,6}$/.test(current.pick) ? current.pick : "";
@@ -187,10 +190,10 @@ export default function Pelajaran({
       }
       if (!ok && pakaiHati) n = ubahJalur(n, kurangiHati);
       if (ok && sesi.jenis === "hati") n = ubahJalur(n, (x) => tambahHati(x));
-      return saveDraft(n, draftKey, next);
+      return weeklyReview ? n : saveDraft(n, draftKey, next);
     });
   }, [soal, asal, siap, benar, tercatat, diperiksa, akhir, idx, sesi.cadangan, progres, onJawab, ubah, pakaiHati, retryMisses, sesi.jenis,
-    t.pljPujian.length, current, j.hati, junior, salahUjian, draftKey]);
+    t.pljPujian.length, current, j.hati, junior, salahUjian, draftKey, weeklyReview]);
 
   const akhiri = useCallback(
     (jenis: Akhir["jenis"]) => {
@@ -209,7 +212,7 @@ export default function Pelajaran({
         tanggal: new Date().toISOString(),
         kelas: sesi.kelas,
         tingkat: "campuran" as const,
-        mode: "jalur" as const,
+        mode: weeklyReview ? "ulang" as const : "jalur" as const,
         mapel: sesi.soal[0]?.mapel ?? ("mtk" as const),
         dijawab,
         benar: dijawab - salah,
@@ -222,7 +225,7 @@ export default function Pelajaran({
         let n = ubahJalur(p, (x) => (jenis === "selesai" && sesi.simpulId ? selesaikanSimpul(x, sesi.simpulId, madu) : catatHari(x)));
         if (jenis === "selesai" && sesi.simpulId) n = catatMisi(n, "pelajaran");
         if (dijawab) n = simpanSesi(n, r);
-        return clearDraft(n, draftKey);
+        return weeklyReview ? n : clearDraft(n, draftKey);
       });
       if (dijawab) kirimHasil(r, progres.nama, bahasa);
       if (jenis === "selesai" && sesi.jenis === "ujian" && !sesi.ulang && sesi.simpulId && sesi.topik?.[0]) {
@@ -230,7 +233,7 @@ export default function Pelajaran({
       }
       setAkhir({ jenis, madu, detik });
     },
-    [salahPertama.length, sesi, dicoba.length, ubah, progres.nama, bahasa, learner, draftKey],
+    [salahPertama.length, sesi, dicoba.length, ubah, progres.nama, bahasa, learner, draftKey, weeklyReview],
   );
 
   const lanjut = useCallback(() => {
@@ -312,7 +315,7 @@ export default function Pelajaran({
   return (
     <div className="lesson flex min-h-screen flex-col">
       <div className="mx-auto flex w-full max-w-2xl items-center gap-3.5 px-4 pb-2 pt-4">
-        <button ref={exitButton} type="button" onClick={() => setConfirmExit(true)} aria-label={t.pljKeluar} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-[#9CA3AF] hover:bg-[#F1F5F9]">
+        <button ref={exitButton} type="button" onClick={() => weeklyReview ? onKeluar() : setConfirmExit(true)} aria-label={weeklyReview ? returnToReport : t.pljKeluar} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-[#9CA3AF] hover:bg-[#F1F5F9]">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
@@ -321,7 +324,7 @@ export default function Pelajaran({
           <div className="h-full rounded-full bg-[#F2B53A] shadow-[inset_0_-4px_0_rgba(0,0,0,0.08)] transition-[width] duration-500" style={{ width: `${persen}%` }} />
         </div>
         <SoundButton />
-        {!junior && (sesi.jenis === "ujian" ? (
+        {!junior && !weeklyReview && (sesi.jenis === "ujian" ? (
           <span className="flex shrink-0 gap-0.5" aria-label={`${BATAS_SALAH_UJIAN - salahUjian}`}>
             {Array.from({ length: BATAS_SALAH_UJIAN }, (_, i) => (
               <IkonHati key={i} kosong={i < salahUjian} className="h-5 w-5" />
@@ -340,7 +343,7 @@ export default function Pelajaran({
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 2l8.5 5v10L12 22l-8.5-5V7z" fill={ulangan ? "#F97316" : "#8B5CF6"} />
           </svg>
-          {ulangan ? t.pljUlangSoal : sesi.jenis === "hati" ? t.hatiLatihJudul.toUpperCase() : t.pljSoalBaru}
+          {weeklyReview ? tr("Latihan minggu ini", "Weekly practice", "本週複習") : ulangan ? t.pljUlangSoal : sesi.jenis === "hati" ? t.hatiLatihJudul.toUpperCase() : t.pljSoalBaru}
           <span className="font-semibold tracking-normal text-redup">· {soal.topik[bahasa]}</span>
           {idx < total && <span className="ml-auto tabular-nums">{idx + 1}/{total}</span>}
         </p>
@@ -429,20 +432,21 @@ export default function Pelajaran({
               else gaya = "border-[#E5E7EB] bg-white text-[#94A3B8] shadow-none";
             }
             return (
-              <button
-                key={h}
-                type="button"
-                role="radio"
-                aria-checked={dipilih}
-                disabled={diperiksa}
-                onClick={() => pilih(h)}
-                className={`flex min-h-[64px] items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left font-bold transition-transform active:translate-y-[3px] disabled:active:translate-y-0 ${emoji ? "justify-center py-4 text-5xl leading-none" : pendek ? "justify-center text-center text-xl" : "text-base"} ${gaya}`}
-              >
-                {!pendek && <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 border-current text-xs font-extrabold opacity-70">{h}</span>}
-                <span className="min-w-0">
-                  {isiPilihan(h)}
-                </span>
-              </button>
+              <ChoiceAudio key={soal.id + h} enabled={soal.kelas <= 2 && !soal.mapel && !diperiksa} text={teks.pilihan[h]} letter={h}>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={dipilih}
+                  disabled={diperiksa}
+                  onClick={() => pilih(h)}
+                  className={`flex min-h-[64px] items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left font-bold transition-transform active:translate-y-[3px] disabled:active:translate-y-0 ${emoji ? "justify-center py-4 text-5xl leading-none" : pendek ? "justify-center text-center text-xl" : "text-base"} ${gaya}`}
+                >
+                  {!pendek && <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 border-current text-xs font-extrabold opacity-70">{h}</span>}
+                  <span className="min-w-0">
+                    {isiPilihan(h)}
+                  </span>
+                </button>
+              </ChoiceAudio>
             );
           })}
         </div>}
@@ -583,7 +587,7 @@ function LayarAkhir({
   const topic = sesi.topik?.map(name => name[bahasa]).join(" · ") ?? t.hatiLatihJudul;
   const tr = translate(bahasa);
   const gagal = akhir.jenis !== "selesai";
-  const judul =
+  const judul = sesi.jenis === "review" ? tr("Latihan minggu ini selesai", "Weekly practice complete", "已完成本週複習") :
     akhir.jenis === "hatiHabis" ? t.hatiHabis : akhir.jenis === "gagal" ? t.pljUjianGagal : sesi.jenis === "ujian" ? t.pljUjianLulus : sesi.jenis === "hati" ? t.hatiSelesai : t.pljSelesai;
   return (
     <div className="lesson-result flex min-h-screen flex-col items-center px-5 text-center" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 48px)", paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 24px)" }}>
@@ -637,7 +641,7 @@ function LayarAkhir({
           </TombolTebal>
         )}
         {onCerita && <TombolTebal onClick={onCerita}>{tr("Lengkapi ceritanya", "Fill in the story", "完成故事")}</TombolTebal>}
-        <TombolTebal varian={akhir.jenis === "hatiHabis" || onCerita ? "garis" : undefined} onClick={onLanjut}>{akhir.jenis === "hatiHabis" || sesi.jenis === "hati" ? t.hatiKembali : t.pljLanjut}</TombolTebal>
+        <TombolTebal varian={akhir.jenis === "hatiHabis" || onCerita ? "garis" : undefined} onClick={onLanjut}>{sesi.jenis === "review" ? tr("Kembali ke laporan", "Back to weekly report", "回到本週報告") : akhir.jenis === "hatiHabis" || sesi.jenis === "hati" ? t.hatiKembali : t.pljLanjut}</TombolTebal>
       </div>
     </div>
   );

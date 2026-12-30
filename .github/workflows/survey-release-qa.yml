@@ -1,0 +1,30 @@
+name: Survey release checks
+on:
+  push:
+    branches: [codex/survey-family-release-qa, codex/survey-family-live-check]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - if: github.ref_name == 'codex/survey-family-release-qa'
+        run: npm install --prefix "$RUNNER_TEMP/olympic-qa" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - if: github.ref_name == 'codex/survey-family-release-qa'
+        run: |
+          export PLAYWRIGHT_PATH="$RUNNER_TEMP/olympic-qa/node_modules/playwright-core"
+          export CHROME_PATH="$(command -v google-chrome)"
+          npm test
+          npm run test:reliability
+      - if: github.ref_name == 'codex/survey-family-live-check'
+        run: npm run verify:production

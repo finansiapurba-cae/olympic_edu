@@ -20,7 +20,7 @@ export function useReadAloud(grade: Kelas) {
   return { auto, toggle };
 }
 
-function spoken(text: string, language: Bahasa) {
+export function spoken(text: string, language: Bahasa) {
   const tr = translate(language);
   return text.replace(/\$/g, "").replace(/\\(?:times|cdot)/g, " × ").replace(/\\div/g, " ÷ ")
     .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "$1 / $2")
@@ -103,7 +103,9 @@ export default function QuestionReader({ question, auto, toggle, active = true }
     setFailed(false);
     const timer = auto && active && voiceGain() ? window.setTimeout(play, 220) : undefined;
     const unsubscribe = onVolume(() => { if (!voiceGain()) stop(); });
-    return () => { window.clearTimeout(timer); unsubscribe(); stop(); };
+    const stopPrompt = () => { window.clearTimeout(timer); stop(); };
+    window.addEventListener("oe:read-choice", stopPrompt);
+    return () => { window.removeEventListener("oe:read-choice", stopPrompt); unsubscribe(); stopPrompt(); };
   }, [auto, active, play, stop]);
 
   const label = tr("Bacakan soal", "Read the question aloud", "朗讀題目");

@@ -49,7 +49,7 @@ const EnglishGames = loadScreen(() => import("../components/EnglishGames"));
 const MandarinGames = loadScreen(() => import("../components/MandarinGames"));
 
 export interface SesiJalur {
-  jenis: "pelajaran" | "ujian" | "hati";
+  jenis: "pelajaran" | "ujian" | "hati" | "review";
   kelas: Kelas;
   soal: Soal[];
   /** Soal Mandarin lain di topik ini, untuk mengulang kata yang salah dengan soal berbeda. */
@@ -73,7 +73,7 @@ const IKON_MAPEL: Record<Rumpun, [string, string]> = {
 export default function Jalur({
   progres,
   kelasAwal,
-  practiceStart, settings, onPractice, onFeedback,
+  practiceStart, settings, onPractice, onFeedback, startPickedLesson, onPickHandled,
   storageKey,
   ubah,
   onMulai,
@@ -85,6 +85,8 @@ export default function Jalur({
   progres: Progres;
   kelasAwal: Kelas;
   practiceStart:boolean;
+  startPickedLesson: boolean;
+  onPickHandled: () => void;
   settings:PengaturanSesi;
   onPractice:(s:PengaturanSesi)=>void;
   onFeedback?:()=>void;
@@ -229,6 +231,17 @@ export default function Jalur({
     setHatiHabis(false);
     onMulai({ jenis: "hati", kelas, draft: refill?.draft, soal: refill?.soal ?? soalLatihanHati(openUnits, j, progres.salahIds, bisaDengarMandarin()) });
   };
+
+  const openedPick = useRef(false);
+  useEffect(() => {
+    if (!startPickedLesson || openedPick.current || !units?.length) return;
+    const first = units[0];
+    const step = first.simpul.find(s => s.jenis === "pelajaran");
+    if (!step) return;
+    openedPick.current = true;
+    onPickHandled();
+    mulai(first, step);
+  }, [startPickedLesson, units, onPickHandled, mulai]);
 
   return (
     <PenyediaGame value={dunia}>

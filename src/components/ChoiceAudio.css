@@ -1,0 +1,5 @@
+.answer-with-audio { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: stretch; gap: 4px; min-width: 0; }
+.answer-with-audio > [role=radio] { min-width: 0; overflow-wrap: anywhere; }
+.choice-speaker { display: grid; place-items: center; align-self: center; min-height: 44px; border: 1px solid #c2d5ea; border-radius: 12px; background: #eff6ff; color: #1d4b79; }
+.choice-speaker:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+.answer-with-audio small { grid-column: 1 / -1; font-size: .8rem; color: #475569; }

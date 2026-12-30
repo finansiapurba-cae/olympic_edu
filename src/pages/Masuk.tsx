@@ -10,6 +10,7 @@ import LanguagePicker from "../components/LanguagePicker";
 import { useBahasa } from "../i18n";
 import { AkunError, masuk, simpanProfil, type Sesi } from "../lib/akun";
 import type { Kelas } from "../types";
+import { readTrialRequest, type TrialSubject } from "../publicPages/trial";
 import { Landing } from "../publicPages/PublicPages";
 import { parentCopy } from "../publicPages/copy";
 import { adminChat } from "../config/business";
@@ -64,7 +65,7 @@ function Galat({ pesan }: { pesan: string }) {
   );
 }
 
-export default function Masuk({ onMasuk, onCoba }: { onMasuk: (s: Sesi) => void; onCoba?: (grade?: Kelas) => void }) {
+export default function Masuk({ onMasuk, onCoba }: { onMasuk: (s: Sesi) => void; onCoba?: (grade?: Kelas, subject?: TrialSubject) => void }) {
   const { t, bahasa, setBahasa } = useBahasa();
   const c = parentCopy[bahasa];
   const [grade, setGrade] = useState<Kelas>(() => muatProgres("coba").jalur?.kelas ?? 1);
@@ -79,9 +80,12 @@ export default function Masuk({ onMasuk, onCoba }: { onMasuk: (s: Sesi) => void;
   const accountHelp = adminChat(c.accountMessage(grade));
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("start") === "trial") {
-      window.history.replaceState(null, "", window.location.pathname);
-      onCoba?.();
+    const request = readTrialRequest(window.location.search);
+    if (request && onCoba) {
+      const url = new URL(window.location.href);
+      for (const key of ["start", "grade", "subject"]) url.searchParams.delete(key);
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      onCoba(request.grade, request.subject);
     }
   }, [onCoba]);
 
@@ -108,7 +112,7 @@ export default function Masuk({ onMasuk, onCoba }: { onMasuk: (s: Sesi) => void;
 
   return (
     <>
-      <Landing language={bahasa} grade={grade} onGrade={setGrade} onLanguage={setBahasa} onTrial={onCoba && (() => onCoba(grade))} onLogin={() => setLogin(true)}
+      <Landing language={bahasa} grade={grade} onGrade={setGrade} onLanguage={setBahasa} onTrial={onCoba} onLogin={() => setLogin(true)}
         install={<InstallApp className="parent-login" guest={hasTrial} />} />
       {login && <Dialog judul={t.akunMasuk} onTutup={proses ? undefined : closeLogin}>
       <p className="welcome-intro">{t.sapaMasuk}</p>

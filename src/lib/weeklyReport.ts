@@ -68,12 +68,20 @@ export function recordTopic(learner: string, id: string, topic: Teks3) {
   save(learner, week);
 }
 
+function pendingThisWeek(week: Week, progress: Progres) {
+  const pending = new Set(progress.salahIds);
+  return Object.entries(week.misses).filter(([id]) => pending.has(id));
+}
+
+export function weeklyRetryIds(learner: string, progress: Progres, now = new Date()) {
+  return pendingThisWeek(weekFor(learner, now), progress).map(([id]) => id);
+}
+
 export function weeklySummary(learner: string, progress: Progres, language: Bahasa, now = new Date()) {
   const week = weekFor(learner, now);
   const tr = translate(language);
   const topics = Object.values(week.topics);
-  const pending = new Set(progress.salahIds);
-  const missed = Object.entries(week.misses).filter(([id]) => pending.has(id));
+  const missed = pendingThisWeek(week, progress);
   const excerpt = (items: string[]) => items.length ? " · " + items.slice(0, 3).join(", ") + (items.length > 3 ? "…" : "") : "";
   return [
     tr("Laporan mingguan Olympic Edu", "Olympic Edu weekly report", "Olympic Edu 本週學習報告"),
