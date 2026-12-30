@@ -17,7 +17,7 @@ const login = async (p, name) => {
   await p.goto(new URL("/en/?fixture=" + name + "#login", base).href);
   await p.locator('[name="username"]').fill(name);
   await p.locator('[name="password"]').fill("fixture-only");
-  await p.locator('button[type="submit"]').click();
+  await p.locator('form').filter({ has: p.locator('[name="username"]') }).locator('button[type="submit"]').click();
 };
 const ready = p => p.locator(".map-toolbar select").waitFor();
 const grade = (p, n) => p.locator(".map-toolbar select").selectOption(String(n));

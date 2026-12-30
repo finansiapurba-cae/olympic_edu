@@ -38,7 +38,6 @@ export default function WeeklyReportDialog({ learner, progress, onPractise, onCl
   }
 
   return <Dialog judul={tr("Laporan minggu ini", "This week's report", "本週學習報告")} onTutup={onClose}>
-    <p className="mb-4 whitespace-pre-line break-words text-sm leading-relaxed">{summary}</p>
     {example && questions && <section className="mb-4 rounded-xl bg-blue-50 p-4">
       <h3 className="text-sm font-bold text-blue-800">{focusLabel}</h3>
       <p className="mt-1 font-extrabold text-tinta">{skill}</p>
@@ -56,6 +55,7 @@ export default function WeeklyReportDialog({ learner, progress, onPractise, onCl
         : questions ? tr("Soal yang tercatat sudah tidak tersedia untuk diulang.", "These recorded questions are no longer available to practise.", "這些已記錄的題目已無法重練。")
           : tr("Menyiapkan latihan…", "Preparing your practice…", "正在準備練習…")}
     </div>}
+    <p className="mb-4 whitespace-pre-line break-words text-sm leading-relaxed">{summary}</p>
     <div className="flex flex-wrap gap-2">
       <a className="share-action" target="_blank" rel="noopener noreferrer" href={whatsappShare(shareText)}>
         {tr("Bagikan lewat WhatsApp", "Share via WhatsApp", "透過 WhatsApp 分享")}

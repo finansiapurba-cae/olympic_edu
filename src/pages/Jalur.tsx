@@ -137,12 +137,14 @@ export default function Jalur({
 
   const gantiKelas = (k: Kelas) => {
     if (k === kelas) return;
+    if (startPickedLesson) onPickHandled();
     setKelas(k);
     ubah((p) => ubahJalur(p, (x) => ({ ...x, kelas: k })));
   };
 
   const gantiMapel = (m: Mapel) => {
     if (m === mapel) return;
+    if (startPickedLesson) onPickHandled();
     setMapel(m);
     if (isSains(m)) setSainsKini(m);
     setMode(mode === "games" ? "games" : "map");
