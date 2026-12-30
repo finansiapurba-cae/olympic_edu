@@ -117,6 +117,8 @@ Bibi uses local rules and course material. It handles the activities above and h
 
 ## Explore Traditional Chinese
 
+In **Race Bibi** and Mandarin practice, turn on **English translation** under a Chinese sentence to read its meaning. A missing word stays blank in both languages until you answer. The full English sentence then highlights the missing word or phrase. For listening, picture and single-word questions, the translation appears with the example after you answer. This switch starts off and remembers your choice in this browser independently of Pinyin or Zhuyin.
+
 Select **Chinese** in Learn. See [the same passage with pinyin on](docs/pinyin.jpg) and [with pinyin off](docs/characters.jpg). The map and games follow your selected grade. The story shelf and practice exams are shared across grades.
 
 - **Write** is a stop on every Chinese map, before the trophy. It opens after lesson 1. Children trace three of the topic's five words stroke by stroke, and the next round brings different words. **Show me** plays the stroke order. The strokes in `src/data/goresan` come from [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data) under the [Arphic Public License](public/licenses/ARPHICPL.txt). After changing the Chinese words, run `npm run strokes` as described in `scripts/generate-strokes.mjs`.
@@ -161,7 +163,7 @@ Run `npm run dev` and open the URL printed by Vite, usually [localhost:5173](htt
 | `npm run pinyin` | Rebuilds the offline tone-marked reading table after Chinese content changes |
 | `npm test` | Checks course IDs, answer choices, lesson order, tests, and progress across grades |
 | `npm run build` | Type-checks the app and builds the static site in `dist/` |
-| `npm run test:reliability` | After building, checks isolated account sync, question reports, lesson recovery, speaking, sound checks, story quizzes and Grade 1 games. Set `PLAYWRIGHT_PATH` to an external playwright-core installation and `CHROME_PATH` to Chromium |
+| `npm run test:reliability` | After building, checks isolated account sync, question reports, lesson recovery, speaking, sound checks, story quizzes, English translations during Race Bibi and Grade 1 games. Set `PLAYWRIGHT_PATH` to an external playwright-core installation and `CHROME_PATH` to Chromium |
 | `npm run verify:production` | Checks the six public pages on olympic-edu.netlify.app and compares their entry scripts and styles with the tested build |
 | `npm run preview` | Serves the latest production build locally |
 | `npm run build:single` | Bundles app code and course data into `dist-single/index.html`. Keep the `theory/`, `video/` and `sounds/` folders beside it for media playback |

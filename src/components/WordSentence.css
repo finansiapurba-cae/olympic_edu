@@ -1,4 +1,8 @@
 .word-sentence { white-space: normal; letter-spacing: normal }
+/* Punctuation and the blank can sit outside the individual Chinese word buttons. */
+.word-sentence[lang="zh-Hant"] {
+  font-family: "Nunito Variable", "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif;
+}
 .word-sentence .word-unit { display:inline-block; white-space:nowrap }
 .lookup-hint { font-weight:750; color:#7a405c; font-size:14px }
 .word-sentence button.lookup-word {

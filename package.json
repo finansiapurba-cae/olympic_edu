@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node scripts/check-courses.mjs && node scripts/check-patterns.mjs && node scripts/generate-pinyin.mjs --check && npm run test:phase2",
-    "test:reliability": "node scripts/check-accounts.mjs && node scripts/check-lesson-resume.mjs && node scripts/check-speaking.mjs && node scripts/check-game-patterns.mjs && node scripts/check-sound-check.mjs && node scripts/check-story-quiz.mjs",
+    "test:reliability": "node scripts/check-accounts.mjs && node scripts/check-lesson-resume.mjs && node scripts/check-speaking.mjs && node scripts/check-game-patterns.mjs && node scripts/check-sound-check.mjs && node scripts/check-story-quiz.mjs && node scripts/check-translation-race.mjs",
     "pinyin": "node scripts/generate-pinyin.mjs",
     "strokes": "node scripts/generate-strokes.mjs",
     "gen": "node scripts/generate-bank.mjs",
@@ -14,7 +14,7 @@
     "build:single": "tsc -b && vite build --mode single",
     "preview": "vite preview",
     "verify:production": "node scripts/check-production.mjs",
-    "test:phase2": "node scripts/check-bibi-coaching.mjs && node scripts/check-math-visuals.mjs && node scripts/check-language-visuals.mjs && node scripts/check-exam-visuals.mjs"
+    "test:phase2": "node scripts/check-bibi-coaching.mjs && node scripts/check-math-visuals.mjs && node scripts/check-language-visuals.mjs && node scripts/check-sentence-english.mjs && node scripts/check-exam-visuals.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fredoka": "^5.3.1",

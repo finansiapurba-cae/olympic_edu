@@ -48,6 +48,8 @@ export interface Soal {
   suaraAkhir?: boolean;
   /** kata Mandarin yang dilatih soal ini */
   kata?: string;
+  /** English version of the Mandarin example. Braces mark the part hidden in a gap question. */
+  englishSentence?: string;
   /** jenis soal Mandarin tambahan; soal asli (arti dan kalimat) tidak memakainya */
   pola?: PolaMandarin;
   /** potongan kalimat untuk disusun, dalam urutan yang benar */

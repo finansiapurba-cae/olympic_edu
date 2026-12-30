@@ -187,7 +187,7 @@ export default function BibiChat({ pool, words = [], lesson }: BibiContext) {
             <Pinyin text={m.reply[0]} reading={m.reply[1]} show={pinyin} /><Ikon nama="maju" />
           </button>}
           {m.question && <BibiQuestion q={m.question} pick={m.pick} pinyin={pinyin} choose={answer} />}
-          {m.solution && <Explanation q={m.solution} pinyin={pinyin} />}
+          {m.solution && <Explanation q={m.solution} pinyin={pinyin} standalone={!m.question} />}
         </div>
       </div>)}
     </div>

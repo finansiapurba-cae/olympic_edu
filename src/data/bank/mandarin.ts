@@ -4,6 +4,17 @@ import { latihan } from "./kalimat";
 import kalimatPinyin from "./kalimatPinyin.json";
 import { vocabulary } from "./kosakata";
 import { languageTrails } from "./languageTrails";
+import grade1 from "./translation1.json";
+import grade2 from "./translation2.json";
+import grade3 from "./translation3.json";
+import grade4 from "./translation4.json";
+import grade5 from "./translation5.json";
+import grade6 from "./translation6.json";
+
+// Keep translations with the lazy Mandarin bank. A shuffled choice order never changes the sentence.
+const englishByPrompt: Record<Kelas, Record<string, string>> = {
+  1: grade1, 2: grade2, 3: grade3, 4: grade4, 5: grade5, 6: grade6,
+};
 
 addReadings(kalimatPinyin);
 
@@ -58,6 +69,7 @@ function dasar(kelas: Kelas): Soal[] {
           kelas, mapel: "zh", kategori: "繁體中文", topik: { id, en, zh },
           extension:languageTrails[kelas].some(([title])=>title===id),
           tingkat: context ? "sedang" : "mudah",
+          englishSentence: englishByPrompt[kelas][sentence],
           kunci, suara: context ? example : word, suaraAkhir: context, kata: word,
           teks: {
             id: text(context ? `Yuk, lengkapi kalimatnya! Mana yang artinya “${indonesia}”?\n${sentence}` : `Yang mana tulisan Mandarinnya “${indonesia}”?`, indonesia),
@@ -96,6 +108,7 @@ function tambahan(kelas: Kelas): Soal[] {
           extension: languageTrails[kelas].some(([title]) => title === id),
           tingkat: pola === "dialog" || pola === "susun" ? "sedang" : "mudah",
           kunci: options(choices.id[0], choices.id[1], seed).kunci,
+          englishSentence: pola === "susun" ? artiEn : englishByPrompt[kelas][pola === "dialog" ? gap : sentence],
           kata: word, pola, ...more,
           teks: { id: text("id", indonesia), en: text("en", english), zh: text("zh", "") },
         };

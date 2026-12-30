@@ -211,7 +211,7 @@ body {
 .reading-tools .reading-switch {margin:0}
 .share-action {display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1.5px solid #c9d9e8;border-radius:14px;background:white;color:#194889;padding:8px 15px;font-weight:800;text-align:center}
 .share-action.primary-share {background:#146342;color:white;border-color:#146342}
-.reading-switch {
+.reading-switch, .sentence-switch {
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -224,13 +224,13 @@ body {
   font-size: 15px;
   font-weight: 850;
 }
-.reading-switch > span {
+.reading-switch > span, .sentence-switch > span {
   background: #8395ac;
   border-radius: 999px;
   padding: 3px;
   width: 34px;
 }
-.reading-switch > span::before {
+.reading-switch > span::before, .sentence-switch > span::before {
   content: "";
   display: block;
   width: 14px;
@@ -241,5 +241,33 @@ body {
 }
 .reading-switch[aria-pressed=true] { background: #fff3f6; border-color: #ffd0d9; color: #992345 }
 .reading-switch[aria-pressed=true] > span { background: #bc3456 }
-.reading-switch[aria-pressed=true] > span::before { transform: translateX(14px) }
+.reading-switch[aria-pressed=true] > span::before, .sentence-switch[aria-pressed=true] > span::before { transform: translateX(14px) }
 .lesson-reading .reading-switch { margin:0; background:white }
+
+.sentence-english {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-block: 10px 4px;
+}
+.sentence-switch {
+  margin: 0;
+  min-height: 40px;
+  line-height: 1.25;
+  color: #215487;
+  border-color: #cbdff3;
+}
+.sentence-switch[aria-pressed=true] { color: #134e9a; background: #e9f4ff; border-color: #a6cdf7 }
+.sentence-switch[aria-pressed=true] > span { background: #1868c7 }
+.sentence-meaning {
+  flex: 1 1 16rem;
+  min-width: 0;
+  font: 750 1.0625rem/1.5 "Nunito Variable", sans-serif;
+  color: #154a81;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.sentence-meaning:empty { display: none }
+.sentence-meaning mark { background: #ffedac; color: #584006; border-radius: 4px; font-weight: 900 }
+.sentence-blank { display: inline-block; width: 2.7em; border-bottom: 2px solid currentColor; vertical-align: baseline }

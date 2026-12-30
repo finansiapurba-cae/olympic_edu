@@ -5,6 +5,7 @@ import { labels, translate } from "../lib/bibi";
 import { coachSteps } from "../lib/bibiCoach";
 import type { Huruf, Soal } from "../types";
 import MathText from "./MathText";
+import SentenceEnglish, { hasSentenceGap } from "./SentenceEnglish";
 import { Pinyin, readingAllowed } from "./Pinyin";
 import { ReadingPrompt, ReadingText } from "./ReadingPreference";
 import WordSentence from "./WordSentence";
@@ -31,7 +32,7 @@ export function Speak({ text, chinese = true }: { text: string; chinese?: boolea
   </button>{failed && <small role="status" className="speak-failed">{t.tanpaSuara}</small>}</>;
 }
 
-export function Explanation({ q, pinyin }: { q: Soal; pinyin: boolean }) {
+export function Explanation({ q, pinyin, standalone }: { q: Soal; pinyin: boolean; standalone?: boolean }) {
   const { bahasa } = useBahasa();
   const text = q.teks[bahasa];
   if (q.mapel === "zh") {
@@ -40,6 +41,7 @@ export function Explanation({ q, pinyin }: { q: Soal; pinyin: boolean }) {
     return <div className="bee-word">
       <strong><WordSentence show={pinyin} text={word} /> · {meaning} <Speak text={word} /></strong>
       <div><WordSentence show={pinyin} text={text.pembahasan[1]} /> <Speak text={text.pembahasan[1]} /></div>
+      {(standalone || !hasSentenceGap(q)) && <SentenceEnglish q={q} answered />}
     </div>;
   }
   if (q.mapel === "eng") return <div className="bee-word">
@@ -78,6 +80,7 @@ export default function BibiQuestion({ q, choose, pinyin, pick, lookup = true, p
           <Pinyin text={gap} show={pinyin} />}</> : chinese && bahasa === "zh" ? <ReadingPrompt text={text.pertanyaan} /> : <MathText text={text.pertanyaan} />}
         {!q.suaraAkhir && q.suara && <Speak text={q.suara} chinese={chinese} />}
       </div>
+      {hasSentenceGap(q) && <SentenceEnglish q={q} answered={!!pick} />}
       {(picture || pick || q.pola === "gambar") && <QuestionVisual soal={q} revealed={!!pick} lookup={lookup && q.mapel === "eng"} />}
       <div role="group" aria-label={t.pilihanJawaban} className="bee-answers">
         {labels.map(h => {

@@ -2,6 +2,7 @@ import { answerSound } from "../components/AnswerSound";
 import { SoundButton } from "../components/SoundPanel";
 import { Pinyin, PinyinSwitch, readingAllowed } from "../components/Pinyin";
 import { ReadingPrompt, ReadingText, useReadingPreference } from "../components/ReadingPreference";
+import SentenceEnglish, { hasSentenceGap } from "../components/SentenceEnglish";
 import WordSentence, { WordHint } from "../components/WordSentence";
 import EnglishPrompt, { EnglishAnswer } from "../components/EnglishPrompt";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -365,6 +366,7 @@ export default function Pelajaran({
         </h1>
         <QuestionReader key={idx} question={soal} {...reading} active={!diperiksa && !confirmExit && !video} />
         </div>
+        {!diperiksa && sesi.jenis !== "ujian" && hasSentenceGap(soal) && <SentenceEnglish q={soal} answered={false} />}
         {pinyinBoleh && !diperiksa && <div className="flex flex-wrap items-center gap-x-3">
           <PinyinSwitch active={hints} toggle={togglePinyin} />
           {ketukKata && <WordHint />}
@@ -462,6 +464,7 @@ export default function Pelajaran({
               <PinyinSwitch active={hints} toggle={togglePinyin} />
             </div>
             <p className="mt-2 text-balance text-lg"><WordSentence text={teks.pembahasan[1]} show={hints} /></p>
+            <SentenceEnglish q={soal} answered />
           </div>
         )}
         {diperiksa && soal.mapel !== "zh" && bukaPembahasan && (
