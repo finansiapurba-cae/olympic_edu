@@ -376,6 +376,42 @@ try {
     });
   }
   sentences.push(...blooms.map(b => b.sentence));
+  // The story at the end of each topic leaves out each of its five words once.
+  const { ceritaKata } = await vite.ssrLoadModule("/src/data/ceritaKata.ts");
+  const storyReadings = { ...readings, ...(await vite.ssrLoadModule("/src/data/ceritaPinyin.json")).default };
+  for (const [grade, topics] of Object.entries(vocabulary)) {
+    assert.equal(ceritaKata[grade].length, topics.length);
+    topics.forEach(([, name, , words], i) => {
+      const { judul, baris, gambar } = ceritaKata[grade][i];
+      const gaps = baris.flatMap(([zh]) => [...zh.matchAll(/\{(.+?)\}/g)].map(m => m[1]));
+      assert.deepEqual([...gaps].sort(), words.map(([w]) => w).sort(), "Story words in " + name);
+      assert(gambar && judul.every(Boolean), name);
+      const rest = baris.map(([zh]) => zh.replace(/\{.+?\}/g, "＿")).join("");
+      for (const [w] of words) assert(w.length === 1 || !rest.includes(w), w + " is given away in " + name);
+      for (const line of baris) {
+        assert.equal(line.length, 3);
+        const marks = line.map(x => x.split("{").length - 1);
+        assert(marks[0] <= 1 && new Set(marks).size === 1, line[0]);
+        assert(!/\p{Script=Han}/u.test(line[1] + line[2]), line[0]);
+      }
+      for (const text of [judul[0], ...baris.map(line => line[0].replace(/[{}]/g, ""))]) {
+        assert.equal(storyReadings[text]?.match(/\p{Script=Latin}+/gu).length, text.match(/\p{Script=Han}/gu).length, text);
+      }
+    });
+  }
+  // Every character of every word can be written, and a second round of writing brings new words.
+  const { kataTulis, KATA_TULIS } = await vite.ssrLoadModule("/src/lib/jalur.ts");
+  for (const [grade, topics] of Object.entries(vocabulary)) {
+    const strokes = (await vite.ssrLoadModule(`/src/data/goresan/${grade}.json`)).default;
+    for (const [, name, , words] of topics) {
+      for (const char of words.flatMap(([w]) => [...w])) {
+        assert(strokes[char]?.strokes.length && strokes[char].strokes.length === strokes[char].medians.length, "Strokes of " + char);
+      }
+      const rounds = [0, 1].map(n => kataTulis(words, n).map(([w]) => w));
+      assert(rounds.every(r => new Set(r).size === KATA_TULIS), name);
+      assert.equal(new Set(rounds.flat()).size, words.length, "Two rounds cover the words of " + name);
+    }
+  }
   for (const text of sentences) {
     const parts = sentenceWords(text);
     assert.equal(parts.map(p => p.text).join(""), text);
@@ -940,6 +976,10 @@ try {
     const game = (terbaik, bintang) => ({ main: 2, bintang, terbaik });
     const played = gabungProgres({ ...device, permainan: { "race:K1-a": game(5, 2), "find:K1-a": game(3, 3) } }, { ...account, permainan: { "race:K1-a": game(9, 1) } });
     assert.deepEqual([played.permainan["race:K1-a"].terbaik, played.permainan["race:K1-a"].bintang, played.permainan["find:K1-a"].bintang], [9, 2, 3], "The best result of both devices is kept");
+    const read = { ...shared, jalur: { ...shared.jalur, madu: shared.jalur.madu + 10, selesai: { ...shared.jalur.selesai, "C1-a-cerita": 1 } } };
+    assert.equal(gabungProgres(read, account).jalur.madu, account.jalur.madu + 10, "Honey for a story is kept");
+    const wrote = { ...shared, jalur: { ...shared.jalur, madu: shared.jalur.madu + 10, selesai: { ...shared.jalur.selesai, "C1-a-tulis": 1 } } };
+    assert.equal(gabungProgres(wrote, account).jalur.madu, account.jalur.madu + 10, "Honey for writing is kept");
     const stale = gabungProgres(shared, account);
     assert.deepEqual([stale.totalDijawab, stale.jalur.madu, stale.riwayat.length], [30, 30, 3]);
     const { siteOrigin } = await vite.ssrLoadModule("/src/config/business.ts");

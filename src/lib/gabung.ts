@@ -73,6 +73,8 @@ export function gabungProgres(lokal: Progres, akun: Progres): Progres {
   const jl = jalurDari(lokal);
   const ja = jalurDari(akun);
   const peti = Object.keys(jl.selesai).filter((id) => id.endsWith("-peti") && !ja.selesai[id]).length;
+  const cerita = Object.keys(jl.selesai).filter((id) => id.endsWith("-cerita") && !ja.selesai[id]).length;
+  const tulis = Object.keys(jl.selesai).filter((id) => id.endsWith("-tulis") && !ja.selesai[id]).length;
   const ml = lokal.misi;
   const ma = akun.misi;
   const misiSama = !!ml && ml.hari === ma?.hari;
@@ -126,7 +128,7 @@ export function gabungProgres(lokal: Progres, akun: Progres): Progres {
     jalur: {
       ...ja,
       selesai: gabungCatatan(ja.selesai, jl.selesai, terbesar),
-      madu: terbesar(jl.madu, ja.madu + jumlah((r) => (isMadu(r) ? r.skor : 0)) + peti * MADU.peti + maduMisi),
+      madu: terbesar(jl.madu, ja.madu + jumlah((r) => (isMadu(r) ? r.skor : 0)) + peti * MADU.peti + cerita * MADU.cerita + tulis * MADU.tulis + maduMisi),
       // Hati mengikuti perangkat yang sedang dipakai, supaya pelajaran yang berjalan tidak berubah di tengah.
       hati: jl.hati,
       hatiSejak: jl.hatiSejak,

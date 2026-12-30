@@ -83,6 +83,35 @@ export function katakan(teks: string, bahasa: Bahasa) {
   window.speechSynthesis.speak(utterance(teks, bahasa, false, 0));
 }
 
+/** Reads Chinese lines one after another with the same voice. onLine gets the line being read, then null at the end. */
+export function bacakan(lines: string[], onLine: (n: number | null) => void, onError: () => void) {
+  if (!bisa) return;
+  const id = ++speechId;
+  const ss = window.speechSynthesis;
+  ss.cancel();
+  if (voiceIsOff()) return;
+  const next = (n: number) => {
+    if (id !== speechId) return;
+    if (n >= lines.length) return onLine(null);
+    onLine(n);
+    const u = utterance(lines[n], "zh", false, 0);
+    u.onend = () => next(n + 1);
+    u.onerror = (e) => {
+      if (id !== speechId) return;
+      onLine(null);
+      if (!["interrupted", "canceled"].includes(e.error)) onError();
+    };
+    ss.speak(u);
+  };
+  next(0);
+  return () => {
+    onLine(null);
+    if (id !== speechId) return;
+    speechId++;
+    ss.cancel();
+  };
+}
+
 /** Tombol dengarkan + dengarkan pelan. Diputar otomatis sekali saat muncul. */
 export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPlay = true, fallback }: { teks: string; tampilTeks?: ReactNode; chinese?: boolean; autoPlay?: boolean; fallback?: string }) {
   const { t, bahasa } = useBahasa();

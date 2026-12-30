@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { isSains } from "../lib/mapel";
 import { translate } from "../lib/bibi";
 import { useBahasa } from "../i18n";
-import { BATAS_SALAH_UJIAN, MADU, SOAL_UJIAN, banyakSoal, lulus, semuaSoal, simpulKini, statusSimpul, tumbuh, type Simpul, type Unit } from "../lib/jalur";
+import { BATAS_SALAH_UJIAN, MADU, SOAL_UJIAN, banyakSoal, idCerita, idTulis, lulus, semuaSoal, simpulKini, statusSimpul, tulisTerbuka, tumbuh, type Simpul, type Unit } from "../lib/jalur";
 import type { StatusJalur } from "../types";
 import KartuKata from "./KartuKata";
 import Bibi from "./Bibi";
@@ -16,7 +16,13 @@ import "./Peta.css";
 
 const Theory = loadScreen(() => import("../pages/Theory"), props => props.onMap());
 const BibiFilm = loadScreen(() => import("./BibiFilm"), props => props.close());
-type Stop = "watch" | "theory";
+const CeritaKata = loadScreen(() => import("./CeritaKata"), props => props.onMap());
+const TulisHanzi = loadScreen(() => import("./TulisHanzi"), props => props.onMap());
+type Stop = "watch" | "theory" | "write" | "story";
+/** pilih: the story stop was tapped before it is open */
+const CERITA = "cerita";
+/** the same for the writing stop */
+const TULIS = "tulis";
 
 // Keep the introduction clear of Bibi, then wind back across two rows, or three for a long topic.
 function posisi(jumlah: number, withVideo: boolean) {
@@ -39,7 +45,7 @@ function posisi(jumlah: number, withVideo: boolean) {
   ];
 }
 
-export default function Peta({ units, j, batasUnit, onMulai, onLangganan, children, stars, watched, explored, mark, onGame }: {
+export default function Peta({ units, j, batasUnit, onMulai, onLangganan, bukaCerita, onCeritaTerbuka, onCerita, onTulis, children, stars, watched, explored, mark, onGame }: {
   stars: Record<string,true>;
   watched: Record<string,true>;
   explored: Record<string,true>;
@@ -52,11 +58,18 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
   batasUnit?: number;
   onMulai: (u: Unit, s: Simpul) => void;
   onLangganan?: () => void;
+  /** topic whose story opens right away */
+  bukaCerita?: string;
+  onCeritaTerbuka: () => void;
+  onCerita: (u: Unit) => void;
+  onTulis: (u: Unit) => void;
 }) {
   const { t, bahasa } = useBahasa();
   const tr = translate(bahasa);
-  const [topik, setTopik] = useState<number | null>(null);
-  const [open, setOpen] = useState<Stop | null>(null);
+  const diminta = units.findIndex(u => u.id === bukaCerita);
+  const [topik, setTopik] = useState<number | null>(diminta < 0 ? null : diminta);
+  const [open, setOpen] = useState<Stop | null>(diminta < 0 ? null : "story");
+  useEffect(() => { if (bukaCerita) onCeritaTerbuka(); }, []);
   const {shown: pinyin, toggle: togglePinyin} = useReadingPreference();
   const [pilih, setPilih] = useState<string | null>(null);
   const [allTopics, setAllTopics] = useState(false);
@@ -78,7 +91,17 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
   const langsung = (s: Simpul) => s.jenis === "pelajaran" && status(unit, s) !== "terkunci";
   const available = !premium(unit) && nomor <= aktif;
   const withVideo = !isSains(unit.soal[0].mapel);
-  const titik = posisi(langkah.length,withVideo);
+  const adaCerita = unit.soal[0].mapel === "zh";
+  const titik = posisi(langkah.length+(adaCerita?2:0),withVideo);
+  // Chinese topics have a writing stop before the trophy and a story after it.
+  const titikLangkah = (i:number) => titik[extras.length+i+(adaCerita && i===langkah.length-1?1:0)];
+  const titikTulis = titik[titik.length-3];
+  const ceritaTerbuka = lulus(unit, j);
+  const ceritaSelesai = !!j.selesai[idCerita(unit)];
+  const infoCerita = adaCerita && pilih === CERITA;
+  const tulisSiap = tulisTerbuka(unit, j);
+  const kaliTulis = j.selesai[idTulis(unit)] ?? 0;
+  const infoTulis = adaCerita && pilih === TULIS;
   const route = titik.map(([x,y],i) => {
     if (!i) return `M${x} ${y}`;
     const [prev,top] = titik[i-1];
@@ -103,6 +126,18 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
     if (kind==="theory") mark(unit.id,"theoryRead");
     setOpen(kind);
   };
+  const ketukCerita = () => {
+    if (premium(unit)) return onLangganan?.();
+    if (!ceritaTerbuka) return setPilih(CERITA);
+    setPilih(null);
+    setOpen("story");
+  };
+  const ketukTulis = () => {
+    if (premium(unit)) return onLangganan?.();
+    if (!tulisSiap) return setPilih(TULIS);
+    setPilih(null);
+    setOpen("write");
+  };
   const practice = langkah.find(s=>s.id===kini && langsung(s))
     ?? langkah.find(s=>langsung(s) && !j.selesai[s.id]) ?? langkah.find(langsung);
   const bunga = units.map((u) => u.simpul.filter((s) => j.selesai[s.id]).length);
@@ -110,6 +145,8 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
   const nama = (u: Unit) => u.topik.map((x) => x[bahasa]).join(" · ");
   const banyak = langkah.filter((s) => s.jenis === "pelajaran").length;
   const label = (s: Simpul) => s.jenis === "peti" ? t.jalurPeti : s.jenis === "ujian" ? t.jalurUjian : t.jalurPelajaran(s.nomor, banyak);
+  const judulCerita = tr("Lengkapi cerita", "Fill in the story", "故事填空");
+  const judulTulis = tr("Tulis Hanzi", "Write characters", "寫字");
   const kebun = useRef<HTMLDivElement>(null);
   const peta = useRef<HTMLElement>(null);
   const daftar = useRef<HTMLDivElement>(null);
@@ -193,7 +230,7 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
               </li>
             ))}
             {langkah.map((s, i) => (
-              <li key={s.id} style={{ left: titik[i+extras.length][0] + "%", top: titik[i+extras.length][1] + "%" }}>
+              <li key={s.id} style={{ left: titikLangkah(i)[0] + "%", top: titikLangkah(i)[1] + "%" }}>
                 <button type="button" onClick={() => pilihLangkah(s)} aria-label={label(s)}
                   aria-pressed={langsung(s) ? undefined : s.id === simpul.id} data-selected={s.id === simpul.id}
                   aria-current={status(unit, s) === "kini" ? "step" : undefined} className={status(unit, s)}>
@@ -221,6 +258,38 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
                 </button>
               </li>
             ))}
+            {adaCerita && (
+              <li style={{left:titikTulis[0]+"%",top:titikTulis[1]+"%"}}>
+                <button type="button" className="path-extra write" onClick={ketukTulis} title={judulTulis}
+                  aria-label={judulTulis+(premium(unit)?" · "+t.jalurPremium:!tulisSiap?" · "+tr("Terkunci","Locked","尚未開放"):kaliTulis?" · "+tr("Selesai","Done","完成"):"")}
+                  data-done={!!kaliTulis} data-locked={premium(unit)||!tulisSiap}>
+                  <svg viewBox="0 0 40 40" aria-hidden="true">
+                    <rect x="3" y="7" width="29" height="29" rx="6" fill="white"/>
+                    <path d="M17.5 9V34M5 21.5H30" stroke="#cfe0c4" strokeWidth="1.8"/>
+                    <path d="M10 17H25M17.5 12V20Q16 27 9.5 31M18 21Q20 27 26 31" fill="none" stroke="#2c7a3a" strokeWidth="3.2" strokeLinecap="round"/>
+                    <path d="M24 19 25.5 13 34 4.5 38 8.5 29.5 17Z" fill="#ffc62f" stroke="#a95017" strokeWidth="1.8" strokeLinejoin="round"/>
+                  </svg>
+                  <b>{tr("Tulis","Write","寫字")}</b>
+                  {(premium(unit)||!tulisSiap||!!kaliTulis) && <span><Ikon nama={premium(unit)||!tulisSiap?"kunci":"centang"} tebal={3}/></span>}
+                </button>
+              </li>
+            )}
+            {adaCerita && (
+              <li style={{left:titik[titik.length-1][0]+"%",top:titik[titik.length-1][1]+"%"}}>
+                <button type="button" className="path-extra story" onClick={ketukCerita} title={judulCerita}
+                  aria-label={judulCerita+(premium(unit)?" · "+t.jalurPremium:!ceritaTerbuka?" · "+tr("Terkunci","Locked","尚未開放"):ceritaSelesai?" · "+tr("Selesai","Done","完成"):"")}
+                  data-done={ceritaSelesai} data-locked={premium(unit)||!ceritaTerbuka}>
+                  <svg viewBox="0 0 40 40" aria-hidden="true">
+                    <rect x="4" y="4" width="26" height="32" rx="5" fill="white"/>
+                    <path d="M10 12H24M10 19H13M10 26H18" stroke="#8fb0dc" strokeWidth="3" strokeLinecap="round"/>
+                    <rect x="16" y="15.5" width="9" height="7" rx="2" fill="#ffe9a8" stroke="#e59a16" strokeWidth="1.8" strokeDasharray="3 2"/>
+                    <path d="M22 33 23.5 27.5 33 18 37 22 27.5 31.5Z" fill="#ffc62f" stroke="#a95017" strokeWidth="1.8" strokeLinejoin="round"/>
+                  </svg>
+                  <b>{tr("Cerita","Story","故事")}</b>
+                  {(premium(unit)||!ceritaTerbuka||ceritaSelesai) && <span><Ikon nama={premium(unit)||!ceritaTerbuka?"kunci":"centang"} tebal={3}/></span>}
+                </button>
+              </li>
+            )}
           </ol>
         </div>
         {available && <Bibi key={unit.id} pool={unit.soal} onRace={() => onGame("race", unit)}
@@ -228,15 +297,16 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
         </div>
         <div className="step-info">
           <div aria-live="polite">
-            <h2>{label(simpul)}</h2>
-            <p>{isi}{langsung(simpul) && (
+            <h2>{infoCerita ? judulCerita : infoTulis ? judulTulis : label(simpul)}</h2>
+            <p>{infoCerita ? tr("Selesaikan dulu piala di sebelahnya, lalu ceritanya terbuka.", "Finish the trophy step next to it to open the story.", "先完成旁邊的獎盃關卡，就能打開故事。")
+              : infoTulis ? tr("Selesaikan dulu pelajaran 1, lalu tulis kata-katanya.", "Finish lesson 1, then come and write its words.", "先完成第 1 課，再來寫寫這些詞。") : isi}{!infoCerita && !infoTulis && langsung(simpul) && (
               <span className="lesson-reward"><IkonMadu />+{st === "selesai" ? MADU.ulangi : MADU.pelajaran} {t.jalurMadu}</span>
             )}</p>
           </div>
           {available && unit.soal[0].mapel === "zh" && (
             <KartuKata key={unit.id} words={unit.soal.filter((s) => !s.suaraAkhir)} />
           )}
-          {!langsung(simpul) && (
+          {!infoCerita && !infoTulis && !langsung(simpul) && (
             <button type="button" className="start-step" onClick={mulai}>{tombol}<Ikon nama="maju" tebal={3} /></button>
           )}
         </div>
@@ -276,6 +346,12 @@ export default function Peta({ units, j, batasUnit, onMulai, onLangganan, childr
       {open && (open==="watch" ?
           <BibiFilm unit={unit} subject={unit.soal[0].mapel??"mtk"} pinyin={pinyin} toggle={togglePinyin}
             close={()=>setOpen(null)} watched={()=>mark(unit.id,"filmsWatched")} practice={()=>enter("theory")}/> :
+        open==="write" ?
+          <TulisHanzi unit={unit} kali={kaliTulis} pinyin={pinyin} onMap={()=>setOpen(null)} onFinish={()=>onTulis(unit)}/> :
+        open==="story" ?
+          <CeritaKata unit={unit} done={ceritaSelesai} pinyin={pinyin} toggle={togglePinyin}
+            onMap={()=>setOpen(null)} onFinish={()=>onCerita(unit)}
+            onNext={nomor<units.length-1 && !premium(units[nomor+1])?()=>{setOpen(null);lihat(nomor+1)}:undefined}/> :
           <Theory unit={unit} collected={!!stars[unit.id]} pinyin={pinyin} toggle={togglePinyin}
             onMap={()=>setOpen(null)} earn={()=>mark(unit.id,"theoryStars")} watched={()=>mark(unit.id,"filmsWatched")}
             advance={practice?()=>{setOpen(null);buka(practice)}:undefined}/>)}
