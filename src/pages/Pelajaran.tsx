@@ -21,10 +21,11 @@ import { catatMisi } from "../lib/misi";
 import { recordTopic } from "../lib/weeklyReport";
 import { BATAS_SALAH_UJIAN, MADU, bentukSoal, catatHari, hariTampil, jalurDari, jawabanAngka, kurangiHati, selesaikanSimpul, tambahHati, tebakanBibi, ubahJalur } from "../lib/jalur";
 import { catatJawaban, simpanSesi } from "../lib/progres";
+import { checkTurn, clearDraft, heartKey, newDraft, saveDraft } from "../lib/lessonDraft";
 import { kirimHasil } from "../lib/kirimHasil";
 import { formatWaktu } from "../lib/util";
 import { TombolTebal, type SesiJalur } from "./Jalur";
-import type { Huruf, Progres, Soal } from "../types";
+import type { Huruf, LessonDraft, Progres, Soal } from "../types";
 
 const HURUF: Huruf[] = ["A", "B", "C", "D"];
 
@@ -57,23 +58,42 @@ export default function Pelajaran({
   const [confirmExit, setConfirmExit] = useState(false);
   const exitButton = useRef<HTMLButtonElement>(null);
   const stay = () => { setConfirmExit(false); exitButton.current?.focus(); };
-  const [antrean, setAntrean] = useState<Soal[]>(sesi.soal);
-  const [idx, setIdx] = useState(0);
+  const draftKey = sesi.simpulId ?? heartKey(sesi.kelas, sesi.soal[0]?.mapel ?? "mtk");
+  const [initial] = useState(() => sesi.draft ?? newDraft(sesi.soal));
+  const [current, setCurrent] = useState(initial);
+  // Keep the checked question visible until Continue, but save the next turn with its score.
+  const [checked, setChecked] = useState<LessonDraft | null>(initial.finish ? initial : null);
+  const diperiksa = !!checked;
+  const saved = checked ?? current;
+  const idx = current.turn - Number(!!current.finish);
+  const beres = total - saved.pending.length;
+  const beruntun = saved.streak;
+  const salahPertama = saved.first.filter(a => !a.correct).map(a => a.id);
+  const dicoba = saved.first.map(a => a.id);
+  const salahUjian = sesi.jenis === "ujian" ? salahPertama.length : 0;
   const [hints, setHints] = useState(true);
-  const [pilihan, setPilihan] = useState<Huruf | null>(null);
-  const [setuju, setSetuju] = useState<boolean | null>(null); // soal tebak: murid bilang Bibi benar?
-  const [ketikan, setKetikan] = useState("");
-  const [diperiksa, setDiperiksa] = useState(false);
-  const [beres, setBeres] = useState(0); // soal yang sudah dijawab benar (pelajaran) atau dijawab (ujian/hati)
-  const [beruntun, setBeruntun] = useState(0);
-  const [salahPertama, setSalahPertama] = useState<string[]>([]);
-  const [dicoba, setDicoba] = useState<string[]>([]);
-  const [salahUjian, setSalahUjian] = useState(0);
   const [bukaPembahasan, setBukaPembahasan] = useState(false);
   const [video, setVideo] = useState<string | null>(null);
   const [akhir, setAkhir] = useState<Akhir | null>(null);
   const [pujian, setPujian] = useState(0);
-  const mulaiMs = useRef(Date.now());
+  const mulaiMs = useRef(Date.now() - initial.elapsedMs);
+  const elapsed = () => Math.max(0, Date.now() - mulaiMs.current);
+  useEffect(() => {
+    // Save shuffled tests and refills even before the first pick.
+    if (!sesi.draft) ubah(p => saveDraft(p, draftKey, initial));
+  }, [draftKey, initial, sesi.draft, ubah]);
+  useEffect(() => {
+    let hiddenAt = document.hidden ? Date.now() : 0;
+    const pause = () => {
+      if (document.hidden) hiddenAt = Date.now();
+      else if (hiddenAt) {
+        mulaiMs.current += Date.now() - hiddenAt;
+        hiddenAt = 0;
+      }
+    };
+    document.addEventListener("visibilitychange", pause);
+    return () => document.removeEventListener("visibilitychange", pause);
+  }, []);
   const sudahAkhir = useRef(false);
   const terakhirDiperiksa = useRef<string | null>(null);
   const answerCard = useRef<HTMLDivElement>(null);
@@ -100,7 +120,16 @@ export default function Pelajaran({
   const junior = sesi.kelas <= 2;
   const pakaiHati = !junior && sesi.jenis === "pelajaran";
   const retryMisses = sesi.jenis === "pelajaran" || (junior && sesi.jenis === "ujian");
-  const soal = antrean[idx];
+  const soal = sesi.soal.find(q => q.id === (current.finish?.id ?? current.pending[0]));
+  const choose = useCallback((pick: string | boolean) => {
+    if (checked) return;
+    const draft = { ...current, pick, elapsedMs: elapsed(), updatedAt: Date.now() };
+    setCurrent(draft);
+    ubah(p => saveDraft(p, draftKey, draft));
+  }, [checked, current, draftKey, ubah]);
+  const pilihan = typeof current.pick === "string" && HURUF.includes(current.pick as Huruf) ? current.pick : null;
+  const setuju = typeof current.pick === "boolean" ? current.pick : null;
+  const ketikan = typeof current.pick === "string" && /^\d{1,6}$/.test(current.pick) ? current.pick : "";
   const bentuk = soal && sesi.jenis === "pelajaran" ? bentukSoal(soal, idx, total) : "pilih";
   const angka = soal && bentuk === "ketik" ? jawabanAngka(soal, bahasa) : null;
   const tebakan = soal && bentuk === "tebak" ? tebakanBibi(soal) : null;
@@ -110,22 +139,21 @@ export default function Pelajaran({
   const tercatat = !soal ? "" : benar ? soal.kunci : angka ? ketikan : tebakan ? (setuju ? tebakan : "≠" + tebakan) : pilihan ?? "";
 
   const periksa = useCallback(() => {
-    if (!soal || !siap || diperiksa || akhir) return;
+    if (!soal || !siap || current.pick === undefined || diperiksa || akhir) return;
     const giliran = `${idx}:${soal.id}`;
     if (terakhirDiperiksa.current === giliran) return;
     terakhirDiperiksa.current = giliran;
     const ok = benar;
     answerSound(ok);
-    setDiperiksa(true);
+    const stop = !ok && pakaiHati && j.hati <= 1 ? "hatiHabis"
+      : !ok && !junior && sesi.jenis === "ujian" && salahUjian + 1 >= BATAS_SALAH_UJIAN ? "gagal" : undefined;
+    const next = checkTurn(current, current.pick, ok, retryMisses, stop, elapsed());
+    setChecked(next);
     setBukaPembahasan(false);
     setPujian(Math.floor(Math.random() * t.pljPujian.length));
     // Hanya percobaan pertama setiap soal yang dicatat di statistik dan dashboard guru.
     const pertama = !dicoba.includes(soal.id);
-    if (pertama) {
-      setDicoba((d) => [...d, soal.id]);
-      if (!ok) setSalahPertama((s) => [...s, soal.id]);
-      onJawab?.(soal, tercatat, ok);
-    }
+    if (pertama) onJawab?.(soal, tercatat, ok);
     ubah((p) => {
       let n = pertama ? catatJawaban(p, soal, ok, "ulang", "") : p;
       if (!pertama && ok && n.salahIds.includes(soal.id)) {
@@ -133,24 +161,16 @@ export default function Pelajaran({
       }
       if (!ok && pakaiHati) n = ubahJalur(n, kurangiHati);
       if (ok && sesi.jenis === "hati") n = ubahJalur(n, (x) => tambahHati(x));
-      return n;
+      return saveDraft(n, draftKey, next);
     });
-    if (ok) {
-      setBeruntun((b) => b + 1);
-      setBeres((b) => b + 1);
-    } else {
-      setBeruntun(0);
-      if (retryMisses) setAntrean((a) => [...a, soal]);
-      else setBeres((b) => b + 1);
-      if (sesi.jenis === "ujian") setSalahUjian((s) => s + 1);
-    }
-  }, [soal, siap, benar, tercatat, diperiksa, akhir, idx, dicoba, onJawab, ubah, pakaiHati, retryMisses, sesi.jenis, t.pljPujian.length]);
+  }, [soal, siap, benar, tercatat, diperiksa, akhir, idx, dicoba, onJawab, ubah, pakaiHati, retryMisses, sesi.jenis,
+    t.pljPujian.length, current, j.hati, junior, salahUjian, draftKey]);
 
   const akhiri = useCallback(
     (jenis: Akhir["jenis"]) => {
       if (sudahAkhir.current) return;
       sudahAkhir.current = true;
-      const detik = Math.round((Date.now() - mulaiMs.current) / 1000);
+      const detik = Math.round(elapsed() / 1000);
       const sempurna = salahPertama.length === 0;
       let madu = 0;
       if (jenis === "selesai" && sesi.simpulId) {
@@ -176,7 +196,7 @@ export default function Pelajaran({
         let n = ubahJalur(p, (x) => (jenis === "selesai" && sesi.simpulId ? selesaikanSimpul(x, sesi.simpulId, madu) : catatHari(x)));
         if (jenis === "selesai" && sesi.simpulId) n = catatMisi(n, "pelajaran");
         if (dijawab) n = simpanSesi(n, r);
-        return n;
+        return clearDraft(n, draftKey);
       });
       if (dijawab) kirimHasil(r, progres.nama, bahasa);
       if (jenis === "selesai" && sesi.jenis === "ujian" && !sesi.ulang && sesi.simpulId && sesi.topik?.[0]) {
@@ -184,22 +204,17 @@ export default function Pelajaran({
       }
       setAkhir({ jenis, madu, detik });
     },
-    [salahPertama.length, sesi, dicoba.length, ubah, progres.nama, bahasa, learner],
+    [salahPertama.length, sesi, dicoba.length, ubah, progres.nama, bahasa, learner, draftKey],
   );
 
   const lanjut = useCallback(() => {
-    if (!diperiksa || akhir) return;
-    if (pakaiHati && j.hati <= 0) return akhiri("hatiHabis");
-    if (!junior && sesi.jenis === "ujian" && salahUjian >= BATAS_SALAH_UJIAN) return akhiri("gagal");
-    if (idx + 1 >= antrean.length) return akhiri("selesai");
-    setIdx((i) => i + 1);
-    setPilihan(null);
-    setSetuju(null);
-    setKetikan("");
-    setDiperiksa(false);
+    if (!checked || akhir) return;
+    if (checked.finish) return akhiri(checked.finish.result);
+    setCurrent(checked);
+    setChecked(null);
     setBukaPembahasan(false);
     window.scrollTo({ top: 0 });
-  }, [diperiksa, akhir, pakaiHati, junior, j.hati, sesi.jenis, salahUjian, idx, antrean.length, akhiri]);
+  }, [checked, akhir, akhiri]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -207,8 +222,8 @@ export default function Pelajaran({
       const k = e.key.toUpperCase();
       const i = HURUF.indexOf(k as Huruf) >= 0 ? HURUF.indexOf(k as Huruf) : ["1", "2", "3", "4"].indexOf(k);
       if (i >= 0 && !diperiksa && bentuk !== "ketik") {
-        if (bentuk === "pilih") setPilihan(HURUF[i]);
-        else if (i < 2) setSetuju(i === 0);
+        if (bentuk === "pilih") choose(HURUF[i]);
+        else if (i < 2) choose(i === 0);
       }
       else if (e.key === "Enter" && (e.target as HTMLElement).tagName !== "BUTTON") {
         if (diperiksa) lanjut();
@@ -217,7 +232,7 @@ export default function Pelajaran({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [akhir, soal, video, confirmExit, diperiksa, bentuk, lanjut, periksa]);
+  }, [akhir, soal, video, confirmExit, diperiksa, bentuk, lanjut, periksa, choose]);
 
   if (akhir)
     return (
@@ -226,6 +241,8 @@ export default function Pelajaran({
         onLanjut={onKeluar}
         onShare={onShare}
         onLatihHati={() => {
+          // A second lesson can run out of hearts before an earlier refill has finished.
+          if (sesi.refill) return onMulai({ jenis: "hati", kelas: sesi.kelas, ...sesi.refill });
           // Latihan isi hati memakai soal pelajaran ini, dimulai dari yang tadi salah.
           const salah = sesi.soal.filter((s) => salahPertama.includes(s.id));
           const lain = sesi.soal.filter((s) => !salahPertama.includes(s.id));
@@ -282,6 +299,7 @@ export default function Pelajaran({
           </svg>
           {ulangan ? t.pljUlangSoal : sesi.jenis === "hati" ? t.hatiLatihJudul.toUpperCase() : t.pljSoalBaru}
           <span className="font-semibold tracking-normal text-redup">· {soal.topik[bahasa]}</span>
+          {idx < total && <span className="ml-auto tabular-nums">{idx + 1}/{total}</span>}
         </p>
         <div className="question-heading">
         <h1 className="whitespace-pre-line text-[21px] font-extrabold leading-snug text-tinta sm:text-2xl">
@@ -312,7 +330,7 @@ export default function Pelajaran({
             {tr("Tulis jawabanmu", "Type your answer", "寫下你的答案")}
             <span className="mt-2 flex items-center gap-3 text-2xl">
               <input key={idx} value={ketikan} disabled={diperiksa} inputMode="numeric" autoComplete="off" maxLength={6} enterKeyHint="done"
-                onChange={(e) => setKetikan(e.target.value.replace(/\D/g, ""))}
+                onChange={(e) => choose(e.target.value.replace(/\D/g, ""))}
                 className={`h-16 w-40 rounded-2xl border-2 bg-white text-center text-3xl font-extrabold focus:outline-none disabled:opacity-100 ${!diperiksa ? "border-[#60A5FA] focus:ring-4 focus:ring-[#BFDBFE]" : benar ? "border-benar text-benar" : "border-[#F43F5E] text-[#BE123C]"}`} />
               {angka.satuan}
             </span>
@@ -332,7 +350,7 @@ export default function Pelajaran({
                 const gaya = diperiksa ? tepat ? "border-benar bg-benar text-white" : setuju === x ? "border-[#F43F5E] bg-[#FFE4E6] text-[#BE123C]" : "border-[#E5E7EB] bg-white text-[#94A3B8]"
                   : setuju === x ? "border-[#60A5FA] bg-[#EFF6FF] text-[#1D4ED8] shadow-[0_4px_0_#60A5FA]" : "border-[#E5E7EB] bg-white text-tinta shadow-[0_4px_0_#E5E7EB]";
                 return (
-                  <button key={String(x)} type="button" role="radio" aria-checked={setuju === x} disabled={diperiksa} onClick={() => setSetuju(x)}
+                  <button key={String(x)} type="button" role="radio" aria-checked={setuju === x} disabled={diperiksa} onClick={() => choose(x)}
                     className={`min-h-[64px] rounded-2xl border-2 px-3 py-3 text-lg font-extrabold ${gaya}`}>
                     {x ? tr("✓ Betul", "✓ Right", "✓ 對") : tr("✗ Salah", "✗ Wrong", "✗ 不對")}
                   </button>
@@ -359,7 +377,7 @@ export default function Pelajaran({
                 role="radio"
                 aria-checked={dipilih}
                 disabled={diperiksa}
-                onClick={() => setPilihan(h)}
+                onClick={() => choose(h)}
                 className={`flex min-h-[64px] items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left font-bold transition-transform active:translate-y-[3px] disabled:active:translate-y-0 ${emoji ? "justify-center py-4 text-5xl leading-none" : pendek ? "justify-center text-center text-xl" : "text-base"} ${gaya}`}
               >
                 {!pendek && <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 border-current text-xs font-extrabold opacity-70">{h}</span>}
@@ -457,7 +475,7 @@ export default function Pelajaran({
 
       {video && <PemutarVideo soalId={video} onTutup={() => setVideo(null)} />}
       {confirmExit && <Dialog judul={tr("Kembali ke peta?", "Back to the map?", "要返回地圖嗎？")} onTutup={stay}>
-        <p>{tr("Jawaban yang sudah diperiksa tetap tercatat. Kalau kembali sekarang, pelajaran ini akan dimulai dari awal.", "Your checked answers are saved. If you leave now, this lesson will start from the beginning next time.", "已核對的答案會保留。現在離開的話，下次這一課會從頭開始。")}</p>
+        <p>{tr("Pilih Lanjutkan di peta untuk meneruskan pelajaran. Soal yang perlu diulang juga akan menunggu.", "Choose Continue on the map to pick up where you left off. Your questions to retry will be waiting too.", "在地圖點選「繼續學習」就能接著做，答錯的題目也會保留讓你再試一次。")}</p>
         <div className="mt-5 grid gap-3">
           <TombolTebal onClick={stay}>{tr("Lanjut belajar", "Keep learning", "繼續學習")}</TombolTebal>
           <TombolTebal varian="garis" onClick={onKeluar}>{t.hatiKembali}</TombolTebal>

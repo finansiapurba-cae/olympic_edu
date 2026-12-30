@@ -20,6 +20,7 @@ import {
   lulus,
   selesaikanSimpul,
   simpulKini,
+  statusSimpul,
   sisaMsHati,
   soalLatihanHati,
   soalUjian,
@@ -32,7 +33,8 @@ import Lipat from "../components/Lipat";
 import { translate } from "../lib/bibi";
 import MathPractice from "./Beranda";
 import { RUMPUN, SAINS, isSains, rumpunDari, type Rumpun } from "../lib/mapel";
-import type { Huruf, Kelas, Mapel, Progres, Sains, Soal, PengaturanSesi } from "../types";
+import { heartKey, restoreDraft } from "../lib/lessonDraft";
+import type { Huruf, Kelas, LessonDraft, Mapel, Progres, Sains, Soal, PengaturanSesi } from "../types";
 
 const KelasMandarin = loadScreen(() => import("../components/KelasMandarin"));
 const EnglishGames = loadScreen(() => import("../components/EnglishGames"));
@@ -43,6 +45,8 @@ export interface SesiJalur {
   kelas: Kelas;
   soal: Soal[];
   simpulId?: string;
+  draft?: LessonDraft;
+  refill?: { draft: LessonDraft; soal: Soal[] };
   /** simpul yang sudah pernah selesai dikerjakan ulang */
   ulang?: boolean;
   topik?: Unit["topik"];
@@ -135,11 +139,14 @@ export default function Jalur({
       ubah((p) => ubahJalur(p, x => x.selesai[s.id] ? x : selesaikanSimpul(x, s.id, MADU.peti)));
       return;
     }
-    if (kelas > 2 && j.hati <= 0) return setHatiHabis(true);
+    const saved = restoreDraft(progres.lessonDrafts?.[s.id], s.soal);
+    if (!saved?.draft.finish && kelas > 2 && j.hati <= 0) return setHatiHabis(true);
     onMulai({
       jenis: s.jenis === "ujian" ? "ujian" : "pelajaran",
       kelas,
-      soal: s.jenis === "ujian" ? soalUjian(u) : s.soal,
+      soal: saved?.soal ?? (s.jenis === "ujian" ? soalUjian(u) : s.soal),
+      draft: saved?.draft,
+      refill,
       simpulId: s.id,
       ulang: !!j.selesai[s.id],
       topik: u.topik,
@@ -152,10 +159,24 @@ export default function Jalur({
   };
 
   const openUnits = units?.slice(0, batasUnit) ?? [];
-  const nextId = simpulKini(openUnits, j);
+  const currentId = simpulKini(openUnits, j);
+  // A replay or a topic test can be in progress even when it isn't the next unlocked step.
+  const drafts = progres.lessonDrafts;
+  const recent = drafts && openUnits.flatMap(u => u.simpul.filter(s => s.jenis !== "peti" && drafts[s.id]
+    && statusSimpul(u, s, j, currentId) !== "terkunci" && restoreDraft(drafts[s.id], s.soal)))
+    .sort((a, b) => drafts[b.id].updatedAt - drafts[a.id].updatedAt)[0];
+  const latest = recent && drafts?.[recent.id];
+  const hearts = drafts?.[heartKey(kelas, mapel)];
+  const refill = hearts && restoreDraft(hearts, openUnits.flatMap(u => u.soal));
+  const resumeHearts = refill && (!latest || hearts.updatedAt > latest.updatedAt);
+  const nextDraft = resumeHearts ? hearts : latest;
+  const nextId = recent?.id ?? currentId;
   const nextUnit = openUnits.find(u => u.simpul.some(s => s.id === nextId)) ?? openUnits[openUnits.length - 1];
   const nextStep = nextUnit?.simpul.find(s => s.id === nextId) ?? nextUnit?.simpul[0];
-  const resume = () => { if (nextUnit && nextStep) mulai(nextUnit, nextStep); };
+  const resume = () => {
+    if (resumeHearts) return latihanHati();
+    if (nextUnit && nextStep) mulai(nextUnit, nextStep);
+  };
 
   const pilihTugas = (tugas: Tugas) => {
     if (tugas === "kebun") return setKegiatan("daily");
@@ -166,7 +187,7 @@ export default function Jalur({
   const latihanHati = () => {
     if (!units) return;
     setHatiHabis(false);
-    onMulai({ jenis: "hati", kelas, soal: soalLatihanHati(units.slice(0, batasUnit), j, progres.salahIds) });
+    onMulai({ jenis: "hati", kelas, draft: refill?.draft, soal: refill?.soal ?? soalLatihanHati(openUnits, j, progres.salahIds) });
   };
 
   return (
@@ -176,7 +197,11 @@ export default function Jalur({
           <span className="continue-play" aria-hidden="true">▶</span>
           <span>
             <strong>{tr("Lanjutkan", "Continue", "繼續學習")}</strong>
-            <small>{nextUnit.topik[0][bahasa]} · {nextStep.jenis === "peti" ? t.jalurBukaPeti : nextStep.jenis === "ujian" ? t.jalurUjian : t.jalurPelajaran(nextStep.nomor, nextUnit.simpul.filter(s => s.jenis === "pelajaran").length)}</small>
+            <small>{resumeHearts ? t.hatiLatihJudul : <>{nextUnit.topik[0][bahasa]} · {nextStep.jenis === "peti" ? t.jalurBukaPeti : nextStep.jenis === "ujian" ? t.jalurUjian : t.jalurPelajaran(nextStep.nomor, nextUnit.simpul.filter(s => s.jenis === "pelajaran").length)}</>}
+              {nextDraft && <> · {nextDraft.finish ? tr("Lihat hasil", "View result", "查看結果")
+                : nextDraft.turn >= nextDraft.ids.length ? t.pljUlangSoal
+                : tr(`Soal ${nextDraft.turn + 1}`, `Question ${nextDraft.turn + 1}`, `第 ${nextDraft.turn + 1} 題`)}</>}
+            </small>
           </span>
         </button>
       )}

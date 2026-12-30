@@ -5,7 +5,7 @@ import katex from "katex";
 import { createServer } from "vite";
 
 // Fingerprints of the extra Math practice (src/data/bank/more.ts), by grade.
-const morePrints = { 1: "7428cc3aa252", 2: "ed49515eb7e1", 3: "1baaa1f28fc9", 4: "2f2d96f9d5e3", 5: "b5877e287621", 6: "293ccf6633be" };
+const morePrints = { 1: "7428cc3aa252", 2: "ed49515eb7e1", 3: "1baaa1f28fc9", 4: "c4bdbffe2c95", 5: "b5877e287621", 6: "293ccf6633be" };
 
 // Load the same TypeScript modules and lazy JSON imports used by the browser.
 const vite = await createServer({

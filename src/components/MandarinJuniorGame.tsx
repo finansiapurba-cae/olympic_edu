@@ -19,7 +19,6 @@ const pictures: Record<number, string[]> = {
 };
 const routeBook = [[0,2], [1,0], [2,1,0]];
 const locations = [3, 5, 4];
-const rotate = (n: number) => [0,1,2].map(i => (i + n) % 3);
 const adjacent = (a: number, b: number) =>
   Math.abs(a % 3 - b % 3) + Math.abs(Math.floor(a / 3) - Math.floor(b / 3)) === 1;
 function Icon({ mission, i }: { mission: Adventure; i: number }) {
@@ -94,6 +93,9 @@ function JuniorGame(props: Props) {
 function PostOffice({ mission, readings, round, solved, win, hint, speak }: ActivityProps) {
   const tr = translate(useBahasa().bahasa);
   const [stamp, setStamp] = useState<number | null>(null);
+  // PostOffice is keyed by round, so a hint, voice change or retry never moves a button.
+  const [stamps] = useState(() => acak([0,1,2]));
+  const [mailboxes] = useState(() => acak([0,1,2]));
   const meaning = (i: number) => tr(...mission.meanings[i]);
   function post(dest: number) {
     if (stamp === null) { hint(tr("Pilih perangko kata dulu.", "Pick a word stamp first.", "先選一張詞語郵票。")); return; }
@@ -111,12 +113,12 @@ function PostOffice({ mission, readings, round, solved, win, hint, speak }: Acti
         <p>{tr(...mission.clues[round])}</p>
         <div className="mj-stamp-slot">{stamp === null ? "✧" : <Pinyin text={mission.words[stamp]} show={readings}/>}</div>
       </div>
-      <div className="mj-boxes">{rotate(round + 1).map(i =>
+      <div className="mj-boxes">{mailboxes.map(i =>
         <button key={i} type="button" disabled={solved} data-destination={i} onClick={() => post(i)} aria-label={meaning(i)}>
           <Icon mission={mission} i={i}/><span className="mj-mail-slot" aria-hidden="true"/>
         </button>)}</div>
     </div>
-    <div className="mj-stamps">{rotate(round + 2).map(i => <button type="button" key={i} data-word={i} disabled={solved}
+    <div className="mj-stamps">{stamps.map(i => <button type="button" key={i} data-word={i} disabled={solved}
       aria-pressed={stamp === i} aria-label={mission.words[i]} onClick={() => {setStamp(i); hint(""); speak(mission.words[i]);}}>
       <Pinyin text={mission.words[i]} show={readings}/>
     </button>)}</div>

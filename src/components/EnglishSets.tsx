@@ -21,7 +21,7 @@ function Question({item,value,checked,change,check}:QuestionProps<Item>) {
         className={checked && match(item,option) ? "keyed" : checked && value===option ? "missed" : ""}
         onClick={()=>check(option)}><b>{String.fromCharCode(65+i)}</b>{option}</button>)}</div>
       : item.pieces ? <Sentence item={item} value={value} change={change} done={checked}/>
-      : item.seconds ? <Speaking oral line="" limit={item.seconds} onRecorded={()=>{}}/>
+      : item.seconds ? <Speaking oral line="" limit={item.seconds} onRecorded={()=>change("recorded")}/>
       : <input aria-label={tr("Jawabanmu","Your answer","你的答案")} placeholder={tr("Ketik jawaban","Type your answer","輸入答案")} maxLength={180} autoComplete="off" autoCapitalize="none" spellCheck={false}
           disabled={checked} value={value} onChange={e=>change(e.target.value)} onKeyDown={e=>{if(e.key==="Enter") check(value);}}/>}
     {checked && item.answers && !item.options && <p className="set-key">{tr("Jawaban","Answer","答案")}: <b>{item.answers[0]}</b></p>}

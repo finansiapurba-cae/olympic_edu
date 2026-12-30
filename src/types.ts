@@ -109,7 +109,22 @@ export interface Hitungan {
   benar: number;
 }
 
+/** A map lesson resumes from bank IDs. Never copy the question text into account saves. */
+export interface LessonDraft {
+  ids: string[];
+  pending: string[];
+  first: { id: string; pick: string | boolean; correct: boolean }[];
+  turn: number;
+  streak: number;
+  pick?: string | boolean;
+  finish?: { id: string; result: "selesai" | "gagal" | "hatiHabis" };
+  elapsedMs: number;
+  updatedAt: number;
+}
+
 export interface Progres {
+  lessonDrafts?: Record<string, LessonDraft>;
+  practiceDays?: Record<string, number>;
   gradeOneMathOrder?: "original" | "foundations";
   theoryStars?: Record<string, true>;
   filmsWatched?: Record<string, true>;

@@ -66,7 +66,7 @@ Under **Learn → English → Games**, choose a grade to see its games. There ar
 
 Open [**Exams**](docs/english-exams.jpg) in the main menu. On a phone, use the [**TOEFL iBT**](docs/toefl.jpg) and [**IELTS Academic**](docs/ielts-sections.jpg) tabs to switch exams. On larger screens, both appear side by side. No grade selection is needed.
 
-**Topic sets** opens first: small sets of 3–10 questions grouped by topic, with no timer, an answer after every question and up to three stars. They reuse the questions of the full tests. TOCFL has them too. Without a subscription the first set of every topic is free.
+**Topic sets** opens first with 3–10 questions per set and no timer. Scored sets award up to three stars. Speaking sets show how many prompts were recorded, marked as spoken aloud or skipped. Students can select **I spoke aloud** without a microphone. Speaking earns no stars. The most recent set for each exam appears under **Statistics → For parents and teachers**. Old speaking stars cannot establish whether a student practised, so they are ignored. They reuse the questions of the full tests. TOCFL has them too. Without a subscription the first set of every topic is free.
 
 Select **Full tests**, then use the numbered buttons to choose **Test 1–15** for either exam. Each paper has its own passages, listening scripts, writing tasks and speaking prompts. Try a free ten-minute mini test with ten tasks drawn from that paper. Subscribers can take the four full sections in order or practise one at a time.
 
@@ -79,7 +79,7 @@ Each section has a countdown, an answer sheet and flags for review. Time keeps r
 
 The additional papers use recurring task formats and some shared study themes. Students practise with different answers and examples. These original, unofficial papers use the [ETS task types and base times](https://www.eu.ets.org/toefl/test-takers/ibt/about/content.html?version=after-jan-2026) and [IELTS Academic format](https://ielts.org/take-a-test/test-types/ielts-academic-test/). TOEFL practice uses fixed questions. The official test adapts to the learner. Audio uses browser voices. Replaying a prompt or showing a transcript marks the attempt as assisted.
 
-Only questions with an answer key contribute to the raw score. Written and spoken work includes self-review guidance. Recordings disappear when you leave a prompt. The app does not estimate an official score. Resetting progress clears the current learner’s attempts on all 20 English papers and all 10 TOCFL papers.
+Only questions with an answer key contribute to the raw score. Written and spoken work includes self-review guidance. Recordings disappear when you leave a prompt. The app does not estimate an official score. Resetting progress clears the current learner’s exam attempts in this browser.
 
 ## Take a short challenge
 
@@ -154,6 +154,7 @@ Run `npm run dev` and open the URL printed by Vite, usually [localhost:5173](htt
 | `npm run pinyin` | Rebuilds the offline tone-marked reading table after Chinese content changes |
 | `npm test` | Checks course IDs, answer choices, lesson order, tests, and progress across grades |
 | `npm run build` | Type-checks the app and builds the static site in `dist/` |
+| `npm run test:reliability` | After building, checks isolated account sync, lesson recovery, speaking and Grade 1 games. Set `PLAYWRIGHT_PATH` to an external playwright-core installation and `CHROME_PATH` to Chromium |
 | `npm run preview` | Serves the latest production build locally |
 | `npm run build:single` | Bundles app code and course data into `dist-single/index.html`. Keep the `theory/`, `video/` and `sounds/` folders beside it for media playback |
 | `npm run gen` | Regenerates and validates the math, question set, and English JSON files |
@@ -164,10 +165,14 @@ Use **Readings** on flashcards, stories, games, lessons and practice tests to sh
 
 ## Accounts and progress
 
-- Guest progress stays in the current browser. When account mode is enabled, an administrator creates student accounts. Signed-in progress also syncs to Supabase.
+- Guest work stays in this browser. At sign-in, a learner with an empty account can choose to copy their own guest practice or keep it separate. Exam attempts remain local to the original learner.
+- **Continue** resumes unfinished map lessons and topic tests by grade and subject. A checked answer advances the saved queue, including mistakes to retry. Statistics count first attempts by day separately from completed lessons. Practice time includes finished sessions.
+- Signed-in progress syncs to Supabase. Each edit keeps the last known server revision with the local save. Updates match both `user_id` and `diperbarui`. Initial inserts never overwrite an existing row. If another device also changed progress, the learner chooses which copy to use. No schema migration is needed.
+- **Statistics → Manage progress** offers **Restore other save** for the last conflict. This copy stays separate from the last pre-reset backup. Both are local to this learner and browser. A browser storage warning means changes may be lost if you close or refresh the page.
 - Teachers can review answers, inspect common mistakes, read feedback, and export Excel reports. See the [account setup guide](supabase/PANDUAN.md) and [database schema](supabase/setup.sql).
 - If `VITE_SHEET_URL` is configured, completed sessions from signed-in accounts can also send summaries to a teacher's Google Sheet. See the [Google Sheets setup guide](google-sheet/PANDUAN.md).
-- **Reset progress** clears the active learner’s saved progress, including garden activities and all saved TOEFL, IELTS and TOCFL attempts on this device. Other learners’ records are kept.
+- **Reset account progress** starts over across devices after sync. It also clears exam attempts and weekly summaries in this browser. **Restore backup** can undo this here. Teacher answer logs and other learners’ records stay intact. Guest resets affect only the local guest.
+- **Clear this device** signs out and removes this learner’s local data and backups after sync. The account copy stays on the server. Local exam attempts and backups are lost when clearing this browser.
 
 ## Add learning content
 

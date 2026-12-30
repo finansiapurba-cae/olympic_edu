@@ -3,6 +3,7 @@ import type { Adventure } from "../data/adventures";
 import type { Triple } from "../data/stories";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
+import { acak } from "../lib/util";
 import { answerSound } from "./AnswerSound";
 import { SpeakerIcon, ucapkan } from "./Suara";
 import "./EnglishJuniorGame.css";
@@ -37,6 +38,7 @@ function Game({ grade, mission, onComplete }: Props) {
   const { bahasa } = useBahasa();
   const tr = translate(bahasa);
   const [round, setRound] = useState(0);
+  const [pictureOrders] = useState(() => grade === 1 ? lanes.map(() => acak(lanes)) : null);
   const [held, setHeld] = useState<number | null>(null);
   const [error, setError] = useState<"pick" | "source" | "place" | "sequence" | null>(null);
   const [solved, setSolved] = useState(false);
@@ -122,7 +124,7 @@ function Game({ grade, mission, onComplete }: Props) {
   };
   const placed = round + Number(solved);
   const destination = tr("Keranjang Bibi", "Bibi’s basket", "嗶嗶的籃子");
-  const items = (isRace ? lanes : lanes.map(i => (i + round) % 3)).map(i =>
+  const items = (pictureOrders?.[round] ?? lanes).map(i =>
     <button type="button" className={"ej-object" + (held === i ? " selected" : "")} key={i}
       disabled={solved} draggable={!solved} onDragStart={e => drag(e, i)}
       aria-label={pictureName(i)} aria-pressed={held === i} onClick={() => pick(i)}>

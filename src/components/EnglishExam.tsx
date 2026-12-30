@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import { englishKey, englishSelectionKey } from "../lib/practice";
+import { reportStorageFailure } from "../lib/storageHealth";
 import { match, words, type Exam, type Item, type Skill } from "../data/englishPaper";
 import { englishTests, testSections, attemptId } from "../data/englishTests";
 import Speaking from "./Speaking";
@@ -37,7 +38,9 @@ function summary(items: Item[], a: Attempt) {
   const scored = items.filter(q=>q.answers).length;
   const hits = items.filter((q,i)=>match(q,a.answers[i]||"")).length;
   const answered = items.filter((_,i)=>a.answers[i]?.trim()).length;
-  return {scored,hits,answered};
+  const speaking = items.filter(q=>q.seconds).length;
+  const practised = items.filter((q,i)=>q.seconds && a.answers[i]?.trim()).length;
+  return {scored,hits,answered,speaking,practised};
 }
 
 const titles = { toefl: "TOEFL iBT", ielts: "IELTS Academic" };
@@ -124,7 +127,7 @@ function EnglishExam({exam,learner,trial,subscribe,selected,choose}: Props & {
     const next={...book,[keyFor(id)]:value};
     setBook(next);
     try { localStorage.setItem(storage,JSON.stringify(next)); setUnsaved(false); }
-    catch {setUnsaved(true);}
+    catch {setUnsaved(true);reportStorageFailure();}
   }
   function begin(id:NonNullable<typeof selected>,retake=false) {
     if (locked(id)) {subscribe?.();return;}
@@ -181,7 +184,7 @@ function EnglishExam({exam,learner,trial,subscribe,selected,choose}: Props & {
   const a=attempt;
   const {at,answers,flags}=a;
   const item=items[at], response=answers[at] || "";
-  const {answered,hits,scored}=summary(items,a);
+  const {answered,hits,scored,speaking,practised}=summary(items,a);
   const following=sections[sections.findIndex(s=>s.skill===id)+1];
   const change=(updates:Partial<Attempt>)=>{
     if(!done && Date.now() < a.end) save(id,{...a,...updates});
@@ -198,6 +201,12 @@ function EnglishExam({exam,learner,trial,subscribe,selected,choose}: Props & {
     save(id,{...a,submitted:true,at:0});
     setConfirm(null);
   };
+  function speakingReview() {
+    if (response==="Recorded") return tr("Sudah berlatih · direkam","Practised · recorded","已練習 · 曾錄音");
+    if (response==="Self-reported") return tr("Sudah berlatih · ditandai sendiri","Practised · self-reported","已練習 · 自行標記");
+    // Older attempts did not distinguish recordings from self-report.
+    return response ? tr("Sudah berlatih","Practised","已練習") : tr("Dilewati","Skipped","已跳過");
+  }
   const flag=flags.includes(at);
   const relate=items.map((q,i)=>q.audio && q.audio===item.audio?i:-1).filter(i=>i!==-1);
   const audioKey="audio-"+relate[0];
@@ -214,6 +223,7 @@ function EnglishExam({exam,learner,trial,subscribe,selected,choose}: Props & {
       <h2>{scored>0 ? hits+" / "+scored+" "+tr("benar","correct","答對") : tr("Penilaian mandiri","Self-review","自我檢核")}</h2>
       <p>{answered}/{items.length} {tr("dijawab","answered","已作答")} · {a.assisted && tr("Dengan bantuan · ","Assisted · ","使用輔助 · ")}
         {tr("Hasil latihan, bukan skor resmi.","Practice only. No official score.","練習結果，非正式成績。")}</p>
+      {speaking>0 && <p>{labels.speaking} · {practised}/{speaking} {tr("dilatih","practised","已練習")} · {speaking-practised} {tr("dilewati","skipped","已跳過")} · {tr("Tanpa nilai","Ungraded","不計分")}</p>}
       {scored<items.length && <p>{tr("Respons bebas tidak masuk skor otomatis.","Open responses are excluded from the automatic score.","開放式回答不計入自動評分。")}</p>}
       <div className="test-row">
         <button className="subtle" onClick={()=>setConfirm("retake")}>{tr("Ulangi","Retake","重測")}</button>
@@ -242,8 +252,10 @@ function EnglishExam({exam,learner,trial,subscribe,selected,choose}: Props & {
             onClick={()=>answer(option)}><b>{String.fromCharCode(65+i)}</b>{option}</button>)}</div> :
          item.pieces ? <Sentence item={item} value={response} change={answer} done={done}/> :
          item.seconds ? !done && <div key={at}>
-           <Speaking oral line="" limit={item.seconds} onRecorded={()=>answer("Spoken")}/>
-           <button className="subtle" aria-pressed={!!response} onClick={()=>answer(response?"":"Spoken")}>{response?"✓ Answered":"Mark spoken answer"}</button>
+           <Speaking oral line="" limit={item.seconds} onRecorded={()=>answer("Recorded")}/>
+           <button type="button" className="subtle" aria-pressed={!!response} onClick={()=>answer(response?"":"Self-reported")}>
+             {response ? "✓ "+tr("Sudah berlatih","Practised","已練習") : tr("Saya sudah mengucapkannya","I spoke aloud","我已說出答案")}
+           </button>
          </div> :
          item.answers ? <input key={at} aria-label="Answer" maxLength={180} autoComplete="off" spellCheck={false} placeholder="Your answer" disabled={done}
           value={response} onChange={e=>answer(e.target.value)}/> :
@@ -252,7 +264,7 @@ function EnglishExam({exam,learner,trial,subscribe,selected,choose}: Props & {
             <p>{words(response)} words {item.minWords ? " · Target "+item.minWords+"+" : ""}</p></>}
         {done && <div className={"test-review "+(item.answers && !match(item,response)?"missed":"")}>
           {item.answers ? <><b>{match(item,response)?"✓ Correct":response?"Check your answer":"Unanswered"}</b><p>Answer: {item.answers[0]}</p></>:
-            <><b>Self-review</b><p>{item.tip}</p></>}
+            <><b>{item.seconds ? speakingReview() : "Self-review"}</b><p>{item.tip}</p></>}
         </div>}
         <div className="test-row navigation">
           <button className="subtle" disabled={!at} onClick={()=>jump(at-1)}>← {tr("Kembali","Previous","上一題")}</button>

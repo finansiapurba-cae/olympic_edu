@@ -2,7 +2,7 @@ import { AppBoundary, LoadPanel, loadScreen } from "./components/Recovery";
 import SoundPanel from "./components/SoundPanel";
 import ShareAchievement from "./components/ShareAchievement";
 import { translate } from "./lib/bibi";
-import { copyCurrentWeek, recordMiss, resetWeek } from "./lib/weeklyReport";
+import { copyCurrentWeek, recordMiss } from "./lib/weeklyReport";
 import { isSains } from "./lib/mapel";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Navbar from "./components/Navbar";
@@ -21,12 +21,16 @@ import Jalur, { type SesiJalur } from "./pages/Jalur";
 import Pelajaran from "./pages/Pelajaran";
 import MenuBawah, { type TujuanMenu } from "./components/MenuBawah";
 import Langganan from "./components/Langganan";
-import { AKUN_AKTIF, AkunError, ambilProgresAkun, cekGuru, keluar, kirimJawaban, muatSesi, simpanProgresAkun, type Sesi } from "./lib/akun";
+import { AKUN_AKTIF, AkunError, ambilProgresAkun, cekGuru, keluar, kirimJawaban, muatSesi, pendingAnswers, type Sesi } from "./lib/akun";
 import { periksaBadge, type Badge } from "./lib/badge";
 import { PenyediaBahasa, useBahasa } from "./i18n";
-import { resetPractice } from "./lib/practice";
-import { gradeOneMathOrder, ubahJalur } from "./lib/jalur";
-import { muatProgres, progresBaru, simpanProgres } from "./lib/progres";
+import { accountProgress, backupProgress, chooseSave, forgetDevice, hasLearning, readBackup, replacePractice, type AccountStart } from "./lib/accountProgress";
+import { useProgressSync } from "./lib/useProgressSync";
+import { ProgressChoice, StorageNotice } from "./components/ProgressChoices";
+import { reportStorageFailure } from "./lib/storageHealth";
+import type { ProgressAction } from "./components/ProgressControls";
+import { ubahJalur } from "./lib/jalur";
+import { muatProgres, progresBaru, readSave, simpanProgres } from "./lib/progres";
 import { parentCopy, localeForPath } from "./publicPages/copy";
 import { Privacy, privacyHref } from "./publicPages/PublicPages";
 import type { PengaturanSesi, Progres, Soal } from "./types";
@@ -40,16 +44,11 @@ export default function App() {
   if (/\/privacy\/(?:index\.html)?$/.test(window.location.pathname)) return <Privacy language={localeForPath(window.location.pathname)} />;
   return (
     <PenyediaBahasa>
+      <StorageNotice />
       <Gerbang />
     </PenyediaBahasa>
   );
 }
-
-const banyakKerja = (p: Progres) => (p.totalDijawab ?? 0) + (p.totalDilewati ?? 0) + (p.activities ?? 0) + Object.keys(p.mandarin ?? {}).length;
-// Older saves did not count all learning activities in the headline totals.
-const hasLearning = (p: Progres | null) => !!p && (banyakKerja(p) > 0 || !!p.riwayat?.length || !!p.salahIds?.length ||
-  !!p.skor || !!p.jalur?.madu || !!p.rumah?.punya?.length || [p.jalur?.selesai, p.englishMedia, p.badge, p.daily,
-    p.theoryRead, p.theoryStars, p.filmsWatched, p.discoveries, p.review].some(items => Object.keys(items ?? {}).length > 0));
 
 // Mode coba gratis: tanpa akun, hanya Topik 1 di setiap kelas yang terbuka.
 const KUNCI_COBA = "kms-coba";
@@ -66,7 +65,7 @@ const tulisCoba = (ya: boolean) => {
     if (ya) localStorage.setItem(KUNCI_COBA, "1");
     else localStorage.removeItem(KUNCI_COBA);
   } catch {
-    /* mode privat */
+    reportStorageFailure();
   }
 };
 
@@ -75,11 +74,10 @@ function Gerbang() {
   const { t, bahasa } = useBahasa();
   const tr = translate(bahasa);
   const [sesi, setSesi] = useState<Sesi | null>(muatSesi);
-  const [awal, setAwal] = useState<Progres | null>(null);
+  const [awal, setAwal] = useState<AccountStart | null>(null);
+  const [guest, setGuest] = useState<{ source: string; progress: Progres } | null>(null);
   const [coba, setCoba] = useState(bacaCoba);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [saveInitial, setSaveInitial] = useState(false);
-  const [offlineStart, setOfflineStart] = useState(false);
   const request = useRef(0);
   const allowTrial = useRef(false);
   const sudahCek = useRef(false);
@@ -92,41 +90,46 @@ function Gerbang() {
     setSesi(null);
     setAwal(null);
     setLoadFailed(false);
-    setSaveInitial(false);
-    setOfflineStart(false);
+    setGuest(null);
   }, []);
 
-  // Ambil progres dari server: yang lebih banyak isinya (server atau perangkat ini) dipakai.
+  // When another tab signs out or changes learners, stop showing the old account here.
+  useEffect(() => {
+    const changed = (e: StorageEvent) => {
+      if ((!e.key || e.key === "kms-sesi") && (muatSesi()?.id ?? null) !== (sesi?.id ?? null)) {
+        request.current++;
+        window.location.reload();
+      }
+    };
+    window.addEventListener("storage", changed);
+    return () => window.removeEventListener("storage", changed);
+  }, [sesi?.id]);
+
+  // Compare the last synced revision before exposing a learner’s progress.
   const muatDariServer = useCallback(async (s: Sesi) => {
     const current = ++request.current;
-    const lokal = muatProgres(s.id);
+    const lokal = readSave(s.id);
     setLoadFailed(false);
     try {
-      const { sesi: segar, progres: server } = await ambilProgresAkun(s);
+      const remote = await ambilProgresAkun(s);
+      const segar = remote.sesi;
       if (current !== request.current) return;
       // Nama yang baru saja diisi di "Lengkapi profil" tidak boleh tertimpa.
       setSesi((lama) => (lama && lama.nama ? { ...segar, nama: lama.nama, kelas: lama.kelas } : segar));
-      let pakai = server && !hasLearning(lokal) ? { ...lokal, ...server } : lokal;
-      if (server && hasLearning(server) && (!hasLearning(lokal) || banyakKerja(server) >= banyakKerja(lokal))) {
-        pakai = { ...lokal, ...server, gradeOneMathOrder: gradeOneMathOrder(server) };
-      } else if (allowTrial.current && !hasLearning(server) && !hasLearning(lokal)) {
+      const choice = chooseSave(lokal, remote, segar.nama);
+      if (allowTrial.current && !choice.conflict && !hasLearning(remote.progres) && !hasLearning(lokal.progress) && !readBackup(s.id) && !readBackup(s.id, true)) {
         const trial = muatProgres(AKUN_COBA);
         const source = hasLearning(trial) ? AKUN_COBA : "local";
-        const candidate = source === AKUN_COBA ? trial : muatProgres();
-        if (hasLearning(candidate)) {
-          pakai = candidate;
-          copyCurrentWeek(source, s.id);
-          setSaveInitial(true);
-        }
+        const progress = source === AKUN_COBA ? trial : muatProgres();
+        if (hasLearning(progress)) setGuest({ source, progress });
       }
-      setAwal({ ...pakai, gradeOneMathOrder: gradeOneMathOrder(pakai), nama: segar.nama });
+      setAwal(choice);
     } catch (e) {
       if (current !== request.current) return;
       if (e instanceof AkunError && e.kode === "salahMasuk") {
         leaveAccount(s);
-      } else if (hasLearning(lokal)) {
-        setOfflineStart(true);
-        setAwal({ ...lokal, gradeOneMathOrder: gradeOneMathOrder(lokal), nama: s.nama });
+      } else if (hasLearning(lokal.progress) || lokal.sync) {
+        setAwal({ progress: accountProgress(lokal.progress, s.nama), offline: true, sync: lokal.sync ?? { dirty: true } });
       } else {
         setLoadFailed(true);
       }
@@ -181,7 +184,7 @@ function Gerbang() {
         sesi={sesi}
         onSelesai={(s) => {
           setSesi(s);
-          setAwal((p) => (p ? { ...p, nama: s.nama } : p));
+          setAwal((p) => (p ? { ...p, progress: { ...p.progress, nama: s.nama } } : p));
         }}
         onKeluar={() => leaveAccount(sesi)}
       />
@@ -195,13 +198,23 @@ function Gerbang() {
     </main>
   );
   if (!awal) return <LoadPanel label={t.akunMemuat} retry={retryAccount} />;
+  if (guest) return <ProgressChoice name={sesi.nama + " (@" + sesi.username + ")"} local={guest.progress}
+    leave={() => leaveAccount(sesi)} choose={copy => {
+      if (copy) {
+        const progress = accountProgress(guest.progress, sesi.nama);
+        const sync = { base: awal.sync?.base, dirty: true };
+        if (!simpanProgres(progress, sesi.id, sync)) return false;
+        copyCurrentWeek(guest.source, sesi.id);
+        setAwal({ progress, sync });
+      }
+      setGuest(null);
+      return true;
+    }} />;
   return (
     <Aplikasi
       key={sesi.id}
       sesi={sesi}
       awal={awal}
-      saveInitial={saveInitial}
-      offlineStart={offlineStart}
       onSesi={setSesi}
       onKeluar={() => leaveAccount(sesi)}
     />
@@ -211,21 +224,18 @@ function Gerbang() {
 function Aplikasi({
   sesi,
   awal,
-  saveInitial = false,
-  offlineStart = false,
   onSesi,
   onKeluar,
   coba = false,
-}: { sesi?: Sesi; awal?: Progres; saveInitial?: boolean; offlineStart?: boolean; onSesi?: (s: Sesi) => void; onKeluar?: () => void; coba?: boolean } = {}) {
+}: { sesi?: Sesi; awal?: AccountStart; onSesi?: (s: Sesi) => void; onKeluar?: () => void; coba?: boolean } = {}) {
   const { t, bahasa } = useBahasa();
   const copy = parentCopy[bahasa];
   const kunciSimpan = sesi?.id ?? (coba ? AKUN_COBA : undefined);
   const learner = kunciSimpan ?? "local";
   const tr = translate(useBahasa().bahasa);
   const [shareTitle, setShareTitle] = useState<string | null>(null);
-  const [progres, setProgres] = useState<Progres>(() => awal ?? muatProgres(kunciSimpan));
+  const [progres, setProgres] = useState<Progres>(() => awal?.progress ?? muatProgres(kunciSimpan));
   const [langganan, setLangganan] = useState(false);
-  const [gagalSimpan, setGagalSimpan] = useState(false);
   const [masukan, setMasukan] = useState<{ soalId?: string } | null>(null);
   const [halaman, setHalaman] = useState<Halaman>("belajar");
   const [practiceStart,setPracticeStart]=useState(false);
@@ -253,7 +263,7 @@ function Aplikasi({
     if (sesi?.nama) setProgres((p) => (p.nama === sesi.nama ? p : { ...p, nama: sesi.nama }));
   }, [sesi?.nama]);
 
-  // Simpan setiap perubahan dan periksa badge baru.
+  // Periksa badge baru.
   useEffect(() => {
     const { progres: n, baru } = periksaBadge(progres);
     if (baru.length) {
@@ -261,70 +271,37 @@ function Aplikasi({
       setBadgeBaru((b) => [...b, ...baru]);
       return;
     }
-    simpanProgres(progres, kunciSimpan);
-  }, [progres, kunciSimpan]);
+  }, [progres]);
+  const replaceProgress = useCallback((p: Progres) => {
+    setBadgeBaru([]);
+    setSesiJalur(null);
+    setExamSection(null);
+    setHalaman("belajar");
+    setProgres(p);
+    window.scrollTo({ top: 0 });
+  }, []);
+  const sync = useProgressSync(progres, kunciSimpan, sesi, awal, onSesi, replaceProgress);
 
-  // Progres akun dikirim ke server 1,5 detik setelah perubahan terakhir, dan saat tab ditutup/disembunyikan.
-  const sesiRef = useRef(sesi);
-  sesiRef.current = sesi;
-  const progresRef = useRef(progres);
-  progresRef.current = progres;
-  const tertunda = useRef(false);
-  const verifyBeforeSync = useRef(offlineStart);
-  const saving = useRef(false);
-  const kirimKeServer = useCallback(() => {
-    const s = sesiRef.current;
-    if (!s || !tertunda.current || saving.current) return;
-    tertunda.current = false;
-    saving.current = true;
-    const sync = async () => {
-      let account = s;
-      if (verifyBeforeSync.current) {
-        const remote = await ambilProgresAkun(s);
-        if (remote.progres && banyakKerja(remote.progres) > banyakKerja(progresRef.current)) {
-          throw new Error("Newer account progress is available");
-        }
-        account = remote.sesi;
-        verifyBeforeSync.current = false;
+  const manageProgress = (action: ProgressAction) => {
+    if (action === "device") {
+      if (!sesi || sync.pending() || pendingAnswers(sesi.id)) {
+        void sync.syncNow();
+        return "pending";
       }
-      return simpanProgresAkun(account, progresRef.current);
-    };
-    sync()
-      .then((baru) => {
-        saving.current = false;
-        setGagalSimpan(false);
-        if (baru !== s) onSesi?.(baru);
-        if (tertunda.current) kirimKeServer();
-      })
-      .catch(() => {
-        saving.current = false;
-        tertunda.current = true;
-        setGagalSimpan(true);
-      });
-  }, [onSesi]);
-  const pertama = useRef(!saveInitial);
-  useEffect(() => {
-    if (!sesi) return;
-    if (pertama.current) {
-      pertama.current = false;
-      return;
+      if (!forgetDevice(learner)) return "failed";
+      onKeluar?.();
+      return "done";
     }
-    tertunda.current = true;
-    const id = setTimeout(kirimKeServer, 1500);
-    return () => clearTimeout(id);
-  }, [progres, sesi, kirimKeServer]);
-  useEffect(() => {
-    if (!sesi) return;
-    const sembunyi = () => document.visibilityState === "hidden" && kirimKeServer();
-    document.addEventListener("visibilitychange", sembunyi);
-    window.addEventListener("online", kirimKeServer);
-    window.addEventListener("pagehide", kirimKeServer);
-    return () => {
-      document.removeEventListener("visibilitychange", sembunyi);
-      window.removeEventListener("online", kirimKeServer);
-      window.removeEventListener("pagehide", kirimKeServer);
-    };
-  }, [sesi, kirimKeServer]);
+    const backup = action === "reset" ? null : readBackup(learner, action === "other");
+    if (action !== "reset" && !backup) return "failed";
+    const withPractice = !backup || !!backup.records;
+    if (!backupProgress(learner, progres, withPractice)) return "failed";
+    if (withPractice && !replacePractice(learner, backup?.records)) return "failed";
+    const next = backup?.progress ?? progresBaru(progres.nama);
+    setBadgeBaru([]);
+    setProgres({ ...next, nama: progres.nama });
+    return "done";
+  };
 
   useEffect(() => {
     if (!badgeBaru.length) return;
@@ -347,7 +324,7 @@ function Aplikasi({
   };
   const pilihMenu = (tujuan: TujuanMenu) => (tujuan === "masuk" ? bukaMasuk() : pindah(tujuan));
   const keluarAkun = () => {
-    kirimKeServer();
+    void sync.syncNow();
     onKeluar?.();
   };
   const subject = halaman === "pelajaran" ? sesiJalur?.soal[0]?.mapel : halaman === "belajar" ? progres.jalur?.mapel : halaman === "ujian" ? "eng" : undefined;
@@ -380,6 +357,13 @@ function Aplikasi({
     pindah("latihan");
   };
 
+  if (sync.conflict && sesi) {
+    const remote = sync.conflict;
+    return <ProgressChoice name={sesi.nama + " (@" + sesi.username + ")"} local={progres}
+      cloud={accountProgress(remote.progres, sesi.nama)} leave={keluarAkun}
+      choose={keepLocal => sync.accept(remote, keepLocal)} />;
+  }
+
   return (
     <AppBoundary home={halaman === "belajar" ? undefined : () => pindah("belajar")}>
     <div className={`world min-h-screen bg-gradient-to-b from-[#EEF4FF] via-halaman to-[#E6F4FF] font-sans text-tinta ${subject === "zh" ? "chinese" : subject === "eng" ? "english" : isSains(subject) ? "science" : ""}`}>
@@ -404,7 +388,9 @@ function Aplikasi({
         />
       </div>
       {sesi && halaman === "profil" && <div className="sm:hidden" style={{ height: "env(safe-area-inset-top, 0px)" }} aria-hidden="true" />}
-      {gagalSimpan && <p className="bg-[#FEF3C7] px-4 py-2 text-center text-sm font-semibold text-[#92400E]">{t.akunGagalSimpan}</p>}
+      {sync.unsaved && <div className="bg-amber-100 px-4 py-2 text-center text-sm font-semibold text-amber-950" role="alert">
+        {t.akunGagalSimpan} <button className="ml-1 p-2 font-bold underline" onClick={sync.syncNow}>{t.cobaLagi}</button>
+      </div>}
       {halaman === "belajar" && <Jalur practiceStart={practiceStart} settings={pengaturan} onPractice={mulai}
         onFeedback={sesi ? () => setMasukan({}) : undefined} storageKey={learner} progres={progres} kelasAwal={sesi?.kelas ?? pengaturan.kelas} ubah={ubah} onMulai={mulaiJalur} batasUnit={coba ? 1 : undefined} onLangganan={() => setLangganan(true)} onJawabKebun={recordAnswer("jalur")} />}
       {halaman === "pelajaran" && sesiJalur && (
@@ -437,7 +423,7 @@ function Aplikasi({
         />
       )}
       {halaman === "guru" && guru && sesi && <Guru sesi={sesi} onSesi={(s) => onSesi?.(s)} />}
-      {halaman === "statistik" && <Statistik learner={learner} onShare={setShareTitle} progres={progres} onReset={() => { resetPractice(learner); resetWeek(learner); setProgres(progresBaru(progres.nama)); }} keBeranda={() => pindah("belajar")} />}
+      {halaman === "statistik" && <Statistik learner={learner} onShare={setShareTitle} progres={progres} username={sesi?.username} onManage={manageProgress} keBeranda={() => pindah("belajar")} />}
 
       {!sedangLatihan && <MenuBawah aktif={halaman as TujuanMenu} guru={guru} coba={coba} onPilih={pilihMenu} />}
 

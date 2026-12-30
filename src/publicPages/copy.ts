@@ -39,8 +39,9 @@ const id = {
   privacy: "Privasi", privacyTitle: "Privasi belajar di Olympic Edu",
   privacyDescription: "Pelajari bagaimana Olympic Edu menyimpan kemajuan belajar anak dan apa yang dapat dilihat oleh guru.",
   privacySections: [
-    ["Saat mencoba tanpa akun", "Bahasa, kelas, jawaban, skor, dan kemajuan kebun tersimpan di browser ini. Hasil latihan tamu tidak dikirim ke guru. Jika kemudian masuk ke akun yang belum memiliki kemajuan, kemajuan uji coba dapat diteruskan ke akun tersebut."],
+    ["Saat mencoba tanpa akun", "Bahasa, kelas, jawaban, skor, dan kemajuan kebun tersimpan di browser ini. Hasil latihan tamu tidak dikirim ke guru. Saat masuk ke akun kosong, kamu bisa memilih untuk menyalin latihanmu atau memisahkannya."],
     ["Saat masuk dengan akun", "Nama pengguna, nama siswa, kelas, dan kemajuan belajar disimpan di perangkat dan disinkronkan ke layanan akun Supabase. Guru dapat melihat skor dan catatan jawaban latihan, termasuk soal, pilihan, hasil, dan waktu. Upaya tes bahasa tersimpan di perangkat."],
+    ["Mengelola kemajuan", "Di Statistik, kamu bisa menghapus data akun dari browser ini atau mengatur ulang kemajuan di semua perangkat. Browser ini menyimpan cadangan sebelum pengaturan ulang dan satu versi lain saat kamu memilih antara dua versi. Menghapus data browser juga menghapus cadangan. Catatan jawaban guru tetap tersimpan."],
     ["Ringkasan untuk guru", "Jika pelaporan ke lembar kerja guru diaktifkan, latihan akun juga mengirim ringkasan sesi, termasuk nama, nama pengguna, kelas, skor, waktu latihan, bahasa, dan kode acak perangkat. Masukan yang kamu kirim ke admin menyertakan identitas akun."],
     ["Saat membagikan", "Kartu pencapaian dan laporan mingguan dibuat di perangkat. Orang tua memilih kapan membagikan dan kepada siapa. Nama depan pada kartu bersifat opsional. Tombol WhatsApp membuka pesan yang bisa diperiksa sebelum dikirim."],
   ],
@@ -82,8 +83,9 @@ const en: typeof id = {
   privacy: "Privacy", privacyTitle: "Learning privacy at Olympic Edu",
   privacyDescription: "Learn how Olympic Edu stores your child’s progress and what teachers can see.",
   privacySections: [
-    ["When trying without an account", "This browser stores language, grade, answers, scores and garden progress. Guest practice results stay off the teacher dashboard and worksheet. If you later sign in to an account with no progress, trial progress can carry over to that account."],
+    ["When trying without an account", "This browser stores language, grade, answers, scores and garden progress. Guest practice results stay off the teacher dashboard and worksheet. When you sign in to an empty account, you choose whether to copy your guest practice or keep it separate."],
     ["When signed in", "The device stores the username, student name, grade and progress, and syncs them with Supabase, the account service. Teachers can see scores and exercise records, including questions, selected answers, results and times. Language test attempts are kept on the device."],
+    ["Managing progress", "In Statistics, you can clear this browser’s copy or reset account progress across devices. This browser keeps the last pre-reset backup and a separate copy of the last conflicting save for each learner. Clearing browser data removes that backup. Teacher answer records are kept."],
     ["Teacher summaries", "When teacher worksheet reporting is enabled, account practice also sends session summaries including name, username, grade, score, practice time, language and a random device code. Feedback you submit to the admin includes your account identity."],
     ["When sharing", "Achievement cards and weekly summaries are prepared on the device. Parents choose when to share and who receives them. Adding a first name to a card is optional. WhatsApp opens a draft you can review before sending."],
   ],
@@ -125,8 +127,9 @@ const zh: typeof id = {
   privacy: "隱私說明", privacyTitle: "Olympic Edu 學習隱私說明",
   privacyDescription: "瞭解 Olympic Edu 如何儲存孩子的學習進度，以及老師可以看到哪些資料。",
   privacySections: [
-    ["免帳號體驗時", "語言、年級、作答紀錄、分數和花園進度會儲存在這個瀏覽器。訪客的練習結果不會傳給老師。若之後登入尚無進度的帳號，可將試用進度接續到該帳號。"],
+    ["免帳號體驗時", "語言、年級、作答紀錄、分數和花園進度會儲存在這個瀏覽器。訪客的練習結果不會傳給老師。登入尚無進度的帳號時，你可以選擇複製自己的試用進度或分開保存。"],
     ["登入帳號後", "裝置會保存使用者名稱、學生姓名、年級和學習進度，並同步到帳號服務 Supabase。老師可查看分數和練習作答紀錄，包括題目、所選答案、正誤和時間。語言測驗的作答紀錄保存在裝置上。"],
+    ["管理進度", "在統計頁可清除此瀏覽器的帳號資料，或重設所有裝置的帳號進度。此瀏覽器為每名學生分別保留最近重設前的備份，以及最近選擇版本時捨棄的進度。清除瀏覽器資料也會刪除備份。老師的作答紀錄會保留。"],
     ["老師收到的摘要", "若啟用老師試算表回報功能，已登入的練習也會傳送各次摘要，包括姓名、使用者名稱、年級、分數、練習時間、語言與隨機產生的裝置代碼。主動提交給管理員的意見會附上帳號資訊。"],
     ["選擇分享時", "成就卡和每週摘要均在裝置上製作。家長決定何時分享，以及分享對象。家長也可以選擇在卡片上填入孩子的名字。WhatsApp 會先開啟草稿，方便您確認後再傳送。"],
   ],

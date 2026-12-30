@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "test": "node scripts/check-courses.mjs && node scripts/generate-pinyin.mjs --check",
+    "test": "node scripts/check-courses.mjs && node scripts/check-patterns.mjs && node scripts/generate-pinyin.mjs --check",
+    "test:reliability": "node scripts/check-accounts.mjs && node scripts/check-lesson-resume.mjs && node scripts/check-speaking.mjs && node scripts/check-game-patterns.mjs",
     "pinyin": "node scripts/generate-pinyin.mjs",
     "gen": "node scripts/generate-bank.mjs",
     "dev": "vite",
