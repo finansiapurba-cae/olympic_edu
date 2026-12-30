@@ -70,3 +70,7 @@
 @media(max-width:639px) { .topic-sets.topic-sets .set-foot { bottom:calc(74px + env(safe-area-inset-bottom,0px)) } .topic-sets.topic-sets .topic-grid { grid-template-columns:1fr 1fr } }
 
 .topic-sets.topic-sets .set-soft { box-shadow:none }
+.topic-sets.topic-sets .set-dots .practised { background:#5976d5 }
+.topic-sets.topic-sets .set-dots .skipped { background:repeating-linear-gradient(135deg,#bcc8d7 0 4px,#eef2f7 4px 8px) }
+.topic-sets.topic-sets .set-speech-actions { display:grid; grid-template-columns:auto 1fr; gap:10px }
+.topic-sets.topic-sets .set-speech-actions button { padding:10px 12px; line-height:1.25 }

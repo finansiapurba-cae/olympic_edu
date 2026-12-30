@@ -10,7 +10,7 @@ Olympic Edu is a learning app for grades 1–6. Students choose **Math**, **Engl
 
 ## Try a lesson
 
-1. Choose **ID** (Bahasa Indonesia), **EN** (English), or **中文** (Traditional Chinese) by the globe, then select **Try free without an account**. Switch languages at the top of the screen at any time, even during a lesson. Your device remembers this setting separately from your subject and grade. The first topic of each subject is free in every grade. The trial also opens the first English game in each grade, one English story, three Mandarin stories from different genres, one Mandarin video, and mini tests for TOCFL, TOEFL and IELTS. Subscribers can open the other games, stories, Mandarin videos and full test sections.
+1. Choose **ID** (Bahasa Indonesia), **EN** (English), or **中文** (Traditional Chinese) by the globe, then select **Try free without an account**. Switch languages at the top of the screen at any time, even during a lesson. Your device remembers this setting separately from your subject and grade. The first topic of each subject is free in every grade. The trial also opens level 1 of every English game and the first Mandarin game in each grade, one English story, three Mandarin stories from different genres, and mini tests for TOCFL, TOEFL and IELTS. Subscribers can open the other games, stories and full test sections.
 2. Pick a subject and grade. Tap the lesson number with the play symbol to open its questions immediately. The honey beside the question count is the reward for finishing. Tap a completed lesson to practise again, or select a flowerpot to see another topic.
 3. For Chinese, open **Word cards** to hear each word. Flip a card for an example sentence. In lessons, pronunciation guides start on. Choose Pinyin or Zhuyin beside **Readings**. After checking an answer, use the switch on the [pink answer card](docs/pinyin-idiom.png) to show or hide readings above the word and its example sentence. On pronunciation questions, the choices reveal their readings only after you answer.
 4. Finish lessons to collect honey, open a chest, and unlock the topic test. Passing the test makes the flower bloom. You can replay a lesson without losing completed steps.
@@ -58,11 +58,11 @@ Each animation has six four-second scenes. The app times the scenes to the selec
 
 Tap an underlined English word in a lesson, reading passage or story to hear it and see its meaning. With the interface set to **EN**, tapping [**backpack**](docs/english-word.jpg) shows both *ransel* and *背包*. Choose **ID** or **中文** to see just that language. Phrases such as *put on* stay together. Answer choices and timed exams do not open word cards.
 
-In both language subjects, tap the word again or use **Listen** to replay it. Choose **Slow** to practise at a gentler pace. A lookup pauses story narration or a Mandarin video. Chinese course words play a recording. Other words use the device’s English or Mandarin voices. The translation remains available when speech is unavailable or while you record your own voice.
+In both language subjects, tap the word again or use **Listen** to replay it. Choose **Slow** to practise at a gentler pace. Opening a word card pauses story narration. Chinese course words play a recording. Other words use the device’s English or Mandarin voices. The translation remains available when speech is unavailable or while you record your own voice.
 
-Choose **English** in Learn, then open **Stories**. Browse 25 books by genre, from comedy to mystery. Each sentence has its own illustration. On [page six of The Fish Lunchbox](docs/fish-lunchbox.jpg), for example, you can see the sheet of paper inside the open box. Answer two questions at the end to earn a check mark. **Back** returns you to the same book and genre.
+Choose **English** in Learn, then open **Stories**. Browse 25 books by genre, from comedy to mystery. Each page has an illustration. Some zoom in to highlight a detail. On [page six of The Fish Lunchbox](docs/fish-lunchbox.jpg), for example, you can see the sheet of paper inside the open box. Answer four questions at the end to earn a check mark. Use the page clue to check the order of events or explain what a character did. **Back** returns you to the same book and genre.
 
-All 25 English books have prerecorded AI narration. **Listen to story** turns pages with the narrator and stops at the questions. Pause and resume at any time. If a recording cannot load, the book uses your device's voice for individual sentences. Use the speaker to replay a sentence or the turtle to hear it more slowly. Recording your own voice stops the narrator.
+All 25 English books have prerecorded AI narration. **Listen to story** turns pages with the narrator and stops at the questions. Pause and resume at any time. The new close-up pages use your device’s voice between recorded passages. If that voice is unavailable, read the page and tap Next to continue. If a recording cannot load, the book uses your device's voice for individual sentences. Use the speaker to replay a sentence or the turtle to hear it more slowly. Recording your own voice stops the narrator.
 
 Under **Learn → English → Games**, choose a grade to see its games. There are 27 games across the six grades. Each has levels: three in grades 1–3, where every level adds words and the last one is listening first, and two in grades 4–6. In grades 1–3 one tap answers, and the next round starts by itself. Without a subscription, level 1 of every game and all levels of the first one are free. Existing English adventure completion records remain in saved progress.
 
@@ -70,7 +70,7 @@ Under **Learn → English → Games**, choose a grade to see its games. There ar
 
 Open [**Exams**](docs/english-exams.jpg) in the main menu. On a phone, use the [**TOEFL iBT**](docs/toefl.jpg) and [**IELTS Academic**](docs/ielts-sections.jpg) tabs to switch exams. On larger screens, both appear side by side. No grade selection is needed.
 
-**Topic sets** opens first: small sets of 3–10 questions grouped by topic, with no timer, an answer after every question and up to three stars. They reuse the questions of the full tests. TOCFL has them too. Without a subscription the first set of every topic is free.
+**Topic sets** opens first with 3–10 questions per set and no timer. Scored sets award up to three stars. Speaking sets show how many prompts were recorded, marked as spoken aloud or skipped. Students can select **I spoke aloud** without a microphone. Speaking earns no stars. The most recent set for each exam appears under **Statistics → For parents and teachers**. Old speaking stars cannot establish whether a student practised, so they are ignored. They reuse the questions of the full tests. TOCFL has them too. Without a subscription the first set of every topic is free.
 
 Select **Full tests**, then use the numbered buttons to choose **Test 1–15** for either exam. Each paper has its own passages, listening scripts, writing tasks and speaking prompts. Try a free ten-minute mini test with ten tasks drawn from that paper. Subscribers can take the four full sections in order or practise one at a time.
 
@@ -83,7 +83,7 @@ Each section has a countdown, an answer sheet and flags for review. Time keeps r
 
 The additional papers use recurring task formats and some shared study themes. Students practise with different answers and examples. These original, unofficial papers use the [ETS task types and base times](https://www.eu.ets.org/toefl/test-takers/ibt/about/content.html?version=after-jan-2026) and [IELTS Academic format](https://ielts.org/take-a-test/test-types/ielts-academic-test/). TOEFL practice uses fixed questions. The official test adapts to the learner. Audio uses browser voices. Replaying a prompt or showing a transcript marks the attempt as assisted.
 
-Only questions with an answer key contribute to the raw score. Written and spoken work includes self-review guidance. Recordings disappear when you leave a prompt. The app does not estimate an official score. Resetting progress clears the current learner’s attempts on all 20 English papers and all 10 TOCFL papers.
+Only questions with an answer key contribute to the raw score. Written and spoken work includes self-review guidance. Recordings disappear when you leave a prompt. The app does not estimate an official score. Resetting progress clears the current learner’s exam attempts in this browser.
 
 ## Take a short challenge
 
@@ -117,20 +117,20 @@ Bibi uses local rules and course material. It handles the activities above and h
 
 ## Explore Traditional Chinese
 
-Select **Chinese** in Learn. See [the same passage with pinyin on](docs/pinyin.jpg) and [with pinyin off](docs/characters.jpg). The map follows your grade. Stories, videos, and practice exams are shared across grades.
+Select **Chinese** in Learn. See [the same passage with pinyin on](docs/pinyin.jpg) and [with pinyin off](docs/characters.jpg). The map and games follow your selected grade. The story shelf and practice exams are shared across grades.
 
 - **Write** is a stop on every Chinese map, before the trophy. It opens after lesson 1. Children trace three of the topic's five words stroke by stroke, and the next round brings different words. **Show me** plays the stroke order. The strokes in `src/data/goresan` come from [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data) under the [Arphic Public License](public/licenses/ARPHICPL.txt). After changing the Chinese words, run `npm run strokes` as described in `scripts/generate-strokes.mjs`.
-- **Stories** has 25 illustrated books with different plots from the English collection. Start with **一把藍傘 (Under One Umbrella)** at a rainy market. Each book has four scenes and two questions in Traditional Chinese. Toggle pinyin above the characters on the shelf, in the reader and in the questions. Choose **Translation** for Indonesian or English help. Replay each line at two speeds using the device voice.
+- **Stories** has 25 illustrated books with different plots from the English collection. Start with **一把藍傘 (Under One Umbrella)** at a rainy market. Each book has six pages and four questions in Traditional Chinese. Toggle pinyin above the characters on the shelf, in the reader and in the questions. Choose **Translation** for Indonesian or English help. Replay each line at two speeds using the device voice.
 - **Word meanings** are available in Chinese lesson sentences, flashcard examples, stories and study activities. Tap an underlined word, or focus it and press Enter. Either character in 鬧鐘 opens the whole word. The card shows “alarm clock” in the English and Chinese interfaces or “jam weker” in Indonesian. Turn off pinyin to hide it in the card too. Tap outside or press Escape to close. The glossary works offline and stays off during scored races and exams.
 - **Speaking practice** is available on each story line. Listen at normal or slow speed, record up to 15 seconds, then play it back to compare tones. The app does not upload or grade your voice. Recordings stay in memory until you delete them, change lines, hide the tab, or leave the story. Recording requires microphone permission and a compatible browser on HTTPS or localhost. Reading still works without a microphone.
-- **Videos** opens a separate library of 30 Mandarin adventures. In [**The lost star**](docs/clip.jpg), help Bunny greet a star at sunrise, at noon and before bed in a lantern garden. This first adventure is free. The other 29 clips have scene-specific questions and endings. Toggle pinyin, replay a scene, or tap a highlighted word for its pronunciation and meaning.
-- **Voice** opens beside the Chinese tabs or in the video library. Choose **Man**, **Woman** or **Both** and try the **Warm** and **Calm** styles. Both alternates speakers for new lines and keeps the same speaker on a scene replay. The app prefers Taiwan Mandarin. If the browser does not identify a male or female voice, use the device list to preview available voices. A single voice works on its own. This device remembers your choice for Chinese lessons, stories, videos, Bibi and listening practice.
+- Open **Learn → Chinese → Games** for five Mandarin games per grade. The first is free. Grades 1–3 deliver word-stamp postcards, turn over word and picture pairs, and guide a rabbit to landmarks. Grades 4–6 build sentences, practise replies and connect clues. Choose Pinyin or Zhuyin under **Readings**. Finishing a game marks it complete. Adventures watched before the update keep their **Watched before** label.
+- **Voice** opens beside the Chinese tabs or in the games library. Choose **Man**, **Woman** or **Both** and try the **Warm** and **Calm** styles. **Both** alternates speakers for new lines. The app prefers Taiwan Mandarin. If the browser does not identify a male or female voice, use the device list to preview available voices. A single voice works on its own. This device remembers your choice for Chinese lessons, stories, games, Bibi and listening practice.
 - Each **Mini TOCFL** has five listening and five reading questions that are separate from its full paper. Its eight-minute timer pauses when you leave. Review the answers, earn up to three stars, or try again.
 - In **Learn → Chinese → TOCFL**, practise small topic sets, or select **Full tests** and choose from 15 original, unofficial Band A practice papers. Existing work is under Test 1. Complete listening and reading separately. An attempt stays in this browser under the current account or guest profile. The clock continues while you are away. Retaking a section replaces that section’s last result. Pinyin or transcript help marks an attempt as assisted.
 
-| Speaking practice | Interactive video | Mini TOCFL |
-| --- | --- | --- |
-| ![Record and compare a story line](docs/speaking.jpg) | ![Video checkpoint](docs/clip.jpg) | ![Mini TOCFL and full sections](docs/mini.jpg) |
+| Speaking practice | Mini TOCFL |
+| --- | --- |
+| ![Record and compare a story line](docs/speaking.jpg) | ![Mini TOCFL and full sections](docs/mini.jpg) |
 
 The practice papers use the [published Band A listening sample](https://tocfl.edu.tw/tocfl/assets/files/mock/ls_mock3_test_BandA_en_t.pdf) and [reading sample](https://tocfl.edu.tw/tocfl/assets/files/mock/rd_mock3_test_BandA_en_t.pdf) for section timing and length. Listening has 50 questions in 50 minutes. Reading has 50 questions in 60 minutes. The question types follow the [listening guide](https://tocfl.edu.tw/tocfl/index.php/test/listening/list/4) and [reading guide](https://tocfl.edu.tw/tocfl/index.php/test/reading/list/4).
 
@@ -161,20 +161,34 @@ Run `npm run dev` and open the URL printed by Vite, usually [localhost:5173](htt
 | `npm run pinyin` | Rebuilds the offline tone-marked reading table after Chinese content changes |
 | `npm test` | Checks course IDs, answer choices, lesson order, tests, and progress across grades |
 | `npm run build` | Type-checks the app and builds the static site in `dist/` |
+| `npm run test:reliability` | After building, checks isolated account sync, question reports, lesson recovery, speaking, sound checks, story quizzes and Grade 1 games. Set `PLAYWRIGHT_PATH` to an external playwright-core installation and `CHROME_PATH` to Chromium |
+| `npm run verify:production` | Checks the six public pages on olympic-edu.netlify.app and compares their entry scripts and styles with the tested build |
 | `npm run preview` | Serves the latest production build locally |
 | `npm run build:single` | Bundles app code and course data into `dist-single/index.html`. Keep the `theory/`, `video/` and `sounds/` folders beside it for media playback |
 | `npm run gen` | Regenerates and validates the math, question set, and English JSON files |
 
-Netlify uses `npm run build` and publishes `dist/`. Set environment variables before building. Use only a browser-safe publishable key for `VITE_SUPABASE_KEY`.
+Publish improvements from `main` to [Olympic Edu](https://olympic-edu.netlify.app/). Netlify uses `npm run build` and publishes `dist/`. After deployment run `npm run verify:production` and try the changed activity on the public site. Set environment variables before building. Use only a browser-safe publishable key for `VITE_SUPABASE_KEY`.
 
-Use the **Pinyin** switch on flashcards, stories, videos, lessons, and practice tests. Each tone-marked syllable sits above its own character, even when a line wraps on a phone. On pronunciation questions and in scored races, answer readings become available after you submit an answer. The build uses authored vocabulary readings and an offline table generated with OpenCC and pinyin-pro. Review generated story readings in context, especially when a character has several pronunciations. The table only stores pronunciation. The app displays Traditional Chinese throughout.
+Use **Readings** on flashcards, stories, games, lessons and practice tests to show Pinyin or Zhuyin. Each syllable sits above its own character, even when a line wraps on a phone. On pronunciation questions and in scored races, answer readings become available after you submit an answer. The build uses authored vocabulary readings and an offline table generated with OpenCC and pinyin-pro. Review generated story readings in context, especially when a character has several pronunciations. The table only stores pronunciation. The app displays Traditional Chinese throughout.
+
+## Question visuals, Bibi and stories
+
+- [QuestionVisual.tsx](src/components/QuestionVisual.tsx) renders the same clue in map lessons, practice, Daily Garden and Bibi challenges. Put new Mandarin and science scenes in [pictureClues.ts](src/data/pictureClues.ts) in concept order. Each row has five space-separated scenes. Use `>` between stages in a scene. Check the matching icons in the built site.
+- [scene-art.ts](scripts/scene-art.ts) builds a local SVG sprite when Vite starts. Restart Vite after adding pictograms. The illustrations use [Twemoji](https://github.com/jdecked/twemoji) graphics by Twitter and other contributors under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), distributed via `@twemoji/svg` and adapted into SVG symbols. The standalone HTML export uses device emoji.
+- The Grade 1 number warm-up can be skipped. Optional challenges do not change a learner’s marks. Bibi’s independent examples and hints are in [bibiPractice.ts](src/lib/bibiPractice.ts) and [bibiCoach.ts](src/lib/bibiCoach.ts).
+- The reader has 25 stories per language. Each question links back to a page. Keep the 25 English recordings and their matching page cues in sync when editing. Reading mode in listening exams records an assisted attempt. The timer starts after the sound check.
+- Run `npm test` for content checks plus the three-language rendering suite, or `npm run test:phase2` for just coaching and rendering. After a production build, run `npm run test:reliability`, `node scripts/check-english-games.mjs` and `node scripts/check-story-read-along.mjs` with a local browser.
 
 ## Accounts and progress
 
-- Guest progress stays in the current browser. When account mode is enabled, an administrator creates student accounts. Signed-in progress also syncs to Supabase.
+- Guest work stays in this browser. At sign-in, a learner with an empty account can choose to copy their own guest practice or keep it separate. Exam attempts remain local to the original learner.
+- **Continue** resumes unfinished map lessons and topic tests by grade and subject. A checked answer advances the saved queue, including mistakes to retry. Statistics count first attempts by day separately from completed lessons. Practice time includes finished sessions.
+- Signed-in progress syncs to Supabase. Each edit keeps the last known server revision with the local save. Updates match both `user_id` and `diperbarui`. Initial inserts never overwrite an existing row. If another device also changed progress, the learner chooses which copy to use. No schema migration is needed.
+- **Statistics → Manage progress** offers **Restore other save** for the last conflict. This copy stays separate from the last pre-reset backup. Both are local to this learner and browser. A browser storage warning means changes may be lost if you close or refresh the page.
 - Teachers can review answers, inspect common mistakes, read feedback, and export Excel reports. See the [account setup guide](supabase/PANDUAN.md) and [database schema](supabase/setup.sql).
 - If `VITE_SHEET_URL` is configured, completed sessions from signed-in accounts can also send summaries to a teacher's Google Sheet. See the [Google Sheets setup guide](google-sheet/PANDUAN.md).
-- **Reset progress** clears the active learner’s saved progress, including garden activities and all saved TOEFL, IELTS and TOCFL attempts on this device. Other learners’ records are kept.
+- **Reset account progress** starts over across devices after sync. It also clears exam attempts and weekly summaries in this browser. **Restore backup** can undo this here. Teacher answer logs and other learners’ records stay intact. Guest resets affect only the local guest.
+- **Clear this device** signs out and removes this learner’s local data and backups after sync. The account copy stays on the server. Local exam attempts and backups are lost when clearing this browser.
 
 ## Add learning content
 
@@ -230,7 +244,7 @@ The map's extra Math questions are not stored in a file. [more.ts](src/data/bank
 | [Activities.tsx](src/components/Activities.tsx) and [garden.ts](src/lib/garden.ts) | Daily practice and spaced review |
 | [Discover.tsx](src/components/Discover.tsx), [Detektif.tsx](src/components/Detektif.tsx), [detektif.ts](src/lib/detektif.ts) and [characters.ts](src/data/characters.ts) | Math puzzles and character recipes |
 | [Speaking.tsx](src/components/Speaking.tsx) | Local recording and playback |
-| [KelasMandarin.tsx](src/components/KelasMandarin.tsx), [adventures.ts](src/data/adventures.ts) and [AdventurePlayer.tsx](src/components/AdventurePlayer.tsx) | Illustrated readers and interactive Mandarin episodes. Mandarin episode IDs 0–29 preserve earlier progress. Clips 1–29 load from `public/video`, and the first episode animates in the browser. |
+| [KelasMandarin.tsx](src/components/KelasMandarin.tsx), [MandarinGames.tsx](src/components/MandarinGames.tsx) and [adventures.ts](src/data/adventures.ts) | Illustrated readers and 30 grade-based Mandarin games. Original adventure IDs 0–29 are shared with the game artwork. Historical views and new game completions have separate keys. |
 | [English books](src/data/englishStories.ts) and [Traditional Chinese books](src/data/chineseStories.ts) | Titles and lines are ordered by Indonesian, English and Traditional Chinese. Keep book IDs stable for completion records. Run `npm run pinyin` after changing Chinese text. |
 | [BibiChat.tsx](src/components/BibiChat.tsx), [BibiRace.tsx](src/components/BibiRace.tsx) and [bibi.ts](src/lib/bibi.ts) | Tutor prompts, vocabulary lookup, arithmetic, and opponent scoring |
 | [Tocfl.tsx](src/components/Tocfl.tsx) and [bandAForms.ts](src/data/bandAForms.ts) | Timed practice, original questions, and answer review |

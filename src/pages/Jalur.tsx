@@ -27,6 +27,7 @@ import {
   semuaSoal,
   selesaikanSimpul,
   simpulKini,
+  statusSimpul,
   sisaMsHati,
   soalLatihanHati,
   soalUjian,
@@ -40,10 +41,12 @@ import { bisaDengarMandarin } from "../components/Suara";
 import { translate } from "../lib/bibi";
 import MathPractice from "./Beranda";
 import { RUMPUN, SAINS, isSains, rumpunDari, type Rumpun } from "../lib/mapel";
-import type { Huruf, Kelas, Mapel, Progres, Sains, Soal, PengaturanSesi } from "../types";
+import { heartKey, restoreDraft } from "../lib/lessonDraft";
+import type { Huruf, Kelas, LessonDraft, Mapel, Progres, Sains, Soal, PengaturanSesi } from "../types";
 
 const KelasMandarin = loadScreen(() => import("../components/KelasMandarin"));
 const EnglishGames = loadScreen(() => import("../components/EnglishGames"));
+const MandarinGames = loadScreen(() => import("../components/MandarinGames"));
 
 export interface SesiJalur {
   jenis: "pelajaran" | "ujian" | "hati";
@@ -52,6 +55,8 @@ export interface SesiJalur {
   /** Soal Mandarin lain di topik ini, untuk mengulang kata yang salah dengan soal berbeda. */
   cadangan?: Soal[];
   simpulId?: string;
+  draft?: LessonDraft;
+  refill?: { draft: LessonDraft; soal: Soal[] };
   /** simpul yang sudah pernah selesai dikerjakan ulang */
   ulang?: boolean;
   topik?: Unit["topik"];
@@ -154,14 +159,17 @@ export default function Jalur({
       setPeti(sisaMadu(progres));
       return;
     }
-    if (kelas > 2 && j.hati <= 0) return setHatiHabis(true);
+    const saved = restoreDraft(progres.lessonDrafts?.[s.id], s.soal);
+    if (!saved?.draft.finish && kelas > 2 && j.hati <= 0) return setHatiHabis(true);
     const suara = bisaDengarMandarin();
     const bisa = (q: Soal) => q.pola !== "dengar" || suara;
     onMulai({
       jenis: s.jenis === "ujian" ? "ujian" : "pelajaran",
       kelas,
-      soal: s.jenis === "ujian" ? soalUjian(u, progres) : mapel === "zh" ? pilihSoal(s.soal.filter(bisa), progres) : s.soal,
-      cadangan: mapel === "zh" ? semuaSoal(u).filter(bisa) : undefined,
+      soal: saved?.soal ?? (s.jenis === "ujian" ? soalUjian(u, progres) : mapel === "zh" ? pilihSoal(s.soal.filter(bisa), progres) : s.soal),
+      cadangan: mapel === "zh" ? semuaSoal(u) : undefined,
+      draft: saved?.draft,
+      refill,
       simpulId: s.id,
       ulang: !!j.selesai[s.id],
       topik: u.topik,
@@ -174,10 +182,24 @@ export default function Jalur({
   };
 
   const openUnits = units?.slice(0, batasUnit) ?? [];
-  const nextId = simpulKini(openUnits, j);
+  const currentId = simpulKini(openUnits, j);
+  // A replay or a topic test can be in progress even when it isn't the next unlocked step.
+  const drafts = progres.lessonDrafts;
+  const recent = drafts && openUnits.flatMap(u => u.simpul.filter(s => s.jenis !== "peti" && drafts[s.id]
+    && statusSimpul(u, s, j, currentId) !== "terkunci" && restoreDraft(drafts[s.id], s.soal)))
+    .sort((a, b) => drafts[b.id].updatedAt - drafts[a.id].updatedAt)[0];
+  const latest = recent && drafts?.[recent.id];
+  const hearts = drafts?.[heartKey(kelas, mapel)];
+  const refill = hearts && restoreDraft(hearts, openUnits.flatMap(semuaSoal));
+  const resumeHearts = refill && (!latest || hearts.updatedAt > latest.updatedAt);
+  const nextDraft = resumeHearts ? hearts : latest;
+  const nextId = recent?.id ?? currentId;
   const nextUnit = openUnits.find(u => u.simpul.some(s => s.id === nextId)) ?? openUnits[openUnits.length - 1];
   const nextStep = nextUnit?.simpul.find(s => s.id === nextId) ?? nextUnit?.simpul[0];
-  const resume = () => { if (nextUnit && nextStep) mulai(nextUnit, nextStep); };
+  const resume = () => {
+    if (resumeHearts) return latihanHati();
+    if (nextUnit && nextStep) mulai(nextUnit, nextStep);
+  };
 
   const buka = useCallback((k: Kegiatan, unit?: Unit) => {
     if (k === "hub") {
@@ -205,18 +227,25 @@ export default function Jalur({
   const latihanHati = () => {
     if (!units) return;
     setHatiHabis(false);
-    onMulai({ jenis: "hati", kelas, soal: soalLatihanHati(units.slice(0, batasUnit), j, progres.salahIds, bisaDengarMandarin()) });
+    onMulai({ jenis: "hati", kelas, draft: refill?.draft, soal: refill?.soal ?? soalLatihanHati(openUnits, j, progres.salahIds, bisaDengarMandarin()) });
   };
 
   return (
     <PenyediaGame value={dunia}>
     <main className="mx-auto w-full max-w-6xl px-3 pb-14 sm:px-6 sm:pb-6">
+      {/* Keep the subject buttons under the same fingertip while the question bank loads. */}
+      {mode === "map" && !units && !pathError &&
+        <div className="my-3 h-[65px] rounded-[18px] bg-slate-100" aria-hidden="true"/>}
       {mode === "map" && nextUnit && nextStep && (
         <button type="button" className="continue-lesson" onClick={resume}>
           <span className="continue-play" aria-hidden="true">▶</span>
           <span>
             <strong>{tr("Lanjutkan", "Continue", "繼續學習")}</strong>
-            <small>{nextUnit.topik[0][bahasa]} · {nextStep.jenis === "peti" ? t.jalurBukaPeti : nextStep.jenis === "ujian" ? t.jalurUjian : t.jalurPelajaran(nextStep.nomor, nextUnit.simpul.filter(s => s.jenis === "pelajaran").length)}</small>
+            <small>{resumeHearts ? t.hatiLatihJudul : <>{nextUnit.topik[0][bahasa]} · {nextStep.jenis === "peti" ? t.jalurBukaPeti : nextStep.jenis === "ujian" ? t.jalurUjian : t.jalurPelajaran(nextStep.nomor, nextUnit.simpul.filter(s => s.jenis === "pelajaran").length)}</>}
+              {nextDraft && <> · {nextDraft.finish ? tr("Lihat hasil", "View result", "查看結果")
+                : nextDraft.turn >= nextDraft.ids.length ? t.pljUlangSoal
+                : tr(`Soal ${nextDraft.turn + 1}`, `Question ${nextDraft.turn + 1}`, `第 ${nextDraft.turn + 1} 題`)}</>}
+            </small>
           </span>
         </button>
       )}
@@ -307,7 +336,7 @@ export default function Jalur({
       {mapel === "zh" && (
         <div className="chinese-tools">
           <div className="chinese-tabs" role="group" aria-label={t.mapelZh}>
-            {(["map","games","stories","video","tocfl"] as const).map((id,i) => (
+            {(["map","games","stories","tocfl"] as const).map((id,i) => (
               <button key={id} aria-pressed={mode===id} onClick={() => setMode(id)}>
                 {id === "games" ? t.permainan : t.mandarinTabs[i ? i - 1 : 0]}
               </button>
@@ -327,9 +356,13 @@ export default function Jalur({
       )}
       {mode === "games" && (units || !pathError ? <RuangMain>
         {mapel === "eng" && <EnglishGames key={"english-games-" + kelas} trial={!!batasUnit} onSubscribe={onLangganan} />}
+        {mapel === "zh" && <MandarinGames key={"mandarin-games-" + kelas} grade={kelas} completed={progres.mandarin ?? {}} trial={!!batasUnit}
+          onSubscribe={onLangganan} onComplete={id => ubah(p => ({
+            ...p, mandarin: { ...p.mandarin, [id]: 1 }, activities:(p.activities??0)+1,
+          }))} />}
       </RuangMain> : <LoadPanel error={pathError} retry={retryPath} />)}
       {((mapel === "eng" && mode === "stories") ||
-        (mapel === "zh" && (mode === "stories" || mode === "video" || mode === "tocfl"))) && (
+        (mapel === "zh" && (mode === "stories" || mode === "tocfl"))) && (
         <KelasMandarin key={mapel+mode} mode={mode} english={mapel==="eng"} storageKey={storageKey}
             completed={(mapel==="eng"?progres.englishMedia:progres.mandarin) ?? {}}
             trial={!!batasUnit} onLangganan={onLangganan}

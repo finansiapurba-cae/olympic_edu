@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
+import Circuit, { circuitModel } from "./Circuit";
 import { useBahasa } from "../i18n";
 import { scienceTopics } from "../data/bank/science";
 import { scienceIdeas } from "../data/bank/science/ideas";
@@ -50,6 +51,7 @@ export default function ScienceTheory({ unit, subject, star, replay, earn, onMap
   const map = tr("Lihat peta", "View map", "查看地圖");
   return <div ref={stage} className="lab-activity" data-won={won}>
     <div className="lab-explain"><Lebah ukuran={80}/><p>{scienceIdeas[topic][bahasa]}</p></div>
+    {(topic === "Electric circuits" || topic === "Currents and electromagnets") && <Circuit key={sample} model={circuitModel(topic !== "Electric circuits",sample)} />}
     <div className="lab-scene">
       <div className="lab-board">
         <div className="lab-sentence lab-concept" aria-live="polite">

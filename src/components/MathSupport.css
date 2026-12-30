@@ -1,0 +1,92 @@
+/* Self-contained figures keep the same proportions inside a lesson, an exam and a Bibi card. */
+.oe-math {
+  --ink: #1c4261;
+  --pine: #08795e;
+  --blue: #2258a1;
+  --amber: #a44d0e;
+  --line: #c5deef;
+  color: var(--ink);
+  background: linear-gradient(160deg,#f3faff, #fff 52%, #eefbf6);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  margin: 14px auto;
+  padding: clamp(10px, 3vw, 18px);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.oe-math figcaption {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .75rem;
+  font-size: .95rem;
+  font-weight: 800;
+  text-align: start;
+  line-height: 1.4;
+}
+.oe-math figcaption::before {
+  content: "";
+  width: 12px;
+  height: 14px;
+  flex: none;
+  background: #f6b72f;
+  clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+}
+.oe-math .oe-sketch { display: block; width: 100%; height: auto; max-width: 410px; margin: auto; }
+.oe-math .oe-sketch text { font-weight: 800; font-family: inherit; }
+.oe-math .oe-formula, .oe-math .oe-stack, .oe-math .oe-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  flex-wrap: wrap;
+}
+.oe-math .oe-stack { flex-direction: column; gap: .75rem; }
+.oe-math .oe-row { font-size: 1.18rem; font-weight: 800; line-height: 1.35; }
+.oe-math .oe-token {
+  display: inline-flex; align-items: center; justify-content: center; flex-direction: column;
+  padding: .4rem .6rem; min-height: 44px; min-width: 44px; line-height: 1.25;
+  border-radius: 12px; border: 1px solid #b7d3ed; background: #e7f2ff; color: var(--blue);
+}
+.oe-math .oe-token.alt { color: #096049; background: #dbf8e9; border-color:#9bdcc5; }
+.oe-math .oe-gap { background: #fff6dd; border:2px dashed #d98d37; color: var(--amber); }
+.oe-math .oe-token small { font-size:.83rem; }
+.oe-math .oe-formula { font-weight:850; line-height:1.35; margin-top:.65rem; }
+.oe-math .oe-formula strong { color: var(--amber); font-size:1.1rem; }
+.oe-math .oe-action {
+  display: inline-flex; justify-content:center; align-items:center; gap:.5rem;
+  border-radius: 13px; min-height: 44px; min-width:44px;
+  background:#126e57; color:white; padding: .4rem .85rem; font-weight:800; border-bottom:3px solid #0f5141;
+}
+.oe-math button,.oe-count button { touch-action:manipulation; }
+.oe-math button:focus-visible, .oe-count button:focus-visible { outline:3px solid #1e55a1; outline-offset:2px; }
+.oe-math button:disabled { cursor: default; }
+.oe-math .oe-action[aria-pressed=true] { background:#e0edfb; color:var(--blue); border-color:#8db3d9; }
+.oe-math .oe-tiles { display:grid; gap:3px; width:min(100%,350px); margin:0 auto; }
+.oe-math .oe-tiles > span { display:grid; place-items:center; border-radius:7px; min-height:31px; font-size:.96rem; font-weight:800; padding:.18rem; }
+.oe-count { text-align:center; }
+.oe-count .oe-count-grid { display:grid; justify-content:center; gap:4px; max-width:100%; }
+.oe-count .oe-object {
+  position:relative; border:1px solid #c6dcea; border-radius:12px; background:#fff;
+  display:grid; place-items:center; color:#203b65;
+  aspect-ratio:1; width:100%; min-height:40px; font-size:1.5rem; line-height:1;
+}
+.oe-count .oe-object[aria-pressed=true] { background:#d3f9e6; border:2px solid #13866c; }
+.oe-count .oe-check {
+  position:absolute; top:-3px; right:-3px; background:#087559; color:white;
+  font-size:12px; line-height:17px; width:17px; height:17px; font-weight:900;
+  border-radius:50%;
+}
+.oe-count .oe-object.oe-cross { color:#a31b2c; background:#fff0ef; }
+.oe-count .oe-object.oe-cross > span:first-child { opacity:.35; }
+.oe-count .oe-object.oe-cross::after { content:"×"; position:absolute; font-size:2rem; font-weight:900; }
+@media (prefers-reduced-motion:no-preference) {
+  .oe-math .oe-frog { animation:oe-hop .42s ease-in-out; }
+  @keyframes oe-hop {
+    from { transform:translate(-126px,0); }
+    50% { transform:translate(-63px,-36px); }
+    to { transform:translate(0,0); }
+  }
+}

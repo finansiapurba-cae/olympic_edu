@@ -130,8 +130,11 @@ export default [
   }, 4),
 
   tKalimat(HAVE, "mudah", (r) => {
-    const [s, , h, id] = r.pick(SUBJ);
+    const [subject, , h, gloss] = r.pick(SUBJ);
     const [isi, e] = r.pick([["a red bag.", "🎒"], ["two cats.", "🐱"], ["a new bike.", "🚲"], ["long hair.", "💇"], ["many books.", "📚"], ["a big house.", "🏠"]]);
+    // A person can own a house. "It ___ a big house" also accepted "is".
+    const s = subject === "It" ? (e === "🏠" ? "Rina" : "Budi") : subject;
+    const id = subject === "It" ? "satu orang" : gloss;
     return { s: `${s} ___ ${isi}`, a: h, x: ["have", "has", "is", "are"].filter((x) => x !== h), e, why: [`${ALASAN_HAVE[h][0]} (${s} = ${id})`, ALASAN_HAVE[h][1], ALASAN_HAVE[h][2]] };
   }, 8),
   tKalimat(HAVE, "sedang", (r) => {

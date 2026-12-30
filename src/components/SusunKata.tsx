@@ -1,15 +1,15 @@
-import { useState } from "react";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import { readings } from "../lib/readings";
-import { acak } from "../lib/util";
+import { shuffleTiles } from "../lib/lessonDraft";
 import { Pinyin } from "./Pinyin";
 
 /** Words of a sentence to tap into order. The first word is already in place. */
-export default function SusunKata({ tiles, sentence, order, change, show, checked, right }: {
+export default function SusunKata({ tiles, sentence, seed, order, change, show, checked, right }: {
   tiles: string[];
   /** The finished sentence, for the readings above each tile. */
   sentence: string;
+  seed: number;
   order: number[];
   change: (order: number[]) => void;
   show: boolean;
@@ -17,12 +17,7 @@ export default function SusunKata({ tiles, sentence, order, change, show, checke
   right: boolean;
 }) {
   const tr = translate(useBahasa().bahasa);
-  const [shuffled] = useState(() => {
-    const rest = tiles.map((_, i) => i).slice(1);
-    let mixed = acak(rest);
-    while (mixed.every((n, i) => n === rest[i])) mixed = acak(rest);
-    return mixed;
-  });
+  const shuffled = shuffleTiles(tiles.length, seed);
   const syllables = readings[sentence]?.match(/\p{Script=Latin}+/gu) ?? [];
   const reading = (n: number) => {
     const start = tiles.slice(0, n).join("").length;

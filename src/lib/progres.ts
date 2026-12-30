@@ -1,5 +1,7 @@
+import { reportStorageFailure } from "./storageHealth";
 import { AWALAN } from "./mapel";
 import { answerHistory } from "./garden";
+import { tanggalLokal } from "./jalur";
 import type { Kelas, ModeSesi, PengaturanSesi, Progres, RiwayatSesi, Soal, Tingkat } from "../types";
 
 const KUNCI = "kms-progres-v1";
@@ -34,25 +36,43 @@ export function progresBaru(nama = ""): Progres {
 }
 
 /** akun: id akun yang masuk, agar progres beberapa murid di satu perangkat tidak tercampur. */
-const kunciUntuk = (akun?: string) => (akun ? `${KUNCI}:${akun}` : KUNCI);
+export const kunciUntuk = (akun?: string) => (akun ? `${KUNCI}:${akun}` : KUNCI);
 
-export function muatProgres(akun?: string): Progres {
+// Store the sync marker atomically with its progress, never in the Supabase payload.
+// A null base means "confirmed no row". An absent base is an older, unverified save.
+export type SyncMarker = { base?: string | null; dirty: boolean };
+export type LocalSave = { progress: Progres; sync?: SyncMarker };
+const unreadable = new Set<string>();
+
+export function readSave(akun?: string): LocalSave {
+  const key = kunciUntuk(akun);
   try {
-    const raw = localStorage.getItem(kunciUntuk(akun));
-    if (!raw) return progresBaru();
-    const data = JSON.parse(raw) as Partial<Progres>;
-    if (data.versi !== 1) return progresBaru();
-    return { ...progresBaru(), ...data };
+    const raw = localStorage.getItem(key);
+    if (!raw) return { progress: progresBaru() };
+    const { _sync, ...data } = JSON.parse(raw) as Progres & { _sync?: SyncMarker };
+    if (data.versi !== 1) throw new Error("Unsupported progress");
+    return { progress: { ...progresBaru(), ...data }, sync: _sync };
   } catch {
-    return progresBaru();
+    // Prevent a failed read or an unsupported save from being replaced with a blank one.
+    unreadable.add(key);
+    reportStorageFailure();
+    return { progress: progresBaru() };
   }
 }
 
-export function simpanProgres(p: Progres, akun?: string) {
+export function muatProgres(akun?: string): Progres {
+  return readSave(akun).progress;
+}
+
+export function simpanProgres(p: Progres, akun?: string, sync?: SyncMarker) {
+  const key = kunciUntuk(akun);
+  if (unreadable.has(key)) return false;
   try {
-    localStorage.setItem(kunciUntuk(akun), JSON.stringify(p));
+    localStorage.setItem(key, JSON.stringify(sync ? { ...p, _sync: sync } : p));
+    return true;
   } catch {
-    /* penyimpanan tidak tersedia (mode privat), progres hanya bertahan selama halaman terbuka */
+    reportStorageFailure();
+    return false;
   }
 }
 
@@ -62,9 +82,27 @@ export function kunciKelompok(s: Pick<PengaturanSesi, "kelas" | "tingkat" | "mod
   return s.mode === "osn" ? `${s.kelas}-osn` : `${s.kelas}-${s.tingkat}`;
 }
 
-export function catatJawaban(p: Progres, soal: Soal, benar: boolean, mode: ModeSesi, kelompok: string): Progres {
+/** Migrate the previous week once, before the first new attempt overwrites a garden.
+ * New answers count on the day they were checked, even if a lesson ends later. */
+export function practiceDays(p: Progres): Record<string, number> {
+  if (p.practiceDays) return p.practiceDays;
+  const days: Record<string, number> = {};
+  for (const r of p.riwayat) {
+    const day = tanggalLokal(new Date(r.tanggal));
+    days[day] = (days[day] ?? 0) + r.dijawab;
+  }
+  for (const garden of Object.values(p.daily ?? {})) {
+    if (garden) days[garden.day] = (days[garden.day] ?? 0) + garden.picks.length;
+  }
+  return days;
+}
+
+export function catatJawaban(p: Progres, soal: Soal, benar: boolean, mode: ModeSesi, kelompok: string, day = tanggalLokal()): Progres {
   const n: Progres = structuredClone(p);
   n.totalDijawab++;
+  const days = practiceDays(n);
+  days[day] = (days[day] ?? 0) + 1;
+  n.practiceDays = Object.fromEntries(Object.keys(days).sort().slice(-7).map(date => [date, days[date]]));
   if (/^[KCEBHP]\d-/.test(soal.id)) n.review = answerHistory(p, soal.id, benar);
   // Independent totals for each subject and grade.
   const k = AWALAN[soal.mapel ?? "mtk"] + soal.kelas;

@@ -22,9 +22,10 @@ export const bisa = typeof window !== "undefined" && !!window.speechSynthesis &&
 export const bisaDengarMandarin = () => voiceGain() > 0;
 
 function suaraInggris(): SpeechSynthesisVoice | undefined {
-  const v = window.speechSynthesis.getVoices();
-  const en = v.filter((x) => /^en[-_](US|GB|AU)/i.test(x.lang));
-  return en.find((x) => /google|samantha|daniel|karen|natural/i.test(x.name)) ?? en[0] ?? v.find((x) => /^en/i.test(x.lang));
+  const en = window.speechSynthesis.getVoices().filter(v => /^en(?:[-_]|$)/i.test(v.lang));
+  return en.find(v => /natural|enhanced|premium|neural/i.test(v.name))
+    ?? en.find(v => /samantha|daniel|karen|google/i.test(v.name))
+    ?? en.find(v => v.default) ?? en[0];
 }
 
 let lastText = "";
@@ -80,8 +81,16 @@ export function stopSpeaking() {
   if (bisa) window.speechSynthesis.cancel();
 }
 
-export function ucapkan(teks: string, pelan = false, chinese = false, onError?: () => void, turn?: number) {
-  if (chinese && usesRecording(teks)) {
+interface SpeechEvents {
+  started?: () => void;
+  boundary?: (character: number) => void;
+  ended: () => void;
+  interrupted: () => void;
+}
+
+export function ucapkan(teks: string, pelan = false, chinese = false, onError?: () => void, turn?: number, events?: SpeechEvents) {
+  // Story narration needs device word boundaries for pause and resume. Course words use recordings.
+  if (!events && chinese && usesRecording(teks)) {
     stopSpeaking();
     if (voiceIsOff()) return;
     const mine = speechId;
@@ -90,10 +99,10 @@ export function ucapkan(teks: string, pelan = false, chinese = false, onError?: 
     });
     return () => stop();
   }
-  return speakWithDevice(teks, pelan, chinese, onError, turn);
+  return speakWithDevice(teks, pelan, chinese, onError, turn, events);
 }
 
-function speakWithDevice(teks: string, pelan: boolean, chinese: boolean, onError?: () => void, turn?: number) {
+function speakWithDevice(teks: string, pelan: boolean, chinese: boolean, onError?: () => void, turn?: number, events?: SpeechEvents) {
   if (!bisa) { onError?.(); return; }
   stopSpeaking();
   const id = speechId;
@@ -101,8 +110,15 @@ function speakWithDevice(teks: string, pelan: boolean, chinese: boolean, onError
   if (voiceIsOff()) return;
   if (chinese && noChineseVoice()) { onError?.(); return; }
   const u = utterance(teks, chinese ? "zh" : "en", pelan, turn);
+  if (events) {
+    u.onstart = () => { if (id === speechId) events.started?.(); };
+    u.onboundary = e => { if (id === speechId && e.name === "word") events.boundary?.(e.charIndex); };
+    u.onend = () => { if (id === speechId) events.ended(); };
+  }
   u.onerror = (e) => {
-    if (id === speechId && !["interrupted", "canceled"].includes(e.error)) onError?.();
+    if (id !== speechId) return;
+    if (["interrupted", "canceled"].includes(e.error)) events?.interrupted();
+    else onError?.();
   };
   ss.speak(u);
   // A card can close after a different word or a new page has already started.
@@ -157,7 +173,7 @@ export function bacakan(lines: string[], onLine: (n: number | null) => void, onE
 }
 
 /** Tombol dengarkan + dengarkan pelan. Diputar otomatis sekali saat muncul. */
-export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPlay = true, fallback }: { teks: string; tampilTeks?: ReactNode; chinese?: boolean; autoPlay?: boolean; fallback?: string }) {
+export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPlay = true, fallback }: { teks: string; tampilTeks?: ReactNode; chinese?: boolean; autoPlay?: boolean; fallback?: ReactNode }) {
   const { t, bahasa } = useBahasa();
   const [failed, setFailed] = useState(false);
   const pending = useRef<number>();
@@ -180,12 +196,10 @@ export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPla
   if (chinese && !bisa && !hasRecording(teks)) return <p role="status" className="mt-3 text-sm text-redup">{fallback ?? t.tanpaSuara}</p>;
   if (!bisa && !chinese)
     return (
-      <p className="mt-4 rounded-2xl bg-[#FFF7E0] px-4 py-3 text-sm font-semibold text-[#92400E]">
+      <div className="mt-4 rounded-2xl bg-[#FFF7E0] px-4 py-3 text-sm font-semibold text-[#92400E]">
         {t.suaraTidakAda}{" "}
-        <b lang="en" className="text-base">
-            {tampilTeks || teks}
-        </b>
-      </p>
+        {tampilTeks && <b lang="en" className="text-base">{tampilTeks}</b>}
+      </div>
     );
   return (
     <ListenButtons play={play}>

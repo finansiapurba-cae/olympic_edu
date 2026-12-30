@@ -301,7 +301,9 @@ export function soalLatihanHati(units: Unit[], j: StatusJalur, salahIds: string[
   const salah = new Set(salahIds);
   const dariSalah = acak(semua.filter((s) => salah.has(s.id)));
   if (dariSalah.length >= banyak) return dariSalah.slice(0, banyak);
-  const sudah = acak(units.flatMap((u) => u.simpul.filter((s) => j.selesai[s.id]).flatMap((s) => s.soal)).filter((s) => boleh(s) && !salah.has(s.id)));
+  // Soal yang sama bisa muncul di pelajaran dan ujiannya. Satu ID hanya boleh punya satu giliran awal.
+  const selesai = new Set(units.flatMap(u => u.simpul.filter(s => j.selesai[s.id]).flatMap(s => s.soal.map(q => q.id))));
+  const sudah = acak(semua.filter(s => selesai.has(s.id) && !salah.has(s.id)));
   const isi = [...dariSalah, ...sudah];
   if (isi.length < banyak) isi.push(...acak(units[0]?.soal ?? []).filter((s) => !isi.includes(s)));
   return isi.slice(0, banyak);

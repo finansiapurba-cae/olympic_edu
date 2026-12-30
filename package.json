@@ -4,14 +4,17 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "test": "node scripts/check-courses.mjs && node scripts/generate-pinyin.mjs --check",
+    "test": "node scripts/check-courses.mjs && node scripts/check-patterns.mjs && node scripts/generate-pinyin.mjs --check && npm run test:phase2",
+    "test:reliability": "node scripts/check-accounts.mjs && node scripts/check-lesson-resume.mjs && node scripts/check-speaking.mjs && node scripts/check-game-patterns.mjs && node scripts/check-sound-check.mjs && node scripts/check-story-quiz.mjs",
     "pinyin": "node scripts/generate-pinyin.mjs",
     "strokes": "node scripts/generate-strokes.mjs",
     "gen": "node scripts/generate-bank.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:single": "tsc -b && vite build --mode single",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "verify:production": "node scripts/check-production.mjs",
+    "test:phase2": "node scripts/check-bibi-coaching.mjs && node scripts/check-math-visuals.mjs && node scripts/check-language-visuals.mjs && node scripts/check-exam-visuals.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fredoka": "^5.3.1",
@@ -24,6 +27,7 @@
     "write-excel-file": "4.1.1"
   },
   "devDependencies": {
+    "@twemoji/svg": "15.0.0",
     "@types/katex": "0.16.7",
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.1",

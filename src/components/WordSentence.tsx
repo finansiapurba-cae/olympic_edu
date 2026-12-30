@@ -7,7 +7,7 @@ import { translate } from "../lib/bibi";
 import readings from "../data/pinyin.json";
 import { Pinyin } from "./Pinyin";
 import { ReadingText } from "./ReadingPreference";
-import { bisa, ucapkan, SpeakerIcon } from "./Suara";
+import { bisa, ucapkan, SpeakerIcon, usesRecording } from "./Suara";
 import "./WordSentence.css";
 
 type Selection = { index: number; button: HTMLButtonElement };
@@ -54,9 +54,11 @@ export default function WordSentence({ text, show = false, english = false, reco
   const close = bahasa === "id" ? "Tutup" : bahasa === "en" ? "Close" : "關閉";
   const help = lookupHint(bahasa);
 
+  const canListen = (word: string) => bisa || (!english && usesRecording(word));
   function listen(word: string, slow = false) {
-    if (!bisa || recording) return;
+    if (recording) return;
     beforeListen?.();
+    if (!canListen(word)) return;
     setFailed(false);
     // Start from the original tap, including on phones that require a user gesture.
     try {
@@ -148,7 +150,7 @@ export default function WordSentence({ text, show = false, english = false, reco
           {bahasa !== "zh" && <span lang="id">{selected.meaning[0]}</span>}
           {bahasa !== "id" && <span lang="zh-Hant">{selected.meaning[1]}</span>}
         </> : <span lang={bahasa === "id" ? "id" : "en"}>{selected.meaning[bahasa === "id" ? 0 : 1]}</span>}
-        {bisa && !recording && <span className="gloss-listen">
+        {canListen(selected.text) && !recording && <span className="gloss-listen">
           <button type="button" onClick={() => listen(selected.text)}>
             <SpeakerIcon />{t.suaraDengar}
           </button>
@@ -157,7 +159,7 @@ export default function WordSentence({ text, show = false, english = false, reco
           </button>
         </span>}
         {recording ? <span className="gloss-notice">{tr("Selesaikan rekaman dulu.", "Finish recording to listen.", "錄音結束後即可聆聽。")}</span> :
-          (!bisa || failed) && <span className="gloss-notice">{tr("Suaranya belum ada di perangkat ini.", "Pronunciation unavailable on this device.", "此裝置無法播放發音。")}</span>}
+          (!canListen(selected.text) || failed) && <span className="gloss-notice">{tr("Suaranya belum ada di perangkat ini.", "Pronunciation unavailable on this device.", "此裝置無法播放發音。")}</span>}
       </span>, active.button.closest("dialog") ?? document.body
     )}
   </span>;

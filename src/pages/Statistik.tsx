@@ -6,8 +6,9 @@ import { weeklySummary } from "../lib/weeklyReport";
 import { translate } from "../lib/bibi";
 import Lipat from "../components/Lipat";
 import Perjalanan from "../components/Perjalanan";
+import SpeakingReport from "../components/SpeakingReport";
 import IkonBadge from "../components/IkonBadge";
-import Tombol from "../components/Tombol";
+import ProgressControls, { type ProgressProps } from "../components/ProgressControls";
 import { DAFTAR_BADGE } from "../lib/badge";
 import { akurasi } from "../lib/progres";
 import { formatTanggal, pecahDurasi } from "../lib/util";
@@ -15,22 +16,26 @@ import { meta } from "../data/bank";
 import { useBahasa } from "../i18n";
 import type { Mapel, Progres, Tingkat } from "../types";
 
-export default function Statistik({ learner, onShare, progres, onReset, keBeranda }: { learner:string; onShare:(title:string)=>void; progres: Progres; onReset: () => void; keBeranda: () => void }) {
+export default function Statistik({ learner, onShare, progres, onManage, username, keBeranda }: ProgressProps & { onShare:(title:string)=>void; progres: Progres; keBeranda: () => void }) {
   const { t, bahasa, locale } = useBahasa();
   const tr = translate(bahasa);
   const [showWeek, setShowWeek] = useState(false);
   const report = showWeek ? weeklySummary(learner, progres, bahasa) : "";
-  const [konfirmasi, setKonfirmasi] = useState(false);
   const dur = (d: number) => t.durasi(...pecahDurasi(d));
   const p = progres;
   const dapat = DAFTAR_BADGE.filter((b) => p.badge[b.id]).length;
 
+  const completed = Object.entries(p.jalur?.selesai ?? {}).reduce((n, [id, times]) => n + (/-p\d+$/.test(id) ? times : 0), 0);
+  const unfinished = Object.keys(p.lessonDrafts ?? {}).filter(id => /-p\d+$/.test(id)).length;
+
   const kartu: [string, string, string?][] = [
     [t.soalDikerjakan, String(p.totalDijawab), p.totalDilewati ? t.nDilewatiPendek(p.totalDilewati) : undefined],
+    [tr("Pelajaran selesai", "Lessons completed", "已完成課程"), String(completed)],
+    [tr("Pelajaran berjalan", "Lessons in progress", "進行中課程"), String(unfinished)],
+    [t.waktuLatihan, dur(p.waktuDetik), tr("Hanya sesi yang sudah berakhir", "Finished sessions only", "僅計入已結束的練習")],
     [t.jawabanBenarLabel, String(p.totalBenar)],
     [t.jawabanSalahLabel, String(p.totalSalah), p.salahIds.length ? t.belumDiperbaiki(p.salahIds.length) : undefined],
-    [t.ketepatan, `${akurasi(p.totalBenar, p.totalDijawab)}%`],
-    [t.waktuLatihan, dur(p.waktuDetik)],
+    [t.ketepatan, p.totalDijawab ? `${akurasi(p.totalBenar, p.totalDijawab)}%` : "–"],
     [t.totalSkor, String(p.skor), t.beruntunTerbaik(p.streakTerbaik)],
   ];
 
@@ -70,7 +75,7 @@ export default function Statistik({ learner, onShare, progres, onReset, keBerand
           <button className="share-action" onClick={()=>setShowWeek(false)}>{tr("Tutup", "Close", "關閉")}</button>
         </div>
       </Dialog>}
-      <section className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
+      <section className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         {kartu.map(([k, v, ket], i) => {
           // Kartu skor ditonjolkan (gelap dengan label madu), seperti desain aplikasi.
           const sorot = i === kartu.length - 1;
@@ -84,6 +89,7 @@ export default function Statistik({ learner, onShare, progres, onReset, keBerand
         })}
       </section>
 
+      <SpeakingReport learner={learner} />
       <div className="mt-6">
         <section className="rounded-2xl bg-white p-5 shadow-kartu sm:p-6">
           <h2 className="text-lg font-bold text-tinta">{t.ketepatanTingkat}</h2>
@@ -175,39 +181,9 @@ export default function Statistik({ learner, onShare, progres, onReset, keBerand
         )}
       </section>
 
-      <section className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-salah/30 bg-white p-5 sm:p-6">
-        <div>
-          <h2 className="font-bold text-tinta">{t.reset}</h2>
-          <p className="text-sm text-redup">{t.resetKet}</p>
-        </div>
-        <Tombol varian="kedua" className="border-salah/40 text-salah hover:bg-salah-muda" onClick={() => setKonfirmasi(true)}>
-          {t.reset}
-        </Tombol>
-      </section>
       </Lipat>
       </div>
-
-      {konfirmasi && (
-        <Dialog judul={t.resetTanya} onTutup={() => setKonfirmasi(false)}>
-          <p className="text-sm text-redup">
-            {t.resetIsi}
-          </p>
-          <div className="mt-6 grid gap-2 sm:grid-cols-2">
-            <Tombol varian="kedua" onClick={() => setKonfirmasi(false)}>
-              {t.batal}
-            </Tombol>
-            <Tombol
-              varian="bahaya"
-              onClick={() => {
-                onReset();
-                setKonfirmasi(false);
-              }}
-            >
-              {t.yaHapus}
-            </Tombol>
-          </div>
-        </Dialog>
-      )}
+      <ProgressControls learner={learner} username={username} onManage={onManage} />
     </main>
   );
 }

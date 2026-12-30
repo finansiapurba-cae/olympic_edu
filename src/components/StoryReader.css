@@ -1,0 +1,39 @@
+.mandarin .series-filter { border:1px solid var(--accent) }
+.mandarin .series-index { font-size:13px; line-height:1.35; font-weight:850; color:#545080 }
+.reader { scroll-margin-top:14px; grid-template-columns:minmax(0,4fr) minmax(0,5fr) }
+.story-picture { min-width:0; display:flex; flex-direction:column; align-items:center; gap:14px }
+.reader .detail-art { isolation:isolate; box-shadow:0 0 0 5px white,0 4px 15px #3d385632; transform:rotate(-2deg); width:94%; margin:4% auto }
+.reader .detail-art img { scale:1.16 }
+.reader .story-detail { position:absolute; bottom:6%; right:6%; width:24%; aspect-ratio:1; display:grid; place-items:center; line-height:1; background:white; border-radius:50%; box-shadow:0 3px 9px #26315b33; transform:rotate(9deg); font-size:clamp(26px,5vw,54px) }
+.reader .story-detail::after { content:""; position:absolute; top:4%; left:2%; width:26%; height:23%; border-radius:3px; background:white; z-index:-1; transform:rotate(22deg) }
+.reader .story-path { display:flex; gap:4px; align-items:center; justify-content:center; flex-wrap:wrap; margin-bottom:6px }
+.reader .story-path span { display:grid; place-items:center; width:28px; height:28px; color:#616983; background:#f1f3fa; border-radius:50%; font-size:14px; font-weight:900 }
+.reader .story-path .here { color:white; background:var(--accent) }
+.reader .story-path .evidence { color:#684514; background:#ffda7a; outline:2px solid #d89500 }
+.reader .story-skill { color:#24598c; background:#e9f5ff; border-radius:12px; padding:5px 10px; margin-top:8px; font-size:14px; font-weight:850 }
+.reader .story-choices { width:100%; display:grid; gap:10px; margin:14px 0 8px }
+.reader .story-choices button { display:flex; align-items:center; gap:12px; min-height:54px; text-align:left; padding:8px 12px; line-height:1.35; border-radius:16px; font-size:17px; background:white; border:2px solid #d8e2ee; box-shadow:0 2px #e8eef5; overflow-wrap:anywhere }
+.reader .story-choices button:hover { border-color:var(--accent) }
+.reader .story-choices button > span:first-child { border-radius:11px; display:flex; align-items:center; justify-content:center; min-width:36px; min-height:36px; background:#f3f5fb; font-weight:900; font-size:21px }
+.reader .story-choices .scene-icon > svg { display:block }
+.reader .story-choices button b { margin-left:auto }
+.reader .story-choices .right { background:#e4f8ea; color:#136549; border-color:#3aa97b; box-shadow:none }
+.reader .story-choices .retry { background:#fff6e1; color:#835110; border-color:#edac47; box-shadow:none }
+.reader .story-evidence { padding:12px 15px; margin-top:8px; width:100%; line-height:1.65; background:#fff8e5; color:#785015; border-left:4px solid #f1b33b; border-radius:10px; font-size:16px }
+.reader .story-evidence.solved { background:#ecfaf3; color:#215846; border-color:#2a9968 }
+.reader .story-evidence p { font-size:16px; margin:8px 0 0; line-height:1.45 }
+.reader .story-evidence strong { display:block; margin-bottom:4px }
+.reader .story-clue { min-height:44px; padding:8px 4px; color:var(--base); font-weight:850; text-decoration:underline; text-underline-offset:3px }
+.reader .story-next { display:grid; gap:4px; padding:13px 16px; border-radius:16px; border:2px solid var(--accent); text-align:left; background:white; font-size:18px }
+@media(max-width:680px) {
+  .mandarin .reader { grid-template-columns:minmax(0,1fr) }
+  .reader .story-picture { gap:9px }
+  .story-quiz .cover-art { max-width:min(168px,20dvh) }
+  .story-quiz .story-path { margin-bottom:0 }
+  .story-quiz .story-path span { width:23px; height:23px; font-size:12px }
+  .story-quiz .page-text { padding-top:10px }
+  .story-quiz .story-choices { gap:8px }
+  .story-quiz .story-choices button { min-height:48px; padding:5px 10px; font-size:16px }
+  .story-quiz h2 { margin:8px 0; font-size:19px }
+  .reader .story-evidence { font-size:15px }
+}

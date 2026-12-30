@@ -5,7 +5,7 @@ import katex from "katex";
 import { createServer } from "vite";
 
 // Fingerprints of the extra Math practice (src/data/bank/more.ts), by grade.
-const morePrints = { 1: "7428cc3aa252", 2: "ed49515eb7e1", 3: "1baaa1f28fc9", 4: "2f2d96f9d5e3", 5: "b5877e287621", 6: "293ccf6633be" };
+const morePrints = { 1: "7428cc3aa252", 2: "ed49515eb7e1", 3: "1baaa1f28fc9", 4: "c4bdbffe2c95", 5: "b5877e287621", 6: "293ccf6633be" };
 
 // Load the same TypeScript modules and lazy JSON imports used by the browser.
 const vite = await createServer({
@@ -324,7 +324,7 @@ try {
   }
   console.log("Checked the daily mission, its gift and Bibi's home.");
   console.log("Checked review intervals, daily progress, character recipes, mini questions and answer migration.");
-  const { storyFrame, genres } = await vite.ssrLoadModule("/src/data/stories.ts");
+  const { storyFrame, storyAudioCues, genres, series } = await vite.ssrLoadModule("/src/data/stories.ts");
   const { chineseStories } = await vite.ssrLoadModule("/src/data/chineseStories.ts");
   const { englishStories } = await vite.ssrLoadModule("/src/data/englishStories.ts");
   const { englishWords } = await vite.ssrLoadModule("/src/lib/englishLookup.ts");
@@ -523,37 +523,64 @@ try {
     assert.equal(new Set(books.map(book => book.title[language])).size, books.length);
     assert.equal(new Set(books.map(book => book.lines.map(line => line[language]).join(""))).size, books.length);
   }
+  assert.equal(new Set(englishStories.map(book => book.englishAudio?.file)).size, 25);
+  assert.equal(series.length, 2);
+  for (const library of [englishStories, chineseStories]) {
+    const inLibrary = id => library.some(book => book.id === id);
+    const trilogy = series.find(collection => collection.books.every(inLibrary));
+    assert(trilogy?.title.every(Boolean));
+    assert.equal(new Set(trilogy.books).size, 3);
+  }
+  let details = 0, bookQuestions = 0;
   for (const story of books) {
     const english = englishStories.includes(story);
     assert(genres[story.genre] && story.title.every(Boolean));
-    assert(story.lines.length >= 4 && story.lines.every(line => line.length === 3 && line.every(Boolean)));
-    assert.equal(story.quiz.length, 2);
-    for (const [question, options, answer] of story.quiz) {
+    assert(story.lines.length >= 6 && story.lines.every(line => line.length === 3 && line.every(Boolean)));
+    assert.deepEqual(story.quiz.map(q => q[3].skill), ["recall","recall","sequence","inference"], story.id);
+    for (const [index, [question, options, answer, clue]] of story.quiz.entries()) {
+      bookQuestions++;
+      assert(Number.isInteger(clue.page) && clue.page > 0 && clue.page <= story.lines.length, question);
+      assert(Number.isInteger(clue.look) && clue.look >= 0 && clue.look <= story.lines.length, question);
+      assert.notEqual(clue.look, clue.page, "Do not show the answer page before an attempt: " + question);
+      const previewFrame = storyFrame(story, english, story.lines.length + index);
+      const clueFrame = storyFrame(story, english, clue.page - 1);
+      assert(previewFrame.tile !== clueFrame.tile || previewFrame.sheet !== clueFrame.sheet, question);
+      if (clue.icons) assert(clue.icons.length === 3 && clue.icons.every(Boolean), question);
+      if (clue.skill === "inference") assert(clue.why?.length === 3 && clue.why.every(Boolean), question);
       assert(question && options[answer] && options.every(Boolean));
       assert.equal(new Set(options).size, 3);
       for (const text of [question, ...options]) assert.equal(/\p{Script=Han}/u.test(text), !english, text);
     }
     for (let page = 0; page <= story.lines.length + story.quiz.length; page++) {
-      const {sheet, tile, size} = storyFrame(story, english, page);
+      const {sheet, tile, size, detail} = storyFrame(story, english, page);
       assert(statSync("src/assets/stories/" + sheet + ".webp").size > 0);
       const preview = statSync("src/assets/story-previews/" + sheet + ".webp");
       assert(preview.size > 0 && preview.size < 65536, sheet);
       assert(Number.isInteger(tile) && tile >= 0 && tile < size * size, story.id);
       if (page < story.lines.length) {
         const frame = sheet + "/" + tile;
-        assert(!frames.has(frame), frame);
-        frames.add(frame);
+        if ("row" in story.art && (page === 1 || page === 4)) {
+          const previous = storyFrame(story, english, page - 1);
+          assert(detail && previous.sheet === sheet && previous.tile === tile, story.id);
+          details++;
+        } else {
+          assert(!detail && !frames.has(frame), frame);
+          frames.add(frame);
+        }
       }
     }
     assert.equal(!!story.englishAudio, english, story.id);
     if (!english) continue;
     const { file, pages } = story.englishAudio;
     assert(statSync("public/sounds/stories/"+file+".mp3").size > 0);
-    assert.equal(pages.length, story.lines.length, file);
+    const cues = storyAudioCues(story);
+    assert.equal(cues.file, file);
+    assert.equal(cues.pages.length, story.lines.length, file);
+    assert.deepEqual(cues.pages.filter(at => at !== null), pages, file);
+    assert.deepEqual(cues.pages.flatMap((at,i) => at === null ? [i] : []), "row" in story.art ? [1,4] : [], file);
     assert.equal(pages[0], 0);
     assert(pages.every((time,i)=>Number.isFinite(time) && (!i || time > pages[i-1])),file);
   }
-  console.log("Checked 1,500 Band A questions and 150 mini questions, sound effects, 50 stories,", frames.size, "illustrated lines and 25 narration tracks.");
   const { recordingId, hasRecording } = await vite.ssrLoadModule("/src/lib/mandarinAudio.ts");
   assert.equal(recordingId("你好"), "86938da3");
   const clips = JSON.parse(readFileSync("src/data/mandarinAudio.json", "utf8"));
@@ -561,6 +588,10 @@ try {
   for (const id of clips) assert(statSync("public/sounds/zh/" + id + ".mp3").size > 1000, id);
   const spoken = [1,2,3,4,5,6].flatMap(grade => mandarin(grade)).filter(q => !q.pola || !q.suaraAkhir).map(q => q.suara);
   assert(spoken.filter(hasRecording).length > spoken.length * .95, "Too few Chinese words and sentences have a recording");
+  assert.equal(frames.size, 213);
+  assert.equal(details, 92);
+  assert.equal(bookQuestions, 200);
+  console.log("Checked 1,500 Band A questions and 150 mini questions, sound effects, 50 stories,", frames.size + details, "illustrated pages,", bookQuestions, "reading questions, 25 narration tracks and", clips.length, "Mandarin recordings.");
   const ids = new Set();
   const nodes = new Set(), rightLetters = { A: 0, B: 0, C: 0, D: 0 };
   const { mathModels } = await vite.ssrLoadModule("/src/data/theoryMath.ts");

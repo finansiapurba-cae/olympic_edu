@@ -9,7 +9,7 @@ import MathText from "../components/MathText";
 import QuestionReader, { useReadAloud } from "../components/QuestionReader";
 import { sebutPilihan } from "../components/Suara";
 import Tombol from "../components/Tombol";
-import Visualisasi from "../components/Visualisasi";
+import QuestionVisual from "../components/QuestionVisual";
 import Ikon from "../components/Ikon";
 import PemutarVideo from "../components/PemutarVideo";
 import { punyaVideo } from "../data/video";
@@ -346,7 +346,7 @@ export default function Latihan({
       </h1>
       <QuestionReader key={idx} question={soal} {...reading} active={!diperiksa && !ringkasan && !video} />
       </div>
-      {(teks.visual ?? soal.visual) && <Visualisasi spes={(teks.visual ?? soal.visual)!} tampil={diperiksa} />}
+      <QuestionVisual soal={soal} revealed={diperiksa} />
 
       {diperiksa && (
         <div className={`mt-5 flex items-center gap-3 rounded-2xl p-3.5 ${benar ? "bg-benar-muda" : "bg-salah-muda"}`} aria-live="polite">

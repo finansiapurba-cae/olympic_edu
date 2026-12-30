@@ -1,3 +1,4 @@
+import { reportStorageFailure } from "./storageHealth";
 import type { Kelas, Progres } from "../types";
 import { LOAD_TIMEOUT_MS } from "./loading";
 
@@ -37,7 +38,7 @@ function simpanSesi(s: Sesi | null) {
     if (s) localStorage.setItem(KUNCI_SESI, JSON.stringify(s));
     else localStorage.removeItem(KUNCI_SESI);
   } catch {
-    /* abaikan */
+    reportStorageFailure();
   }
 }
 export function muatSesi(): Sesi | null {
@@ -91,7 +92,7 @@ export async function simpanProfil(s: Sesi, nama: string, kelas: Kelas): Promise
   const r = await panggil("/auth/v1/user", { method: "PUT", token: sesi.token, body: JSON.stringify({ data: { username: sesi.username, nama: nama.trim(), kelas } }) });
   if (!r.ok) throw new AkunError(r.status === 401 ? "salahMasuk" : "jaringan");
   const baru = { ...sesi, nama: nama.trim(), kelas };
-  simpanSesi(baru);
+  if (muatSesi()?.id === s.id) simpanSesi(baru);
   return baru;
 }
 
@@ -107,43 +108,68 @@ export async function masuk(username: string, sandi: string): Promise<Sesi> {
 }
 
 export async function keluar(s: Sesi) {
-  simpanSesi(null);
-  panggil("/auth/v1/logout", { method: "POST", token: s.token }).catch(() => {});
+  if (muatSesi()?.id === s.id) simpanSesi(null);
+  panggil("/auth/v1/logout?scope=local", { method: "POST", token: s.token }).catch(() => {});
 }
 
 /** Token berlaku sekitar 1 jam; perbarui bila hampir habis. */
+const refreshing = new Map<string, Promise<Sesi>>();
 async function sesiSegar(s: Sesi): Promise<Sesi> {
   if (s.kedaluwarsa - Date.now() > 60_000) return s;
+  const active = muatSesi();
+  if (active?.id === s.id && active.kedaluwarsa > Date.now() + 60_000) return active;
+  let pending = refreshing.get(s.refresh);
+  if (!pending) {
+    pending = refreshSession(s).finally(() => refreshing.delete(s.refresh));
+    refreshing.set(s.refresh, pending);
+  }
+  return pending;
+}
+
+async function refreshSession(s: Sesi): Promise<Sesi> {
   const r = await panggil("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: JSON.stringify({ refresh_token: s.refresh }) });
   if (!r.ok) throw new AkunError([400, 401, 403].includes(r.status) ? "salahMasuk" : "jaringan");
   const baru = { ...sesiDari(await r.json()), nama: s.nama, kelas: s.kelas, username: s.username };
-  simpanSesi(baru);
+  if (muatSesi()?.refresh === s.refresh) simpanSesi(baru);
   return baru;
 }
 
 /** Progres milik akun ini di server, atau null bila belum pernah disimpan. */
-export async function ambilProgresAkun(s: Sesi): Promise<{ sesi: Sesi; progres: Progres | null }> {
+export type RemoteSave = { progres: Progres | null; revision: string | null };
+export async function ambilProgresAkun(s: Sesi): Promise<RemoteSave & { sesi: Sesi }> {
   const sesi = await sesiSegar(s);
-  const r = await panggil(`/rest/v1/progres?user_id=eq.${sesi.id}&select=data`, { token: sesi.token });
+  const r = await panggil(`/rest/v1/progres?user_id=eq.${sesi.id}&select=data,diperbarui`, { token: sesi.token, cache: "no-store" });
   if (r.status === 401) throw new AkunError("salahMasuk");
   if (!r.ok) throw new AkunError("jaringan");
-  const baris = (await r.json()) as { data: Progres }[];
-  return { sesi, progres: baris[0]?.data ?? null };
+  const rows = (await r.json()) as { data: Progres; diperbarui: string }[];
+  const row = rows[0];
+  if (!Array.isArray(rows) || (row && (!row.diperbarui || !row.data || (row.data.versi !== 1 && Object.keys(row.data).length)))) {
+    throw new AkunError("lain");
+  }
+  return { sesi, progres: row?.data ?? null, revision: row?.diperbarui ?? null };
 }
 
-export async function simpanProgresAkun(s: Sesi, p: Progres): Promise<Sesi> {
+export class ProgressConflict extends Error {}
+
+/** Update only the exact revision we read. Two first saves race on the primary key. */
+export async function simpanProgresAkun(s: Sesi, p: Progres, base: string | null) {
   const sesi = await sesiSegar(s);
-  const body = JSON.stringify({ user_id: sesi.id, username: sesi.username, nama: sesi.nama, kelas: sesi.kelas, skor: p.skor, dijawab: p.totalDijawab, benar: p.totalBenar, data: p, diperbarui: new Date().toISOString() });
-  const r = await panggil("/rest/v1/progres", {
-    method: "POST",
+  const diperbarui = new Date(Math.max(Date.now(), base ? Date.parse(base) + 1 : 0)).toISOString();
+  const body = JSON.stringify({ user_id: sesi.id, username: sesi.username, nama: sesi.nama, kelas: sesi.kelas, skor: p.skor, dijawab: p.totalDijawab, benar: p.totalBenar, data: p, diperbarui });
+  const filter = base ? `&user_id=eq.${sesi.id}&diperbarui=eq.${encodeURIComponent(base)}` : "";
+  const r = await panggil("/rest/v1/progres?select=diperbarui" + filter, {
+    method: base ? "PATCH" : "POST",
     token: sesi.token,
-    // keepalive (agar tetap terkirim saat tab ditutup) hanya boleh untuk isi di bawah 64 KB.
-    keepalive: body.length < 60_000,
-    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+    keepalive: new Blob([body]).size < 60_000,
+    headers: { Prefer: "return=representation" },
     body,
   });
+  if (r.status === 409) throw new ProgressConflict();
   if (!r.ok) throw new AkunError(r.status === 401 ? "salahMasuk" : "jaringan");
-  return sesi;
+  const rows = (await r.json()) as { diperbarui: string }[];
+  if (rows.length === 0) throw new ProgressConflict();
+  if (!rows[0]?.diperbarui) throw new AkunError("lain");
+  return { sesi, revision: rows[0].diperbarui };
 }
 
 export type JenisMasukan = "saran" | "masalah" | "soal" | "lainnya";
@@ -204,20 +230,29 @@ function bacaAntrian(): BarisJawaban[] {
 function tulisAntrian(a: BarisJawaban[]) {
   try {
     // Batasi agar penyimpanan tidak penuh bila lama tanpa internet.
+    if (a.length > 500) reportStorageFailure();
     localStorage.setItem(KUNCI_ANTRIAN, JSON.stringify(a.slice(-500)));
+    return true;
   } catch {
-    /* abaikan */
+    reportStorageFailure();
+    return false;
   }
 }
 
-let mengirim = false;
+const mengirim = new Set<string>();
+export const pendingAnswers = (id: string) => bacaAntrian().some(item => item.user_id === id);
 /** Setiap jawaban yang diperiksa dikirim ke tabel "jawaban". Bila gagal (tanpa internet), disimpan dan dikirim ulang nanti. */
 export async function kirimJawaban(s: Sesi, c: CatatanJawaban) {
   const antrian = bacaAntrian();
   antrian.push({ ...c, user_id: s.id, username: s.username, nama: s.nama, kelas: s.kelas });
   tulisAntrian(antrian);
-  if (mengirim) return;
-  mengirim = true;
+  await flushAnswers(s);
+}
+
+export async function flushAnswers(s: Sesi) {
+  if (mengirim.has(s.id) || !pendingAnswers(s.id)) return;
+  mengirim.add(s.id);
+  let delivered = false;
   try {
     const sesi = await sesiSegar(s);
     const kirim = bacaAntrian().filter((b) => b.user_id === sesi.id);
@@ -229,12 +264,13 @@ export async function kirimJawaban(s: Sesi, c: CatatanJawaban) {
     if (r.status === 400) r = await panggil("/rest/v1/jawaban", { method: "POST", token: sesi.token, keepalive: body.length < 60_000, headers: { Prefer: "return=minimal" }, body });
     if (r.ok) {
       const terkirim = new Set(kirim.map((b) => `${b.waktu}|${b.soal_id}`));
-      tulisAntrian(bacaAntrian().filter((b) => !terkirim.has(`${b.waktu}|${b.soal_id}`)));
+      delivered = tulisAntrian(bacaAntrian().filter((b) => b.user_id !== sesi.id || !terkirim.has(`${b.waktu}|${b.soal_id}`)));
     }
   } catch {
     /* coba lagi pada jawaban berikutnya */
   } finally {
-    mengirim = false;
+    mengirim.delete(s.id);
+    if (delivered && pendingAnswers(s.id) && muatSesi()?.id === s.id) void flushAnswers(s);
   }
 }
 

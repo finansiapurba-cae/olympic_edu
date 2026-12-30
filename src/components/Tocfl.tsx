@@ -1,3 +1,6 @@
+import { MandarinVisual } from "./ExamVisual";
+import { Pictograms } from "./Picture";
+import SoundCheck from "./SoundCheck";
 import { Pinyin, PinyinSwitch } from "./Pinyin";
 import { useEffect, useRef, useState } from "react";
 import { useBahasa } from "../i18n";
@@ -11,6 +14,7 @@ import { ModeSwitch } from "./TopicSets";
 import examReadings from "../data/bandAPinyin.json";
 
 const dictionary:Record<string,string>=examReadings;
+
 function load(key:string, index:number): RecordBook {
   try { return readBook(JSON.parse(localStorage.getItem(key) ?? "{}"), Date.now(),index); }
   catch { return {}; }
@@ -95,19 +99,25 @@ function BandAPaper({storageKey,trial,onLangganan,testIndex,select}:Props & {tes
     }, 1000);
     return () => window.clearInterval(timer);
   }, [section, book.mini?.submitted]);
-  const open = (s:Section, fresh=false) => {
+  const [pending,setPending] = useState<{s:Section;fresh:boolean}>();
+  const open = (s:Section, fresh=false, readingMode?:boolean) => {
     if (trial && s !== "mini") return onLangganan?.();
     setConfirm(false);
+    if ((!book[s] || fresh) && readingMode===undefined && papers[s].some(q=>q.audio)) {
+      setPending({s,fresh}); return;
+    }
+    setPending(undefined);
     setHints(false);
-    setShowText(false);
+    setShowText(!!(readingMode ?? book[s]?.readingMode));
     if (!book[s] || fresh) {
-      const a:Attempt = {layout:2,remaining:s==="mini" ? minutes(s)*60 : undefined,end:Date.now()+minutes(s)*60000,index:0,answers:Array(papers[s].length).fill(-1),assisted:false,submitted:false};
+      const a:Attempt = {layout:2,remaining:s==="mini" ? minutes(s)*60 : undefined,end:Date.now()+minutes(s)*60000,index:0,answers:Array(papers[s].length).fill(-1),assisted:!!readingMode,readingMode,submitted:false};
       setBook({...book,[s]:a});
       setNow(Date.now());
     }
     setSection(s);
   };
   const warning = saveError && <p role="alert">{tr("Progres hanya tersimpan di layar ini.","Progress is only available on this screen.","目前無法儲存進度。")}</p>;
+  if (pending) return <SoundCheck chinese start={mode=>open(pending.s,pending.fresh,mode)} cancel={()=>setPending(undefined)}/>;
   if (!section) return (
     <section className="mandarin exam">
       <h1>TOCFL · Band A</h1>
@@ -158,7 +168,7 @@ function BandAPaper({storageKey,trial,onLangganan,testIndex,select}:Props & {tes
     });
   };
   const jump=(index:number)=>{
-    setShowText(false);
+    setShowText(!!a.readingMode);
     setConfirm(false);
     update({index});
     paper.current?.scrollIntoView({block:"start"});
@@ -177,9 +187,9 @@ function BandAPaper({storageKey,trial,onLangganan,testIndex,select}:Props & {tes
       <div className="paper">
         <article>
           <small>{i+1} / {items.length} · {titles[q.part-1]}</small>
-          {q.image && <div className="picture">{q.image}</div>}
+          {q.image && <div className="picture"><Pictograms text={q.image}/></div>}
           {q.audio && <div className="tools">
-            <TombolSuara key={i} chinese teks={q.audio} autoPlay={!a.submitted}
+            <TombolSuara key={i} chinese teks={q.audio} autoPlay={!a.submitted && !a.readingMode}
               fallback={tr("Suaranya belum ada. Pakai teks bantuan, ya.","Audio unavailable. Use transcript help.","無法播放，請使用文字提示。")} />
             {!a.submitted && <button className="soft" aria-pressed={showText} onClick={()=>{
               setShowText(!showText); update({assisted:true});
@@ -194,12 +204,13 @@ function BandAPaper({storageKey,trial,onLangganan,testIndex,select}:Props & {tes
           {(q.text || (q.audio && (hints || showText || a.submitted))) && (
             <p className="prompt"><Pinyin text={prompt} reading={dictionary[prompt]} show={hints} /></p>
           )}
+          <MandarinVisual item={q}/>
           <div className="options">
             {q.choices.map((answer,n)=>(
               <button key={n} disabled={a.submitted} aria-pressed={n===picked}
                 className={a.submitted && n===q.answer ? "right" : a.submitted && n===picked ? "wrong" : ""}
                 onClick={()=>update({answers:a.answers.map((x,k)=>k===i?n:x)})}>
-                <b>{letters[n]}{q.spokenOptions && " · "+(n+1)}</b> {(!q.spokenOptions || showText || a.submitted || hints) && <Pinyin text={answer} reading={dictionary[answer]} show={hints} />}
+                <b>{letters[n]}{q.spokenOptions && " · "+(n+1)}</b> {(!q.spokenOptions || showText || a.submitted || hints) && (/\p{Extended_Pictographic}/u.test(answer) ? <span><Pictograms text={answer}/></span> : <Pinyin text={answer} reading={dictionary[answer]} show={hints} />)}
               </button>
             ))}
           </div>

@@ -3,6 +3,7 @@ import { translate } from "../lib/bibi";
 import { tanggalLokal } from "../lib/jalur";
 import { AWALAN, RUMPUN, mapelRumpun } from "../lib/mapel";
 import type { Progres } from "../types";
+import { practiceDays } from "../lib/progres";
 import Bunga from "./Bunga";
 import Lebah from "./Lebah";
 import "./Perjalanan.css";
@@ -11,14 +12,12 @@ const TINGKAT = [0, 25, 75, 150, 300, 500, 800, 1200, 1800, 2500];
 
 /** Tujuh hari terakhir: berapa soal yang dikerjakan tiap harinya. */
 function mingguIni(p: Progres) {
-  const kebun = Object.values(p.daily ?? {});
+  const days = practiceDays(p);
   return Array.from({ length: 7 }, (_, i) => {
     const d = new Date();
     d.setDate(d.getDate() - 6 + i);
     const hari = tanggalLokal(d);
-    const soal = p.riwayat.filter((r) => tanggalLokal(new Date(r.tanggal)) === hari).reduce((n, r) => n + r.dijawab, 0)
-      + kebun.filter((k) => k?.day === hari).reduce((n, k) => n + (k?.picks.length ?? 0), 0);
-    return { d, hari, soal };
+    return { d, hari, soal: days[hari] ?? 0 };
   });
 }
 
@@ -36,6 +35,7 @@ export default function Perjalanan({ progres: p, onMulai }: { progres: Progres; 
   const isi = Math.min(1, (benar - dasar) / (tuju - dasar));
   const atas = 150 - 104 * isi;
   const minggu = mingguIni(p);
+  const today = minggu[6].soal;
   const aktif = minggu.filter((h) => h.soal).length;
   const nama = p.nama.trim();
   const mapel = RUMPUN.map((m) => {
@@ -87,7 +87,9 @@ export default function Perjalanan({ progres: p, onMulai }: { progres: Progres; 
             </li>
           ))}
         </ol>
-        <p>{minggu[6].soal ? tr("Sel hari ini sudah terisi madu!", "Today’s cell is full of honey!", "今天的蜂巢已經有蜂蜜了！") : tr("Satu pelajaran saja cukup untuk mengisi sel hari ini. Kosong juga tidak apa-apa.", "One lesson fills today’s cell. Empty cells are fine.", "完成一課就能填滿今天的格子，空格也沒關係。")}</p>
+        <p>{today
+          ? tr(`Soal dijawab hari ini · ${today}`, `Questions answered today · ${today}`, `今天已作答 ${today} 題`)
+          : tr("Jawab satu soal untuk mengisi sel hari ini.", "Answer a question to fill today’s cell.", "答一題就能填滿今天的格子。")}</p>
       </section>
 
       <section aria-label={tr("Bunga pelajaranmu", "Your subject flowers", "你的學科花")}>

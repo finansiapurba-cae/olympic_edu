@@ -6,11 +6,14 @@ import WordSentence, { WordHint } from "../components/WordSentence";
 import EnglishPrompt, { EnglishAnswer } from "../components/EnglishPrompt";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Bibi from "../components/Bibi";
+import { BibiHint, NumberBridge, BibiBonus } from "../components/BibiCoach";
+import { coachSteps } from "../lib/bibiCoach";
 import Bunga from "../components/Bunga";
 import MathText from "../components/MathText";
 import SusunKata from "../components/SusunKata";
-import Visualisasi from "../components/Visualisasi";
-import TombolSuara, { sebutPilihan } from "../components/Suara";
+import { Pictograms } from "../components/Picture";
+import QuestionVisual from "../components/QuestionVisual";
+import TombolSuara, { bisaDengarMandarin, sebutPilihan } from "../components/Suara";
 import { prepareRecordings } from "../lib/mandarinAudio";
 import Dialog from "../components/Dialog";
 import QuestionReader, { useReadAloud } from "../components/QuestionReader";
@@ -21,21 +24,20 @@ import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import { catatMisi } from "../lib/misi";
 import { recordTopic } from "../lib/weeklyReport";
-import { BATAS_SALAH_UJIAN, MADU, bentukSoal, catatHari, catatTampil, hariTampil, jalurDari, jawabanAngka, kurangiHati, selesaikanSimpul, soalPengganti, tambahHati, tebakanBibi, ubahJalur } from "../lib/jalur";
+import { BATAS_SALAH_UJIAN, MADU, bentukSoal, catatHari, catatTampil, hariTampil, jalurDari, jawabanAngka, kurangiHati, selesaikanSimpul, tambahHati, tebakanBibi, ubahJalur } from "../lib/jalur";
 import { akurasi, catatJawaban, simpanSesi } from "../lib/progres";
+import { checkTurn, clearDraft, draftQuestion, heartKey, newDraft, retryVariant, saveDraft, tileOrder } from "../lib/lessonDraft";
 import { kirimHasil } from "../lib/kirimHasil";
 import { formatWaktu } from "../lib/util";
 import { TombolTebal, type SesiJalur } from "./Jalur";
-import type { Huruf, Progres, Soal } from "../types";
+import type { Huruf, LessonDraft, LessonPick, Progres, Soal } from "../types";
 
 const HURUF: Huruf[] = ["A", "B", "C", "D"];
 
-/** asal: id soal yang salah tadi, bila giliran ini mengulangnya */
-type Giliran = { soal: Soal; asal?: string };
 type Akhir = { jenis: "selesai" | "gagal" | "hatiHabis"; madu: number; detik: number };
 
 export default function Pelajaran({
-  learner, onShare,
+  learner, onShare, onReport,
   sesi,
   progres,
   ubah,
@@ -45,6 +47,7 @@ export default function Pelajaran({
   onJawab,
 }: {
   learner: string;
+  onReport?: (id: string) => void;
   onShare: (title: string) => void;
   sesi: SesiJalur;
   progres: Progres;
@@ -64,24 +67,42 @@ export default function Pelajaran({
   const [confirmExit, setConfirmExit] = useState(false);
   const exitButton = useRef<HTMLButtonElement>(null);
   const stay = () => { setConfirmExit(false); exitButton.current?.focus(); };
-  const [antrean, setAntrean] = useState<Giliran[]>(() => sesi.soal.map((soal) => ({ soal })));
-  const [idx, setIdx] = useState(0);
+  const draftKey = sesi.simpulId ?? heartKey(sesi.kelas, sesi.soal[0]?.mapel ?? "mtk");
+  const [initial] = useState(() => sesi.draft ?? newDraft(sesi.soal));
+  const [current, setCurrent] = useState(initial);
+  // Keep the checked question visible until Continue, but save the next turn with its score.
+  const [checked, setChecked] = useState<LessonDraft | null>(initial.finish ? initial : null);
+  const diperiksa = !!checked;
+  const saved = checked ?? current;
+  const idx = current.turn - Number(!!current.finish);
+  const beres = total - saved.pending.length;
+  const beruntun = saved.streak;
+  const salahPertama = saved.first.filter(a => !a.correct).map(a => a.id);
+  const dicoba = saved.first.map(a => a.id);
+  const salahUjian = sesi.jenis === "ujian" ? salahPertama.length : 0;
   const {shown: hints, toggle: togglePinyin} = useReadingPreference();
-  const [pilihan, setPilihan] = useState<Huruf | null>(null);
-  const [setuju, setSetuju] = useState<boolean | null>(null); // soal tebak: murid bilang Bibi benar?
-  const [ketikan, setKetikan] = useState("");
-  const [susunan, setSusunan] = useState([0]); // soal susun: urutan potongan, yang pertama sudah terpasang
-  const [diperiksa, setDiperiksa] = useState(false);
-  const [beres, setBeres] = useState(0); // soal yang sudah dijawab benar (pelajaran) atau dijawab (ujian/hati)
-  const [beruntun, setBeruntun] = useState(0);
-  const [salahPertama, setSalahPertama] = useState<string[]>([]);
-  const [dicoba, setDicoba] = useState<string[]>([]);
-  const [salahUjian, setSalahUjian] = useState(0);
-  const [bukaPembahasan, setBukaPembahasan] = useState(false);
+  const [bukaPembahasan, setBukaPembahasan] = useState(!!initial.finish && !initial.streak && sesi.jenis !== "ujian");
   const [video, setVideo] = useState<string | null>(null);
   const [akhir, setAkhir] = useState<Akhir | null>(null);
   const [pujian, setPujian] = useState(0);
-  const mulaiMs = useRef(Date.now());
+  const mulaiMs = useRef(Date.now() - initial.elapsedMs);
+  const elapsed = () => Math.max(0, Date.now() - mulaiMs.current);
+  useEffect(() => {
+    // Save shuffled tests and refills even before the first pick.
+    if (!sesi.draft) ubah(p => saveDraft(p, draftKey, initial));
+  }, [draftKey, initial, sesi.draft, ubah]);
+  useEffect(() => {
+    let hiddenAt = document.hidden ? Date.now() : 0;
+    const pause = () => {
+      if (document.hidden) hiddenAt = Date.now();
+      else if (hiddenAt) {
+        mulaiMs.current += Date.now() - hiddenAt;
+        hiddenAt = 0;
+      }
+    };
+    document.addEventListener("visibilitychange", pause);
+    return () => document.removeEventListener("visibilitychange", pause);
+  }, []);
   const sudahAkhir = useRef(false);
   const terakhirDiperiksa = useRef<string | null>(null);
   const answerCard = useRef<HTMLDivElement>(null);
@@ -102,13 +123,25 @@ export default function Pelajaran({
     observer.observe(card.parentElement!);
     observer.observe(bar);
     return () => observer.disconnect();
-  }, [diperiksa]);
+  }, [diperiksa, bukaPembahasan]);
 
   const j = jalurDari(progres);
   const junior = sesi.kelas <= 2;
   const pakaiHati = !junior && sesi.jenis === "pelajaran";
   const retryMisses = sesi.jenis === "pelajaran" || (junior && sesi.jenis === "ujian");
-  const { soal, asal } = antrean[idx] ?? {};
+  const originalId = current.finish?.id ?? current.pending[0];
+  const asal = current.first.some(a => a.id === originalId) ? originalId : undefined;
+  const soal = draftQuestion(current, sesi.soal, sesi.cadangan);
+  const choose = useCallback((pick: LessonPick) => {
+    if (checked) return;
+    const draft = { ...current, pick, elapsedMs: elapsed(), updatedAt: Date.now() };
+    setCurrent(draft);
+    ubah(p => saveDraft(p, draftKey, draft));
+  }, [checked, current, draftKey, ubah]);
+  const pilihan = typeof current.pick === "string" && HURUF.includes(current.pick as Huruf) ? current.pick : null;
+  const setuju = typeof current.pick === "boolean" ? current.pick : null;
+  const ketikan = typeof current.pick === "string" && /^\d{1,6}$/.test(current.pick) ? current.pick : "";
+  const susunan = tileOrder(soal, current.pick);
   const bentuk = soal && (soal.susunan || sesi.jenis === "pelajaran") ? bentukSoal(soal, idx, total) : "pilih";
   const angka = soal && bentuk === "ketik" ? jawabanAngka(soal, bahasa) : null;
   const tebakan = soal && bentuk === "tebak" ? tebakanBibi(soal) : null;
@@ -121,30 +154,31 @@ export default function Pelajaran({
   // A chosen Chinese word is read aloud.
   const chinese = soal?.mapel === "zh" ? soal.teks[bahasa].pilihan : null;
   const pilih = useCallback((h: Huruf) => {
-    setPilihan(h);
+    choose(h);
     if (soal && chinese) sebutPilihan(soal, chinese[h]);
-  }, [chinese, soal]);
+  }, [choose, chinese, soal]);
   useEffect(() => {
     if (chinese) prepareRecordings([...Object.values(chinese), soal?.suara ?? ""]);
   }, [chinese, soal]);
 
   const periksa = useCallback(() => {
-    if (!soal || !siap || diperiksa || akhir) return;
+    if (!soal || !siap || current.pick === undefined || diperiksa || akhir) return;
     const giliran = `${idx}:${soal.id}`;
     if (terakhirDiperiksa.current === giliran) return;
     terakhirDiperiksa.current = giliran;
     const ok = benar;
     answerSound(ok);
-    setDiperiksa(true);
-    setBukaPembahasan(false);
+    const stop = !ok && pakaiHati && j.hati <= 1 ? "hatiHabis"
+      : !ok && !junior && sesi.jenis === "ujian" && salahUjian + 1 >= BATAS_SALAH_UJIAN ? "gagal" : undefined;
+    const replacement = !ok && !stop && retryMisses && soal.kata && sesi.cadangan
+      ? retryVariant(soal, current, sesi.cadangan, progres, bisaDengarMandarin()) : undefined;
+    const next = checkTurn(current, current.pick, ok, retryMisses, stop, elapsed(), replacement);
+    setChecked(next);
+    setBukaPembahasan(!ok && sesi.jenis !== "ujian");
     setPujian(Math.floor(Math.random() * t.pljPujian.length));
     // Hanya percobaan pertama setiap soal yang dicatat di statistik dan dashboard guru.
     const pertama = !asal;
-    if (pertama) {
-      setDicoba((d) => [...d, soal.id]);
-      if (!ok) setSalahPertama((s) => [...s, soal.id]);
-      onJawab?.(soal, tercatat, ok);
-    }
+    if (pertama) onJawab?.(soal, tercatat, ok);
     ubah((p) => {
       let n = pertama ? catatJawaban(p, soal, ok, "ulang", "") : p;
       if (asal && ok && n.salahIds.includes(asal)) {
@@ -152,24 +186,16 @@ export default function Pelajaran({
       }
       if (!ok && pakaiHati) n = ubahJalur(n, kurangiHati);
       if (ok && sesi.jenis === "hati") n = ubahJalur(n, (x) => tambahHati(x));
-      return n;
+      return saveDraft(n, draftKey, next);
     });
-    if (ok) {
-      setBeruntun((b) => b + 1);
-      setBeres((b) => b + 1);
-    } else {
-      setBeruntun(0);
-      if (retryMisses) setAntrean((a) => [...a, { soal: soalPengganti(soal, sesi.cadangan ?? [], a.map((x) => x.soal), progres), asal: asal ?? soal.id }]);
-      else setBeres((b) => b + 1);
-      if (sesi.jenis === "ujian") setSalahUjian((s) => s + 1);
-    }
-  }, [soal, asal, siap, benar, tercatat, diperiksa, akhir, idx, onJawab, sesi.cadangan, progres, ubah, pakaiHati, retryMisses, sesi.jenis, t.pljPujian.length]);
+  }, [soal, asal, siap, benar, tercatat, diperiksa, akhir, idx, sesi.cadangan, progres, onJawab, ubah, pakaiHati, retryMisses, sesi.jenis,
+    t.pljPujian.length, current, j.hati, junior, salahUjian, draftKey]);
 
   const akhiri = useCallback(
     (jenis: Akhir["jenis"]) => {
       if (sudahAkhir.current) return;
       sudahAkhir.current = true;
-      const detik = Math.round((Date.now() - mulaiMs.current) / 1000);
+      const detik = Math.round(elapsed() / 1000);
       const sempurna = salahPertama.length === 0;
       let madu = 0;
       if (jenis === "selesai" && sesi.simpulId) {
@@ -195,7 +221,7 @@ export default function Pelajaran({
         let n = ubahJalur(p, (x) => (jenis === "selesai" && sesi.simpulId ? selesaikanSimpul(x, sesi.simpulId, madu) : catatHari(x)));
         if (jenis === "selesai" && sesi.simpulId) n = catatMisi(n, "pelajaran");
         if (dijawab) n = simpanSesi(n, r);
-        return n;
+        return clearDraft(n, draftKey);
       });
       if (dijawab) kirimHasil(r, progres.nama, bahasa);
       if (jenis === "selesai" && sesi.jenis === "ujian" && !sesi.ulang && sesi.simpulId && sesi.topik?.[0]) {
@@ -203,34 +229,28 @@ export default function Pelajaran({
       }
       setAkhir({ jenis, madu, detik });
     },
-    [salahPertama.length, sesi, dicoba.length, ubah, progres.nama, bahasa, learner],
+    [salahPertama.length, sesi, dicoba.length, ubah, progres.nama, bahasa, learner, draftKey],
   );
 
   const lanjut = useCallback(() => {
-    if (!diperiksa || akhir) return;
-    if (pakaiHati && j.hati <= 0) return akhiri("hatiHabis");
-    if (!junior && sesi.jenis === "ujian" && salahUjian >= BATAS_SALAH_UJIAN) return akhiri("gagal");
-    if (idx + 1 >= antrean.length) return akhiri("selesai");
-    setIdx((i) => i + 1);
-    setPilihan(null);
-    setSetuju(null);
-    setKetikan("");
-    setSusunan([0]);
-    setDiperiksa(false);
+    if (!checked || akhir) return;
+    if (checked.finish) return akhiri(checked.finish.result);
+    setCurrent(checked);
+    setChecked(null);
     setBukaPembahasan(false);
     window.scrollTo({ top: 0 });
-  }, [diperiksa, akhir, pakaiHati, junior, j.hati, sesi.jenis, salahUjian, idx, antrean.length, akhiri]);
+  }, [checked, akhir, akhiri]);
 
   useEffect(() => { if (soal) catatTampil(soal); }, [soal]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.repeat || akhir || !soal || video || confirmExit || (e.target as HTMLElement).closest("[role=dialog],.question-reader")) return;
+      if (e.repeat || akhir || !soal || video || confirmExit || (e.target as HTMLElement).closest("[role=dialog],.question-reader,.bibi-extra")) return;
       const k = e.key.toUpperCase();
       const i = HURUF.indexOf(k as Huruf) >= 0 ? HURUF.indexOf(k as Huruf) : ["1", "2", "3", "4"].indexOf(k);
       if (i >= 0 && !diperiksa && (bentuk === "pilih" || bentuk === "tebak")) {
         if (bentuk === "pilih") pilih(HURUF[i]);
-        else if (i < 2) setSetuju(i === 0);
+        else if (i < 2) choose(i === 0);
       }
       else if (e.key === "Enter" && (e.target as HTMLElement).tagName !== "BUTTON") {
         if (diperiksa) lanjut();
@@ -239,7 +259,7 @@ export default function Pelajaran({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [akhir, soal, video, confirmExit, diperiksa, bentuk, lanjut, periksa, pilih]);
+  }, [akhir, soal, video, confirmExit, diperiksa, bentuk, lanjut, periksa, pilih, choose]);
 
   if (akhir)
     return (
@@ -250,6 +270,8 @@ export default function Pelajaran({
           ? () => onCerita(sesi.simpulId!.replace(/-ujian$/, "")) : undefined}
         onShare={onShare}
         onLatihHati={() => {
+          // A second lesson can run out of hearts before an earlier refill has finished.
+          if (sesi.refill) return onMulai({ jenis: "hati", kelas: sesi.kelas, ...sesi.refill });
           // Latihan isi hati memakai soal pelajaran ini, dimulai dari yang tadi salah.
           const salah = sesi.soal.filter((s) => salahPertama.includes(s.id));
           const lain = sesi.soal.filter((s) => !salahPertama.includes(s.id));
@@ -260,7 +282,6 @@ export default function Pelajaran({
   if (!soal) return null;
 
   const teks = soal.teks[bahasa];
-  const visual = teks.visual ?? soal.visual;
   // Soal tanpa kalimat (suaraAkhir kosong) menguji tulisan/bunyi kata itu sendiri: di antarmuka
   // 中文 pertanyaannya memuat pinyin jawaban, jadi pinyin di pilihan baru boleh tampil setelah diperiksa.
   // Ujian topik tetap menunggu sampai diperiksa di semua bahasa.
@@ -270,15 +291,22 @@ export default function Pelajaran({
   const ketukKata = soal.mapel === "zh" && !!soal.suaraAkhir && (soal.pola === "dialog" || (!soal.pola && (sesi.jenis !== "ujian" || diperiksa)));
   const artiKata = soal.pola === "baca";
   const isiPilihan = (h: Huruf) => artiKata && bahasa === "zh" ? <ReadingText value={teks.pilihan[h]} />
-    : soal.mapel === "zh" && !artiKata ? <Pinyin text={teks.pilihan[h]} show={hints && pinyinBoleh} /> : <MathText text={teks.pilihan[h]} />;
+    : soal.mapel === "zh" && !artiKata ? <Pinyin text={teks.pilihan[h]} show={hints && pinyinBoleh} />
+    : soal.mapel && !artiKata ? <Pictograms text={teks.pilihan[h]} /> : <MathText text={teks.pilihan[h]} />;
   const pendek = HURUF.every((h) => teks.pilihan[h].replace(/\$[^$]*\$/g, "xxxxx").length <= 14);
   const longChinese = soal.mapel === "zh" && !artiKata && HURUF.some(h => teks.pilihan[h].length >= 4);
   // Pilihan berupa gambar emoji (soal mendengarkan) ditampilkan besar.
   const emoji = HURUF.every((h) => /^\p{Extended_Pictographic}/u.test(teks.pilihan[h]) && teks.pilihan[h].length <= 8 && !/\p{L}/u.test(teks.pilihan[h]));
   // Tanpa empat pilihan di layar, "(pilihan B)" di pembahasan tidak berarti apa-apa.
-  const langkah = bentuk === "pilih" ? teks.pembahasan : teks.pembahasan.map((l) => l.replace(/ \((?:pilihan|option) [A-D]\)|（選項 [A-D]）/, ""));
+  const steps = coachSteps(soal, bahasa);
+  const langkah = bentuk === "pilih" ? steps : steps.map((l) => l.replace(/ \((?:pilihan|option) [A-D]\)|（選項 [A-D]）/, ""));
   const persen = Math.round((beres / Math.max(1, total)) * 100);
   const ulangan = !!asal && !diperiksa;
+  const guided = sesi.jenis === "pelajaran" && !diperiksa && (ulangan || !current.streak);
+  const bonus = sesi.jenis === "pelajaran" && diperiksa && benar && !bukaPembahasan
+    && beruntun >= 2 && (beruntun % 2 === 0 || !!checked?.finish);
+  const bridge = sesi.jenis === "pelajaran" && !diperiksa && !ulangan && soal.id === "K1-058"
+    && sesi.soal[0]?.visual?.j === "hitung" && current.pick === undefined;
 
   return (
     <div className="lesson flex min-h-screen flex-col">
@@ -313,13 +341,19 @@ export default function Pelajaran({
           </svg>
           {ulangan ? t.pljUlangSoal : sesi.jenis === "hati" ? t.hatiLatihJudul.toUpperCase() : t.pljSoalBaru}
           <span className="font-semibold tracking-normal text-redup">· {soal.topik[bahasa]}</span>
+          {idx < total && <span className="ml-auto tabular-nums">{idx + 1}/{total}</span>}
         </p>
+        {bridge && <NumberBridge step={current.warmUp ?? 0} advance={warmUp => {
+          const draft = { ...current, warmUp, elapsedMs: elapsed(), updatedAt: Date.now() };
+          setCurrent(draft);
+          ubah(p => saveDraft(p, draftKey, draft));
+        }} />}
         <div className="question-heading">
         <h1 className="whitespace-pre-line text-[21px] font-extrabold leading-snug text-tinta sm:text-2xl">
           {soal.mapel === "eng" && (sesi.jenis !== "ujian" || diperiksa) ? (
             <EnglishPrompt question={soal} checked={diperiksa} hint />
           ) : soal.pola === "gambar" ? (
-            <>{perintah}<span className="mt-3 block text-center text-6xl leading-tight">{baris}</span></>
+            perintah
           ) : artiKata ? (
             <>{perintah}<span className="mt-3 block text-center text-5xl leading-tight"><Pinyin text={baris} show={hints && pinyinBoleh} /></span></>
           ) : soal.mapel === "zh" && soal.suaraAkhir && !soal.susunan ? (
@@ -335,18 +369,22 @@ export default function Pelajaran({
           <PinyinSwitch active={hints} toggle={togglePinyin} />
           {ketukKata && <WordHint />}
         </div>}
-        {soal.suara && (!soal.suaraAkhir || diperiksa) && <TombolSuara key={`${soal.id}-${diperiksa}`} teks={soal.suara} chinese={soal.mapel === "zh"}
+        {/* A saved listening task may reopen with the voice muted. Keep the same item. */}
+        {soal.pola === "dengar" && !diperiksa && !bisaDengarMandarin() ? (
+          <p role="status" className="mt-3 text-sm text-redup">{t.tanpaSuara} <ReadingText value={teks.pembahasan[0].split(" · ")[1]} /></p>
+        ) : soal.suara && (!soal.suaraAkhir || diperiksa) && <TombolSuara key={`${soal.id}-${diperiksa}`} teks={soal.suara} chinese={soal.mapel === "zh"}
           autoPlay={diperiksa || !reading.auto}
-          fallback={soal.pola === "dengar" && !diperiksa ? `${t.tanpaSuara} ${teks.pembahasan[0].split(" · ")[1]}` : undefined}
+          fallback={soal.pola === "dengar" && !diperiksa ? <>{t.tanpaSuara} <ReadingText value={teks.pembahasan[0].split(" · ")[1]} /></> : undefined}
           tampilTeks={diperiksa && soal.mapel !== "zh" && (soal.mapel === "eng" ? <WordSentence english text={soal.suara} /> : soal.suara)} />}
-        {visual && <Visualisasi spes={visual} tampil={diperiksa} lookup={soal.mapel === "eng" && (sesi.jenis !== "ujian" || diperiksa)} />}
+        <QuestionVisual soal={soal} key={"picture-" + idx} revealed={diperiksa} lookup={soal.mapel === "eng" && (sesi.jenis !== "ujian" || diperiksa)} />
 
+        {guided && <BibiHint q={soal} />}
         {angka && (
           <label className="mt-6 block font-extrabold text-tinta">
             {tr("Tulis jawabanmu", "Type your answer", "寫下你的答案")}
             <span className="mt-2 flex items-center gap-3 text-2xl">
               <input key={idx} value={ketikan} disabled={diperiksa} inputMode="numeric" autoComplete="off" maxLength={6} enterKeyHint="done"
-                onChange={(e) => setKetikan(e.target.value.replace(/\D/g, ""))}
+                onChange={(e) => choose(e.target.value.replace(/\D/g, ""))}
                 className={`h-16 w-40 rounded-2xl border-2 bg-white text-center text-3xl font-extrabold focus:outline-none disabled:opacity-100 ${!diperiksa ? "border-[#60A5FA] focus:ring-4 focus:ring-[#BFDBFE]" : benar ? "border-benar text-benar" : "border-[#F43F5E] text-[#BE123C]"}`} />
               {angka.satuan}
             </span>
@@ -366,7 +404,7 @@ export default function Pelajaran({
                 const gaya = diperiksa ? tepat ? "border-benar bg-benar text-white" : setuju === x ? "border-[#F43F5E] bg-[#FFE4E6] text-[#BE123C]" : "border-[#E5E7EB] bg-white text-[#94A3B8]"
                   : setuju === x ? "border-[#60A5FA] bg-[#EFF6FF] text-[#1D4ED8] shadow-[0_4px_0_#60A5FA]" : "border-[#E5E7EB] bg-white text-tinta shadow-[0_4px_0_#E5E7EB]";
                 return (
-                  <button key={String(x)} type="button" role="radio" aria-checked={setuju === x} disabled={diperiksa} onClick={() => setSetuju(x)}
+                  <button key={String(x)} type="button" role="radio" aria-checked={setuju === x} disabled={diperiksa} onClick={() => choose(x)}
                     className={`min-h-[64px] rounded-2xl border-2 px-3 py-3 text-lg font-extrabold ${gaya}`}>
                     {x ? tr("✓ Betul", "✓ Right", "✓ 對") : tr("✗ Salah", "✗ Wrong", "✗ 不對")}
                   </button>
@@ -375,7 +413,7 @@ export default function Pelajaran({
             </div>
           </div>
         )}
-        {soal.susunan && <SusunKata key={`susun-${idx}`} tiles={soal.susunan} sentence={soal.teks.zh.pilihan[soal.kunci]} order={susunan} change={setSusunan}
+        {soal.susunan && <SusunKata key={`susun-${idx}`} tiles={soal.susunan} sentence={soal.teks.zh.pilihan[soal.kunci]} order={susunan} change={choose} seed={(current.tileSeed ?? 0) + idx}
           show={hints} checked={diperiksa} right={benar} />}
         {bentuk === "pilih" && <div className={`mt-5 grid gap-3 ${longChinese ? "grid-cols-1 min-[440px]:grid-cols-2" : pendek ? "grid-cols-2" : "grid-cols-1"}`} role="radiogroup" lang={soal.mapel === "zh" && !artiKata ? "zh-Hant" : undefined} aria-label={t.pilihanJawaban}>
           {HURUF.map((h) => {
@@ -407,6 +445,11 @@ export default function Pelajaran({
           })}
         </div>}
 
+        <div className="mt-3 flex justify-end text-xs font-bold text-slate-600">
+          {onReport ? <button type="button" className="rounded-lg px-2 py-3 underline underline-offset-2 hover:bg-slate-100"
+            onClick={() => onReport(soal.id)}>{tr("Laporkan soal", "Report question", "回報題目")} · {soal.id}</button> :
+            <span className="select-all py-2">{tr("ID soal", "Question ID", "題號")} · {soal.id}</span>}
+        </div>
         {diperiksa && soal.mapel === "zh" && (
           <div ref={answerCard} className={`lesson-reading mt-5 rounded-2xl p-4 font-bold ${benar ? "bg-[#E8F3FF] text-[#144BB5]" : "bg-rose-50 text-rose-900"}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -422,21 +465,24 @@ export default function Pelajaran({
           </div>
         )}
         {diperiksa && soal.mapel !== "zh" && bukaPembahasan && (
-          <div className="mt-5 rounded-2xl bg-[#F8FAFC] p-4 ring-1 ring-garis">
-            <h2 className="text-xs font-extrabold tracking-[0.08em] text-redup">{t.pljPembahasan}</h2>
+          <div ref={answerCard} className="mt-5 rounded-2xl bg-[#F8FAFC] p-4 ring-1 ring-garis">
+            <h2 className="text-xs font-extrabold tracking-[0.08em] text-redup">Bibi · {t.pljPembahasan}</h2>
             <ol className="mt-3 grid gap-2.5">
               {langkah.map((l, i) => (
                 <li key={i} className="flex gap-3 leading-relaxed text-tinta">
                   <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#EFF6FF] text-xs font-extrabold text-[#2563EB]">{i + 1}</span>
-                  {soal.mapel === "eng" && (bahasa === "en" || l === soal.teks.en.pembahasan[i]) ?
+                  {soal.mapel === "eng" && (bahasa === "en" || soal.teks.en.pembahasan.includes(l)) ?
                     <WordSentence english text={l} /> : <MathText text={l} className="min-w-0" />}
                 </li>
               ))}
             </ol>
           </div>
         )}
+        {bonus && <div ref={soal.mapel === "zh" ? undefined : answerCard}>
+          <BibiBonus key={idx} q={soal} past={sesi.soal.filter(item => dicoba.includes(item.id))} />
+        </div>}
         {sesi.jenis !== "ujian" && (
-          <Bibi key={idx} pool={sesi.soal} lesson={{ question: soal, checked: diperiksa }} />
+          <Bibi key={"tutor-" + idx} pool={sesi.soal} lesson={{ question: soal, checked: diperiksa, completed: dicoba.filter(id => !saved.pending.includes(id)) }} />
         )}
       </main>
 
@@ -463,7 +509,7 @@ export default function Pelajaran({
                         soal.mapel === "eng" ? <strong><EnglishAnswer question={soal} /></strong> :
                         <MathText text={teks.pilihan[soal.kunci]} className="font-extrabold" />}
                     </p>
-                    {retryMisses && <p className="mt-0.5 text-xs text-[#9F1239]">{soal.kata
+                    {retryMisses && !checked?.finish && <p className="mt-0.5 text-xs text-[#9F1239]">{soal.kata
                       ? tr("Tenang, nanti kata ini muncul lagi.", "You will meet this word again before the lesson ends.", "課程結束前，這個詞語會再出現一次。")
                       : t.pljMunculLagi}</p>}
                   </>
@@ -495,7 +541,7 @@ export default function Pelajaran({
 
       {video && <PemutarVideo soalId={video} onTutup={() => setVideo(null)} />}
       {confirmExit && <Dialog judul={tr("Kembali ke peta?", "Back to the map?", "要返回地圖嗎？")} onTutup={stay}>
-        <p>{tr("Jawaban yang sudah diperiksa tetap tersimpan. Tapi kalau keluar sekarang, pelajaran ini mulai dari awal lagi.", "Your checked answers are saved. If you leave now, this lesson will start from the beginning next time.", "已核對的答案會保留。現在離開的話，下次這一課會從頭開始。")}</p>
+        <p>{tr("Pilih Lanjutkan di peta untuk meneruskan pelajaran. Soal yang perlu diulang juga akan menunggu.", "Choose Continue on the map to pick up where you left off. Your questions to retry will be waiting too.", "在地圖點選「繼續學習」就能接著做，答錯的題目也會保留讓你再試一次。")}</p>
         <div className="mt-5 grid gap-3">
           <TombolTebal onClick={stay}>{tr("Lanjut belajar", "Keep learning", "繼續學習")}</TombolTebal>
           <TombolTebal varian="garis" onClick={onKeluar}>{t.hatiKembali}</TombolTebal>

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { followVolume } from "../lib/volume";
-import type { StoryTrack } from "../data/stories";
+import type { storyAudioCues } from "../data/stories";
 import { loadMediaFile } from "../lib/mediaFile";
 import { LOAD_TIMEOUT_MS } from "../lib/loading";
 
 type Mode = "idle" | "line" | "story" | "paused";
 export type StoryAudio = {
+  source: "recording" | "device";
   mode: Mode;
   failed: boolean;
   loading: boolean;
@@ -15,7 +16,8 @@ export type StoryAudio = {
   stop: () => void;
 };
 
-export function useStoryAudio(track: StoryTrack | undefined, page: number, turnPage: (n: number) => void): StoryAudio | undefined {
+export function useStoryAudio(track: ReturnType<typeof storyAudioCues>, page: number, turnPage: (n: number) => void, continuous: boolean): StoryAudio | undefined {
+  const cue = track?.pages[page];
   const player = useRef<HTMLAudioElement>();
   const pending = useRef<() => void>();
   const [mode, setMode] = useState<Mode>("idle");
@@ -96,15 +98,17 @@ export function useStoryAudio(track: StoryTrack | undefined, page: number, turnP
 
   useEffect(() => {
     const audio = player.current;
-    if (!audio || failed || !track || page >= track.pages.length) return;
-    // Keep the original line-by-line autoplay until the learner chooses read-along.
-    if (mode === "idle") start("line", track.pages[page]);
-  }, [page, track, failed, attempt]);
+    if (!audio || failed || cue == null) return;
+    // On returning from a device-read close-up, seek to the saved MP3 cue.
+    // Adjacent recorded sentences keep playing without a pause or a seek.
+    if (mode === "idle") start(continuous ? "story" : "line", cue);
+  }, [page, track, failed, attempt, cue, continuous]);
 
   useEffect(() => {
     const audio = player.current;
-    if (!audio || !track || (mode !== "line" && mode !== "story")) return;
-    const next = track.pages[page + 1];
+    if (!audio || !track || cue == null || (mode !== "line" && mode !== "story")) return;
+    const next = track.pages.slice(page + 1).find(at => at != null);
+    const handoff = track.pages[page + 1] === null;
     const ended = () => {
       setMode("idle");
       if (mode === "story") turnPage(track.pages.length);
@@ -122,25 +126,26 @@ export function useStoryAudio(track: StoryTrack | undefined, page: number, turnP
         return;
       }
       if (audio.paused || audio.seeking || next === undefined || audio.currentTime < next) return;
-      if (mode === "line") stop();
-      else turnPage(page + 1);
+      if (mode === "line" || handoff) stop();
+      if (mode === "story") turnPage(page + 1);
     }, 50);
     audio.addEventListener("ended", ended);
     return () => {
       window.clearInterval(timer);
       audio.removeEventListener("ended", ended);
     };
-  }, [mode, page, track, turnPage]);
+  }, [mode, page, track, cue, turnPage]);
 
-  if (!track || typeof Audio === "undefined") return;
+  // Keep the same audio object and local blob mounted on detail pages.
+  if (!track || cue == null || typeof Audio === "undefined") return;
   return {
-    mode, stop, failed, loading,
+    source: "recording", mode, stop, failed, loading,
     retry: () => {
       stop();
       setFailed(false);
       setAttempt(n => n + 1);
     },
-    replay: (slow: boolean) => start("line", track.pages[page], slow),
+    replay: (slow: boolean) => start("line", cue, slow),
     toggle: () => {
       if (mode === "story") {
         playId.current++;
@@ -148,8 +153,7 @@ export function useStoryAudio(track: StoryTrack | undefined, page: number, turnP
         player.current?.pause();
         setMode("paused");
       } else {
-        const at = track.pages[page];
-        start("story", mode === "idle" || (player.current?.currentTime ?? 0) < at ? at : undefined);
+        start("story", mode === "idle" || (player.current?.currentTime ?? 0) < cue ? cue : undefined);
       }
     },
   };

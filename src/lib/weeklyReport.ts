@@ -1,3 +1,4 @@
+import { reportStorageFailure } from "./storageHealth";
 import type { Bahasa, Progres, Soal, Teks3 } from "../types";
 import { tanggalLokal } from "./jalur";
 import { translate } from "./bibi";
@@ -6,7 +7,7 @@ import { translate } from "./bibi";
 type Week = { monday: string; topics: Record<string, Teks3>; misses: Record<string, Teks3> };
 const session = new Map<string, Week>();
 const unsaved = new Set<string>();
-const storageKey = (learner: string) => "oe-local-week-v1:" + learner;
+export const weekKey = (learner: string) => "oe-local-week-v1:" + learner;
 
 function weekFor(learner: string, now: Date): Week {
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7);
@@ -14,7 +15,7 @@ function weekFor(learner: string, now: Date): Week {
   let saved = session.get(learner);
   try {
     if (!unsaved.has(learner)) {
-      const raw = localStorage.getItem(storageKey(learner));
+      const raw = localStorage.getItem(weekKey(learner));
       saved = raw ? JSON.parse(raw) : undefined;
     }
   } catch { /* Private browsing. */ }
@@ -24,17 +25,17 @@ function weekFor(learner: string, now: Date): Week {
 function save(learner: string, data: Week) {
   session.set(learner, data);
   try {
-    localStorage.setItem(storageKey(learner), JSON.stringify(data));
+    localStorage.setItem(weekKey(learner), JSON.stringify(data));
     unsaved.delete(learner);
-  } catch { unsaved.add(learner); }
+  } catch { unsaved.add(learner); reportStorageFailure(); }
 }
 
 export function resetWeek(learner: string) {
   session.delete(learner);
   try {
-    localStorage.removeItem(storageKey(learner));
+    localStorage.removeItem(weekKey(learner));
     unsaved.delete(learner);
-  } catch { unsaved.add(learner); }
+  } catch { unsaved.add(learner); reportStorageFailure(); }
 }
 
 /** Called only after adopting a trial into a confirmed empty account on this device. */

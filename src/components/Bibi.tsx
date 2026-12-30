@@ -13,7 +13,7 @@ const Chat = loadScreen(() => import("./BibiChat"));
 export type BibiContext = {
   pool: Soal[];
   words?: Soal[];
-  lesson?: { question: Soal; checked: boolean };
+  lesson?: { question: Soal; checked: boolean; completed?: string[] };
 };
 
 export default function Bibi({ pool, words, lesson, onRace }: BibiContext & { onRace?: () => void }) {

@@ -60,6 +60,6 @@ idea("Electric circuits","Listrik cuma mengalir kalau jalurnya tersambung penuh.
 idea("Heat on the move","Panas pindah sendiri dari yang panas ke yang dingin.","By itself, heat moves from hot to cold.","熱會自己從熱的地方傳到冷的地方。");
 idea("The solar system","Urutan planet: Merkurius, Venus, Bumi, Mars, Jupiter, Saturnus, Uranus, Neptunus.","The order is Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune.","順序是水星、金星、地球、火星、木星、土星、天王星、海王星。");
 idea("Motion and speed","Kelajuan = jarak ÷ waktu.","Speed = distance ÷ time.","速率＝距離÷時間。");
-idea("Currents and electromagnets","Volt mendorong, ampere mengalir.","Volts push and amperes flow.","伏特是推力，安培是流量。");
+idea("Currents and electromagnets","Tegangan diukur dalam volt (V). Saat rangkaian tertutup, arus mengalir. Arus diukur dalam ampere (A).","Voltage is measured in volts (V). Close the circuit and current flows. Current is measured in amperes (A).","電壓的單位是伏特（V）。電路接通後，電流就會流動。電流的單位是安培（A）。");
 idea("Earth, Moon and Sun","Saat gerhana, siapa yang ada di tengah? Jangan menatap Matahari tanpa kacamata gerhana, ya!","In an eclipse, ask who is in the middle. Never look at the Sun without eclipse glasses.","想想日食和月食時誰在中間。沒有日食眼鏡，不可以看太陽。");
 idea("Energy sources","Matahari, angin, dan air terus tersedia. Bahan bakar fosil bisa habis.","Sun, wind and water keep coming. Fossil fuels run out.","太陽、風和水源源不絕，化石燃料會用完。");

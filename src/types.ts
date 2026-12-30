@@ -131,7 +131,28 @@ export interface CatatanGame {
   terakhir?: string[];
 }
 
+export type LessonPick = string | boolean | number[]; // choice, typed number, yes/no or sentence tile indices
+
+/** A map lesson resumes from bank IDs. Never copy the question text into account saves. */
+export interface LessonDraft {
+  /** Mandarin replacements by original ID. The score and progress still belong to the original. */
+  alternates?: Record<string, string[]>;
+  tileSeed?: number;
+  warmUp?: number;
+  ids: string[];
+  pending: string[];
+  first: { id: string; pick: LessonPick; correct: boolean }[];
+  turn: number;
+  streak: number;
+  pick?: LessonPick;
+  finish?: { id: string; result: "selesai" | "gagal" | "hatiHabis" };
+  elapsedMs: number;
+  updatedAt: number;
+}
+
 export interface Progres {
+  lessonDrafts?: Record<string, LessonDraft>;
+  practiceDays?: Record<string, number>;
   gradeOneMathOrder?: "original" | "foundations";
   theoryStars?: Record<string, true>;
   filmsWatched?: Record<string, true>;

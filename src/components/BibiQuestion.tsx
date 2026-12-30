@@ -2,13 +2,15 @@ import { useEffect, useState } from "react";
 import { answerSound } from "./AnswerSound";
 import { useBahasa } from "../i18n";
 import { labels, translate } from "../lib/bibi";
+import { coachSteps } from "../lib/bibiCoach";
 import type { Huruf, Soal } from "../types";
 import MathText from "./MathText";
 import { Pinyin, readingAllowed } from "./Pinyin";
-import { ReadingPrompt } from "./ReadingPreference";
+import { ReadingPrompt, ReadingText } from "./ReadingPreference";
 import WordSentence from "./WordSentence";
 import EnglishPrompt, { EnglishAnswer } from "./EnglishPrompt";
-import Visualisasi from "./Visualisasi";
+import { Pictograms } from "./Picture";
+import QuestionVisual from "./QuestionVisual";
 import { hasRecording, prepareRecordings } from "../lib/mandarinAudio";
 import { sebutPilihan, ucapkan } from "./Suara";
 import Ikon from "./Ikon";
@@ -42,10 +44,10 @@ export function Explanation({ q, pinyin }: { q: Soal; pinyin: boolean }) {
   }
   if (q.mapel === "eng") return <div className="bee-word">
     <strong><EnglishAnswer question={q} /> <Speak text={q.suara || text.pilihan[q.kunci]} chinese={false} /></strong>
-    {text.pembahasan.map((step,i) => <p key={i}>{bahasa === "en" || step === q.teks.en.pembahasan[i] ?
+    {coachSteps(q, bahasa).map((step,i) => <p key={i}>{bahasa === "en" || q.teks.en.pembahasan.includes(step) ?
       <WordSentence english text={step} /> : step}</p>)}
   </div>;
-  return <ol className="bee-steps">{text.pembahasan.map((step, i) =>
+  return <ol className="bee-steps">{coachSteps(q, bahasa).map((step, i) =>
     <li key={i}><MathText text={step} /></li>)}</ol>;
 }
 
@@ -62,7 +64,6 @@ export default function BibiQuestion({ q, choose, pinyin, pick, lookup = true, p
   const tr = translate(bahasa);
   const text = q.teks[bahasa];
   const [instruction, gap] = text.pertanyaan.split("\n");
-  const visual = text.visual ?? q.visual;
   const chinese = q.mapel === "zh";
   useEffect(() => {
     if (chinese) prepareRecordings([...labels.map(h => text.pilihan[h]), q.suara ?? ""]);
@@ -71,12 +72,13 @@ export default function BibiQuestion({ q, choose, pinyin, pick, lookup = true, p
     <div className="bee-question">
       <div className="bee-prompt">
         {q.mapel === "eng" && lookup ? <EnglishPrompt question={q} checked={!!pick} /> :
-          q.pola === "gambar" ? <>{instruction}<span className="mt-1 block text-5xl leading-tight">{gap}</span></> :
+          q.pola === "gambar" ? instruction :
+          q.pola === "baca" ? <>{instruction}<br/><Pinyin text={gap} show={pinyin && readingAllowed(q, bahasa, !!pick)} /></> :
           chinese && gap ? <>{instruction}<br/>{lookup ? <WordSentence text={gap} show={pinyin} /> :
           <Pinyin text={gap} show={pinyin} />}</> : chinese && bahasa === "zh" ? <ReadingPrompt text={text.pertanyaan} /> : <MathText text={text.pertanyaan} />}
         {!q.suaraAkhir && q.suara && <Speak text={q.suara} chinese={chinese} />}
       </div>
-      {visual && (picture || pick) && <Visualisasi spes={visual} tampil={!!pick} lookup={lookup && q.mapel === "eng"} />}
+      {(picture || pick || q.pola === "gambar") && <QuestionVisual soal={q} revealed={!!pick} lookup={lookup && q.mapel === "eng"} />}
       <div role="group" aria-label={t.pilihanJawaban} className="bee-answers">
         {labels.map(h => {
           const correct = pick && h === q.kunci;
@@ -84,7 +86,8 @@ export default function BibiQuestion({ q, choose, pinyin, pick, lookup = true, p
           return <button type="button" disabled={!!pick} className={correct ? "hit" : wrong ? "miss" : ""}
             key={h} onClick={() => {answerSound(h===q.kunci); choose(h); sebutPilihan(q, text.pilihan[h], true);}}>
             <b>{h}</b>
-            {chinese ? <Pinyin text={text.pilihan[h]} show={pinyin && readingAllowed(q, bahasa, !!pick)} /> : <MathText text={text.pilihan[h]} />}
+            {q.pola === "baca" && bahasa === "zh" ? <ReadingText value={text.pilihan[h]} /> :
+              chinese ? <Pinyin text={text.pilihan[h]} show={pinyin && readingAllowed(q, bahasa, !!pick)} /> : q.mapel ? <Pictograms text={text.pilihan[h]} /> : <MathText text={text.pilihan[h]} />}
             {(correct || wrong) && <span aria-label={correct ? tr("Benar","Correct","答對") : tr("Salah","Incorrect","答錯")}>
               <Ikon nama={correct ? "centang" : "silang"} className="h-4 w-4" tebal={3} />
             </span>}

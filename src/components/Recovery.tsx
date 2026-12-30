@@ -14,7 +14,7 @@ export function LoadPanel({ error = false, retry, label, close }: { error?: bool
     <p role={error ? "alert" : "status"}>{error
       ? tr("Bibi belum bisa membuka bagian ini. Cek internetnya dulu, lalu coba lagi, ya.", "Bibi couldn't open this yet. Check your connection and try again.", "嗶嗶暫時無法開啟這裡。請檢查網路後再試一次。")
       : label ?? t.jalurMemuat}</p>
-    <button type="button" className={button} onClick={() => { setRetried(true); retry(); }}>{t.cobaLagi}</button>
+    {error && <button type="button" className={button} onClick={() => { setRetried(true); retry(); }}>{t.cobaLagi}</button>}
     {error && retried && <button type="button" className="font-bold text-[#2563EB]" onClick={() => window.location.reload()}>
       {tr("Muat ulang halaman", "Reload the page", "重新載入頁面")}
     </button>}

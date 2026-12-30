@@ -118,9 +118,11 @@ function Tangkap(props: Props) {
     const semua = kataMisi(mission.id);
     const { kata, ronde } = TAHAP[1][level - 1];
     const aktif = semua.slice(0, kata);
+    // Shuffle prompts independently of the field, including the first three
+    // words on a replay. A wrong tap must never move the remaining objects.
     // Every word is asked at least once, never twice in a row.
     let sasaran: Kata[];
-    do sasaran = [...aktif, ...acak(aktif), ...acak(aktif)].slice(0, ronde);
+    do sasaran = [...acak(aktif), ...acak(aktif), ...acak(aktif)].slice(0, ronde);
     while (sasaran.some((k, i) => k === sasaran[i - 1]));
     if (level > 1) {
       let urut: Kata[];
