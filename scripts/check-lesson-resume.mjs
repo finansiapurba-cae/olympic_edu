@@ -30,7 +30,7 @@ async function run(browser, base, width) {
   await context.addInitScript(() => localStorage.setItem("kms-coba", "1"));
   await context.route("**/*", route => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
   const page = await context.newPage();
-  page.setDefaultTimeout(12000);
+  page.setDefaultTimeout(22000);
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   const button = name => page.getByRole("button", {name, exact: true});
@@ -56,8 +56,31 @@ async function run(browser, base, width) {
   try {
     await page.goto(new URL("/en/", base).href);
     await resume();
+    const clue = "Touch each flower once. Have you checked the second row?";
+    await page.locator(".lesson [data-question-visual]").first().waitFor();
+    assert.equal(await page.locator(".lesson [data-question-visual]").count(), 1);
+    assert.equal(await page.locator(".lesson .oe-object").count(), 8);
+    await page.locator(".bibi-clue").getByText(clue).waitFor();
+    const flower = page.locator(".lesson .oe-object").first();
+    await flower.click();
+    assert.equal(await flower.getAttribute("aria-pressed"),"true");
+    assert.equal(await page.locator(".lesson .oe-object").count(),8);
+    await go("Ask Bibi");
+    await go("Give me a hint");
+    await page.locator(".bee-chat").getByText(clue).waitFor();
+    await go("Show an example");
+    await page.locator(".bee-chat").getByText(/One dot rolls away/).waitFor();
+    assert.doesNotMatch(await page.locator(".bee-chat").innerText(), /balloon|🎈/);
+    await page.locator(".bibi-close").click();
     for (let i = 0; i < 4; i++) {
       await answer(i, i !== 0);
+      if (i === 0) await page.getByText("5 + 3 = 8", {exact:true}).waitFor();
+      if (i === 2) {
+        const bonus = page.locator(".bibi-bonus");
+        await bonus.locator(".bibi-pick").first().click();
+        await bonus.getByRole("status").waitFor();
+        assert.equal((await state()).totalDijawab, 3);
+      }
       if (i !== 3) await go("CONTINUE");
     }
     // Leave directly from the fourth answer's feedback, without advancing.
@@ -77,12 +100,30 @@ async function run(browser, base, width) {
     await resume();
     await page.locator(".lesson").getByText(`5/${cards.length}`, {exact: true}).waitFor();
     const question = await page.locator(".lesson h1").innerText();
+    const warmup = page.locator(".number-bridge");
+    const tapStep = name => warmup.getByRole("button", {name, exact:true}).click();
+    await tapStep("3");
+    await warmup.getByText("Go one place right from 4.").waitFor();
+    await tapStep("5");
+    await warmup.locator(".bibi-next").click();
+    await page.reload();
+    await resume();
+    await warmup.getByText("Which number comes just before 11?").waitFor();
+    if (width < 640) await tapStep("Jump ahead");
+    else for (const answer of ["10","18"]) {
+      await tapStep(answer);
+      await warmup.locator(".bibi-next").click();
+    }
+    await warmup.waitFor({state:"hidden"});
+    assert.equal((await state()).totalDijawab, 4);
+    assert.deepEqual((await draft()).pending, firstFour.pending);
     const field = page.locator(".lesson input[inputmode=numeric]");
     if (await field.count()) await field.fill("17");
     else await choice(0);
     await page.reload();
     await resume();
     assert.equal(await page.locator(".lesson h1").innerText(), question);
+    assert.equal(await warmup.count(), 0);
     if (await field.count()) assert.equal(await field.inputValue(), "17");
     else assert.equal(await page.locator(".lesson [aria-checked=true]").count(), 1);
     assert.deepEqual((await draft()).first, firstFour.first);

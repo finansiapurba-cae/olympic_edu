@@ -91,6 +91,19 @@ export function Landing({ language, grade = 1, onGrade, onLanguage, onTrial, onL
         <section className="parent-card parent-sample">
           <h2>{c.sample}</h2><p className="sample-level">{c.sampleLevel}</p>
           <p className="sample-question">{c.sampleQuestion}</p>
+          <svg className="mx-auto my-3 w-full max-w-sm" viewBox="0 0 328 80" aria-hidden="true">
+            <rect x="1" y="1" width="183" height="78" rx="16" fill="#e1f4ff"/>
+            <path d="M195 40h18m-9-9v18" fill="none" stroke="#284667" strokeWidth="5" strokeLinecap="round"/>
+            <rect x="224" y="1" width="103" height="78" rx="16" fill="#d8f7ed"/>
+            {Array.from({length:10},(_,i)=><g key={i} transform={"translate("+(i<7?16+i*23:242+(i-7)*26)+" 10) rotate(7 7 30)"}>
+              <rect width="14" height="48" rx="3" fill={i<7?"#eeab23":"#15867a"}/>
+              <rect width="14" height="9" rx="3" fill="#e96968"/>
+              <path d="M0 8h14v5H0z" fill="#526984"/>
+              <path d="M0 48h14L7 61Z" fill="#e4bd88"/>
+              <path d="M4 55h6l-3 6Z" fill="#34475b"/>
+              <path d="M4 15v30" stroke="#fff" strokeWidth="2" opacity=".52"/>
+            </g>)}
+          </svg>
           <details><summary>{c.answer}</summary><p>{c.solution}</p></details>
         </section>
         <section className="parent-card" id="packages">

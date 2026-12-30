@@ -56,7 +56,7 @@ Tap an underlined English word in a lesson, reading passage or story to hear it 
 
 In both language subjects, tap the word again or use **Listen** to replay it. Choose **Slow** to practise at a gentler pace. Opening a word card pauses story narration. Pronunciation uses the device’s English or Mandarin voices. The translation remains available when speech is unavailable or while you record your own voice.
 
-Choose **English** in Learn, then open **Stories**. Browse 25 books by genre, from comedy to mystery. Each sentence has its own illustration. On [page six of The Fish Lunchbox](docs/fish-lunchbox.jpg), for example, you can see the sheet of paper inside the open box. Answer two questions at the end to earn a check mark. **Back** returns you to the same book and genre.
+Choose **English** in Learn, then open **Stories**. Browse 25 books by genre, from comedy to mystery. Each page has an illustration. Some zoom in to highlight a detail. On [page six of The Fish Lunchbox](docs/fish-lunchbox.jpg), for example, you can see the sheet of paper inside the open box. Answer four questions at the end to earn a check mark. Use the page clue to check the order of events or explain what a character did. **Back** returns you to the same book and genre.
 
 The first four English books, including **The Fish Lunchbox**, have prerecorded narration. Choose **Listen to story** to follow the recording. Other books, including **Dino Finds His Voice**, offer **Read story with device voice** when the browser supports speech. Both options turn the illustrated pages with the narrator and stop at the questions. You can pause and resume, tap the speaker to replay one sentence, or use the turtle to slow it down. Recording your own voice stops the narrator.
 
@@ -113,7 +113,7 @@ Bibi uses local rules and course material. It handles the activities above and h
 
 Select **Chinese** in Learn. See [the same passage with pinyin on](docs/pinyin.jpg) and [with pinyin off](docs/characters.jpg). The map and games follow your selected grade. The story shelf and practice exams are shared across grades.
 
-- **Stories** has 25 illustrated books with different plots from the English collection. Start with **一把藍傘 (Under One Umbrella)** at a rainy market. Each book has four scenes and two questions in Traditional Chinese. Toggle pinyin above the characters on the shelf, in the reader and in the questions. Choose **Translation** for Indonesian or English help. Replay each line at two speeds using the device voice.
+- **Stories** has 25 illustrated books with different plots from the English collection. Start with **一把藍傘 (Under One Umbrella)** at a rainy market. Each book has six pages and four questions in Traditional Chinese. Toggle pinyin above the characters on the shelf, in the reader and in the questions. Choose **Translation** for Indonesian or English help. Replay each line at two speeds using the device voice.
 - **Word meanings** are available in Chinese lesson sentences, flashcard examples, stories and study activities. Tap an underlined word, or focus it and press Enter. Either character in 鬧鐘 opens the whole word. The card shows “alarm clock” in the English and Chinese interfaces or “jam weker” in Indonesian. Turn off pinyin to hide it in the card too. Tap outside or press Escape to close. The glossary works offline and stays off during scored races and exams.
 - **Speaking practice** is available on each story line. Listen at normal or slow speed, record up to 15 seconds, then play it back to compare tones. The app does not upload or grade your voice. Recordings stay in memory until you delete them, change lines, hide the tab, or leave the story. Recording requires microphone permission and a compatible browser on HTTPS or localhost. Reading still works without a microphone.
 - Open **Learn → Chinese → Games** for five Mandarin games per grade. The first is free. Grades 1–3 deliver word-stamp postcards, turn over word and picture pairs, and guide a rabbit to landmarks. Grades 4–6 build sentences, practise replies and connect clues. Choose Pinyin or Zhuyin under **Readings**. Finishing a game marks it complete. Adventures watched before the update keep their **Watched before** label.
@@ -154,7 +154,7 @@ Run `npm run dev` and open the URL printed by Vite, usually [localhost:5173](htt
 | `npm run pinyin` | Rebuilds the offline tone-marked reading table after Chinese content changes |
 | `npm test` | Checks course IDs, answer choices, lesson order, tests, and progress across grades |
 | `npm run build` | Type-checks the app and builds the static site in `dist/` |
-| `npm run test:reliability` | After building, checks isolated account sync, lesson recovery, speaking and Grade 1 games. Set `PLAYWRIGHT_PATH` to an external playwright-core installation and `CHROME_PATH` to Chromium |
+| `npm run test:reliability` | After building, checks isolated account sync, question reports, lesson recovery, speaking, sound checks, story quizzes and Grade 1 games. Set `PLAYWRIGHT_PATH` to an external playwright-core installation and `CHROME_PATH` to Chromium |
 | `npm run preview` | Serves the latest production build locally |
 | `npm run build:single` | Bundles app code and course data into `dist-single/index.html`. Keep the `theory/`, `video/` and `sounds/` folders beside it for media playback |
 | `npm run gen` | Regenerates and validates the math, question set, and English JSON files |
@@ -162,6 +162,14 @@ Run `npm run dev` and open the URL printed by Vite, usually [localhost:5173](htt
 Netlify uses `npm run build` and publishes `dist/`. Set environment variables before building. Use only a browser-safe publishable key for `VITE_SUPABASE_KEY`.
 
 Use **Readings** on flashcards, stories, games, lessons and practice tests to show Pinyin or Zhuyin. Each syllable sits above its own character, even when a line wraps on a phone. On pronunciation questions and in scored races, answer readings become available after you submit an answer. The build uses authored vocabulary readings and an offline table generated with OpenCC and pinyin-pro. Review generated story readings in context, especially when a character has several pronunciations. The table only stores pronunciation. The app displays Traditional Chinese throughout.
+
+## Question visuals, Bibi and stories
+
+- [QuestionVisual.tsx](src/components/QuestionVisual.tsx) renders the same clue in map lessons, practice, Daily Garden and Bibi challenges. Put new Mandarin and science scenes in [pictureClues.ts](src/data/pictureClues.ts) in concept order. Each row has five space-separated scenes. Use `>` between stages in a scene. Check the matching icons in the built site.
+- [scene-art.ts](scripts/scene-art.ts) builds a local SVG sprite when Vite starts. Restart Vite after adding pictograms. The illustrations use [Twemoji](https://github.com/jdecked/twemoji) graphics by Twitter and other contributors under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), distributed via `@twemoji/svg` and adapted into SVG symbols. The standalone HTML export uses device emoji.
+- The Grade 1 number warm-up can be skipped. Optional challenges do not change a learner’s marks. Bibi’s independent examples and hints are in [bibiPractice.ts](src/lib/bibiPractice.ts) and [bibiCoach.ts](src/lib/bibiCoach.ts).
+- The reader has 25 stories per language. Each question links back to a page. Keep the four recorded stories and their audio timings in sync when editing. Reading mode in listening exams records an assisted attempt. The timer starts after the sound check.
+- Run `npm test` for content checks plus the three-language rendering suite, or `npm run test:phase2` for just coaching and rendering. After a production build, run `npm run test:reliability`, `node scripts/check-english-games.mjs` and `node scripts/check-story-read-along.mjs` with a local browser.
 
 ## Accounts and progress
 

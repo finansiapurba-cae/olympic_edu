@@ -15,12 +15,12 @@ export function Sentence({item,value,change,done}:{item:Item;value:string;change
   </>;
 }
 
-export function AudioPrompt({item,first,last,done,heard,onPlay,onHelp,relaxed}: {
+export function AudioPrompt({item,first,last,done,heard,onPlay,onHelp,relaxed,readingMode}: {
   item:Item;first:number;last:number;done:boolean;heard:boolean;onPlay:()=>void;onHelp:()=>void;
   /** topic sets: replay and transcript are always fine */
-  relaxed?:boolean;
+  relaxed?:boolean; readingMode?:boolean;
 }) {
-  const [show,setShow]=useState(false);
+  const [show,setShow]=useState(!!readingMode);
   const [playing,setPlaying]=useState(false);
   const [error,setError]=useState(false);
   const run=useRef(0);

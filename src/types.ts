@@ -111,6 +111,7 @@ export interface Hitungan {
 
 /** A map lesson resumes from bank IDs. Never copy the question text into account saves. */
 export interface LessonDraft {
+  warmUp?: number;
   ids: string[];
   pending: string[];
   first: { id: string; pick: string | boolean; correct: boolean }[];

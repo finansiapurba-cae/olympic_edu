@@ -51,8 +51,7 @@ export function mathTip(topic: string, lang: Bahasa) {
   if (row) return translate(lang)(row[1], row[2], row[3]);
 }
 
-export function problemTip(q: Soal, lang: Bahasa) {
-  if (isSains(q.mapel)) return scienceIdeas[q.topik.en][lang];
+function topicOrDiagram(q: Soal, lang: Bahasa) {
   const tr = translate(lang);
   const v = q.visual;
   if (v?.j === "hitung" && v.grup?.length === 1 && v.grup[0].coret) {
@@ -74,4 +73,85 @@ export function problemTip(q: Soal, lang: Bahasa) {
       `從 ${Math.min(a,b)} 數到 ${Math.max(a,b)}，需要跳幾步？這就是兩數的差。`);
   }
   return mathTip(q.topik.en, lang);
+}
+
+/** Match the task, even when different operations share a map topic. Numbers here
+ * come from the prompt, never the solution. All three locales use the same exercise. */
+export function problemTip(q: Soal, lang: Bahasa) {
+  if (isSains(q.mapel)) return scienceIdeas[q.topik.en][lang];
+  const tr = translate(lang);
+  const prompt = q.teks.en.pertanyaan;
+  const [a,b,c] = prompt.match(/\d+/g) ?? [];
+  const topic = q.topik.en;
+  const v = q.visual;
+  if (v?.j === "hitung" && v.grup?.length === 1 && !v.grup[0].coret) {
+    const icon = v.grup[0].e;
+    return icon === "🌸" ? tr("Sentuh tiap bunga satu kali. Baris kedua sudah dihitung?", "Touch each flower once. Have you checked the second row?", "每朵花點一次。第二排也數了嗎？")
+      : tr(`Sentuh tiap ${icon} sekali. Lanjutkan hitungan saat pindah baris.`, `Touch each ${icon} once. Keep counting as you move to the next row.`, `每個 ${icon} 點一次。換到下一排時接著數。`);
+  }
+  if (topic === "Numbers") {
+    if (/before/.test(prompt)) return tr(`Cari ${a}. Mundur satu langkah ke kiri.`, `Find ${a}. Take one step to the left.`, `找到 ${a}，往左走一格。`);
+    if (/after/.test(prompt)) return tr(`Cari ${a}. Maju satu langkah ke kanan.`, `Find ${a}. Take one step to the right.`, `找到 ${a}，往右走一格。`);
+    if (/10 more/.test(prompt)) return tr(`Tambah satu puluhan pada ${b}. Angka satuannya tetap.`, `Add one ten to ${b}. Keep the ones digit the same.`, `把 ${b} 加上一個十，個位數不變。`);
+    if (/halfway/.test(prompt)) return tr(`Dari ${a} dan ${b}, maju bersama ke tengah. Bertemu di mana?`, `Start at ${a} and ${b}. Move both fingers towards each other one step at a time.`, `從 ${a} 和 ${b} 同時向中間各移一格，在哪裡相遇？`);
+  }
+  if (/Number sentences|Missing addends/.test(topic)) return tr("Tutup kotaknya. Bagaimana membalik operasi untuk menemukan isinya?", "Cover the box. What operation would undo the one you see?", "把方框遮住，想想要用什麼運算倒推。");
+  if (topic === "Halves") return /^Half of/i.test(prompt)
+    ? tr("Kamu tahu setengahnya. Satukan dua bagian sebesar itu.", "You know one half. Put two equal halves together.", "已知一半，把兩個相同的半份合起來。")
+    : tr("Buat dua kelompok sama banyak. Hitung satu kelompok.", "Share into two equal groups. Count just one group.", "平均分成兩組，數其中一組。");
+  if (topic === "Grouping" && /how many (boxes|bags|groups|plates|baskets)/i.test(prompt)) return tr("Lingkari satu kelompok tiap kali. Hitung lingkarannya.", "Circle one group at a time. Count the circles.", "每組圈起來，再數一共有幾個圈。");
+  if (topic === "Telling time" && v?.j === "jam") return tr("Jarum pendek untuk jam. Hitung lima menit tiap angka yang dilewati jarum panjang.", "Read the short hand for hours. Count by fives from 12 for the long hand.", "短針看小時，長針從 12 開始每大格數五分鐘。");
+  if (topic === "Statistics") {
+    if (/mode/.test(prompt)) return tr("Buat satu tanda setiap kali nilai muncul. Cari yang tandanya paling banyak.", "Make a tally for each score. Which score appears most often?", "每個分數出現一次就畫一筆，找出現最多次的分數。");
+    if (/median/.test(prompt)) return tr("Urutkan dari kecil ke besar. Coret satu nilai di tiap ujung sampai tersisa bagian tengah.", "Sort the scores. Cross out one at each end until you reach the middle.", "由小到大排列，從兩端各劃掉一個，找出中間的數。");
+  }
+  if ((topic === "Geometry" && /triangle/.test(prompt)) || topic === "The missing angle") return tr("Jumlahkan dua sudut yang diketahui. Berapa lagi agar menjadi 180°?", "Add the two known angles. How much more makes 180°?", "把兩個已知角相加，離 180° 還差多少？");
+  if (topic === "Area" && /square|rectang/i.test(prompt)) return tr("Hitung kotak dalam satu baris, lalu kalikan dengan jumlah baris.", "Count the unit squares in one row, then multiply by the number of rows.", "先數一排有幾格，再乘以排數。");
+  if (topic === "3D shapes") return /wire/.test(prompt)
+    ? tr("Kelompokkan rusuk yang sama panjang. Ada berapa rusuk tiap ukuran?", "Group edges by length. How many edges have each length?", "按長度把邊分組，每種長度有幾條邊？")
+    : tr("Tandai satu per satu pada gambar. Cek juga bagian belakang yang tersembunyi.", "Mark each part once. Remember the parts hidden at the back.", "每個部分標記一次，別漏掉背面看不到的部分。");
+  if (topic === "Speed") return /how far/i.test(prompt)
+    ? tr("Kalikan jarak per jam dengan lama perjalanan.", "Multiply the distance covered each hour by the hours travelled.", "用每小時走的距離乘以小時數。")
+    : /how long|how many hours/i.test(prompt) ? tr("Bagi jarak dengan laju tiap jam.", "Divide the distance by the distance covered in one hour.", "用總距離除以每小時走的距離。")
+    : tr("Bagi jarak total dengan waktu tempuh.", "Divide total distance by travel time.", "總距離除以總時間。");
+  switch (topic) {
+    case "Frog jumps": return tr(`Mulai di ${a}. Lompat ${b} langkah, lalu ulangi lompatan yang sama.`, `Start at ${a}. Hop ${b} spaces, then repeat that hop.`, `從 ${a} 開始，跳 ${b} 格，再跳一次相同的距離。`);
+    case "Sock pairs": return /how many pairs/i.test(prompt)
+      ? tr(`Susun ${a} benda berdua-dua. Hitung pasangannya.`, `Put the ${a} items in twos. Count the pairs.`, `把 ${a} 件物品兩兩配對，再數有幾雙。`)
+      : tr("Gambar dua titik untuk setiap pasang. Hitung semua titik.", "Draw two dots for each pair. Count all the dots.", "每一雙畫兩個點，再數全部的點。");
+    case "How many more?": return tr(`Hitung maju dari ${b} ke ${a}. Hitung langkahnya saja.`, `Count up from ${b} to ${a}. Count just the steps.`, `從 ${b} 數到 ${a}，只算走了幾步。`);
+    case "Counting legs": return tr("Gambar empat kaki untuk setiap hewan pertama dan dua untuk setiap unggas.", "Draw four legs for each animal in the first group and two for each bird.", "第一組每隻畫四條腿，每隻鳥畫兩條腿。");
+    case "Number neighbours": return tr(`Maju satu dari ${a}. Cek dengan mundur satu dari ${b}.`, `Count one up from ${a}. Check by counting one back from ${b}.`, `從 ${a} 往後數一個，再從 ${b} 往前數一個來核對。`);
+    case "Train carriages": case "Garden tiles": return tr(`Buat ${a} baris, masing-masing ${b} titik. Berapa seluruhnya?`, `Make ${a} rows with ${b} dots in each. How many dots altogether?`, `畫 ${a} 排，每排 ${b} 個點，算算總共有多少點。`);
+    case "On and off the bus": return tr(`Mulai dari ${a}. Tambah yang naik, lalu kurangi yang turun.`, `Start with ${a}. Add those getting on, then subtract those getting off.`, `從 ${a} 開始，加上上車的人，再減去下車的人。`);
+    case "Mystery fruit": return tr("Dua apel sama nilainya. Bagi jumlah pertama menjadi dua, lalu cari nilai pisang.", "Both apples have the same value. Halve the first total, then use one apple to find the banana.", "兩個蘋果價值一樣，將第一個總數平分，再用一個蘋果的值求香蕉。");
+    case "Double it": return tr(`Gabungkan dua kelompok berisi ${a} tetes.`, `Imagine two groups of ${a} drops each. Put them together.`, `把兩組各有 ${a} 滴的蜂蜜合起來。`);
+    case "Party portions": return tr(`Bagikan ${a} kue ke ${b} anak sama rata. Cek dengan perkalian.`, `Share ${a} cakes equally among ${b} children. Check by multiplying back.`, `把 ${a} 塊蛋糕平均分給 ${b} 人，再用乘法驗算。`);
+    case "Ribbon lengths": return tr("Ubah meter menjadi sentimeter, lalu kurangi bagian yang dipotong.", "Convert the ribbon to centimetres, then subtract the piece cut off.", "先把緞帶的長度換成公分，再減去剪掉的部分。");
+    case "Counting wheels": return tr("Kelompokkan roda sepeda berdua-dua dan roda sepeda roda tiga bertiga-tiga.", "Count in twos for bicycles and threes for tricycles. Add the two totals.", "自行車每輛數兩輪，三輪車每輛數三輪，再加起來。");
+    case "Number machine": return tr(`Mulai dari ${c}. Kalikan dengan ${a} sebelum menambah ${b}.`, `Start with ${c}. Multiply by ${a} before adding ${b}.`, `從 ${c} 開始，先乘 ${a}，再加 ${b}。`);
+    case "Unit prices": return tr("Bagi harga total dengan jumlah barang yang sama.", "Divide the total cost by the number of identical items.", "總價除以相同物品的數量。");
+    case "Fencing a garden": return tr("Telusuri keempat sisi. Ada dua sisi panjang dan dua sisi lebar.", "Trace all four sides. Include two lengths and two widths.", "沿著四邊走一圈，長和寬都要算兩次。");
+    case "Average scores": return /missing/.test(prompt)
+      ? tr("Kalikan rata-rata dengan banyak nilai termasuk kotak. Kurangi jumlah nilai yang tampak.", "Multiply the mean by the number of scores, including the box. Subtract the known scores.", "平均數乘以包含空格的總個數，再減去已知分數的總和。")
+      : tr("Jumlahkan semua nilai sekali saja. Bagi dengan banyaknya nilai.", "Add every score once. Divide by the number of scores.", "每個分數加一次，再除以分數的個數。");
+    case "Digit cards": return tr("Susun dari besar ke kecil, lalu sebaliknya. Cari selisih kedua bilangan.", "Arrange the cards in descending order, then reverse them. Find the difference.", "從大到小排列，再反過來，求兩數的差。");
+    case "How many boats?": return tr("Bagi anak ke perahu penuh. Kalau tersisa satu anak saja, apa yang dibutuhkan?", "Fill the boats in groups. If even one child is left over, what else do you need?", "先把船坐滿，如果還剩一位小朋友，需要再做什麼？");
+    case "Tank volume": return tr("Hitung volume dalam dm³. Setiap dm³ sama dengan satu liter.", "Multiply the three inside dimensions. Each cubic decimetre holds one litre.", "把三個內部尺寸相乘，每立方公寸等於一公升。");
+    case "Cycling distances": return tr("Kalikan jarak tiap jam dengan jumlah jam.", "Multiply the distance in one hour by the number of hours.", "把每小時的距離乘以小時數。");
+    case "Chickens and goats": return tr("Bayangkan semua hewan berkaki dua. Tiap kambing menambah dua kaki lagi.", "Pretend every animal has two legs. Each goat adds two more legs.", "先假設每隻動物有兩條腿，每隻羊會再多兩條腿。");
+    case "Fractions of an amount": return tr("Bagi seluruhnya dengan penyebut, lalu ambil sebanyak pembilang.", "Divide by the denominator for one part, then take as many parts as the numerator.", "總量除以分母求出一份，再取分子所表示的份數。");
+    case "Path around a pool": return tr("Tambahkan lebar jalan pada kedua ujung tiap ukuran. Kurangi luas kolam dari luas luar.", "Add the path width at both ends of each dimension. Subtract the pool area from the outer area.", "長和寬的兩端都加上步道寬，再用外框面積減去泳池面積。");
+    case "Discount hunt": return tr("Cari persen yang masih harus dibayar. Kalikan dengan harga awal.", "Subtract the discount from 100%. Apply the remaining percentage to the original price.", "先用百分之百減去折扣率，再用原價乘以剩下的比率。");
+    case "Juice ratios": return tr("Jumlahkan bagian jus dan air. Cari volume satu bagian, lalu hitung bagian jus.", "Count all the parts of juice and water. Find one part, then scale up to the juice portion.", "把果汁和水的份數相加，求出一份的量，再算果汁的份量。");
+    case "Map scales": return tr("Kalikan jarak peta dengan faktor skala. Ubah cm ke km dengan membagi 100.000.", "Multiply the map length by the scale factor. Divide centimetres by 100,000 to get kilometres.", "圖上距離乘以比例尺的後項，再除以 100,000，把公分換成公里。");
+    case "Balance the scales": return tr("Kurangi kedua sisi dengan beban tambahan. Bagi sisa berat dengan jumlah kotak.", "Remove the extra weight from both sides. Divide the remaining weight by the number of boxes.", "兩邊減去額外的重量，再把剩下的重量除以箱數。");
+    case "Meeting in the middle": return tr("Kedua kereta menutup jarak bersama. Bagi jarak awal dengan jumlah lajunya.", "Both trains close the gap. Divide the initial distance by the sum of their speeds.", "兩車相向而行，用原來的距離除以兩車速度的和。");
+    case "Polygon diagonals":
+      if (/angles|triangles/.test(prompt)) return tr("Gambar garis dari satu sudut ke semua sudut yang tidak bersebelahan. Setiap segitiga memuat 180°.", "Draw diagonals from one corner to divide the shape into triangles. Each triangle contributes 180°.", "從同一頂點畫對角線把圖形分成三角形，每個三角形有 180°。");
+      return /start at/.test(prompt)
+        ? tr("Abaikan titik awal dan dua titik di sampingnya.", "Leave out the starting corner and its two neighbours.", "排除起點和相鄰的兩個頂點。")
+        : tr("Hitung pilihan dari tiap sudut. Tiap diagonal terhitung dari kedua ujungnya.", "Exclude the starting corner and its two neighbours. Each diagonal is counted from both ends.", "排除起點和相鄰的兩點，每條對角線會被兩端各算一次。");
+  }
+  return topicOrDiagram(q,lang) ?? tr("Tandai yang diketahui. Apa yang dicari?", "Mark what you know. What do you need to find?", "標出已知資訊，想想要找什麼。");
 }

@@ -7,8 +7,8 @@ import type { StoryAudio } from "./useStoryAudio";
 import { LOAD_TIMEOUT_MS } from "../lib/loading";
 
 // Mount one recorder per story line. Audio never enters progress, storage or requests.
-export default function Speaking({line,limit=15,oral=false,english=false,onRecorded,narration,retryRecording,children,renderLine}: {
-  line:string; limit?:number; oral?:boolean; english?:boolean; onRecorded?:()=>void;
+export default function Speaking({line,limit=15,oral=false,english=false,quiet=false,onRecorded,narration,retryRecording,children,renderLine}: {
+  line:string; limit?:number; oral?:boolean; english?:boolean; quiet?:boolean; onRecorded?:()=>void;
   narration?: StoryAudio; retryRecording?: () => void; children?: ReactNode;
   renderLine?: (controls: { recording: boolean; beforeListen: () => void }) => ReactNode;
 }) {
@@ -146,13 +146,16 @@ export default function Speaking({line,limit=15,oral=false,english=false,onRecor
         : narration.failed
         ? tr("Audio cerita belum bisa diputar. Kamu bisa membaca atau mencoba suara perangkat.", "The story recording could not play. You can read along or try the device voice.", "故事錄音暫時無法播放。你可以自己閱讀，或使用裝置語音。")
         : tr("Menyiapkan audio cerita…", "Loading story audio…", "正在載入故事錄音…")}</p>
-      <button type="button" className="soft" disabled={busy} onClick={narration.retry}>{tr("Coba lagi", "Try again", "再試一次")}</button>
+      {narration.failed && <button type="button" className="soft" disabled={busy} onClick={narration.retry}>{tr("Coba lagi", "Try again", "再試一次")}</button>}
     </>}
     {children}
   </div>}
   <section className="speaking">
     <strong>{tr("Latihan berbicara","Speaking practice","口說練習")}</strong>
-    <p>{oral ? tr("Putar ulang sebelum lanjut. Rekaman dihapus saat berpindah soal.","Listen back before moving on. Your recording is discarded when you leave this question.","請先聽自己的錄音。離開此題後錄音將刪除。") : english ?
+    <p>{oral ? tr("Putar ulang sebelum lanjut. Rekaman dihapus saat berpindah soal.","Listen back before moving on. Your recording is discarded when you leave this question.","請先聽自己的錄音。離開此題後錄音將刪除。") : quiet || narration?.failed ?
+      tr("Baca dengan lantang. Putar ulang rekamanmu sebelum pindah halaman. Setelah itu, rekaman akan dihapus.",
+        "Read aloud. Play your clip back before you leave this page. It will then be deleted.",
+        "請大聲朗讀。換頁前可以回聽錄音，換頁後錄音就會刪除。") : english ?
       tr("Dengar dan tirukan. Bandingkan pelafalanmu sebelum berpindah halaman dan rekaman dihapus.",
         "Listen, repeat, then compare your pronunciation. Your clip disappears when you leave this line.",
         "聆聽、跟讀，再比較發音。離開這一句就會刪除錄音。") :
@@ -160,7 +163,7 @@ export default function Speaking({line,limit=15,oral=false,english=false,onRecor
       "Listen, repeat and compare tones. Your clip stays on this device and disappears when you leave the line.",
       "聆聽、跟讀，再比較聲調。錄音只留在本機，離開這一句就會刪除。")}</p>
     <div className="tools">
-      {!oral && <fieldset disabled={busy} onClick={()=>player.current?.pause()}>
+      {!oral && !quiet && <fieldset disabled={busy} onClick={()=>player.current?.pause()}>
         {narration && (!narration.failed || narration.source === "device") ? <ListenButtons play={narration.replay}/> :
           <TombolSuara teks={line} chinese={!english} autoPlay={!busy && !url && phase!=="failed" && !document.hidden} />}
       </fieldset>}

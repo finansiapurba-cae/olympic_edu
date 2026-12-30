@@ -36,6 +36,7 @@ try {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   page.setDefaultTimeout(8000);
+  page.setDefaultNavigationTimeout(45000); // A cold Vite start may also optimize dependencies.
   await page.goto("http://127.0.0.1:"+vite.httpServer.address().port+"/en/");
   const positions = {pictures:new Set(), stamps:new Set(), boxes:new Set()};
   for (const name of ["english","mandarin"]) {

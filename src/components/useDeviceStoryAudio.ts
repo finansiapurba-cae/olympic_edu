@@ -15,6 +15,7 @@ export function useDeviceStoryAudio(enabled: boolean, story: Story, english: boo
   const generation = useRef(0);
   const cancelVoice = useRef<() => void>();
   const started = useRef(false);
+  const awaitingRetry = useRef(false);
   const timer = useRef<number>();
   const offset = useRef(0);
   const lastPlay = useRef<"line" | "story">("line");
@@ -39,14 +40,15 @@ export function useDeviceStoryAudio(enabled: boolean, story: Story, english: boo
     const id = generation.current;
     offset.current = from;
     lastPlay.current = kind;
+    awaitingRetry.current = false;
     setFailed(false);
     changeMode(kind);
     const fail = () => {
       if (id !== generation.current) return;
-      const report = !automatic || active.current === "story";
       stop();
-      // A browser may require an explicit tap before it allows speech. Keep Play available.
-      if (report) setFailed(true);
+      // Avoid repeating a failed autoplay request on every manual page turn.
+      awaitingRetry.current = true;
+      setFailed(true);
     };
     try {
       timer.current = window.setTimeout(fail, LOAD_TIMEOUT_MS);
@@ -75,7 +77,12 @@ export function useDeviceStoryAudio(enabled: boolean, story: Story, english: boo
   }, [cancel, changeMode, stop]);
 
   useEffect(() => {
-    if (!enabled || !bisa || !story.lines[page]) return;
+    if (!enabled) {
+      awaitingRetry.current = false;
+      setFailed(false);
+      return;
+    }
+    if (!bisa || !story.lines[page] || awaitingRetry.current) return;
     offset.current = 0;
     setFailed(false);
     // Let the next illustration settle before reading it. Pause and manual turns clear this timer.

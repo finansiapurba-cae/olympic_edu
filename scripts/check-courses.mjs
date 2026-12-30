@@ -330,7 +330,7 @@ try {
   }
   console.log("Checked the daily mission, its gift and Bibi's home.");
   console.log("Checked review intervals, daily progress, 18 math cases in three languages, character recipes, mini questions and answer migration.");
-  const { storyFrame, genres } = await vite.ssrLoadModule("/src/data/stories.ts");
+  const { storyFrame, genres, series } = await vite.ssrLoadModule("/src/data/stories.ts");
   const { chineseStories } = await vite.ssrLoadModule("/src/data/chineseStories.ts");
   const { englishStories } = await vite.ssrLoadModule("/src/data/englishStories.ts");
   const { englishWords } = await vite.ssrLoadModule("/src/lib/englishLookup.ts");
@@ -475,26 +475,49 @@ try {
     assert.equal(new Set(books.map(book => book.lines.map(line => line[language]).join(""))).size, books.length);
   }
   assert.equal(books.filter(book => book.englishAudio).length, 4);
+  assert.equal(series.length, 2);
+  for (const library of [englishStories, chineseStories]) {
+    const inLibrary = id => library.some(book => book.id === id);
+    const trilogy = series.find(collection => collection.books.every(inLibrary));
+    assert(trilogy?.title.every(Boolean));
+    assert.equal(new Set(trilogy.books).size, 3);
+  }
+  let details = 0, bookQuestions = 0;
   for (const story of books) {
     const english = englishStories.includes(story);
     assert(genres[story.genre] && story.title.every(Boolean));
-    assert(story.lines.length >= 4 && story.lines.every(line => line.length === 3 && line.every(Boolean)));
-    assert.equal(story.quiz.length, 2);
-    for (const [question, options, answer] of story.quiz) {
+    assert(story.lines.length >= 6 && story.lines.every(line => line.length === 3 && line.every(Boolean)));
+    assert.deepEqual(story.quiz.map(q => q[3].skill), ["recall","recall","sequence","inference"], story.id);
+    for (const [index, [question, options, answer, clue]] of story.quiz.entries()) {
+      bookQuestions++;
+      assert(Number.isInteger(clue.page) && clue.page > 0 && clue.page <= story.lines.length, question);
+      assert(Number.isInteger(clue.look) && clue.look >= 0 && clue.look <= story.lines.length, question);
+      assert.notEqual(clue.look, clue.page, "Do not show the answer page before an attempt: " + question);
+      const previewFrame = storyFrame(story, english, story.lines.length + index);
+      const clueFrame = storyFrame(story, english, clue.page - 1);
+      assert(previewFrame.tile !== clueFrame.tile || previewFrame.sheet !== clueFrame.sheet, question);
+      if (clue.icons) assert(clue.icons.length === 3 && clue.icons.every(Boolean), question);
+      if (clue.skill === "inference") assert(clue.why?.length === 3 && clue.why.every(Boolean), question);
       assert(question && options[answer] && options.every(Boolean));
       assert.equal(new Set(options).size, 3);
       for (const text of [question, ...options]) assert.equal(/\p{Script=Han}/u.test(text), !english, text);
     }
     for (let page = 0; page <= story.lines.length + story.quiz.length; page++) {
-      const {sheet, tile, size} = storyFrame(story, english, page);
+      const {sheet, tile, size, detail} = storyFrame(story, english, page);
       assert(statSync("src/assets/stories/" + sheet + ".webp").size > 0);
       const preview = statSync("src/assets/story-previews/" + sheet + ".webp");
       assert(preview.size > 0 && preview.size < 65536, sheet);
       assert(Number.isInteger(tile) && tile >= 0 && tile < size * size, story.id);
       if (page < story.lines.length) {
         const frame = sheet + "/" + tile;
-        assert(!frames.has(frame), frame);
-        frames.add(frame);
+        if ("row" in story.art && (page === 1 || page === 4)) {
+          const previous = storyFrame(story, english, page - 1);
+          assert(detail && previous.sheet === sheet && previous.tile === tile, story.id);
+          details++;
+        } else {
+          assert(!detail && !frames.has(frame), frame);
+          frames.add(frame);
+        }
       }
     }
     if (!story.englishAudio) continue;
@@ -505,7 +528,10 @@ try {
     assert.equal(pages[0], 0);
     assert(pages.every((time,i)=>Number.isFinite(time) && (!i || time > pages[i-1])),file);
   }
-  console.log("Checked 1,500 Band A questions and 150 mini questions, sound effects, 50 stories,", frames.size, "illustrated lines and four narration tracks.");
+  assert.equal(frames.size, 213);
+  assert.equal(details, 92);
+  assert.equal(bookQuestions, 200);
+  console.log("Checked 1,500 Band A questions and 150 mini questions, sound effects, 50 stories,", frames.size + details, "illustrated pages,", bookQuestions, "reading questions and four narration tracks.");
   const ids = new Set();
   const nodes = new Set();
   const { mathModels } = await vite.ssrLoadModule("/src/data/theoryMath.ts");

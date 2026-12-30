@@ -2,8 +2,10 @@ import { isSains } from "../lib/mapel";
 import { useEffect, useRef, useState } from "react";
 import { meta } from "../data/bank";
 import { useBahasa } from "../i18n";
-import { arithmetic, labels, lookup, normalize, translate, wordHint } from "../lib/bibi";
-import { mathTip, problemTip } from "../lib/bibiTips";
+import { arithmetic, labels, lookup, normalize, translate } from "../lib/bibi";
+import { mathTip } from "../lib/bibiTips";
+import { coachTip } from "../lib/bibiCoach";
+import { example as workedExample } from "../lib/bibiPractice";
 import { acak } from "../lib/util";
 import type { Bahasa, Huruf, Soal } from "../types";
 import type { BibiContext } from "./Bibi";
@@ -46,6 +48,7 @@ export default function BibiChat({ pool, words = [], lesson }: BibiContext) {
   const example = chinese ? current.teks.en.pilihan[current.kunci] : "34 − 12";
   const help = lesson && !lesson.checked
     ? tr("Aku bisa beri petunjuk. Coba jawab dulu, lalu kita bahas bersama.", "I can give a clue. Try the question first, then we can go through the answer.", "我可以給你提示。先試試看，答完再一起看解法。")
+    : lesson ? tr("Kita bisa membahas jawabanmu atau mencoba contoh lain.", "We can go through your answer or try a separate example.", "我們可以一起看看解法，或練習另一個例子。")
     : english ? tr("Coba kuis, lihat contoh, atau ketik frasa bahasa Inggris dari topik ini.",
       "Try a quiz, see an example or type an English phrase from this topic.",
       "試試小測驗、看看例句，或輸入這個主題的英文短語。")
@@ -65,9 +68,7 @@ export default function BibiChat({ pool, words = [], lesson }: BibiContext) {
   };
   const buttons: Action[] = lesson ? [lesson.checked ? "explain" : "hint", "example"] :
     active ? ["hint"] : chinese ? ["practice", "example", "talk"] : ["practice", "hint", "example"];
-  const tip = (q: Soal) => q.mapel === "zh" ? wordHint(q, bahasa) : q.mapel === "eng"
-    ? tr("Baca setiap pilihan dengan lantang. Mana yang cocok dengan situasinya?", "Read each choice aloud. Which one fits the situation?", "把選項念出來，哪一個適合這個情境？")
-    : problemTip(q, bahasa);
+  const tip = (q: Soal) => coachTip(q, bahasa);
   const recent = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const box = area.current;
@@ -94,17 +95,12 @@ export default function BibiChat({ pool, words = [], lesson }: BibiContext) {
     if (intent === "hint") return { text: tip(focus) };
     if (intent === "explain" && !active && (lesson?.checked || last)) return { solution: lesson?.question ?? last };
     if (intent === "example" && !active) {
-      if (chinese) {
-        if (lesson && !lesson.checked) {
-          return { text: tr("Apa yang cocok di sini?", "What would fit here?", "這裡可以填什麼？"),
-            phrase: [current.teks.en.pembahasan[1].replace(example, "＿"), ""] };
-        }
-        return {solution:last ?? current};
-      }
-      const sample = pool.find(q => q.id !== focus.id && q.topik.en === focus.topik.en);
-      return sample ? {question: sample, pick: sample.kunci, solution: sample} : {text:tip(focus)};
+      if (chinese && !lesson) return { solution: focus };
+      return { text: workedExample(focus, pool, bahasa, lesson?.completed) };
     }
-    if (lesson && !lesson.checked) return { text: help + "\n" + tip(current) };
+    // A lesson may contain unseen questions. Keep text queries scoped to the current item
+    // even once it has been checked, so the map's general lookup cannot reveal the next one.
+    if (lesson) return lesson.checked ? { solution: current } : { text: tip(current) };
     if (intent === "practice" && !lesson && !active) {
       const q = acak(pool.filter(q => q.id !== last?.id))[0] ?? current;
       return {text: tr("Pilih jawaban atau ketik A–D.","Tap a choice or type A–D.","點選答案或輸入 A–D。"), question:q};

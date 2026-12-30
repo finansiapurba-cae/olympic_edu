@@ -1,3 +1,4 @@
+import { EnglishVisual } from "./ExamVisual";
 import { useState } from "react";
 import { match, type Exam, type Item } from "../data/englishPaper";
 import { englishTopics } from "../data/englishSets";
@@ -16,6 +17,7 @@ function Question({item,value,checked,change,check}:QuestionProps<Item>) {
     {item.passage && <div className="test-passage" tabIndex={0}>{item.passage}</div>}
     {item.audio && <AudioPrompt relaxed item={item} first={1} last={1} done={checked} heard={heard} onPlay={()=>setHeard(true)} onHelp={()=>{}}/>}
     <h2>{item.prompt}</h2>
+    <EnglishVisual item={item} listening={!!item.audio}/>
     {item.options ? <div className="test-options">{item.options.map((option,i)=>
       <button key={option} type="button" disabled={checked} aria-pressed={value===option}
         className={checked && match(item,option) ? "keyed" : checked && value===option ? "missed" : ""}

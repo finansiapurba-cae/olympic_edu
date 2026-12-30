@@ -192,6 +192,9 @@ export default function Jalur({
 
   return (
     <main className="mx-auto w-full max-w-6xl px-3 pb-14 sm:px-6 sm:pb-6">
+      {/* Keep the subject buttons under the same fingertip while the question bank loads. */}
+      {mode === "map" && !units && !pathError &&
+        <div className="my-3 h-[65px] rounded-[18px] bg-slate-100" aria-hidden="true"/>}
       {mode === "map" && nextUnit && nextStep && (
         <button type="button" className="continue-lesson" onClick={resume}>
           <span className="continue-play" aria-hidden="true">▶</span>

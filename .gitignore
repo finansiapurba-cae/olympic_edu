@@ -5,3 +5,6 @@ tsconfig.tsbuildinfo
 *.zip
 .wrangler
 .env.local
+
+# Local picture sprite built when Vite loads
+/src/scene-art.svg

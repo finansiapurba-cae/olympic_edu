@@ -9,6 +9,8 @@ const convert = Converter({ from: "tw", to: "cn" });
 customPinyin({ "只做":"zhǐ zuò", "只看":"zhǐ kàn", "只剩":"zhǐ shèng", "只喝":"zhǐ hē" });
 // Story readings after conversion for lookup (種子 vs. 種在, 隻 vs. 只).
 customPinyin({
+  "妳":"nǐ", "位子":"wèi zi", "重写":"chóng xiě", "球还给":"qiú huán gěi",
+  "第一更重要":"dì yī gèng zhòng yào", "闻一闻":"wén yi wén", "一会儿":"yí huì ér",
   "种子种在":"zhǒng zi zhòng zài", "背着绿色":"bēi zhe lǜ sè", "只戴":"zhǐ dài",
   "长出粉红色":"zhǎng chū fěn hóng sè", "看得更远":"kàn de gèng yuǎn",
   "跑得快":"pǎo de kuài", "开心地坐":"kāi xīn de zuò", "一口一口":"yì kǒu yì kǒu",

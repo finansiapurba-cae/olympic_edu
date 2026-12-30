@@ -1,3 +1,4 @@
+import { EnglishVisual } from "./ExamVisual";
 import { SoundButton } from "./SoundPanel";
 import { useEffect, useRef, useState } from "react";
 import { useBahasa } from "../i18n";
@@ -8,13 +9,14 @@ import { match, words, type Exam, type Item, type Skill } from "../data/englishP
 import { englishTests, testSections, attemptId } from "../data/englishTests";
 import Speaking from "./Speaking";
 import Ikon from "./Ikon";
+import SoundCheck from "./SoundCheck";
 import { AudioPrompt, Sentence } from "./ExamParts";
 import EnglishSets from "./EnglishSets";
 import "./EnglishExam.css";
 import { PaperPicker, usePaperIndex } from "./PaperPicker";
 import { ModeSwitch } from "./TopicSets";
 
-type Attempt = { end:number; at:number; answers:string[]; flags:number[]; heard:string[]; assisted:boolean; submitted:boolean };
+type Attempt = { end:number; at:number; answers:string[]; flags:number[]; heard:string[]; assisted:boolean; readingMode?:boolean; submitted:boolean };
 type Book = Record<string,Attempt>;
 type Props = { learner:string; trial:boolean; subscribe?:()=>void };
 const clock = (s:number)=>Math.floor(s/60).toString().padStart(2,"0")+":"+(s%60).toString().padStart(2,"0");
@@ -129,13 +131,19 @@ function EnglishExam({exam,learner,trial,subscribe,selected,choose}: Props & {
     try { localStorage.setItem(storage,JSON.stringify(next)); setUnsaved(false); }
     catch {setUnsaved(true);reportStorageFailure();}
   }
-  function begin(id:NonNullable<typeof selected>,retake=false) {
+  const [pending,setPending]=useState<{id:NonNullable<typeof selected>;retake:boolean}>();
+  function begin(id:NonNullable<typeof selected>,retake=false,readingMode?:boolean) {
     if (locked(id)) {subscribe?.();return;}
     const p=papers.find(s=>s.id===id)!;
-    if(!book[keyFor(id)] || retake) save(id,{at:0,end:Date.now()+p.minutes*60000,answers:p.items.map(()=>""),flags:[],heard:[],assisted:false,submitted:false});
+    if ((!book[keyFor(id)] || retake) && readingMode===undefined && p.items.some(q=>q.audio)) {
+      setConfirm(null); setPending({id,retake}); return;
+    }
+    setPending(undefined);
+    if(!book[keyFor(id)] || retake) save(id,{at:0,end:Date.now()+p.minutes*60000,answers:p.items.map(()=>""),flags:[],heard:[],assisted:!!readingMode,readingMode,submitted:false});
     choose({exam,id});setConfirm(null);setNow(Date.now());
   }
   const warning=unsaved && <p role="alert">{tr("Penyimpanan tidak tersedia. Jangan muat ulang.","Storage unavailable. Keep this page open.","無法儲存，請勿重新載入。")}</p>;
+  if(pending) return <SoundCheck start={mode=>begin(pending.id,pending.retake,mode)} cancel={()=>setPending(undefined)}/>;
   if(!paper || !attempt || locked(paper.id)) {
     const sectionRow = ({id,items,minutes}: typeof papers[number]) => {
       const a=book[keyFor(id)];
@@ -243,10 +251,11 @@ function EnglishExam({exam,learner,trial,subscribe,selected,choose}: Props & {
         <small>{item.group}</small>
         {item.passage && <div className="test-passage" key={item.group} tabIndex={0}>{item.passage}</div>}
         {item.chart && <table>{item.chart.map((row,r)=><tbody key={r}><tr>{row.map((cell,i)=>r===0||!i?<th key={i}>{cell}</th>:<td key={i}>{cell}</td>)}</tr></tbody>)}</table>}
-        {item.audio && <AudioPrompt key={audioKey+done} item={item} first={relate[0]+1} last={relate[relate.length-1]+1} done={done}
+        {item.audio && <AudioPrompt readingMode={a.readingMode} key={audioKey+done} item={item} first={relate[0]+1} last={relate[relate.length-1]+1} done={done}
           onPlay={()=>change({heard:heard?a.heard:[...a.heard,audioKey],assisted:a.assisted||heard})}
           onHelp={()=>change({assisted:true})} heard={heard} />}
         <h2>{at+1}. {item.prompt}</h2>
+        <EnglishVisual item={item} listening={!!item.audio}/>
         {item.options ? <div className="test-options">{item.options.map((option,i)=>
           <button key={option} disabled={done} aria-pressed={response===option} className={done && match(item,option)?"keyed":""}
             onClick={()=>answer(option)}><b>{String.fromCharCode(65+i)}</b>{option}</button>)}</div> :

@@ -240,6 +240,16 @@ try {
   await ready(e);
   assert.equal((await get(e, other("first"))).progress.jalur.kelas, 6);
   console.log("Passed simultaneous first saves and conflict during account reset.");
+  // Open the signed-in form without ever sending a report.
+  await d.locator(".continue-lesson").click();
+  const report = d.getByRole("button", {name:/^Report question/});
+  await report.click();
+  const id = await d.locator(".lesson [data-question-visual]").first().getAttribute("data-question-visual");
+  assert.ok(id);
+  await d.getByRole("dialog").getByText("Question reported: "+id,{exact:true}).waitFor();
+  await d.keyboard.press("Escape");
+  await d.getByRole("dialog").waitFor({state:"hidden"});
+  console.log("Passed question report with automatic ID.");
   assert.deepEqual(errors, []);
   console.log("Passed local-only reset, restore, blocked storage and cancellation on backup failure.");
 } catch (err) {

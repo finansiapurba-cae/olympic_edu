@@ -87,6 +87,8 @@ async function run(browser, base, width) {
     assert.match(await page.evaluate(() => window.utterances.at(-1).text), /^every word/);
     await page.clock.resume();
     await tap(play);
+    await waitForLine("^He sang it to Mum");
+    await lastEnds();
     await waitForLine("^On stage,");
     // A lookup interrupts continuous reading. The glossary can replay independently.
     await tap(page.locator(".reader .lookup-word").first());
@@ -99,7 +101,7 @@ async function run(browser, base, width) {
     await lastEnds();
     await waitForPlay(/device voice/i);
     await page.clock.runFor(650);
-    await waitForPage(3);
+    await waitForPage(4);
     // Continuous reading stays stopped when the learner asks for the microphone.
     await tap(play);
     await tap(page.locator(".reader button.record"));
@@ -112,7 +114,9 @@ async function run(browser, base, width) {
     await tap(page.locator(".reader").getByRole("button", {name:"Try again", exact:true}));
     await waitForPlay(/pause/i);
     await lastEnds();
-    await waitForLine("^He sang");
+    await waitForLine("^He took a deep breath");
+    await lastEnds();
+    await waitForLine("^He sang the whole");
     await lastEnds();
     await page.locator(".reader h2").filter({hasText: "What went wrong"}).waitFor();
     await play.waitFor({state:"detached"});
@@ -132,6 +136,23 @@ async function run(browser, base, width) {
       await tap(page.locator('.language-picker button[lang="' + lang + '"]:visible').first());
       await waitForPlay(label);
     }
+    await tap(page.locator('.language-picker button[lang="en"]:visible').first());
+    // A failure on auto-read must be visible. Repeated failures leave a usable silent path.
+    const fail = () => page.evaluate(() => window.utterances.at(-1).onerror({error:"synthesis-failed"}));
+    const count = () => page.evaluate(() => window.utterances.length);
+    const beforeRetry = await count();
+    await fail();
+    await tap(page.locator(".reader").getByRole("button", {name:"Try again", exact:true}));
+    await page.waitForFunction(n => window.utterances.length > n, beforeRetry);
+    await fail();
+    await tap(choose("Read on my own"));
+    const quiet = await count();
+    await tap(page.locator(".reader .page-nav .primary"));
+    await waitForPage(2);
+    await page.clock.runFor(450);
+    assert.equal(await count(), quiet, "No device autoplay while reading independently");
+    await tap(choose("Enable narration"));
+    await page.waitForFunction(n => window.utterances.length > n && window.utterances.at(-1).lang === "zh-TW", quiet);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 }

@@ -10,6 +10,7 @@ export type Attempt = {
   index: number;
   answers: number[];
   assisted: boolean;
+  readingMode?: boolean;
   submitted: boolean;
   layout: 2;
 };

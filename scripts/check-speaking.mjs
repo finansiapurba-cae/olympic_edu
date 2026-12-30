@@ -105,6 +105,7 @@ async function check(browser, base, width) {
     // In a mixed mini test, self-reported speech must not change the raw score.
     await get("Full tests").click();
     await page.locator("#exam-toefl .exam-mini").click();
+    await page.locator(".sound-check .start-reading").click();
     await page.locator(".sheet-grid button").last().click();
     await get("I spoke aloud").click();
     await get("Submit section").click();
@@ -116,6 +117,7 @@ async function check(browser, base, width) {
     assert.match(await page.locator(".test-review").innerText(), /Practised · self-reported/);
     await get("Retake").click();
     await get("Confirm").click();
+    await page.locator(".sound-check .start-reading").click();
     await get("Submit section").click();
     await get("Confirm").click();
     assert.match(await page.locator(".test-results").innerText(), /0\/1 practised · 1 skipped · Ungraded/);

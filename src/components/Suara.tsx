@@ -105,12 +105,10 @@ export default function TombolSuara({ teks, tampilTeks, chinese = false, autoPla
   if (chinese && !bisa) return <p role="status" className="mt-3 text-sm text-redup">{fallback ?? t.tanpaSuara}</p>;
   if (!bisa)
     return (
-      <p className="mt-4 rounded-2xl bg-[#FFF7E0] px-4 py-3 text-sm font-semibold text-[#92400E]">
+      <div className="mt-4 rounded-2xl bg-[#FFF7E0] px-4 py-3 text-sm font-semibold text-[#92400E]">
         {t.suaraTidakAda}{" "}
-        <b lang="en" className="text-base">
-            {tampilTeks || teks}
-        </b>
-      </p>
+        {tampilTeks && <b lang="en" className="text-base">{tampilTeks}</b>}
+      </div>
     );
   return (
     <ListenButtons play={play}>

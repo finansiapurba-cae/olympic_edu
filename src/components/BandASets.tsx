@@ -1,3 +1,5 @@
+import { MandarinVisual } from "./ExamVisual";
+import { Pictograms } from "./Picture";
 import { useState } from "react";
 import examReadings from "../data/bandAPinyin.json";
 import readings from "../data/pinyin.json";
@@ -25,13 +27,14 @@ function Question({item,value,checked,check}:QuestionProps<Item>) {
       {item.audio && !checked && <button type="button" className="set-soft" aria-pressed={show} onClick={()=>setShow(!show)}>{tr("Teks","Text","文字")}</button>}
       <PinyinSwitch active={hints} toggle={()=>{pinyinOn=!hints;setHints(!hints);}}/>
     </div>
-    {item.image && <div className="set-picture">{item.image}</div>}
+    {item.image && <div className="set-picture"><Pictograms text={item.image}/></div>}
     {(item.text || (item.audio && reveal)) && <p className="set-prompt" lang="zh-Hant"><Pinyin text={prompt} reading={dictionary[prompt]} show={hints}/></p>}
+    <MandarinVisual item={item}/>
     <div className="test-options" lang="zh-Hant">{item.choices.map((choice,i)=>
       <button key={i} type="button" disabled={checked} aria-pressed={value===String(i)}
         className={(/\p{Script=Han}/u.test(choice)?"":"picture-choice ")+(checked && i===item.answer ? "keyed" : checked && value===String(i) ? "missed" : "")}
         onClick={()=>check(String(i))}><b>{item.spokenOptions ? i+1 : "ABCDEF"[i]}</b>
-        {(!item.spokenOptions || reveal || hints) && <Pinyin text={choice} reading={dictionary[choice]} show={hints}/>}</button>)}</div>
+        {(!item.spokenOptions || reveal || hints) && (/\p{Extended_Pictographic}/u.test(choice) ? <span><Pictograms text={choice}/></span> : <Pinyin text={choice} reading={dictionary[choice]} show={hints}/>)}</button>)}</div>
     {checked && <p className="set-key" lang="zh-Hant"><Pinyin text={item.clue} reading={dictionary[item.clue]} show={hints}/></p>}
   </div>;
 }

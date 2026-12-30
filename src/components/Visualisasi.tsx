@@ -1,7 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { ReactNode } from "react";
+import { Fragment, useId, useState, type ReactNode } from "react";
+import "./MathSupport.css";
 import { useBahasa } from "../i18n";
 import MathText from "./MathText";
+import { Picture } from "./Picture";
 import WordSentence from "./WordSentence";
 import type { SpesVisual } from "../types";
 
@@ -44,25 +46,41 @@ const Lbl = ({ t }: { t: any }) => <MathText text={String(t)} />;
 /* ---------- jenis-jenis gambar ---------- */
 
 function Hitung({ s, tampil }: P) {
+  const { bahasa } = useBahasa();
+  const [marks, setMarks] = useState<string[]>([]);
+  const instruction = {
+    id: "Ketuk benda yang sudah kamu hitung. Ketuk lagi untuk membatalkan.",
+    en: "Tap an object as you count it. Tap again to unmark it.",
+    zh: "每數一個就點一下，再點一下可取消標記。",
+  };
   return (
-    <div>
-      <div className="flex flex-wrap items-center justify-center gap-2">
+    <div className="oe-count">
+      {!tampil && <p className="mb-3 text-sm font-bold text-tinta">{instruction[bahasa]}</p>}
+      <div className="flex flex-wrap items-center justify-center gap-3">
         {s.grup.map((g: any, gi: number) => (
-          <div key={gi} className="flex items-center gap-2">
-            {gi > 0 && s.op && <span className="text-2xl font-extrabold text-utama">{s.op === "-" ? "−" : s.op}</span>}
-            <div className="flex max-w-[260px] flex-wrap justify-center gap-1 rounded-xl bg-white/80 p-2 ring-1 ring-garis">
+          <Fragment key={gi}>
+          {gi > 0 && s.op && <span className="text-lg font-extrabold text-utama">{s.op === "-" ? "−" : s.op}</span>}
+          <div className="flex max-w-full flex-col items-center gap-1">
+            <div className="oe-count-grid" style={{ gridTemplateColumns: `repeat(${Math.min(g.n,5)}, minmax(0, 44px))` }}>
               {Array.from({ length: g.n }, (_, i) => {
-                const dicoret = tampil && g.coret && i >= g.n - g.coret;
-                return (
-                  <span key={i} className={`relative text-2xl leading-none ${dicoret ? "opacity-35" : ""}`}>
-                    {g.e}
-                    {dicoret && <span className="absolute inset-0 grid place-items-center text-xl font-black text-salah">✕</span>}
-                  </span>
-                );
+                const id = gi + "-" + i;
+                const marked = marks.includes(id);
+                const icon = <Picture text={g.e}/>;
+                if (tampil) {
+                  const crossed = g.coret && i >= g.n - g.coret;
+                  return <span key={i} className={crossed ? "oe-object oe-cross" : "oe-object"}>{icon}
+                    {crossed && <span className="sr-only">{{ id:"dicoret", en:"crossed out", zh:"已劃掉" }[bahasa]}</span>}
+                  </span>;
+                }
+                return <button key={i} type="button" className="oe-object" aria-pressed={marked}
+                  onClick={() => setMarks(xs => xs.includes(id) ? xs.filter(x => x !== id) : [...xs,id])}>
+                  {icon}{marked && <span className="oe-check" aria-hidden="true">✓</span>}
+                </button>;
               })}
-              <span className="w-full text-center text-xs font-bold text-redup">{!tampil && s.grup.length === 1 && g.n === s.hasil ? "?" : g.n}</span>
             </div>
+            <span className="text-sm font-extrabold text-tinta">{!tampil && s.grup.length === 1 && g.n === s.hasil ? "?" : g.n}</span>
           </div>
+          </Fragment>
         ))}
       </div>
       <Hasil tampil={tampil}>{s.hasil}</Hasil>
@@ -209,6 +227,7 @@ function Susunan({ s, tampil }: P) {
 }
 
 function Garis({ s, tampil }: P) {
+  const marker = useId();
   const { min, max } = s;
   const W = 640, x0 = 30, x1 = W - 30, y = 92;
   const X = (v: number) => x0 + ((v - min) / (max - min || 1)) * (x1 - x0);
@@ -230,14 +249,14 @@ function Garis({ s, tampil }: P) {
       {ticks.map((v) => (
         <g key={v}>
           <line x1={X(v)} y1={y - 6} x2={X(v)} y2={y + 6} stroke={GARIS} strokeWidth="2" />
-          {(rentang <= 24 || v % (langkah * (rentang > 150 ? 2 : 1)) === 0) && (
+          {!titik.has(v) && !(s.tanya === v && (tampil || !s.tanyaNanti || lompat.length)) && (rentang <= 24 || v % (langkah * (rentang > 150 ? 2 : 1)) === 0) && (
             <text x={X(v)} y={y + 24} textAnchor="middle" fontSize="13" fill={REDUP} fontWeight="600">
               {label(v)}
             </text>
           )}
         </g>
       ))}
-      {[...titik].map((v) => (
+      {[...titik].filter(v => !(v === s.tanya && tampil)).map((v) => (
         <g key={`t${v}`}>
           <circle cx={X(v)} cy={y} r="7" fill={BIRU} />
           <text x={X(v)} y={y + 24} textAnchor="middle" fontSize="14" fill={BIRU} fontWeight="800">
@@ -249,7 +268,7 @@ function Garis({ s, tampil }: P) {
         const a = X(l.dari), b = X(l.ke), mid = (a + b) / 2, h = Math.min(60, 18 + Math.abs(b - a) / 4);
         return (
           <g key={i}>
-            <path d={`M ${a} ${y - 4} Q ${mid} ${y - 4 - h * 2} ${b} ${y - 4}`} fill="none" stroke={i % 2 ? JINGGA : BIRU_MUDA} strokeWidth="3" markerEnd="url(#panah)" />
+            <path d={`M ${a} ${y - 4} Q ${mid} ${y - 4 - h * 2} ${b} ${y - 4}`} fill="none" stroke={i % 2 ? JINGGA : BIRU_MUDA} strokeWidth="3" markerEnd={`url(#${marker})`} />
             <text x={mid} y={y - 4 - h - 4} textAnchor="middle" fontSize="14" fontWeight="800" fill={i % 2 ? JINGGA : BIRU}>
               {l.label}
             </text>
@@ -265,7 +284,7 @@ function Garis({ s, tampil }: P) {
         </g>
       )}
       <defs>
-        <marker id="panah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <marker id={marker} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M 0 0 L 10 5 L 0 10 z" fill={GARIS} />
         </marker>
       </defs>
@@ -953,7 +972,7 @@ function Siklus({ s, tampil }: P) {
   );
 }
 
-function BatangPecahan({ a, b, tampil = true, sembunyi = false, sorot = false }: { a: number; b: number; tampil?: boolean; sembunyi?: boolean; sorot?: boolean }) {
+function BatangPecahan({ a, b, maskLabel, tampil = true, sembunyi = false, sorot = false }: { a: number; b: number; maskLabel?: boolean; tampil?: boolean; sembunyi?: boolean; sorot?: boolean }) {
   const utuh = Math.max(1, Math.ceil(a / b));
   return (
     <div className={`flex flex-col gap-1 rounded-lg p-1 ${sorot ? "ring-2 ring-jingga" : ""}`}>
@@ -966,7 +985,7 @@ function BatangPecahan({ a, b, tampil = true, sembunyi = false, sorot = false }:
         </div>
       ))}
       <span className="text-center text-sm font-extrabold text-tinta">
-        <MathText text={sembunyi && !tampil ? `$\\frac{?}{${b}}$` : `$\\frac{${a}}{${b}}$`} />
+        <MathText text={maskLabel && !tampil ? "?" : sembunyi && !tampil ? `$\\frac{?}{${b}}$` : `$\\frac{${a}}{${b}}$`} />
       </span>
     </div>
   );
@@ -978,7 +997,7 @@ function Pecahan({ s, tampil }: P) {
       {s.bar.map((x: any, i: number) => (
         <div key={i} className="flex items-center gap-2">
           {i > 0 && s.op && <span className="text-2xl font-extrabold text-utama">{s.op === "-" ? "−" : s.op}</span>}
-          <BatangPecahan a={x.a} b={x.b} tampil={tampil} sembunyi={x.sembunyi} sorot={tampil && s.sorot === i} />
+          <BatangPecahan a={x.a} b={x.b} maskLabel={s.bar.length === 1} tampil={tampil} sembunyi={x.sembunyi} sorot={tampil && s.sorot === i} />
         </div>
       ))}
       {s.hasil && (
@@ -1620,7 +1639,7 @@ function Gambar({ s }: P) {
   const e: string[] = s.e;
   const ukuran = e.length === 1 ? "text-7xl" : e.length <= 4 ? "text-5xl" : "text-4xl";
   return (
-    <div className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-2 leading-none ${ukuran}`} role="img" aria-label={e.join(" ")}>
+    <div className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-2 leading-none ${ukuran}`} role="img" aria-label={e.map((item,i) => [item,s.label?.[i]].filter(Boolean).join(" ")).join(", ")}>
       {e.map((x, i) => (
         <span key={i} className="flex flex-col items-center">
           {x}
@@ -1642,9 +1661,22 @@ const BENTUK: Record<string, ReactNode> = {
   hexagon: <polygon points="36,10 84,10 108,50 84,90 36,90 12,50" />,
   diamond: <polygon points="60,6 100,50 60,94 20,50" />,
 };
+const shapeClues: Record<string, [string,string,string]> = {
+  circle: ["Garis lengkung tertutup. Jarak dari pusat ke tepi selalu sama.", "A closed curve with every point the same distance from the centre.", "封閉曲線上每一點到中心的距離都相同。"],
+  square: ["Empat sisi sama panjang dan empat sudut siku-siku.", "Four equal sides and four right angles.", "四邊等長，四個角都是直角。"],
+  rectangle: ["Dua sisi panjang dan dua sisi pendek dengan empat sudut siku-siku.", "Two long sides, two short sides and four right angles.", "兩條長邊和兩條短邊，四個角都是直角。"],
+  triangle: ["Tiga sisi lurus dan tiga titik sudut.", "Three straight sides and three corners.", "三條直邊，三個頂點。"],
+  oval: ["Lengkungan tertutup tanpa sudut, lebih lebar daripada tinggi.", "A smooth, closed curve wider than it is tall.", "光滑的封閉曲線，寬度比高度大。"],
+  star: ["Lima ujung runcing dengan lekukan di antaranya.", "Five outward points with a notch between each pair.", "五個向外的尖角，中間各有凹角。"],
+  pentagon: ["Lima sisi lurus dan lima titik sudut.", "Five straight sides and five corners.", "五條直邊，五個頂點。"],
+  hexagon: ["Enam sisi lurus dan enam titik sudut.", "Six straight sides and six corners.", "六條直邊，六個頂點。"],
+  diamond: ["Empat sisi sama panjang, dua sudut lancip dan dua sudut tumpul.", "Four equal sides, two sharp corners and two wide ones.", "四邊等長，有兩個銳角和兩個鈍角。"],
+};
 function Bentuk({ s }: P) {
+  const { bahasa } = useBahasa();
+  const clue = shapeClues[s.b]?.[{id:0,en:1,zh:2}[bahasa]];
   return (
-    <svg viewBox="0 0 120 100" className="mx-auto h-32 w-36" role="img" aria-label="shape">
+    <svg viewBox="0 0 120 100" className="mx-auto h-32 w-36" role="img" aria-label={clue}>
       <g fill={s.warna ?? "#93C5FD"} stroke={BIRU} strokeWidth="4" strokeLinejoin="round">{BENTUK[s.b]}</g>
     </svg>
   );
@@ -1713,18 +1745,25 @@ const RENDER: Record<string, (p: P) => ReactNode> = {
 // Jenis yang menampilkan s.hasil sendiri (atau memakai s.hasil untuk hal lain).
 const HASIL_SENDIRI = new Set(["hitung", "kelompok", "susunan", "model", "banding", "bagian", "grid", "daftar", "bersarang", "slot", "persen", "perjalanan", "rata", "gelinding", "pecahan"]);
 
-export default function Visualisasi({ spes, tampil, lookup }: { spes: SpesVisual; tampil: boolean; lookup?: boolean }) {
-  const { t } = useBahasa();
+export function Diagram({ spes, tampil, lookup }: { spes: SpesVisual; tampil: boolean; lookup?: boolean }) {
   const R = RENDER[spes.j];
   if (!R) return null;
+  return <>
+    <R key={spes.j === "hitung" ? JSON.stringify([spes,tampil]) : spes.j} s={spes} tampil={tampil} lookup={lookup} />
+    {!HASIL_SENDIRI.has(spes.j) && <Hasil tampil={tampil}>{spes.hasil}</Hasil>}
+  </>;
+}
+
+export default function Visualisasi({ spes, tampil, lookup }: { spes: SpesVisual; tampil: boolean; lookup?: boolean }) {
+  const { t } = useBahasa();
+  if (!RENDER[spes.j]) return null;
   return (
     <figure className="mt-5 overflow-x-auto rounded-2xl bg-gradient-to-br from-[#F0F7FF] via-white to-[#EAF6FF] p-4 ring-1 ring-[#BFDBFE]">
       <figcaption className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-utama">
         <span aria-hidden="true">🐝</span>
         {tampil ? t.visPenyelesaian : t.visJudul}
       </figcaption>
-      <R s={spes} tampil={tampil} lookup={lookup} />
-      {!HASIL_SENDIRI.has(spes.j) && <Hasil tampil={tampil}>{spes.hasil}</Hasil>}
+      <Diagram spes={spes} tampil={tampil} lookup={lookup} />
     </figure>
   );
 }
