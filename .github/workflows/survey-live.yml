@@ -1,0 +1,32 @@
+name: Verify published Olympic Edu survey improvements
+on:
+  push:
+    branches: [codex/survey-family-live-check]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund && npm run build
+      - name: Match Netlify HTML and entry assets to the tested release
+        run: |
+          for attempt in {1..15}; do
+            if npm run verify:production; then exit 0; fi
+            sleep 10
+          done
+          exit 1
+      - run: npm install --prefix "$RUNNER_TEMP/olympic-qa" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Try the live Grade 5 science lesson and Grade 1 recovery flow
+        run: |
+          export PLAYWRIGHT_PATH="$RUNNER_TEMP/olympic-qa/node_modules/playwright-core"
+          export CHROME_PATH="$(command -v google-chrome)"
+          node scripts/verify-live-survey.mjs
