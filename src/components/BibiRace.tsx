@@ -201,7 +201,7 @@ export default function BibiRace({ pool }: { pool: Soal[] }) {
         <Ikon nama="mata" tebal={2.6} /><span>{tr("Minta gambar bantu", "Ask for a helping picture", "看圖提示")}
           <small>{tr("Langkah ekstra untuk yang tercepat jadi hilang", "You give up the extra step for being fastest", "會失去最快的額外一步")}</small></span>
       </button>}
-      {result && <div className="bee-reveal">
+      {result && <div className={"bee-reveal" + (result.you ? " right" : "")}>
         <strong>{result.you ? tr("Benar!", "You got it!", "答對了！") : tr("Ayo lihat caranya", "Let’s work it out", "一起看看解法")}</strong>
         <Explanation q={current.q} pinyin={pinyin} />
       </div>}

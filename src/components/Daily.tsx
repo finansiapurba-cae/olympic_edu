@@ -18,6 +18,7 @@ import CobaLagi from "./CobaLagi";
 import Lebah from "./Lebah";
 import { HasilGame, Percikan, useGame } from "./Permainan";
 import { PinyinSwitch, readingAllowed } from "./Pinyin";
+import { stopSpeaking } from "./Suara";
 
 /** The flower of the day. It drinks after every answer and blooms after the sixth. */
 function Taman({ grade, siram, basah, mekar = 0 }: { grade: Kelas; siram: number; basah: boolean; mekar?: number }) {
@@ -67,9 +68,9 @@ export default function Daily({limit}: {limit?:number}) {
   const { value: cards, error, retry: reload } = useResource(loadCards);
   // Shuffled the same way all day. Saved answers keep the letters of the question bank.
   const shuffled = useMemo(() => cards?.map(q => acakPilihan(q, angkaDari(day + q.id))), [cards, day]);
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  useEffect(() => stopSpeaking, []);
   if (!cards || !shuffled) return <LoadPanel error={error} retry={reload} />;
-  const next = (n:number) => {window.speechSynthesis?.cancel();setIndex(n);};
+  const next = (n:number) => {stopSpeaking();setIndex(n);};
 
   if (retry) return <CobaLagi soal={retry} onSelesai={left => { setMissed(left); setRetry(undefined); }}/>;
   const card = shuffled[i];
@@ -101,7 +102,7 @@ export default function Daily({limit}: {limit?:number}) {
       <div className="coba-soal"><BibiQuestion q={q} pick={pick} pinyin={hints && pinyin}
         choose={h=>{ if(pick) return; const chosen=card.asal[h]; fresh.current=true; update(p=>jawabKebun(p,grade,day,cards,i,chosen)); onJawab?.(cards[i],chosen,h===q.kunci); }}/>
         {pick===q.kunci && i===picks.length-1 && <Percikan/>}</div>
-      {pick && <div role="status" className="bee-reveal">
+      {pick && <div role="status" className={"bee-reveal" + (pick===q.kunci ? " right" : "")}>
         <strong>{pick===q.kunci ? tr("Benar! Bungamu segar!","Nice work! Your flower loves it!","答對了！花兒喝飽了！") : tr("Bungamu tetap disiram. Coba lihat lagi","Your flower still gets water. Let’s look again","花還是澆到水了。再看一次吧")}</strong>
         <Explanation q={q} pinyin={pinyin}/>
       </div>}

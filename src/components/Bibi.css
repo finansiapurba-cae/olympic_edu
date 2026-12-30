@@ -205,6 +205,10 @@ dialog.bibi[open] { display: flex; flex-direction: column }
 .bee-answers .annotated { font-size: 20px }
 .bee-question, .bee-steps, .bee-answers button > span, .bee-prompt { min-width: 0; max-width: 100%; overflow-x: auto }
 .bee-reveal { background: var(--tint); padding: 14px; border-radius: 16px }
+/* A correct answer is soft blue in every subject, whatever the subject's own colour. */
+.bee-reveal.right { --accent: #1964ed; --base: #144bb5; --tint: #e8f3ff }
+.bee-reveal.right .bee-speak { background: white }
+.speak-failed { font-size: 13px; font-weight: 700; color: #536881; margin-left: 6px }
 @media(max-width:600px) {
   .bibi-actions { padding: 12px 14px 2px }
   .bibi-actions button { font-size: 14px; gap: 6px }

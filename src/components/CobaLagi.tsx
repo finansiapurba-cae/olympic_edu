@@ -34,7 +34,7 @@ export default function CobaLagi({ soal, onSelesai }: { soal: Soal[]; onSelesai:
       <div className="bee-row"><strong>{tr("Coba yang salah", "Try the missed ones", "再試答錯的題目")} · {i + 1} / {kartu.length}</strong>
         {chinese && pilih && <PinyinSwitch active={pinyin} toggle={toggle} />}</div>
       <div className="coba-soal"><BibiQuestion q={q} pick={pilih} pinyin={!!pilih && pinyin} lookup={!!pilih} choose={choose} />{pilih === q.kunci && <Percikan />}</div>
-      {pilih && <div className="bee-reveal" role="status">
+      {pilih && <div className={"bee-reveal" + (pilih === q.kunci ? " right" : "")} role="status">
         <strong>{pilih === q.kunci ? tr("Sekarang benar!", "You got it this time!", "這次答對了！") : tr("Pelan-pelan, lihat caranya", "Let’s work it out together", "慢慢來，一起看解法")}</strong>
         <Explanation q={q} pinyin={pinyin} />
       </div>}
