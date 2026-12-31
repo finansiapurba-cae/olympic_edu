@@ -597,7 +597,7 @@ try {
   const { mathModels } = await vite.ssrLoadModule("/src/data/theoryMath.ts");
   const { englishLabs, chineseIdeas } = await vite.ssrLoadModule("/src/data/theoryLanguage.ts");
   const { filmPlan, cutCount } = await vite.ssrLoadModule("/src/lib/theoryFilm.ts");
-  const { filmScript, spoken } = await vite.ssrLoadModule("/src/lib/filmScript.ts");
+  const { filmScript, spoken: videoSpeech } = await vite.ssrLoadModule("/src/lib/filmScript.ts");
   const { recordingId: lineId, bibiHello } = await vite.ssrLoadModule("/src/lib/mandarinAudio.ts");
   const videoLines = { id: new Map([[lineId(bibiHello.id), bibiHello.id]]), en: new Map([[lineId(bibiHello.en), bibiHello.en]]) };
   const theoryTopics = new Set();
@@ -741,7 +741,7 @@ try {
             !/undefined|NaN/.test(line.text+(line.speech??"")))), unit.id);
           assert.equal(new Set(choices).size, 3, unit.id+" choices "+choices);
           assert(choices.includes(answer), unit.id);
-          for (const { text, lang: voice } of cuts.flatMap(spoken)) if (voice !== "zh") {
+          for (const { text, lang: voice } of cuts.flatMap(videoSpeech)) if (voice !== "zh") {
             const id = lineId(text);
             assert((videoLines[voice].get(id) ?? text) === text, "Two lines share a recording: " + text);
             videoLines[voice].set(id, text);

@@ -4,8 +4,9 @@ pip install supertonic numpy, and download Supertone/supertonic-3 (OpenRAIL-M) i
 """
 import argparse, json, pathlib, subprocess
 import numpy as np
+import supertonic.core
 from supertonic import TTS
-from words import words
+from words import pieces, syllables
 
 ap = argparse.ArgumentParser()
 ap.add_argument("lines"); ap.add_argument("--model", required=True)
@@ -19,17 +20,37 @@ voice = tts.get_voice_style(voice_name="F2")
 # Bibi sounds like a child: she speaks slowly, and the recording plays faster. Pitch and
 # voice colour rise together, and the pace comes out normal.
 CHILD = 1.28
+# Young children need time to follow. Lines faster than this many syllables a second are said again.
+FASTEST, PACE = 5.6, 5.0
+supertonic.core.MIN_SPEED = .4
+
+
+
+def say(text, lang, last):
+    speed = 1.0 / CHILD
+    for _ in range(3):
+        wav, _ = tts.synthesize(text, voice_style=voice, lang=lang, speed=speed, total_steps=args.steps)
+        wav = np.asarray(wav, dtype=np.float32).squeeze()
+        loud = np.flatnonzero(np.abs(wav) > .012)
+        count = syllables(text, lang)
+        rate = count / ((loud[-1] - loud[0]) / tts.sample_rate / CHILD)
+        if count < 6 or rate <= FASTEST: break
+        speed = max(.42, speed * PACE / rate)
+    # Longer rests after a sentence than inside one.
+    rest = 5300 if last else 11000 if text[-1] in ".?!" else 4200 if text[-1] == "," else 2500
+    wav = wav[max(0, loud[0] - 1800):loud[-1] + 2500]
+    level = np.sqrt((wav[np.abs(wav) > .012] ** 2).mean())
+    return np.concatenate([wav * .13 / level, np.zeros(rest - 2500, np.float32)])
+
 
 for lang, lines in json.loads(pathlib.Path(args.lines).read_text()).items():
     folder = root / lang
     folder.mkdir(parents=True, exist_ok=True)
-    for n, (name, text) in enumerate(sorted(lines.items())):
+    for count, (name, text) in enumerate(sorted(lines.items())):
         file = folder / (name + ".mp3")
-        if n % parts != part or file.exists(): continue
-        wav, _ = tts.synthesize(words(text, lang), voice_style=voice, lang=lang, speed=1.0 / CHILD, total_steps=args.steps)
-        wav = np.asarray(wav, dtype=np.float32).squeeze()
-        loud = np.flatnonzero(np.abs(wav) > .012)
-        wav = wav[max(0, loud[0] - 1800):loud[-1] + 5300]
+        if count % parts != part or file.exists(): continue
+        parts_said = pieces(text, lang)
+        wav = np.concatenate([say(said, spoken_in, n == len(parts_said) - 1) for n, (spoken_in, said) in enumerate(parts_said)])
         # As loud as the Chinese recordings, measured on the spoken parts only. The limiter softens peaks.
         level = np.sqrt((wav[np.abs(wav) > .012] ** 2).mean())
         wav *= .24 / level

@@ -57,3 +57,40 @@ def words(text, lang):
     t = re.sub(r",(\s*,)+", ",", t)
     t = t[:1].upper() + t[1:]
     return t if re.search(r"[.!?…]$", t) else t + "."
+
+
+# English words that the Indonesian lines explain. They need the English pronunciation.
+ENGLISH = r"""good night this that can't can like my with put on wear the let's there is are eat drink feel teen triangle
+square down up in under am you he she it we they have has an at read reader to some should enjoy go o['’]clock half past
+first second third audience conductor see saw hear heard sun around by foot who where when went than his her think into
+out of turn off made big large small many much will going was were did then finally because predict found need want
+always never""".split()
+_WORD = "(?:" + "|".join(sorted((w.replace("'", "['’]") if "[" not in w else w for w in ENGLISH), key=len, reverse=True)) + ")"
+_ONE = rf"(?:\b{_WORD}\b|\bI(?= (?:like|feel|think|temannya|dan kata)|, you)|(?<=[Pp]akai )a\b(?=[ .,])|(?<=[Aa]tau )a\b)"
+_RUN = re.compile(rf"({_ONE}(?:,? (?!see jadi){_ONE})*)", re.I)
+# Word endings are read by their Indonesian letter names.
+ENDINGS = {"s": "es", "es": "e, es", "ed": "e, de", "er": "e, er", "th": "te, ha", "ly": "el, ye", "est": "e, es, te", "x": "eks"}
+_ENDING = re.compile(r"(?:(?<=ambah )|(?<=atau )|(?<=pakai )|(?<=khiran )|(?<=ujungnya ))(?:s|es|ed|er|th|ly|est|x)\b")
+
+
+def pieces(text, lang):
+    """The parts of a line with the language that each one is read in."""
+    if lang != "id": return [(lang, words(text, lang))]
+    if not _RUN.search(text) and not _ENDING.search(text): return [("id", words(text, "id"))]
+    out = []
+    for i, part in enumerate(_RUN.split(_ENDING.sub(lambda m: ENDINGS[m[0]], text))):
+        if not re.search(r"\w", part):
+            if out: out[-1] = (out[-1][0], out[-1][1] + part.strip())
+            continue
+        lead = re.match(r"\s*([,.?!:;]*)\s*", part)
+        if lead[1] and out: out[-1] = (out[-1][0], out[-1][1] + lead[1])
+        kind = "en" if i % 2 else "id"
+        body = part[lead.end():].strip()
+        said = words(body, kind)
+        out.append((kind, said if re.search(r"[.,!?:;]$", body) else said.rstrip(".")))
+    # A comma keeps the voice up when the sentence goes on.
+    return [(kind, t if re.search(r"[.,!?:;]$", t) or n == len(out) - 1 else t + ",") for n, (kind, t) in enumerate(out)]
+
+
+def syllables(said, lang):
+    return len(re.findall("[aiueoy]+" if lang == "en" else "ai|au|[aiueo]", said.lower()))
