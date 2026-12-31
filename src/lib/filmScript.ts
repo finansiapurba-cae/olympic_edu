@@ -172,3 +172,13 @@ export function filmScript(film:FilmPlan,lang:Bahasa):Script{
     [zh(three.term),zh(three.sentence)],
   ],answer:three.term,choices:[three.term,one.term,two.term]};
 }
+
+/** The separate pieces a voice reads. Chinese examples embedded in an Indonesian or English
+ * explanation need their own voice. Pinyin and the surrounding punctuation are left out. */
+export function spoken(lines:Line[]){
+  return lines.flatMap(({text,lang,speech}):Line[]=>{
+    if(speech||lang==="zh")return [{text:speech??text,lang}];
+    return text.split(/(\p{Script=Han}+)/gu).flatMap((part,i)=>/[\p{L}\d]/u.test(part)?
+      [{text:part.trim(),lang:i%2?"zh":lang}]:[]);
+  });
+}

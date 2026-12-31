@@ -1,18 +1,19 @@
 import recorded from "../data/mandarinAudio.json";
+import type { Bahasa } from "../types";
 import { followVolume, mixer, onVolume, voiceGain, volumeLocked } from "./volume";
 
 // The course's words and sentences have recordings, because many computers have no
 // Mandarin voice and stay silent. scripts/check-courses.mjs checks the list and the files.
 const ids = new Set<string>(recorded);
 
-/** FNV-1a of the text: the recording's file name in public/sounds/zh. */
+/** FNV-1a of the text: the recording's file name in public/sounds/zh, and for Bibi's video lines in id and en. */
 export function recordingId(text: string) {
   let hash = 0x811c9dc5;
   for (const byte of new TextEncoder().encode(text)) hash = Math.imul(hash ^ byte, 0x01000193) >>> 0;
   return hash.toString(16).padStart(8, "0");
 }
 export const hasRecording = (text: string) => ids.has(recordingId(text));
-const address = (id: string) => import.meta.env.BASE_URL + "sounds/zh/" + id + ".mp3";
+const address = (id: string) => import.meta.env.BASE_URL + "sounds/" + id + ".mp3";
 
 const files = new Map<string, Promise<ArrayBuffer>>();
 function load(id: string) {
@@ -31,15 +32,25 @@ function load(id: string) {
 /** Fetches recordings ahead of a tap, so they start without a wait. */
 export function prepareRecordings(texts: string[]) {
   if (typeof fetch === "undefined" || location.protocol === "file:" || !voiceGain()) return;
-  for (const text of texts) if (hasRecording(text)) void load(recordingId(text)).catch(() => {});
+  for (const text of texts) if (hasRecording(text)) void load("zh/" + recordingId(text)).catch(() => {});
 }
+
+/** Every Indonesian and English line in the topic videos has a recording, see scripts/film-voices. */
+export function prepareLines(lines: { text: string; lang: Bahasa }[]) {
+  prepareRecordings(lines.filter(line => line.lang === "zh").map(line => line.text));
+  if (location.protocol === "file:" || !voiceGain()) return;
+  for (const { text, lang } of lines) if (lang !== "zh") void load(lang + "/" + recordingId(text)).catch(() => {});
+}
+
+/** Said when someone tries the volume. */
+export const bibiHello = { id: "Halo, aku Bibi!", en: "Hello, I am Bibi!" };
 
 let stopCurrent: (() => void) | undefined;
 export const stopRecording = () => stopCurrent?.();
 onVolume(() => { if (!voiceGain()) stopRecording(); });
 
 /** Plays one recording, replacing any other. `failed` runs if it cannot be played. */
-export function playRecording(text: string, slow: boolean, failed: () => void, ended?: () => void) {
+export function playRecording(text: string, slow: boolean, failed: () => void, ended?: () => void, lang: Bahasa = "zh") {
   stopRecording();
   let live = true;
   let release = () => {};
@@ -51,7 +62,7 @@ export function playRecording(text: string, slow: boolean, failed: () => void, e
   };
   stopCurrent = stop;
   const finish = (next?: () => void) => { if (live) { stop(); next?.(); } };
-  const id = recordingId(text);
+  const id = lang + "/" + recordingId(text);
 
   // An audio element keeps the pitch when it slows down. The mixer cannot, but it can
   // follow the volume on iPhones and play after a delay, so it handles normal speed.

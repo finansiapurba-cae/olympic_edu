@@ -597,7 +597,9 @@ try {
   const { mathModels } = await vite.ssrLoadModule("/src/data/theoryMath.ts");
   const { englishLabs, chineseIdeas } = await vite.ssrLoadModule("/src/data/theoryLanguage.ts");
   const { filmPlan, cutCount } = await vite.ssrLoadModule("/src/lib/theoryFilm.ts");
-  const { filmScript } = await vite.ssrLoadModule("/src/lib/filmScript.ts");
+  const { filmScript, spoken: videoSpeech } = await vite.ssrLoadModule("/src/lib/filmScript.ts");
+  const { recordingId: lineId, bibiHello } = await vite.ssrLoadModule("/src/lib/mandarinAudio.ts");
+  const videoLines = { id: new Map([[lineId(bibiHello.id), bibiHello.id]]), en: new Map([[lineId(bibiHello.en), bibiHello.en]]) };
   const theoryTopics = new Set();
   let examples = 0;
   for (let grade = 1; grade <= 6; grade++) {
@@ -739,6 +741,11 @@ try {
             !/undefined|NaN/.test(line.text+(line.speech??"")))), unit.id);
           assert.equal(new Set(choices).size, 3, unit.id+" choices "+choices);
           assert(choices.includes(answer), unit.id);
+          for (const { text, lang: voice } of cuts.flatMap(videoSpeech)) if (voice !== "zh") {
+            const id = lineId(text);
+            assert((videoLines[voice].get(id) ?? text) === text, "Two lines share a recording: " + text);
+            videoLines[voice].set(id, text);
+          }
         }
         const idea = subject === "mtk" ? mathModels[name]?.idea : subject === "eng" ? englishLabs[name]?.idea : chineseIdeas[name];
         for (const locale of ["en","id","zh"]) assert(idea?.[locale]?.trim(), unit.id+" "+locale);
@@ -853,6 +860,14 @@ try {
   }
   const allLetters = Object.values(rightLetters).reduce((a, b) => a + b);
   for (const n of Object.values(rightLetters)) assert(Math.abs(n / allLetters - 0.25) < 0.05, "Race answers favour a letter");
+  for (const [lang, lines] of Object.entries(videoLines)) {
+    const files = new Set(readdirSync("public/sounds/" + lang)), wanted = new Set([...lines.keys()].map(id => id + ".mp3"));
+    const missing = [...lines].filter(([id]) => !files.has(id + ".mp3")).map(([, text]) => text);
+    assert.deepEqual(missing.slice(0, 5), [], missing.length + " video lines need a recording, see scripts/film-voices: " + lang);
+    assert.deepEqual([...files].filter(file => !wanted.has(file)), [], "Recordings no video uses: " + lang);
+    for (const file of files) assert(statSync("public/sounds/" + lang + "/" + file).size > 1000, file);
+  }
+  console.log(`Checked ${videoLines.id.size} Indonesian and ${videoLines.en.size} English recordings of Bibi.`);
   console.log(`Checked ${theoryTopics.size} topic films and activities, ${examples} examples and all three interface languages.`);
   // Science: three topics per branch and grade, each with five clues and five everyday questions.
   const { scienceTopics } = await vite.ssrLoadModule("/src/data/bank/science/index.ts");
