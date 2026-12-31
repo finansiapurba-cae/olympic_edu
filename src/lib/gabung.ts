@@ -123,7 +123,7 @@ export function gabungProgres(lokal: Progres, akun: Progres): Progres {
     permainan: gabungCatatan(akun.permainan, lokal.permainan, rekor),
     permainanHari: hariMain(akun.permainanHari, lokal.permainanHari),
     rumah: rl && ra
-      ? { ...ra, dipakai: terbesar(rl.dipakai, ra.dipakai), punya: unik(ra.punya, rl.punya), taruh: { ...rl.taruh, ...ra.taruh } }
+      ? { ...ra, dipakai: terbesar(rl.dipakai, ra.dipakai), punya: unik(ra.punya, rl.punya), taruh: { ...rl.taruh, ...ra.taruh }, ...(ra.naik ?? rl.naik ? { naik: ra.naik ?? rl.naik } : {}) }
       : ra ?? rl,
     jalur: {
       ...ja,

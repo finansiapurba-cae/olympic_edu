@@ -2,11 +2,12 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import type { Unit } from "../lib/jalur";
-import { badgeSejak, hiasanBaru, idGame, selesaiGame, type HasilPermainan, type Permainan } from "../lib/permainan";
+import { badgeSejak, idGame, selesaiGame, type HasilPermainan, type Permainan } from "../lib/permainan";
+import { kendaraanBaru } from "../lib/terbang";
 import type { NamaGame } from "../config/games";
 import type { Huruf, Kelas, Mapel, Progres, Soal } from "../types";
 import type { Kegiatan } from "./Activities";
-import GambarHiasan from "./GambarHiasan";
+import { BibiNaik } from "./GambarTerbang";
 import Ikon from "./Ikon";
 import IkonBadge from "./IkonBadge";
 import Lebah, { IkonMadu } from "./Lebah";
@@ -87,11 +88,11 @@ export function MaduMasuk({ sebelum, sesudah, dapat }: { sebelum: number; sesuda
 interface Langkah { label: string; onClick: () => void }
 
 /** Honey, best result, new badges and a way to spend the honey. */
-export function Hadiah({ hasil, badge, terbaik }: { hasil: HasilPermainan; badge: ReturnType<typeof badgeSejak>; terbaik?: string }) {
+export function Hadiah({ hasil, badge, terbaik, onKendaraan }: { hasil: HasilPermainan; badge: ReturnType<typeof badgeSejak>; terbaik?: string; onKendaraan?: () => void }) {
   const { bahasa, t } = useBahasa();
   const tr = translate(bahasa);
   const { progress, buka } = useGame();
-  const hiasan = hiasanBaru(progress);
+  const kendaraan = kendaraanBaru(progress);
   return <>
     <MaduMasuk key={hasil.sebelum + "-" + hasil.sesudah} sebelum={hasil.sebelum} sesudah={hasil.sesudah} dapat={hasil.madu} />
     {hasil.penuh && <p className="hasil-penuh">{tr("Madu dari permainan ini sudah penuh untuk hari ini. Pelajaran masih memberi madu, lho!",
@@ -104,16 +105,16 @@ export function Hadiah({ hasil, badge, terbaik }: { hasil: HasilPermainan; badge
       <IkonBadge badge={b} aktif kecil />
       <span><small>{t.badgeBaru}</small><strong>{t.badge[b.id][0]}</strong>{t.badge[b.id][1]}</span>
     </div>)}
-    {hiasan && <button type="button" className="hasil-rumah" onClick={() => buka("home")}>
-      <GambarHiasan id={hiasan.id} />
-      <span>{tr("Madumu cukup untuk", "You can now get", "你的蜂蜜可以換")} <b>{hiasan.nama[bahasa]}</b><small>{tr("Buka Rumah Bibi", "Open Bibi’s Home", "打開 Bibi 的家")}</small></span>
+    {kendaraan && <button type="button" className="hasil-rumah" onClick={onKendaraan ?? (() => buka("fly"))}>
+      <BibiNaik naik={kendaraan.id} />
+      <span>{tr("Madumu cukup untuk", "You can now get", "你的蜂蜜可以換")} <b>{kendaraan.nama[bahasa]}</b><small>{tr("Kendaraan untuk terbang ke bulan", "A ride for flying to the moon", "飛向月球的坐騎")}</small></span>
       <Ikon nama="maju" tebal={3} />
     </button>}
   </>;
 }
 
 /** The end of every game: what was earned, the best result, and one clear next step. */
-export function HasilGame({ hasil, judul, isi, terbaik, badge, utama, kedua, bintang = true, gambar, children }: {
+export function HasilGame({ hasil, judul, isi, terbaik, badge, utama, kedua, bintang = true, gambar, onKendaraan, children }: {
   hasil: HasilPermainan;
   judul: string;
   isi: string;
@@ -124,6 +125,8 @@ export function HasilGame({ hasil, judul, isi, terbaik, badge, utama, kedua, bin
   kedua?: Langkah;
   bintang?: boolean;
   gambar?: ReactNode;
+  /** where the offer of a new ride leads; the flying game shows its own garage */
+  onKendaraan?: () => void;
   children?: ReactNode;
 }) {
   const tombol = useRef<HTMLButtonElement>(null);
@@ -136,7 +139,7 @@ export function HasilGame({ hasil, judul, isi, terbaik, badge, utama, kedua, bin
         <h3>{judul}</h3>
         <p>{isi}</p>
       </div>
-      <Hadiah hasil={hasil} badge={badge} terbaik={terbaik} />
+      <Hadiah hasil={hasil} badge={badge} terbaik={terbaik} onKendaraan={onKendaraan} />
       {children}
     </div>
     <div className="bee-foot hasil-kaki">

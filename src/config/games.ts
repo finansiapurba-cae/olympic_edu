@@ -1,7 +1,7 @@
 // All honey paid by games lives here. Lessons (MADU in src/lib/jalur.ts) stay the main source:
 // one lesson pays 10 to 15, while every game together pays at most BATAS_MADU_HARIAN a day.
 
-export type NamaGame = "race" | "find" | "try" | "english" | "grow" | "lab";
+export type NamaGame = "race" | "find" | "try" | "english" | "grow" | "lab" | "fly";
 
 interface HadiahGame {
   /** honey for a finished game with two stars or more (Kebun Hanzi: for each new character) */
@@ -17,6 +17,8 @@ export const MADU_GAME: Record<NamaGame, HadiahGame> = {
   race: { main: 3, menang: 2, batas: 10 },
   /** Cari kesalahan Bibi, three cases */
   find: { main: 4, batas: 8 },
+  /** Bibi Terbang, one trip of six questions */
+  fly: { main: 5, batas: 10 },
   /** Tantangan singkat, three questions */
   try: { main: 3, batas: 6 },
   /** Permainan bahasa Inggris, one level */

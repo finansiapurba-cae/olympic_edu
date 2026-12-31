@@ -966,6 +966,34 @@ try {
     assert.equal(hitungRumus("3 + 5"), 8);
     console.log("Checked honey limits, best results, shuffled options and detective cases in every Math topic.");
   }
+  // Bibi Terbang: a clear way through every stretch, and honey spent on rides is counted once and never lost.
+  {
+    const f = await vite.ssrLoadModule("/src/lib/terbang.ts");
+    const { rumahDari, HIASAN, jumlahHiasan } = await vite.ssrLoadModule("/src/lib/rumah.ts");
+    const { gabungProgres } = await vite.ssrLoadModule("/src/lib/gabung.ts");
+    const { angkaDari } = await vite.ssrLoadModule("/src/lib/permainan.ts");
+    assert.equal(f.DUNIA.length, f.SOAL_TERBANG + 1);
+    for (let part = 0; part <= f.SOAL_TERBANG; part++) for (let seed = 0; seed < 300; seed++) {
+      const plan = f.rencanaTerbang(part, angkaDari(part + "-" + seed));
+      const flowers = plan.filter(b => b.jenis === "nektar"), storms = plan.filter(b => b.jenis === "badai");
+      assert(flowers.length >= 20 && plan.every(b => b.t > 1.5 && b.t < f.lamaTerbang(part) && b.y >= 4 && b.y <= 94), "Flight " + part);
+      for (const s of storms) for (const n of flowers.filter(b => Math.abs(b.t - s.t) < 0.45))
+        assert(Math.abs(n.y - s.y) - (s.ayun ?? 0) >= f.JARAK_AMAN - 1, "A storm blocks the nectar in flight " + part);
+    }
+    for (const x of [...f.DUNIA, ...f.KENDARAAN.map(k => k.nama)]) assert(x.id && x.en && /\p{Script=Han}/u.test(x.zh));
+    assert(f.KENDARAAN.every(k => !HIASAN.some(h => h.id === k.id)));
+    let kid = progresBaru();
+    assert.equal(f.kendaraanDipakai(kid), "naik-kertas");
+    assert.equal(f.beliKendaraan(kid, "naik-awan"), kid, "No ride without honey");
+    kid = f.beliKendaraan({ ...kid, jalur: { ...kid.jalur, madu: 40 } }, "naik-awan");
+    assert.deepEqual([sisaMadu(kid), f.kendaraanDipakai(kid), jumlahHiasan(kid)], [15, "naik-awan", 1]);
+    assert.equal(f.beliKendaraan(kid, "naik-awan"), kid);
+    assert.equal(f.pakaiKendaraan(kid, "naik-roket"), kid);
+    assert.equal(f.kendaraanDipakai(f.pakaiKendaraan(kid, "naik-kertas")), "naik-kertas");
+    const joined = gabungProgres(kid, { ...progresBaru(), rumah: { dipakai: 0, punya: ["matahari"], taruh: { matahari: [50, 50] } } });
+    assert(f.punyaKendaraan(joined, "naik-awan") && f.kendaraanDipakai(joined) === "naik-awan" && rumahDari(joined).dipakai === 25);
+    console.log("Checked every stretch of Bibi Terbang and the honey spent on rides.");
+  }
   // English word games: enough distinct words for each level and complete second levels.
   {
     const { kataMisi, TAHAP, ceritaMisi } = await vite.ssrLoadModule("/src/data/englishJuniorGames.ts");

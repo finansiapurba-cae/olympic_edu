@@ -411,7 +411,7 @@ export default function Jalur({
               en: `This path has ${units.length} topics. Bibi’s science garden is still growing!`,
               zh: `這條路線有 ${units.length} 個主題。比比的科學花園還在成長！`}[bahasa]}
           </p>}
-          <Misi progress={progres} grade={kelas} subject={mapel} update={ubah} onPilih={pilihTugas} onRumah={() => buka("home")} />
+          <Misi progress={progres} grade={kelas} subject={mapel} update={ubah} onPilih={pilihTugas} onMain={() => buka("fly")} />
           {batasUnit && units.length > batasUnit && (
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3 rounded-2xl bg-[#FFF7E0] p-4 text-center text-sm font-bold text-[#854209]">
               <p>{t.cobaBanner(units.length - batasUnit)}</p>
@@ -440,10 +440,10 @@ export default function Jalur({
             <MaduMasuk sebelum={peti} sesudah={peti + MADU.peti} dapat={MADU.peti} />
             <Percikan />
           </div>
-          <p className="mt-3 text-sm leading-relaxed text-redup">{tr("Pakai madumu untuk menghias Rumah Bibi, atau lanjut ke pelajaran berikutnya.", "Spend your honey on Bibi’s Home, or go on to the next lesson.", "可以用蜂蜜裝飾 Bibi 的家，或繼續下一課。")}</p>
+          <p className="mt-3 text-sm leading-relaxed text-redup">{tr("Pakai madumu untuk kendaraan baru Bibi, atau lanjut ke pelajaran berikutnya.", "Spend your honey on a new ride for Bibi, or go on to the next lesson.", "可以用蜂蜜換 Bibi 的新坐騎，或繼續下一課。")}</p>
           <div className="mt-5 grid gap-2.5">
             <TombolTebal onClick={() => setPeti(null)}>{tr("Lanjut", "Continue", "繼續")}</TombolTebal>
-            <button type="button" className="min-h-11 rounded-2xl font-extrabold text-[#2563EB]" onClick={() => { setPeti(null); buka("home"); }}>{tr("Buka Rumah Bibi", "Open Bibi’s Home", "打開 Bibi 的家")}</button>
+            <button type="button" className="min-h-11 rounded-2xl font-extrabold text-[#2563EB]" onClick={() => { setPeti(null); buka("fly"); }}>{tr("Terbang ke Bulan", "Fly to the Moon", "飛向月球")}</button>
           </div>
         </Dialog>
       )}

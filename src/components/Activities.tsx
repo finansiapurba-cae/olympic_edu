@@ -2,17 +2,17 @@ import { loadScreen } from "./Recovery";
 import { useEffect, useRef } from "react";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
-import { sisaMadu } from "../lib/misi";
-import { HIASAN, rumahDari } from "../lib/rumah";
+import { kendaraanBaru, kendaraanDipakai } from "../lib/terbang";
 import { isSains } from "../lib/mapel";
 import { NAMA_GAME } from "../lib/permainan";
 import type { Mapel, Progres, Teks3 } from "../types";
 import Bunga from "./Bunga";
 import Ikon from "./Ikon";
-import GambarHiasan from "./GambarHiasan";
+import { BibiNaik } from "./GambarTerbang";
 import Lebah from "./Lebah";
 import { useGame } from "./Permainan";
 import "./Activities.css";
+import "./Terbang.css";
 
 const Daily = loadScreen(() => import("./Daily"));
 const Discover = loadScreen(() => import("./Discover"));
@@ -20,23 +20,22 @@ const Detektif = loadScreen(() => import("./Detektif"));
 const Race = loadScreen(() => import("./BibiRace"));
 const Tantangan = loadScreen(() => import("./Tantangan"));
 const LabBibi = loadScreen(() => import("./LabBibi"));
+const Terbang = loadScreen(() => import("./Terbang"));
 const RumahBibi = loadScreen(() => import("./RumahBibi"));
 
 /** "hub" is the Permainan tab; everything else opens in the game window. */
-export type Kegiatan = "daily" | "find" | "grow" | "home" | "lab" | "race" | "try" | "hub";
+export type Kegiatan = "daily" | "find" | "fly" | "grow" | "home" | "lab" | "race" | "try" | "hub";
 export const KEBUN_HARIAN: Teks3 = {id:"Kebun Harian", en:"Daily Garden", zh:"每日花園"};
 export const RUMAH_BIBI: Teks3 = {id:"Rumah Bibi", en:"Bibi’s Home", zh:"Bibi 的家"};
 
 /** Tombol kegiatan di bawah peta. Kebun Harian dibuka dari Misi hari ini. */
 export default function Activities({subject,progress,onOpen}: {subject:Mapel; progress:Progres; onOpen:(k:Kegiatan)=>void}) {
   const tr = translate(useBahasa().bahasa);
-  const madu = sisaMadu(progress);
-  const milik = rumahDari(progress).punya;
-  const baru = HIASAN.some(h => !milik.includes(h.id) && h.harga <= madu);
+  const baru = kendaraanBaru(progress);
   return <div className="activities">
-    <button className="home-link" onClick={()=>onOpen("home")}>
-      <GambarHiasan id="jamur"/>
-      <span>{tr("Rumah Bibi","Bibi’s Home","Bibi 的家")}<small>{baru ? tr("Ada hiasan baru!","Something new to get!","有新裝飾可以換！") : tr("Hias dengan madu","Decorate with honey","用蜂蜜佈置")}</small></span>
+    <button className="terbang-link" onClick={()=>onOpen("fly")}>
+      <BibiNaik naik={kendaraanDipakai(progress)}/>
+      <span>{tr("Terbang ke Bulan","Fly to the Moon","飛向月球")}<small>{baru ? tr("Ada kendaraan baru!","A new ride to get!","有新坐騎可以換！") : tr("Kemudikan Bibi","Steer Bibi","駕駛 Bibi")}</small></span>
     </button>
     {isSains(subject) ? <button className="discovery-link" onClick={()=>onOpen("lab")}>
       <b aria-hidden="true">🧪</b>
@@ -60,7 +59,7 @@ export function ActivityDialog({activity,onClose,limit}: {activity: Kegiatan | n
     if (!open && modal.current?.open) modal.current.close();
   },[open]);
   const title = activity==="daily" ? KEBUN_HARIAN : activity==="home" ? RUMAH_BIBI : activity && activity!=="hub" ? NAMA_GAME[activity] : undefined;
-  const topic = activity==="find" || activity==="race" || activity==="lab" || activity==="try" ? unit?.topik[0][bahasa] : undefined;
+  const topic = activity==="find" || activity==="fly" || activity==="race" || activity==="lab" || activity==="try" ? unit?.topik[0][bahasa] : undefined;
   return <dialog ref={modal} className="bibi activity main-game" aria-label={title?.[bahasa]} onKeyDown={event => event.stopPropagation()}
     onClose={()=>{window.speechSynthesis?.cancel(); onClose();}}>
     <header>
@@ -71,6 +70,7 @@ export function ActivityDialog({activity,onClose,limit}: {activity: Kegiatan | n
     {activity==="daily" ? <Daily limit={limit}/> : activity==="home" ? <RumahBibi progress={progress} update={update}/>
       : activity==="grow" ? <Discover/> : !unit ? null
       : activity==="find" ? <Detektif key={unit.id}/> : activity==="race" ? <Race key={unit.id} pool={unit.soal}/>
+      : activity==="fly" ? <Terbang key={unit.id} pool={unit.soal}/>
       : activity==="try" ? <Tantangan key={unit.id}/> : activity==="lab" && isSains(subject) && <LabBibi key={unit.id}/>}
   </dialog>;
 }

@@ -5,7 +5,6 @@ import { catatHari, tanggalLokal, ubahJalur } from "./jalur";
 import { AWALAN } from "./mapel";
 import { catatMisi, sisaMadu, tambahMadu, type Tugas } from "./misi";
 import { POIN, simpanSesi } from "./progres";
-import { HIASAN, rumahDari } from "./rumah";
 
 /** One finished game. `id` makes the saved session unique, so two devices never count it twice. */
 export interface Permainan {
@@ -141,13 +140,6 @@ export function catatLain(p: Progres, kelas: Kelas, mapel: Mapel, tingkat: Tingk
 export const badgeSejak = (awal: Progres["badge"], p: Progres): Badge[] =>
   DAFTAR_BADGE.filter((b) => !awal[b.id] && (p.badge[b.id] || b.tercapai(p)));
 
-/** The cheapest decoration the child can afford now, for the link to Rumah Bibi. */
-export function hiasanBaru(p: Progres) {
-  const punya = rumahDari(p).punya;
-  const madu = sisaMadu(p);
-  return HIASAN.find((h) => !punya.includes(h.id) && h.harga <= madu);
-}
-
 // ---------- Shuffled answer options ----------
 
 const HURUF: Huruf[] = ["A", "B", "C", "D"];
@@ -187,6 +179,7 @@ export function acakPilihan(soal: Soal, acak: () => number = Math.random): SoalA
 export const hurufLayar = (s: SoalAcak, h?: Huruf) => (h ? HURUF.find((x) => s.asal[x] === h) : undefined);
 
 export const NAMA_GAME: Record<NamaGame, Teks3> = {
+  fly: { id: "Bibi Terbang ke Bulan", en: "Bibi Flies to the Moon", zh: "Bibi 飛向月球" },
   race: { id: "Lomba vs Bibi", en: "Race Bibi", zh: "挑戰 Bibi" },
   find: { id: "Cari kesalahan Bibi", en: "Find Bibi’s Mistake", zh: "找出 Bibi 的錯誤" },
   try: { id: "Tantangan singkat", en: "Quick challenge", zh: "小挑戰" },
