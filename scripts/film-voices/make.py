@@ -27,7 +27,7 @@ supertonic.core.MIN_SPEED = .4
 
 
 def say(text, lang, last):
-    speed = 1.0 / CHILD
+    speed = .84 / CHILD
     for _ in range(3):
         wav, _ = tts.synthesize(text, voice_style=voice, lang=lang, speed=speed, total_steps=args.steps)
         wav = np.asarray(wav, dtype=np.float32).squeeze()
