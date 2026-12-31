@@ -168,9 +168,9 @@ export interface Progres {
   /** catatan terbaik tiap permainan, misalnya "race:K1-bilangan" atau "english:101" */
   permainan?: Record<string, CatatanGame>;
   /** madu dari permainan hari ini, untuk batas harian */
-  permainanHari?: { hari: string; madu: Partial<Record<"race" | "find" | "try" | "english" | "grow" | "lab", number>> };
+  permainanHari?: { hari: string; madu: Partial<Record<"race" | "find" | "try" | "english" | "grow" | "lab" | "fly", number>> };
   /** Rumah Bibi: madu yang sudah dipakai, hiasan milik murid, dan letaknya (persen) */
-  rumah?: { dipakai: number; punya: string[]; taruh: Record<string, [number, number]>; malam?: boolean };
+  rumah?: { dipakai: number; punya: string[]; taruh: Record<string, [number, number]>; malam?: boolean; /** kendaraan yang dipakai di Bibi Terbang */ naik?: string };
   mandarin?: Record<string, number>;
   englishMedia?: Record<string, number>;
   versi: 1;

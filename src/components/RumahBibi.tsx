@@ -2,7 +2,7 @@ import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import { sisaMadu } from "../lib/misi";
-import { HIASAN, beli, rumahDari, simpanHiasan, taruh } from "../lib/rumah";
+import { HIASAN, beli, jumlahHiasan, rumahDari, simpanHiasan, taruh } from "../lib/rumah";
 import type { Progres } from "../types";
 import GambarHiasan from "./GambarHiasan";
 import Lebah, { IkonMadu } from "./Lebah";
@@ -87,7 +87,7 @@ export default function RumahBibi({ progress, update }: { progress: Progres; upd
             onPointerUp={lepas} onPointerCancel={() => setGeser(null)}><GambarHiasan id={h.id} /></button>;
         })}
       </div>
-      <h3>{tr("Hiasan", "Decorations", "裝飾")} · {rumah.punya.length}/{HIASAN.length}</h3>
+      <h3>{tr("Hiasan", "Decorations", "裝飾")} · {jumlahHiasan(progress)}/{HIASAN.length}</h3>
       <div className="rak">
         {HIASAN.map((h) => {
           const milik = rumah.punya.includes(h.id);

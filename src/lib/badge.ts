@@ -31,6 +31,7 @@ export const DAFTAR_BADGE: Badge[] = [
   { id: "kebunku", simbol: "🌷", warna: "#15803D", tercapai: (p) => Object.values(p.daily ?? {}).reduce((n, d) => n + (d?.blooms ?? 0), 0) >= 3 },
   { id: "inggris", simbol: "Aa", warna: "#0369A1", tercapai: (p) => Object.keys(p.englishMedia ?? {}).filter((k) => k.startsWith("game")).length >= 3 },
   { id: "hanzi", simbol: "字", warna: "#BE123C", tercapai: (p) => blooms.every((b) => p.discoveries?.[b.flower]) },
+  { id: "pilot", simbol: "🌙", warna: "#4338CA", tercapai: (p) => hitung(p, "fly:", (g) => g.menang ?? 0) >= 1 },
   { id: "ilmuwan", simbol: "🧪", warna: "#047857", tercapai: (p) => hitung(p, "lab:", () => 1) >= 3 },
 ];
 

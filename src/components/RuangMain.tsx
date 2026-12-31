@@ -6,11 +6,13 @@ import { tanggalLokal } from "../lib/jalur";
 import { isSains } from "../lib/mapel";
 import { sisaMadu } from "../lib/misi";
 import { NAMA_GAME, catatanGame, semuaCatatan } from "../lib/permainan";
-import { HIASAN, rumahDari } from "../lib/rumah";
+import { HIASAN, jumlahHiasan } from "../lib/rumah";
+import { DUNIA, kendaraanDipakai } from "../lib/terbang";
 import { KEBUN_HARIAN, RUMAH_BIBI, type Kegiatan } from "./Activities";
 import Bunga from "./Bunga";
 import { bintangHanzi } from "./Discover";
 import GambarHiasan from "./GambarHiasan";
+import { BibiNaik } from "./GambarTerbang";
 import { IkonMadu } from "./Lebah";
 import { Bintang, useGame } from "./Permainan";
 
@@ -24,14 +26,17 @@ export default function RuangMain({ children }: { children?: ReactNode }) {
   const kunci = unit?.id ?? "";
   const baru = tr("Belum dimainkan", "Not played yet", "還沒玩過");
   const terbaik = (isi: string) => tr("Terbaik: ", "Best: ", "最佳：") + isi;
-  const race = catatanGame(p, "race", kunci), find = catatanGame(p, "find", kunci), coba = catatanGame(p, "try", kunci), lab = catatanGame(p, "lab", kunci);
+  const race = catatanGame(p, "race", kunci), find = catatanGame(p, "find", kunci), coba = catatanGame(p, "try", kunci), lab = catatanGame(p, "lab", kunci), fly = catatanGame(p, "fly", kunci);
   const menang = semuaCatatan(p, "race").reduce((n, x) => n + (x.menang ?? 0), 0);
   const hanzi = blooms.filter((b) => p.discoveries?.[b.flower]).length;
   const kebun = p.daily?.[grade];
   const siram = kebun?.day === tanggalLokal() ? kebun.picks.length : 0;
-  const rumah = rumahDari(p).punya.length;
+  const rumah = jumlahHiasan(p);
 
   const semua: Record<Exclude<Kegiatan, "hub">, Kartu> = {
+    fly: { id: "fly", nama: NAMA_GAME.fly[bahasa], topik: true, gambar: <BibiNaik naik={kendaraanDipakai(p)} />, bintang: fly.bintang,
+      isi: tr("Kemudikan Bibi dari kebun sampai ke bulan!", "Steer Bibi from the garden to the moon!", "駕駛 Bibi，從花園飛到月球！"),
+      capai: fly.main ? terbaik(DUNIA[fly.level ?? 0][bahasa]) : baru },
     race: { id: "race", nama: NAMA_GAME.race[bahasa], topik: true, gambar: <span className="emoji">🏁</span>, bintang: race.bintang,
       isi: tr("5 soal. Kalahkan tiga kecepatan Bibi!", "5 questions. Beat Bibi at three paces!", "5 題，挑戰 Bibi 的三種速度！"),
       capai: race.main ? terbaik(tr(`${race.terbaik} langkah`, `${race.terbaik} steps`, `${race.terbaik} 步`)) + (menang ? ` · 🏆 ${menang}` : "") : baru },
@@ -49,8 +54,8 @@ export default function RuangMain({ children }: { children?: ReactNode }) {
     home: { id: "home", nama: RUMAH_BIBI[bahasa], gambar: <GambarHiasan id="jamur" />, isi: tr("Pakai madumu untuk menghias.", "Spend your honey on decorations.", "用蜂蜜換裝飾。"),
       capai: <><span className="inline-flex items-center gap-1"><IkonMadu className="h-5 w-5" />{sisaMadu(p)}<span className="sr-only">{t.jalurMadu}</span></span><span>{tr("Hiasan", "Decorations", "裝飾")} {rumah}/{HIASAN.length}</span></> },
   };
-  const urutan: Exclude<Kegiatan, "hub">[] = subject === "mtk" ? ["race", "find", "try", "daily", "home"]
-    : subject === "zh" ? ["grow", "race", "try", "daily", "home"] : isSains(subject) ? ["lab", "race", "try", "daily", "home"] : ["race", "try", "daily", "home"];
+  const urutan: Exclude<Kegiatan, "hub">[] = subject === "mtk" ? ["fly", "race", "find", "try", "daily", "home"]
+    : subject === "zh" ? ["fly", "grow", "race", "try", "daily", "home"] : isSains(subject) ? ["fly", "lab", "race", "try", "daily", "home"] : ["fly", "race", "try", "daily", "home"];
   return <section className="ruang-main" aria-labelledby="ruang-judul">
     <h1 id="ruang-judul">{tr("Permainan", "Games", "遊戲")}</h1>
     <p>{unit ? tr(`Semua soal mengikuti topikmu sekarang: ${unit.topik[0].id}.`, `Every question follows your current topic: ${unit.topik[0].en}.`, `題目都跟著你現在的主題：${unit.topik[0].zh}。`) : t.jalurMemuat}</p>

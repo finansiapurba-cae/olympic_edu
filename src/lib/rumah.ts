@@ -23,6 +23,9 @@ export type Rumah = NonNullable<Progres["rumah"]>;
 const AWAL: Rumah = { dipakai: 0, punya: ["matahari"], taruh: { matahari: [80, 76] } };
 export const rumahDari = (p: Progres): Rumah => p.rumah ?? AWAL;
 
+/** Kendaraan Bibi Terbang juga tersimpan di `punya`, jadi hanya hiasan yang dihitung di sini. */
+export const jumlahHiasan = (p: Progres) => HIASAN.filter((h) => rumahDari(p).punya.includes(h.id)).length;
+
 const batas = (n: number) => Math.round(Math.min(94, Math.max(6, n)) * 10) / 10;
 
 export function beli(p: Progres, id: string): Progres {

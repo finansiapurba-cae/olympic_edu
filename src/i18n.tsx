@@ -370,6 +370,7 @@ const id = {
     kebunku: ["Tukang Kebun", "Memekarkan 3 bunga di Kebun Harian"],
     inggris: ["Jagoan Inggris", "Menyelesaikan 3 permainan bahasa Inggris"],
     hanzi: ["Ahli Hanzi", "Menumbuhkan semua aksara di Kebun Hanzi"],
+    pilot: ["Pilot Bulan", "Menerbangkan Bibi sampai ke bulan"],
     ilmuwan: ["Ilmuwan Cilik", "Menyelesaikan 3 percobaan di Lab Bibi"],
   } as Record<string, [string, string]>,
 };
@@ -735,6 +736,7 @@ const en: Kamus = {
     kebunku: ["Gardener", "Grow 3 flowers in the Daily Garden"],
     inggris: ["English Star", "Finish 3 English games"],
     hanzi: ["Character Expert", "Grow every character in the Character Garden"],
+    pilot: ["Moon Pilot", "Fly Bibi all the way to the moon"],
     ilmuwan: ["Little Scientist", "Finish 3 experiments in Bibi’s Lab"],
   },
 };
@@ -1098,6 +1100,7 @@ const zh: Kamus = {
     kebunku: ["小園丁", "在每日花園種出 3 朵花"],
     inggris: ["英語高手", "完成 3 個英語遊戲"],
     hanzi: ["漢字專家", "種出漢字花園裡的每一個字"],
+    pilot: ["月球飛行員", "帶 Bibi 一路飛到月球"],
     ilmuwan: ["小小科學家", "在 Bibi 的實驗室完成 3 個實驗"],
   },
 };

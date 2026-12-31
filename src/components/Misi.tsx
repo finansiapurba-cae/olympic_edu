@@ -9,13 +9,13 @@ import { IkonMadu } from "./Lebah";
 import "./Misi.css";
 
 /** Tiga langkah kecil hari ini. Setiap langkah langsung membuka kegiatannya. */
-export default function Misi({ progress, grade, subject, update, onPilih, onRumah }: {
+export default function Misi({ progress, grade, subject, update, onPilih, onMain }: {
   progress: Progres;
   grade: Kelas;
   subject: Mapel;
   update: (fn: (p: Progres) => Progres) => void;
   onPilih: (t: Tugas) => void;
-  onRumah: () => void;
+  onMain: () => void;
 }) {
   const { bahasa } = useBahasa();
   const tr = translate(bahasa);
@@ -31,9 +31,9 @@ export default function Misi({ progress, grade, subject, update, onPilih, onRuma
     <section className={`misi ${semua ? "tuntas" : ""}`} aria-label={judul}>
       <h2>{judul}</h2>
       {semua ? m.hadiah ? (
-        <button type="button" className="misi-hadiah" onClick={onRumah}>
-          <span aria-hidden="true">🏡</span>
-          <span role="status">{tr("Selesai! Yuk, hias Rumah Bibi", "All done! Decorate Bibi’s Home", "完成了！去佈置 Bibi 的家")}</span>
+        <button type="button" className="misi-hadiah" onClick={onMain}>
+          <span aria-hidden="true">🚀</span>
+          <span role="status">{tr("Selesai! Yuk, terbang ke bulan", "All done! Fly to the moon", "完成了！飛向月球吧")}</span>
           <Ikon nama="maju" tebal={3} className="h-4 w-4" />
         </button>
       ) : (
