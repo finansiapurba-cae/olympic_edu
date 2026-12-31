@@ -43,7 +43,7 @@ Tap **1** to go straight to the first set of questions. Check marks show which i
 | [Watch Bibi subtract honey drops](docs/bibi-subtraction.jpg) | [Hear an English greeting](docs/bibi-greeting.jpg) | [Follow a sentence with pinyin](docs/bibi-mandarin.jpg) |
 | --- | --- | --- |
 
-Each animation has six four-second scenes. The app times the scenes to the selected device voice and waits for the learner's answer. The MP4 files contain the animation. The app supplies narration, captions and interactions during playback. When a device voice is unavailable, children can follow the captions.
+Each animation has six four-second scenes. The app waits for Bibi's voice and for the learner's answer. The MP4 files contain the animation. The app supplies narration, captions and interactions during playback. Bibi's Indonesian and English lines are recordings in `public/sounds/id` and `public/sounds/en`, and Chinese course words and sentences use their own recordings. The device voice reads anything without a recording. After changing a video line, run the two commands at the top of [list.mjs](scripts/film-voices/list.mjs). `npm test` names lines without a recording.
 
 | [Honey Lab](docs/theory-math.jpg) | [Sky Studio](docs/theory-english.jpg) | [Lantern Garden](docs/theory-chinese.jpg) |
 | --- | --- | --- |
@@ -267,5 +267,6 @@ When a custom domain is ready, attach it to the Netlify project, set `customDoma
 
 - [finansiapurba-cae](https://github.com/finansiapurba-cae) owns and maintains Olympic Edu.
 - Claude reviewed the app, contributed fixes for English access, trial restrictions, pinyin and mobile navigation, and helped design the five activities.
+- Bibi's Indonesian and English video lines are AI-generated with [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) (OpenRAIL-M). The sound panel tells learners the voice is made with AI.
 - Mandarin word and sentence recordings were generated with [MeloTTS](https://github.com/myshell-ai/MeloTTS) (MIT) and, for a few clips, [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) (Apache 2.0).
 - OpenAI Codex assisted with the illustrated learning maps, Traditional Chinese course, Bibi tutor and races, the five activities, browser testing, and English documentation. See the [illustration notes](docs/illustrations.md) for asset details.

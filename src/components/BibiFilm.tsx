@@ -4,28 +4,19 @@ import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import type { Unit } from "../lib/jalur";
 import { cutCount, cutSeconds, filmPlan } from "../lib/theoryFilm";
-import { filmScript, type Line } from "../lib/filmScript";
-import { voiceGain, onVolume } from "../lib/volume";
+import { filmScript, spoken, type Line } from "../lib/filmScript";
+import { mixer, voiceGain, onVolume } from "../lib/volume";
+import { playRecording, prepareLines } from "../lib/mandarinAudio";
 import { loadMediaFile, MEDIA_WAIT_MS } from "../lib/mediaFile";
 import { acak } from "../lib/util";
 import type { Mapel } from "../types";
 import { Pinyin, PinyinSwitch } from "./Pinyin";
-import { bisa, utterance, SpeakerIcon } from "./Suara";
+import { bisa, noChineseVoice, stopSpeaking, usesRecording, utterance, SpeakerIcon } from "./Suara";
 import { answerSound } from "./AnswerSound";
 import Ikon from "./Ikon";
 import "./BibiFilm.css";
 
 type State = "playing"|"paused"|"predict"|"finished"|"error";
-
-// Chinese examples embedded in an Indonesian or English explanation need a
-// separate voice. Don't hand Latin pinyin or the surrounding punctuation to it.
-function spoken(lines:Line[]){
-  return lines.flatMap(({text,lang,speech}):Line[]=>{
-    if(speech||lang==="zh")return [{text:speech??text,lang}];
-    return text.split(/(\p{Script=Han}+)/gu).flatMap((part,i)=>/[\p{L}\d]/u.test(part)?
-      [{text:part.trim(),lang:i%2?"zh":lang}]:[]);
-  });
-}
 
 function Caption({line,show}:{line:Line;show:boolean}){
   if(line.lang==="zh") return <Pinyin text={line.text} show={show}/>;
@@ -47,11 +38,11 @@ export default function BibiFilm({unit,subject,pinyin,toggle,close,practice,watc
   const [cut,setCut]=useState(0);
   const [state,setState]=useState<State>("playing");
   const [slow,setSlow]=useState(false);
-  const [canSpeak,setCanSpeak]=useState(bisa && voiceGain()>0);
+  const [canSpeak,setCanSpeak]=useState(voiceGain()>0);
   const [sound,setSound]=useState(true);
   const voiced=canSpeak && sound;
-  useEffect(()=>onVolume(()=>setCanSpeak(bisa && voiceGain()>0)),[]);
-  const [silent,setSilent]=useState(!bisa);
+  useEffect(()=>onVolume(()=>setCanSpeak(voiceGain()>0)),[]);
+  const [silent,setSilent]=useState(false);
   const [wrong,setWrong]=useState("");
   const [replay,setReplay]=useState(0);
   const [loading,setLoading]=useState(true);
@@ -96,6 +87,8 @@ export default function BibiFilm({unit,subject,pinyin,toggle,close,practice,watc
     const before=document.body.style.overflow;
     document.body.style.overflow="hidden";
     node.showModal();
+    // Phones only let sound start from a tap, and this still runs inside the one that opened the video.
+    mixer();
     return ()=>{node.close();document.body.style.overflow=before};
   },[]);
   useEffect(()=>{
@@ -113,6 +106,8 @@ export default function BibiFilm({unit,subject,pinyin,toggle,close,practice,watc
     return loadMediaFile(source, url=>{video.src=url}, ()=>setState("error"));
   },[unit.id,attempt]);
 
+  useEffect(()=>prepareLines(script.cuts.slice(cut,cut+2).flatMap(spoken)),[script,cut]);
+
   // A clip may finish its movement before a slow voice finishes the line.
   // Hold its last frame until BOTH the picture and the explanation are done.
   useEffect(()=>{
@@ -125,6 +120,7 @@ export default function BibiFilm({unit,subject,pinyin,toggle,close,practice,watc
     let frame=0, watch=0,loadTimer=0;
     let lastTime=-1, lastProgress=performance.now();
     let voice:SpeechSynthesisUtterance|undefined;
+    let stopVoice=()=>{};
     const estimate=queue.reduce((sum,line)=>sum+(line.lang==="zh"?line.text.length*.31:line.text.split(/\s+/).length*.4)+.15,0);
     function finish(){
       if(cancelled||advanced||!pictureDone||!voiceDone)return;
@@ -138,11 +134,23 @@ export default function BibiFilm({unit,subject,pinyin,toggle,close,practice,watc
       window.clearTimeout(watch);
       if(i>=queue.length){voiceDone=true;finish();return}
       const line=queue[i];
+      const longest=Math.max(7000,3600+line.text.length*(line.lang==="zh"?690:170)*(slow?1.6:1));
+      if(line.lang==="zh"&&!usesRecording(line.text))return speakWithDevice(i,longest);
+      // Bibi's own recordings come first. The device voice steps in when one cannot load.
+      let settled=false;
+      const settle=(next:()=>void)=>()=>{if(!settled&&!cancelled){settled=true;window.clearTimeout(watch);stopVoice();next()}};
+      const instead=settle(()=>speakWithDevice(i,longest));
+      watch=window.setTimeout(instead,longest);
+      stopVoice=playRecording(line.text,slow,instead,settle(()=>speak(i+1)),line.lang);
+    }
+    function speakWithDevice(i:number,longest:number){
+      const line=queue[i];
       function failed(){
         if(cancelled||voiceDone)return;
         setSilent(true);
         speak(i+1);
       }
+      if(!bisa||(line.lang==="zh"&&noChineseVoice()))return failed();
       try{
         const u=utterance(line.text,line.lang,slow,cut);
         voice=u;
@@ -152,7 +160,7 @@ export default function BibiFilm({unit,subject,pinyin,toggle,close,practice,watc
           if(cancelled||voice!==u)return;
           voice=undefined;
           window.speechSynthesis.cancel();failed();
-        },Math.max(7000,3600+line.text.length*(line.lang==="zh"?690:170)*(slow?1.6:1)));
+        },longest);
         window.speechSynthesis.speak(u);
       }catch{failed()}
     }
@@ -168,7 +176,7 @@ export default function BibiFilm({unit,subject,pinyin,toggle,close,practice,watc
     function ready(){
       if(cancelled||started)return;
       started=true;window.clearTimeout(loadTimer);setLoading(false);
-      if(voiced){window.speechSynthesis.cancel();speak(0)}
+      if(voiced){stopSpeaking();setSilent(false);speak(0)}
       step();
     }
     function play(){
@@ -186,6 +194,7 @@ export default function BibiFilm({unit,subject,pinyin,toggle,close,practice,watc
       window.clearTimeout(watch);window.clearTimeout(loadTimer);
       video.removeEventListener("loadedmetadata",play);
       video.pause();
+      stopVoice();
       if(voice){voice.onend=voice.onerror=null;window.speechSynthesis.cancel()}
     };
   },[cut,playing,voiced,slow,lines,replay]);

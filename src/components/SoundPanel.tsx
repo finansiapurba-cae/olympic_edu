@@ -4,7 +4,8 @@ import { translate } from "../lib/bibi";
 import { effectGain, onVolume, setVolume, voiceGain, volumeNow } from "../lib/volume";
 import { playEffect } from "./AnswerSound";
 import Lebah from "./Lebah";
-import { bisa, onSilent, ucapkan } from "./Suara";
+import { onSilent, stopSpeaking, ucapkan } from "./Suara";
+import { bibiHello, playRecording } from "../lib/mandarinAudio";
 import "./SoundPanel.css";
 
 const openers = new Set<() => void>();
@@ -51,7 +52,12 @@ export default function SoundPanel() {
     window.clearTimeout(sample.current);
     sample.current = window.setTimeout(() => {
       if (kind === "effects") playEffect("correct");
-      else if (voiceGain()) ucapkan(bahasa === "zh" ? "你好，我是小蜜蜂！" : "Hello, I am Bibi!", false, bahasa === "zh");
+      else if (!voiceGain()) return;
+      else if (bahasa === "zh") ucapkan("你好，我是小蜜蜂！", false, true);
+      else {
+        stopSpeaking();
+        playRecording(bibiHello[bahasa], false, () => ucapkan(bibiHello.en), undefined, bahasa);
+      }
     }, 300);
   };
   const title = tr("Atur suara", "Sound settings", "聲音設定");
@@ -62,7 +68,7 @@ export default function SoundPanel() {
   return <>
     <dialog ref={dialog} className="voice-dialog sound-panel" aria-label={title} onKeyDown={e => e.stopPropagation()}
       onClick={e => { if (e.target === dialog.current) dialog.current?.close(); }}
-      onClose={() => { window.clearTimeout(sample.current); if (bisa) window.speechSynthesis.cancel(); }}>
+      onClose={() => { window.clearTimeout(sample.current); stopSpeaking(); }}>
       <div className="voice-heading">
         <Lebah ukuran={48} />
         <h2>{title}</h2>
@@ -84,9 +90,10 @@ export default function SoundPanel() {
         </div>;
       })}
       <button type="button" className="sound-mute" role="switch" aria-checked={volume.muted}
-        onClick={() => { setVolume({ muted: !volume.muted }); if (!volumeNow().muted && effectGain()) hear("effects"); else if (bisa) window.speechSynthesis.cancel(); }}>
+        onClick={() => { setVolume({ muted: !volume.muted }); if (!volumeNow().muted && effectGain()) hear("effects"); else stopSpeaking(); }}>
         <span aria-hidden="true">🔇</span>{tr("Matikan semua suara", "Mute all sounds", "全部靜音")}<i aria-hidden="true" />
       </button>
+      <p className="sound-note">{tr("Suara Bibi dibuat dengan AI.", "Bibi’s voice is made with AI.", "比比的聲音由 AI 製作。")}</p>
     </dialog>
     {notice && <div ref={toast} {...{ popover: "manual" }} className="sound-toast" role="status">🔇 {tr("Suaranya lagi mati. Ketuk 🔇 untuk menyalakannya.", "Sound is off. Tap the 🔇 button to turn it on.", "聲音已關閉。點 🔇 按鈕就能打開。")}</div>}
   </>;
