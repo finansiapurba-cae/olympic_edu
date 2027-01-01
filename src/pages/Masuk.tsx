@@ -83,7 +83,9 @@ export default function Masuk({ onMasuk, onCoba }: { onMasuk: (s: Sesi) => void;
     const request = readTrialRequest(window.location.search);
     if (request && onCoba) {
       const url = new URL(window.location.href);
-      for (const key of ["start", "grade", "subject"]) url.searchParams.delete(key);
+      // The sets screen reads its own grade, including on a first guest visit.
+      for (const key of ["start", "subject"]) url.searchParams.delete(key);
+      if (url.searchParams.get("section") !== "sets") url.searchParams.delete("grade");
       window.history.replaceState(null, "", url.pathname + url.search + url.hash);
       onCoba(request.grade, request.subject);
     }

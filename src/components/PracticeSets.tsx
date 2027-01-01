@@ -2,8 +2,8 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { KATEGORI_OSN, meta, muatSoal } from "../data/bank";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
-import { kunciKelompok, salahUntukPaket } from "../lib/progres";
-import { matchesPractice } from "../lib/practiceRound";
+import { kunciKelompok } from "../lib/progres";
+import { countInPool, matchesPractice, packTitle, type packsForGrade } from "../lib/practiceRound";
 import { useResource } from "../lib/loading";
 import type { KategoriPaket, Kelas, PengaturanSesi, PilihanTingkat, Progres } from "../types";
 import { LoadPanel } from "./Recovery";
@@ -45,24 +45,33 @@ function Launch({ settings, count, total, onMulai, trial }: Pick<Picker,"onMulai
   </div>;
 }
 
-export function PracticeSets({ kelas, trial, progres, awal, onMulai }: Picker) {
+export function PracticeSets({ kelas, trial, progres, awal, onMulai, available }: Picker & {
+  available: ReturnType<typeof packsForGrade>;
+}) {
   const { bahasa, t } = useBahasa();
   const tr = translate(bahasa);
-  const count = (id: string) => progres.sudahDikerjakan["paket-" + id]?.length ?? 0;
-  const open = meta.paket.filter(p => count(p.id) > 0 && count(p.id) < p.total);
-  const recent = progres.riwayat.find(r => open.some(p => p.id === r.paket));
-  const start = meta.paket.find(p => p.id === awal.paket) ?? open.find(p => p.id === recent?.paket) ?? open[0]
-    ?? meta.paket.find(p => p.kategori === "indonesia" && p.kelas.includes(kelas)) ?? meta.paket[0];
-  const [selected, setSelected] = useState(start);
+  const count = (p: typeof available[number]) => countInPool(p.soal, progres.sudahDikerjakan["paket-" + p.id]);
+  const open = available.filter(p => count(p) > 0 && count(p) < p.total);
+  const recent = progres.riwayat.find(r => r.kelas === kelas && open.some(p => p.id === r.paket));
+  const start = available.find(p => awal.kelas === kelas && p.id === awal.paket) ??
+    open.find(p => p.id === recent?.paket) ?? open[0] ?? available[0];
+  const [choice, setChoice] = useState({ grade:kelas, category:start.kategori, id:start.id });
   const [warm, setWarm] = useState(true);
-  const category = selected.kategori;
-  const packs = meta.paket.filter(p => p.kategori === category);
+  const category = available.some(p => p.kategori === choice.category) ? choice.category : start.kategori;
+  const packs = available.filter(p => p.kategori === category);
+  // Resolve against the current grade on every render, even when two grades
+  // use the same source ID and the user switches from the bank below.
+  const selected = packs.find(p => choice.grade === kelas && choice.id === p.id)
+    ?? packs.find(p => p.id === start.id) ?? open.find(p => p.kategori === category) ?? packs[0];
   const choose = (next: KategoriPaket) => {
     if (next === category) return;
-    const options = meta.paket.filter(p => p.kategori === next);
-    setSelected(open.find(p => p.kategori === next) ?? options.find(p => p.kelas.includes(kelas)) ?? options[0]);
+    const p = open.find(p => p.kategori === next) ?? available.find(p => p.kategori === next);
+    if (p) setChoice({ grade:kelas, category:next, id:p.id });
   };
-  const done = packs.filter(p => count(p.id) >= p.total).length;
+  const done = packs.filter(p => count(p) === p.total).length;
+  const intro = category === "indonesia" && kelas <= 3
+    ? tr("Latihan penalaran bergaya OSN/KSN.", "OSN/KSN-style reasoning practice.", "OSN／KSN 風格的推理練習。")
+    : t.kategoriPaket[category][1];
   const id = useId();
   const selectedCard = useRef<HTMLElement>(null);
   const bringIntoView = useRef(false);
@@ -75,30 +84,30 @@ export function PracticeSets({ kelas, trial, progres, awal, onMulai }: Picker) {
     <header className="ps-heading">
       <Lebah ukuran={65} />
       <div>
-        <h2>{t.paketJudul}</h2>
+        <h2 aria-live="polite">{t.paketJudul} · {t.kelasN(kelas)}</h2>
         <p>{tr("Pilih paket, lalu coba pemanasan Bibi!", "Choose a set and try Bibi’s warm-up!", "選個題組，和 Bibi 一起暖身！")}</p>
       </div>
     </header>
     <div className="ps-categories" role="group" aria-label={t.paketJudul}>
-      {categories.map(k => <button type="button" key={k} data-category={k} aria-pressed={category === k} onClick={() => choose(k)}>
+      {categories.filter(k => available.some(p => p.kategori === k)).map(k => <button type="button" key={k} data-category={k} aria-pressed={category === k} onClick={() => choose(k)}>
         <Ikon nama={icons[k]} className="h-6 w-6" />{t.kategoriPaket[k][0]}
       </button>)}
     </div>
-    <div className="ps-intro"><p>{t.kategoriPaket[category][1]}</p>
+    <div className="ps-intro"><p>{intro}</p>
       <span><Ikon nama="piala"/>{done}/{packs.length} {tr("tuntas", "complete", "已完成")}</span>
     </div>
     <div className="ps-cards">
       {packs.map((p,i) => {
-        const n = Math.min(p.total, count(p.id));
-        const mistakes = salahUntukPaket(progres, p.id).length;
+        const n = count(p);
+        const mistakes = countInPool(p.soal, progres.salahIds);
         const expanded = selected.id === p.id;
         const settings: PengaturanSesi = { kelas, mode: "paket", tingkat: "campuran", durasiMenit: awal.durasiMenit, paket: p.id, fromSets: true };
         return <article key={p.id} ref={expanded ? selectedCard : null} data-pack={p.id} className={expanded ? "ps-active" : ""}>
-          <button type="button" className="ps-pick" aria-pressed={expanded} onClick={() => { bringIntoView.current = !expanded; setSelected(p); }}>
+          <button type="button" className="ps-pick" aria-pressed={expanded} onClick={() => { bringIntoView.current = !expanded; setChoice({ grade:kelas, category, id:p.id }); }}>
             <span className="ps-index">{n === p.total ? <Ikon nama="centang" tebal={3}/> : i+1}</span>
             <span className="ps-line">
-              <strong>{p.judul[bahasa]}</strong>
-              <span>{t.paketKelas(p.kelas)} · {t.nSoal(p.total)}</span>
+              <strong>{packTitle(p, bahasa)}</strong>
+              <span>{t.kelasN(kelas)} · {t.nSoal(p.total)}</span>
             </span>
             <span className="ps-meter" style={{ background: "conic-gradient(#0a9366 " + (360*n/p.total) + "deg, #e1ebf5 0)" }}>
               <span aria-label={t.paketSudah(n, p.total)}>{n}/{p.total}</span>
@@ -109,7 +118,7 @@ export function PracticeSets({ kelas, trial, progres, awal, onMulai }: Picker) {
               <Lebah ukuran={36} />{tr("Pemanasan Bibi", "Bibi’s warm-up", "Bibi 暖身題")}
               <span>{tr("Tanpa nilai", "Unscored", "不計分")}</span><Ikon nama="turun" />
             </button>
-            <div id={id} hidden={!warm}><SetWarmup key={p.id} id={p.id} /></div>
+            <div id={id} hidden={!warm}><SetWarmup id={p.id} grade={kelas} /></div>
             <Launch settings={settings} count={n} total={p.total} trial={trial} onMulai={onMulai}/>
             {mistakes > 0 && <button type="button" className="ps-retry" onClick={() => onMulai({...settings, mode:"ulang"})}>
               {t.ulangiSalahN(mistakes)}

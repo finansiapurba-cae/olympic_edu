@@ -18,7 +18,7 @@ import { meta } from "../data/bank";
 import { translate } from "../lib/bibi";
 import { coachSteps } from "../lib/bibiCoach";
 import { jawabanAngka } from "../lib/jalur";
-import { practicePool, practiceQueue, recordPractice } from "../lib/practiceRound";
+import { countInPool, packTitle, practicePool, practiceQueue, recordPractice } from "../lib/practiceRound";
 import Bibi from "../components/Bibi";
 import { BibiBonus } from "../components/BibiCoach";
 import PracticeTools from "../components/PracticeTools";
@@ -235,16 +235,17 @@ export default function Latihan({
   const kemajuan = useMemo(() => {
     if (!pool) return { nilai: 0, maks: 0 };
     if (mode === "ulang") return { nilai: Math.min(sesi.dijawab, pool.length), maks: pool.length };
-    const n = progres.sudahDikerjakan[kelompok]?.length ?? 0;
+    const ids = progres.sudahDikerjakan[kelompok] ?? [];
+    const n = paket ? countInPool(pool, ids) : ids.length;
     return { nilai: !sesi.dijawab && n >= pool.length ? 0 : n, maks: pool.length };
-  }, [pool, mode, sesi.dijawab, progres.sudahDikerjakan, kelompok]);
+  }, [pool, mode, sesi.dijawab, progres.sudahDikerjakan, kelompok, paket]);
 
   const wrong = useMemo(() => {
     if (!guided) return salahUntukKelas(progres, kelas).length;
     const missed = new Set(progres.salahIds);
     return pool?.filter(q => missed.has(q.id)).length ?? 0;
   }, [guided, kelas, pool, progres]);
-  const label = paketMeta ? paketMeta.judul[bahasa] : t.kelasN(kelas);
+  const label = paketMeta ? t.kelasN(kelas) + " · " + packTitle(paketMeta, bahasa) : t.kelasN(kelas);
   const labelMode = mode === "latihan" || mode === "simulasi" ? t.tingkat[tingkat] : t.modeNama[mode];
 
   if (!pool) return <Bingkai><LoadPanel label={t.menyiapkan} error={loadError} retry={retryQuestions} /></Bingkai>;

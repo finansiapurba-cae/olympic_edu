@@ -109,15 +109,20 @@ export default function Jalur({
   useEffect(() => {
     if (!progres.gradeOneMathOrder) ubah(p => ({ ...p, gradeOneMathOrder: gradeOneMathOrder(p) }));
   }, [progres.gradeOneMathOrder, ubah]);
-  const [kelas, setKelas] = useState<Kelas>(j.kelas ?? kelasAwal);
   const returnToSets = practiceStart && (settings.fromSets || !!settings.paket);
   const [linkToSets] = useState(() => !startPickedLesson && new URLSearchParams(window.location.search).get("section") === "sets");
+  const [kelas, setKelas] = useState<Kelas>(() => {
+    const requested = linkToSets ? new URLSearchParams(window.location.search).get("grade") : null;
+    return KELAS.find(k => String(k) === requested) ?? j.kelas ?? kelasAwal;
+  });
   useEffect(() => {
     if (!linkToSets) return;
     const url = new URL(window.location.href);
-    for (const key of ["section", "start"]) url.searchParams.delete(key);
+    const grade = KELAS.find(k => String(k) === url.searchParams.get("grade"));
+    if (grade) ubah(p => ubahJalur(p, current => ({...current, kelas:grade})));
+    for (const key of ["section", "start", "grade"]) url.searchParams.delete(key);
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
-  }, [linkToSets]);
+  }, [linkToSets, ubah]);
   const [mapel, setMapel] = useState<Mapel>(practiceStart || linkToSets ? "mtk" : j.mapel ?? "mtk");
   const [mode, setMode] = useState<ModeMandarin | "map" | "sets" | "games">(returnToSets || linkToSets ? "sets" : "map");
   const [sainsKini, setSainsKini] = useState<Sains>(isSains(j.mapel) ? j.mapel : "bio");

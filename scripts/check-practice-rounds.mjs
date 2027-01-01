@@ -5,45 +5,71 @@ const server = await createServer({ configFile: false, server: { middlewareMode:
   optimizeDeps: { noDiscovery: true, include: [] }, appType: "custom" });
 try {
   const load = name => server.ssrLoadModule("/src/" + name + ".ts");
-  const { meta, muatSoal, KATEGORI_OSN } = await load("data/bank/index");
-  const { practicePool, practiceQueue, recordPractice } = await load("lib/practiceRound");
+  const { meta, muatSemuaPaket, muatSoal, KATEGORI_OSN } = await load("data/bank/index");
+  const { countInPool, packsForGrade, practicePool, practiceQueue, recordPractice } = await load("lib/practiceRound");
   const { kunciKelompok, progresBaru } = await load("lib/progres");
   const { coachTip } = await load("lib/bibiCoach");
   const base = { kelas: 1, tingkat: "campuran", durasiMenit: 20, mode: "paket", roundSize: 5 };
-  let total = 0;
-  for (const pack of meta.paket) {
-    let p = progresBaru();
-    const s = { ...base, paket: pack.id };
-    const key = kunciKelompok(s);
-    const pool = await practicePool(s, p);
-    assert.equal(pool.length, pack.total);
-    for (const q of pool) for (const lang of ["id","en","zh"]) assert(coachTip(q,lang)?.trim(), q.id + " " + lang);
-    const first = practiceQueue(pool,s,p);
-    assert.deepEqual(first, pool.slice(0,5));
-    p = recordPractice(p, s, pool, first[1], false);
-    assert.equal(practiceQueue(pool,s,p)[0].id, first[0].id);
-    p = recordPractice(p, s, pool, first[0], true);
-    assert.equal(practiceQueue(pool,s,p)[0].id, first[2].id);
-    const review = { ...s, mode: "ulang", roundSize: undefined };
-    p.salahIds.push("different-package-01");
-    const missed = await practicePool(review,p);
-    assert.deepEqual(missed.map(q => q.id), [first[1].id]);
-    p = recordPractice(p,review,missed,missed[0],true);
-    assert.equal(p.sudahDikerjakan[key].length,2);
-    assert.deepEqual(p.salahIds, ["different-package-01"]);
-    for (let i=2; i<pool.length; i+=5) {
-      const batch = practiceQueue(pool,s,p);
-      assert.deepEqual(batch,pool.slice(i,i+5));
-      for (const q of batch) p = recordPractice(p,s,pool,q,true);
+  const source = await muatSemuaPaket();
+  const all = new Set();
+  const totals = [];
+  for (let kelas=1;kelas<=6;kelas++) {
+    const packs = packsForGrade(source,kelas);
+    totals.push(packs.reduce((sum, p) => sum + p.total, 0));
+    assert.deepEqual(new Set(packs.map(p => p.kategori)), new Set(["indonesia","internasional","standar"]));
+    for (const original of source) {
+      const eligible = original.soal.filter(q => q.kelas === kelas);
+      const other = original.soal.filter(q => q.kelas !== kelas).map(q => q.id);
+      const pack = packs.find(p => p.id === original.id);
+      let p = progresBaru();
+      const s = { ...base, kelas, paket: original.id };
+      const key = kunciKelompok(s);
+      const pool = await practicePool(s, p);
+      assert.deepEqual(pool, eligible);
+      if (!eligible.length) {
+        assert.equal(pack,undefined);
+        continue;
+      }
+      assert.equal(pool.length, pack.total);
+      assert.deepEqual(pack.soal,pool);
+      for (const q of pool) {
+        assert(!all.has(q.id));
+        all.add(q.id);
+        for (const lang of ["id","en","zh"]) assert(coachTip(q,lang)?.trim(),q.id+" "+lang);
+      }
+
+      // A legacy mixed-grade paper can have more answers than this entire grade.
+      // Starting and replaying this grade must never clear another grade's work.
+      p.sudahDikerjakan[key] = [...other];
+      p.salahIds = [...other,"different-package-01"];
+      const first = practiceQueue(pool,s,p);
+      assert.deepEqual(first,pool.slice(0,5));
+      p = recordPractice(p,s,pool,first[1],false);
+      assert.equal(practiceQueue(pool,s,p)[0].id,first[0].id);
+      p = recordPractice(p,s,pool,first[0],true);
+      assert.equal(practiceQueue(pool,s,p)[0].id,first[2].id);
+      const review = { ...s, mode:"ulang", roundSize:undefined };
+      const missed = await practicePool(review,p);
+      assert.deepEqual(missed.map(q => q.id),[first[1].id]);
+      p = recordPractice(p,review,missed,missed[0],true);
+      assert.equal(countInPool(pool,p.sudahDikerjakan[key]),2);
+      assert.deepEqual(p.salahIds,[...other,"different-package-01"]);
+      for (let i=2; i<pool.length; i+=5) {
+        const batch = practiceQueue(pool,s,p);
+        assert.deepEqual(batch,pool.slice(i,i+5));
+        for (const q of batch) p = recordPractice(p,s,pool,q,true);
+      }
+      assert.equal(p.poolTuntas,1);
+      assert.equal(practiceQueue(pool,s,p)[0].id,first[0].id);
+      assert.equal(countInPool(pool,p.sudahDikerjakan[key]),pool.length);
+      p = recordPractice(p,s,pool,first[0],true);
+      assert.deepEqual(p.sudahDikerjakan[key],[...other,first[0].id]);
+      assert.equal(p.poolTuntas,1);
     }
-    assert.equal(p.poolTuntas,1);
-    assert.equal(practiceQueue(pool,s,p)[0].id,first[0].id);
-    assert.equal(p.sudahDikerjakan[key].length,pool.length);
-    p = recordPractice(p,s,pool,first[0],true);
-    assert.deepEqual(p.sudahDikerjakan[key],[first[0].id]);
-    assert.equal(p.poolTuntas,1);
-    total += pool.length;
   }
+  const total = all.size;
+  assert.equal(total,source.reduce((n,p) => n + p.soal.length,0));
+  console.log("Verified exclusive grade totals",totals,"and legacy progress, mistakes and replay.");
   let count = 0;
   for (let kelas=1;kelas<=6;kelas++) {
     const bank = await muatSoal(kelas);

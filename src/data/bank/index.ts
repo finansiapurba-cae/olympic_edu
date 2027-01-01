@@ -91,7 +91,11 @@ export const KATEGORI_OSN = "OSN/KSN";
 
 let paketCache: Paket[] | null = null;
 /** Paket soal olimpiade (soal kiriman pemilik website), dimuat saat dibutuhkan. */
-export async function muatPaket(id: string): Promise<Paket | undefined> {
+export async function muatSemuaPaket(): Promise<Paket[]> {
   if (!paketCache) paketCache = (await import("./paket.json")).default as unknown as Paket[];
-  return paketCache.find((p) => p.id === id);
+  return paketCache;
+}
+
+export async function muatPaket(id: string): Promise<Paket | undefined> {
+  return (await muatSemuaPaket()).find(p => p.id === id);
 }

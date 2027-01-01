@@ -1,21 +1,26 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { PracticeSets, PracticeExplorer } from "../components/PracticeSets";
 import Tombol from "../components/Tombol";
 import BarKemajuan from "../components/BarKemajuan";
 import Ikon from "../components/Ikon";
-import { meta } from "../data/bank";
+import { meta, muatSemuaPaket } from "../data/bank";
+import { useResource } from "../lib/loading";
+import { packsForGrade } from "../lib/practiceRound";
+import { LoadPanel } from "../components/Recovery";
 import { useBahasa } from "../i18n";
 import { kunciKelompok, salahUntukKelas } from "../lib/progres";
 import type { Kelas, PengaturanSesi, PilihanTingkat, Progres } from "../types";
 
 const TINGKAT: PilihanTingkat[] = ["mudah", "sedang", "sulit", "campuran"];
 const DURASI = [10, 15, 20, 30, 45, 60];
-const TOTAL_PAKET = meta.paket.reduce((s, p) => s + p.total, 0);
+const noPacks = async () => [];
 
 
 export default function MathPractice({ kelas, sets, trial, progres, awal, onMulai, onMasukan, onGrade }: { kelas:Kelas; onGrade: (grade:Kelas) => void; sets:boolean; trial:boolean; progres: Progres; awal: PengaturanSesi; onMulai: (s: PengaturanSesi) => void; onMasukan?: () => void }) {
   const { t } = useBahasa();
   const picker = { kelas, trial, progres, awal, onMulai, sets, onGrade };
+  const {value: bank, error, retry} = useResource(sets ? muatSemuaPaket : noPacks);
+  const packs = useMemo(() => packsForGrade(bank ?? [], kelas), [bank, kelas]);
   const [tingkat, setTingkat] = useState<PilihanTingkat>(awal.tingkat);
   const [pakaiTimer, setPakaiTimer] = useState(awal.mode === "simulasi");
   const [durasi, setDurasi] = useState(awal.durasiMenit);
@@ -28,10 +33,11 @@ export default function MathPractice({ kelas, sets, trial, progres, awal, onMula
   const salah = salahUntukKelas(progres, kelas).length;
   const mulai = (md: PengaturanSesi["mode"]) => onMulai({ kelas, tingkat, mode: md, durasiMenit: durasi });
 
+  if (sets && !bank) return <LoadPanel label={t.menyiapkan} error={error} retry={retry} />;
   return (
     <div className="mx-auto max-w-3xl pb-8">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 font-extrabold text-tinta shadow-kartu">
-        <span>{trial ? "🔒 " : ""}{sets ? t.nSoal(TOTAL_PAKET) : t.kelasN(kelas)}
+        <span>{trial ? "🔒 " : ""}{sets ? <span className="ps-total">{t.nSoal(packs.reduce((sum,p) => sum + p.total,0))}</span> : t.kelasN(kelas)}
           {trial && <button type="button" onClick={()=>mulai(mode)} className="ml-2 rounded-xl bg-blue-50 px-3 py-2 text-sm text-blue-700">{t.jalurBerlangganan}</button>}
         </span>
         <span className="text-sm text-redup">{progres.skor} {t.poinMadu}</span>
@@ -124,7 +130,7 @@ export default function MathPractice({ kelas, sets, trial, progres, awal, onMula
           </div>
         </section>}
 
-      {sets && <PracticeSets {...picker} />}
+      {sets && (packs.length ? <PracticeSets {...picker} available={packs} /> : <p>{t.kosongJudul}</p>)}
       <PracticeExplorer {...picker} />
     </div>
   );
