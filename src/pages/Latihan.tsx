@@ -440,7 +440,7 @@ export default function Latihan({
         </div>
       )}
 
-      <div className="sticky bottom-0 z-20 -mx-4 mt-6 flex items-center gap-2.5 border-t border-garis bg-white px-4 pt-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0" style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 12px)" }}>
+      <div className="sticky bottom-0 z-20 -mx-4 mt-6 flex items-center gap-2.5 border-t border-garis bg-white px-4 pt-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0" style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 12px + var(--menu-badge-clearance, 0px))" }}>
         {!diperiksa ? (
           <>
             <Tombol key="lewati" varian="kedua" onClick={lewati} className="h-14 rounded-2xl px-5">

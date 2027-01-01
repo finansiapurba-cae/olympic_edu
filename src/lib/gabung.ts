@@ -1,8 +1,8 @@
-import type { CatatanGame, Hitungan, Progres, RiwayatSesi } from "../types";
+import type { CatatanGame, Hitungan, LessonDraft, Progres, RiwayatSesi } from "../types";
 import { jalurDari, MADU } from "./jalur";
 import { AWALAN } from "./mapel";
 import { HADIAH_MISI, MADU_KEBUN } from "./misi";
-import { MAKS_RIWAYAT, POIN } from "./progres";
+import { MAKS_RIWAYAT, POIN, practiceDays } from "./progres";
 
 /** Sesi di perangkat ini yang belum ada di akun. Sesi lama yang sudah terpotong dari daftar akun tidak dihitung lagi. */
 function sesiBaru(lokal: Progres, akun: Progres): RiwayatSesi[] {
@@ -38,6 +38,16 @@ const hariMain = (x: HariMain, y: HariMain): HariMain =>
   !x || !y || x.hari !== y.hari ? (!x || (y && y.hari > x.hari) ? y : x)
     : { hari: x.hari, madu: gabungCatatan(x.madu as Record<string, number>, y.madu as Record<string, number>, terbesar) };
 
+/** Pelajaran yang belum selesai. Yang sudah ditamatkan di perangkat lain tidak dibuka lagi. */
+function gabungDraf(lokal: Progres, akun: Progres) {
+  const sisa = (p: Progres, lain: Progres) => Object.fromEntries(Object.entries(p.lessonDrafts ?? {}).filter(([id]) =>
+    lain.lessonDrafts?.[id] || (jalurDari(lain).selesai[id] ?? 0) <= (jalurDari(p).selesai[id] ?? 0)));
+  return gabungCatatan<LessonDraft>(sisa(akun, lokal), sisa(lokal, akun), (x, y) => (y.updatedAt > x.updatedAt ? y : x));
+}
+/** Jawaban per hari, tujuh hari terakhir. Hari yang sama memakai angka terbesar supaya tidak terhitung dua kali. */
+const gabungHari = (lokal: Progres, akun: Progres) =>
+  Object.fromEntries(Object.entries(gabungCatatan(practiceDays(akun), practiceDays(lokal), terbesar)).sort(([x], [y]) => (x < y ? -1 : 1)).slice(-7));
+
 /** Benar bila perangkat ini menyimpan pelajaran yang belum sampai ke akun. */
 export function adaYangBelumTerkirim(lokal: Progres, akun: Progres) {
   const punya = jalurDari(akun).selesai;
@@ -63,7 +73,10 @@ export function gabungProgres(lokal: Progres, akun: Progres): Progres {
   }
 
   // Soal salah: catatan jawaban yang lebih baru menentukan apakah soal itu masih perlu dilatih.
-  const lebihBaru = (id: string) => (lokal.review?.[id]?.day ?? "") > (akun.review?.[id]?.day ?? "");
+  const lebihBaru = (id: string) => {
+    const l = lokal.review?.[id], a = akun.review?.[id];
+    return !!l && (l.day > (a?.day ?? "") || (l.day === a?.day && l.stage > a.stage));
+  };
   const salahLokal = new Set(lokal.salahIds);
   const salahIds = unik(
     akun.salahIds.filter((id) => salahLokal.has(id) || !lebihBaru(id)),
@@ -119,7 +132,9 @@ export function gabungProgres(lokal: Progres, akun: Progres): Progres {
     mandarinSentenceSessions: gabungCatatan(akun.mandarinSentenceSessions, lokal.mandarinSentenceSessions,
       (x,y)=>x.finishedAt >= y.finishedAt ? x : y),
     englishMedia: gabungCatatan(akun.englishMedia, lokal.englishMedia, terbesar),
-    review: gabungCatatan(akun.review, lokal.review, (x, y) => (y.day > x.day ? y : x)),
+    review: gabungCatatan(akun.review, lokal.review, (x, y) => (y.day > x.day || (y.day === x.day && y.stage > x.stage) ? y : x)),
+    lessonDrafts: gabungDraf(lokal, akun),
+    practiceDays: gabungHari(lokal, akun),
     daily: gabungCatatan(akun.daily, lokal.daily, (x, y) => (y.day > x.day || (y.day === x.day && y.picks.length > x.picks.length) ? y : x)),
     misi: misiSama ? { hari: ml.hari, selesai: unik(ma!.selesai, ml.selesai), hadiah: !!(ma!.hadiah || ml.hadiah) } : misiLokalBaru ? ml : ma,
     permainan: gabungCatatan(akun.permainan, lokal.permainan, rekor),

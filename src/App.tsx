@@ -308,7 +308,7 @@ function Aplikasi({
     setProgres(p);
     window.scrollTo({ top: 0 });
   }, []);
-  const sync = useProgressSync(progres, kunciSimpan, sesi, awal, onSesi, replaceProgress);
+  const sync = useProgressSync(progres, kunciSimpan, sesi, awal, onSesi, replaceProgress, setProgres);
 
   const manageProgress = (action: ProgressAction) => {
     if (action === "device") {
@@ -327,7 +327,7 @@ function Aplikasi({
     if (withPractice && !replacePractice(learner, backup?.records)) return "failed";
     const next = backup?.progress ?? progresBaru(progres.nama);
     setBadgeBaru([]);
-    setProgres({ ...next, nama: progres.nama });
+    setProgres({ ...next, nama: progres.nama, replacedAt: Date.now() });
     return "done";
   };
 
@@ -461,7 +461,7 @@ function Aplikasi({
 
       {!sedangLatihan && <MenuBawah aktif={halaman as TujuanMenu} guru={guru} coba={coba} onPilih={pilihMenu} />}
 
-      {halaman !== "pelajaran" && <footer className={`px-4 pt-4 text-center text-xs text-redup ${sedangLatihan ? "pb-10" : "pb-28 sm:pb-10"}`}>
+      {halaman !== "pelajaran" && <footer className={`px-4 pt-4 text-center text-xs text-redup ${sedangLatihan ? "pb-10" : "pb-28 sm:pb-10"}`} style={{ marginBottom: "var(--menu-badge-clearance, 0px)" }}>
         <span className="font-semibold text-tinta">Olympic Edu</span> · {halaman === "ujian" ? t.footerUjian : sesi ? copy.accountFooter : copy.guestFooter}
         {" · "}<a className="font-bold underline" href={privacyHref(bahasa)}>{copy.privacy}</a>
         {coba && <InstallApp guest className="mx-auto mt-3 flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-extrabold text-utama shadow-kartu" />}

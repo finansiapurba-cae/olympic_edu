@@ -2,11 +2,13 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import type { Progres } from "../types";
 import { ambilProgresAkun, flushAnswers, ProgressConflict, simpanProgresAkun, type RemoteSave, type Sesi } from "./akun";
 import { accountProgress, backupProgress, chooseSave, type AccountStart } from "./accountProgress";
+import { gabungProgres } from "./gabung";
 import { simpanProgres } from "./progres";
 
 export function useProgressSync(
   progress: Progres, key: string | undefined, account: Sesi | undefined, start: AccountStart | undefined,
   onSession: ((s: Sesi) => void) | undefined, replaceProgress: (p: Progres) => void,
+  updateProgress: (change: (p: Progres) => Progres) => void,
 ) {
   const [conflict, setConflict] = useState(start?.conflict);
   const [unsaved, setUnsaved] = useState(!!start?.offline);
@@ -50,8 +52,17 @@ export function useProgressSync(
         c.blocked = true;
         setConflict(choice.conflict);
       } else {
+        const joined = c.dirty && c.base !== remote.revision && choice.progress !== c.progress;
         c.base = remote.revision;
-        if (!choice.sync?.dirty) {
+        if (joined) {
+          // Add the other device's lessons without leaving the question on the screen.
+          const before = c.progress;
+          const cloud = accountProgress(remote.progres, s.nama);
+          c.progress = choice.progress;
+          c.dirty = !!choice.sync?.dirty;
+          updateProgress(p => p === before ? choice.progress : gabungProgres(p, cloud));
+          simpanProgres(c.progress, s.id, { base: c.base, dirty: c.dirty });
+        } else if (!choice.sync?.dirty) {
           const wasDirty = c.dirty;
           c.dirty = false;
           if (!wasDirty) {
@@ -75,9 +86,10 @@ export function useProgressSync(
           simpanProgres(c.progress, s.id, { base: c.base, dirty: c.dirty });
         } catch (error) {
           if (!(error instanceof ProgressConflict)) throw error;
+          const tried = c.base;
           await reconcile();
-          if (c.dirty && !c.blocked) throw error; // No new revision to reconcile. Stop retrying.
-
+          // Joined work is sent by the next round. Without a new revision, stop retrying.
+          if (c.dirty && !c.blocked && c.base === tried) throw error;
         }
       }
       if (c.active) setUnsaved(false);
@@ -89,7 +101,7 @@ export function useProgressSync(
       c.busy = false;
       if (c.active && c.dirty && !c.checking && !c.blocked) void syncNow();
     }
-  }, [onSession, replaceProgress]);
+  }, [onSession, replaceProgress, updateProgress]);
 
   useLayoutEffect(() => {
     const c = current.current;
