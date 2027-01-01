@@ -31,7 +31,8 @@ jobs:
           css=Path("src/index.css").read_text()
           start=css.index("  body:has(iframe#nl-badge-frame")
           end=css.index("\n}",start)
-          rules="@media (max-width: 639px) {"+css[start:end]+"}"
+          at=css.rfind("@media",0,start)
+          rules=css[at:end+2]
           import json
           insert="""\n      await page.addInitScript(styles => {
                   document.addEventListener("DOMContentLoaded", () => {

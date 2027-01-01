@@ -38,10 +38,13 @@ try {
     ...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:"chrome"}),
     args:["--mute-audio"],
   });
-  for (const [path, width, worked] of [["/en/",375,true],["/",1100,false],["/zh-hant/",390,true]]) {
+  const local = ["localhost","127.0.0.1","[::1]"].includes(base.hostname);
+  const cases = [["/en/",375,true],["/",1100,false],["/zh-hant/",390,true]];
+  if (local) cases.push(["/en/",768,false]);
+  for (const [path, width, worked] of cases) {
     const context = await browser.newContext({viewport:{width,height:840}, reducedMotion:"reduce"});
     try {
-      const badgeFixture = width === 375 && ["localhost","127.0.0.1","[::1]"].includes(base.hostname);
+      const badgeFixture = local && (width === 375 || width === 768);
       if (badgeFixture) await context.addInitScript(installBadgeFixture);
       const page = await context.newPage();
       page.setDefaultTimeout(22000);
