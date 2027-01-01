@@ -1,7 +1,10 @@
 // Component test with in-memory progress. No account, backend, or production access.
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
-import { createServer } from "vite";
+import { build, preview } from "vite";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import react from "@vitejs/plugin-react";
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH || "playwright-core");
 const fixture = `<html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head>
@@ -29,16 +32,14 @@ function Harness(){
 }
 createRoot(document.getElementById("root")).render(h(StrictMode,null,h(PenyediaBahasa,null,h(ReadingProvider,null,h(Harness)))));
 </script></body></html>`;
-const server=await createServer({configFile:false,plugins:[react(),{name:"practice-player",configureServer(vite){
-  vite.middlewares.use(async(req,res,next)=>{
-    if (req.url!=="/en/") return next();
-    res.setHeader("Content-Type","text/html;charset=utf-8");
-    res.end(await vite.transformIndexHtml("/en/index.html",fixture));
-  });
-}}],server:{host:"127.0.0.1",port:0,hmr:false,watch:null},optimizeDeps:{noDiscovery:true,include:["react","react-dom/client","react/jsx-runtime","react/jsx-dev-runtime","katex"]}});
-let browser;
+// Build the isolated page once. A dev server can reload while Vite optimizes a lazy module.
+const outDir = await mkdtemp(join(tmpdir(),"oe-practice-"));
+let browser,server;
 try {
-  await server.listen();
+  await build({configFile:false, publicDir:false, logLevel:"warn", plugins:[react(),{
+    name:"practice-player", transformIndexHtml:{order:"pre", handler:()=>fixture}
+  }],build:{outDir,emptyOutDir:false}});
+  server=await preview({configFile:false,build:{outDir},preview:{host:"127.0.0.1",port:0}});
   browser=await chromium.launch({...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:"chrome"}),args:["--mute-audio"]});
   const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:"reduce"});
   const errors=[];
@@ -119,4 +120,8 @@ try {
   assert((await loc(".ps-topics [aria-pressed=true]").innerText()).startsWith(selected));
   assert.deepEqual(errors,[]);
   console.log("PASS Bibi, scratchpad, typing, scoring, round, correction, resume, skipped question and OSN topic.");
-} finally {await browser?.close();await server.close();}
+} finally {
+  await browser?.close();
+  if(server) await new Promise(resolve => server.httpServer.close(resolve));
+  await rm(outDir,{recursive:true, force:true});
+}
