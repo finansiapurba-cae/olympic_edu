@@ -58,6 +58,10 @@ try {
       assert.equal(await tutor.locator(".count-object b").count(),0);
       await tutor.getByRole("button",{name:String(fresh),exact:true}).click();
       await page.locator('[data-count-phase="solved"]').waitFor();
+      assert.equal((await read()).diperbaiki,1);
+      assert.deepEqual((await week()).answers, {[draft.countCoach.id]:true});
+      await page.reload(); await page.locator(".continue-lesson").click();
+      await page.locator('[data-count-phase="solved"]').waitFor();
       await tutor.locator(".count-action").click();
       await page.locator(".lesson [data-question-visual]").waitFor();
       const end = await read();

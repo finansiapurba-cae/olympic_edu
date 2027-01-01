@@ -45,6 +45,13 @@ try {
     assert(text.includes(topic[language]));
   }
   assert(read("child").summary.includes("Grade 2 · Patterns — 3 practised, 2 corrected"));
+  for (const name of ["Plants", "Sounds", "Materials", "Habitats"]) {
+    const item = { ...question("B2-" + name), topik: { id: name, en: name, zh: name } };
+    recordMiss("several-skills", item, true, name === "Habitats");
+  }
+  const several = read("several-skills").summary;
+  assert(several.indexOf("Grade 2 · Habitats") < several.indexOf("Grade 2 · Plants"));
+  assert(several.includes("Plus 1 other skill"));
   assert.deepEqual(counts(read("sibling")), [0, 0, [], false, false]);
   const nextMonday = new Date();
   nextMonday.setDate(nextMonday.getDate() + (8 - (nextMonday.getDay() || 7)));

@@ -150,8 +150,11 @@ export function weeklyReport(learner: string, progress: Progres, language: Bahas
     perSkill.set(key, skill);
   }
   const skills = [...perSkill.values()].sort((a, b) => b.corrected - a.corrected || b.practised - a.practised);
-  const skillLines = skills.slice(0, 3).map(({ name, practised: p, corrected: c }) =>
-    name + " — " + tr(`${p} dikerjakan, ${c} diperbaiki`, `${p} practised, ${c} corrected`, `作答 ${p} 題，訂正 ${c} 題`));
+  const skillLines = skills.slice(0, 3).map(({ name, practised, corrected }) => name + " — " + tr(
+    `${practised} dikerjakan, ${corrected} diperbaiki`, `${practised} practised, ${corrected} corrected`, `作答 ${practised} 題，訂正 ${corrected} 題`,
+  ));
+  const otherSkills = skills.length - skillLines.length;
+  if (otherSkills) skillLines.push(tr(`Serta ${otherSkills} topik lainnya`, `Plus ${otherSkills} other ${otherSkills === 1 ? "skill" : "skills"}`, `另有 ${otherSkills} 項技能`));
   const excerpt = (items: string[]) => items.length ? " · " + items.slice(0, 3).join(", ") + (items.length > 3 ? "…" : "") : "";
   const summary = [
     tr("Laporan mingguan Olympic Edu", "Olympic Edu weekly report", "Olympic Edu 本週學習報告"),

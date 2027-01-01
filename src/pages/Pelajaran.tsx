@@ -194,7 +194,7 @@ export default function Pelajaran({
     // Hanya percobaan pertama setiap soal yang dicatat di statistik dan dashboard guru.
     const pertama = !asal;
     if (pertama) onJawab?.(soal, tercatat, ok);
-    else if (ok) recordWeeklyCorrection(learner, asal);
+    else if (ok && asal) recordWeeklyCorrection(learner, asal, soal.id === asal ? soal : sesi.soal.find(q => q.id === asal));
     ubah((p) => {
       let n = pertama ? catatJawaban(p, soal, ok, "ulang", "") : p;
       if (asal && ok && n.salahIds.includes(asal)) {
@@ -205,7 +205,7 @@ export default function Pelajaran({
       return weeklyReview ? n : saveDraft(n, draftKey, next);
     });
   }, [soal, asal, siap, benar, tercatat, diperiksa, akhir, idx, sesi.cadangan, progres, onJawab, ubah, pakaiHati, retryMisses, sesi.jenis,
-    t.pljPujian.length, current, j.hati, junior, salahUjian, draftKey, weeklyReview, coaching, angka, ketikan, pilihan, bahasa, learner]);
+    t.pljPujian.length, current, j.hati, junior, salahUjian, draftKey, weeklyReview, coaching, angka, ketikan, pilihan, bahasa, learner, sesi.soal]);
 
   const akhiri = useCallback(
     (jenis: Akhir["jenis"], resultDraft: LessonDraft) => {
@@ -259,21 +259,24 @@ export default function Pelajaran({
 
   function saveCoaching(countCoach: CountCoachState) {
     const next = { ...current, countCoach, elapsedMs: elapsed(), updatedAt: Date.now() };
+    const corrected = countCoach.phase === "solved" && coaching?.phase === "fresh" && coachedQuestion;
+    // Record the skill as soon as the child solves it, even if they leave from the success screen.
+    if (corrected) recordWeeklyCorrection(learner, countCoach.id, corrected);
     setCurrent(next);
-    ubah(p => saveDraft(p, draftKey, next));
+    ubah(p => {
+      const n = corrected && p.salahIds.includes(countCoach.id)
+        ? {...p, salahIds: p.salahIds.filter(id => id !== countCoach.id), diperbaiki: p.diperbaiki + 1} : p;
+      return saveDraft(n, draftKey, next);
+    });
   }
   function finishCoaching() {
     if (coaching?.phase !== "solved" || !coachedQuestion) return;
     const next = finishCountCoach(current, elapsed());
-    // The fresh picture proves the skill. Keep the teacher record at its original first attempt.
-    recordWeeklyCorrection(learner, coaching.id);
-    ubah(p => {
-      const corrected = p.salahIds.includes(coaching.id)
-        ? {...p, salahIds: p.salahIds.filter(id => id !== coaching.id), diperbaiki: p.diperbaiki + 1} : p;
-      return saveDraft(corrected, draftKey, next);
-    });
     if (next.finish) akhiri(next.finish.result, next);
-    else setCurrent(next);
+    else {
+      ubah(p => saveDraft(p, draftKey, next));
+      setCurrent(next);
+    }
     window.scrollTo({top: 0});
   }
 

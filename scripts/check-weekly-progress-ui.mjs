@@ -52,6 +52,7 @@ try {
   const id = (await lesson.locator(".select-all").innerText()).match(/\bB2-[\w-]+/)?.[0];
   const question = bank.find(q => q.id === id);
   assert(question, "The displayed Grade 2 biology question must exist in this release: " + id);
+  const prompt = (await lesson.locator("h1").innerText()).replace(/\s+/g, " ").trim();
   const correct = "ABCD".indexOf(question.kunci);
   assert(correct >= 0);
   await lesson.getByRole("radio").nth((correct + 1) % 4).click();
@@ -59,6 +60,8 @@ try {
   await lesson.getByText("Not quite", { exact: true }).waitFor();
   await openReport();
   await report.getByRole("button", { name: "Practise this question" }).waitFor();
+  await report.getByText("Example question", { exact: true }).waitFor();
+  assert((await report.innerText()).replace(/\s+/g, " ").includes(prompt), "The example must match the missed question");
   await counts(1, 0, question.topik.en);
 
   await report.getByRole("button", { name: "Practise this question" }).click();
