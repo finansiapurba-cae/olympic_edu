@@ -119,6 +119,8 @@ function EvidenceBoard({ item, solved, success, miss }: RoundProps<EvidenceRound
   const [linked, setLinked] = useState(false);
   const [rethink, setRethink] = useState(false);
   const [tried, setTried] = useState<string[]>([]);
+  const excluded = tried.length ? item.alternatives.indexOf(tried[tried.length-1]) : -1;
+  const contradicts = item.exclusions?.[excluded];
   function connect() {
     const useful = picked.filter(note => item.evidence.includes(note));
     if (useful.length === 2) { setLinked(true); setRethink(false); }
@@ -146,7 +148,12 @@ function EvidenceBoard({ item, solved, success, miss }: RoundProps<EvidenceRound
         disabled={solved || tried.includes(answer)} data-solved={solved}
         onClick={() => { if (answer === item.answer) return success(); miss(); answerSound(false); setTried([...tried, answer]); }}>{answer}</button>)}
     </div>}
-    {!solved && tried.length > 0 && <p className="senior-hint" role="status">{tr("Cek dua-duanya, ya. Jawabanmu harus cocok dengan kedua petunjuk.", "Check both clues. Your answer needs to fit both.", "再看看兩條線索。你的答案必須和兩條都相符。")}</p>}
+    {!solved && contradicts && <p className="senior-hint" role="status">{tr("Petunjuk ini menyingkirkan pilihanmu.", "This clue rules out your choice.", "這條線索排除了你選的答案。")} <span lang="en">{contradicts}</span></p>}
+    {solved && item.exclusions && <div className="senior-hint" role="status">
+      <p>{tr("Dua pilihan lain bisa disingkirkan.", "You can rule out the other two choices.", "可以排除另外兩個選項。")}</p>
+      <ul>{item.alternatives.map((option,i)=><li key={option}><s lang="en">{option}</s> <span lang="en">{item.exclusions?.[i]}</span></li>)}</ul>
+    </div>}
+    {!solved && !contradicts && tried.length > 0 && <p className="senior-hint" role="status">{tr("Cek dua-duanya, ya. Jawabanmu harus cocok dengan kedua petunjuk.", "Check both clues. Your answer needs to fit both.", "再看看兩條線索。你的答案必須和兩條都相符。")}</p>}
   </div>;
 }
 

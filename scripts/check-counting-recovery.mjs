@@ -2,12 +2,17 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH || "playwright-core");
-const base = new URL(process.env.BASE_URL || "http://127.0.0.1:4173");
-const browser = await chromium.launch({
-  ...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:"chrome"}),
-  args:["--mute-audio"],
-});
+let browser, server;
 try {
+  if (!process.env.BASE_URL) {
+    const { preview } = await import("vite");
+    server = await preview({configFile:false, preview:{host:"127.0.0.1", port:0}, build:{outDir:process.env.BUILD_DIR || "dist"}});
+  }
+  const base = new URL(process.env.BASE_URL || "http://127.0.0.1:" + server.httpServer.address().port);
+  browser = await chromium.launch({
+    ...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:"chrome"}),
+    args:["--mute-audio"],
+  });
   for (const [path, width, worked] of [["/en/",375,true],["/",1100,false],["/zh-hant/",390,true]]) {
     const context = await browser.newContext({viewport:{width,height:840}, reducedMotion:"reduce"});
     try {
@@ -32,6 +37,8 @@ try {
       assert.equal(draft.first.length, 1);
       assert.equal(draft.first[0].correct,false);
       assert.equal(first.totalBenar,0);
+      const week = () => page.evaluate(() => JSON.parse(localStorage.getItem("oe-local-week-v1:coba")));
+      assert.equal((await week()).answers[draft.countCoach.id], false);
       const marks = tutor.locator(".count-grid button");
       await marks.first().click();
       await page.reload();
@@ -57,10 +64,15 @@ try {
       assert.equal(end.totalDijawab,1);
       assert.equal(end.totalBenar,0);
       assert.equal(end.diperbaiki,1);
+      assert.deepEqual((await week()).answers, {[draft.countCoach.id]:true});
+      assert.deepEqual((await week()).misses, {});
       assert.equal(end.jalur?.hati ?? 5, first.jalur?.hati ?? 5);
       assert.equal(end.jalur?.madu ?? 0, first.jalur?.madu ?? 0);
       assert.deepEqual(errors,[]);
     } finally { await context.close(); }
   }
   console.log("Grade 1 counting hint, worked example, independent retry and saved first-attempt results passed in three languages.");
-} finally { await browser.close(); }
+} finally {
+  await browser?.close();
+  if (server) await new Promise(resolve => server.httpServer.close(resolve));
+}

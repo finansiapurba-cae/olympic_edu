@@ -66,8 +66,31 @@ export async function checkMandarinGames({ page, account, width, grade, activate
         await tap(".mj-visit");
       }
     } else if (n === 4) {
-      for (const tile of sentences[round]) await field(".ms-bank", "zh", tile);
-      await tap(".ms-check");
+      if (round === 0) {
+        await choose(".ms-actions","Word-order hint");
+        await choose(".ms-actions","Place one tile");
+        for (const tile of sentences[round].slice(1)) await field(".ms-bank","zh",tile);
+        await tap(".ms-check");
+        await tap(".ms-transfer-start");
+        const trial = page.locator(".ms-transfer");
+        assert.equal(await trial.locator(".ms-voice,.ms-assist").count(),0);
+        for (const tile of ["一顆","星星","這是"]) await field(".ms-transfer .ms-bank","zh",tile);
+        await tap(".ms-transfer .ms-check");
+        assert.equal(await trial.locator(".ms-line button").count(),3,"An independent retry must not place tiles for the learner");
+        for (const tile of ["一顆","星星","這是"]) await field(".ms-transfer .ms-line","zh",tile);
+        for (const tile of ["這是","一顆","星星"]) await field(".ms-transfer .ms-bank","zh",tile);
+        await tap(".ms-transfer .ms-check");
+        await visible(page.getByText("You built the new sentence on your own.",{exact:true}));
+      } else if (round === 1) {
+        await choose(".ms-actions","Word-order hint");
+        for (const tile of sentences[round]) await field(".ms-bank","zh",tile);
+        await tap(".ms-check");
+        await visible(page.locator(".ms-transfer-start"));
+      } else {
+        for (const tile of ["春天","這棵樹","會","開花"]) await field(".ms-bank", "zh", tile);
+        await tap(".ms-check");
+        assert.equal(await page.locator(".ms-transfer-start").count(),0);
+      }
     } else if (n === 5) {
       await field(".ms-replies", "zh", replies[round]);
     } else {
@@ -129,6 +152,15 @@ export async function checkMandarinGames({ page, account, width, grade, activate
       await deliverRound(n, round);
     }
     await heading("Mission complete!");
+    if(n===4){
+      for (const text of ["New sentence built independently","Built with help","Built independently"])
+        await visible(page.locator(".mg-win").getByText(text,{exact:true}));
+      await tap(".mg-replay");
+      await choose(".ms-actions","Word-order hint");
+      for(const tile of sentences[0]) await field(".ms-bank","zh",tile);
+      await tap(".ms-check"); await tap(".ms-transfer-start");
+      await visible(page.locator('.ms-transfer .ms-bank [data-zh="蘋果"]'));
+    }
     await tap(".mg-back");
     await textIs("#mandarin-game-" + ids[0], "✓ Completed");
     console.log("Passed Mandarin grade", n, "at", width);

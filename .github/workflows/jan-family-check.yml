@@ -6,6 +6,11 @@ permissions:
   contents: read
 jobs:
   verify:
+    name: ${{ matrix.suite }}
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [learning, regression, games]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -23,7 +28,8 @@ jobs:
         run: |
           export PLAYWRIGHT_PATH="$RUNNER_TEMP/olympic-qa/node_modules/playwright-core"
           export CHROME_PATH="$(command -v google-chrome)"
-          node scripts/check-weekly-progress.mjs
-          node scripts/check-free-lesson.mjs
-          node scripts/check-counting-recovery.mjs
-          node scripts/check-lesson-resume.mjs
+          case "${{ matrix.suite }}" in
+            learning) npm run test:learning ;;
+            regression) npm test && npm run test:reliability ;;
+            games) node scripts/check-english-games.mjs ;;
+          esac

@@ -63,9 +63,15 @@ export interface EvidenceRound {
   otherNotes: [string, string];
   answer: string;
   alternatives: [string, string];
+  exclusions?: [string,string];
 }
 function investigate(question: string, evidence: [string, string], otherNotes: [string, string], answer: string, alternatives: [string, string]): EvidenceRound {
   return { question, evidence, otherNotes, answer, alternatives };
+}
+/** Each observation rules out exactly one of the two competing conclusions. */
+function ruleOut(question:string, clues:[[string,string],[string,string]], otherNotes:[string,string], answer:string): EvidenceRound {
+  const [[first,excludedFirst],[second,excludedSecond]] = clues;
+  return {...investigate(question,[first,second],otherNotes,answer,[excludedFirst,excludedSecond]),exclusions:[first,second]};
 }
 export const evidenceRounds: Record<number, EvidenceRound[]> = {
   121: [
@@ -185,11 +191,11 @@ const editMore: typeof editRounds = {
 };
 const evidenceMore: typeof evidenceRounds = {
   121: [
-    investigate("Where should we put the tent?",
-      ["The tent must stay dry tonight.", "Only the ground under the big tree is dry."],
-      ["The ground near the river is flat.", "The ground on the hill is soft."],
-      "Put it under the big tree.",
-      ["Put it near the river.", "Put it on the hill."]),
+    ruleOut("Our tent needs dry, level ground. Which campsite meets both needs?",
+      [["The riverbank is wet. The meadow and hilltop are dry.", "Pitch it on the riverbank."],
+       ["The hilltop slopes. The meadow and riverbank are level.", "Pitch it on the hilltop."]],
+      ["All three sites have a view of the lake.", "The nearest car park is ten minutes away."],
+      "Pitch it in the meadow."),
     investigate("Who has the torch now?",
       ["Bibi gave the torch to the tallest camper.", "Fox is taller than all the other campers."],
       ["Rabbit carries the water bottle.", "Bear has the warmest coat."],
@@ -202,45 +208,45 @@ const evidenceMore: typeof evidenceRounds = {
       ["They will arrive at eight o'clock.", "They will arrive at twelve o'clock."]),
   ],
   123: [
-    investigate("Which path on the map is safe?",
-      ["The safe path goes past three trees.", "Only the short path goes past three trees."],
-      ["The long path goes past a river.", "The dark path goes past a cave."],
-      "Take the short path.",
-      ["Take the long path.", "Take the dark path."]),
+    ruleOut("We need a path with a bridge and no steps. Which path can we use?",
+      [["The red and green paths have bridges. The blue path has none.", "Use the blue path."],
+       ["The red path has steps. The green and blue paths have none.", "Use the red path."]],
+      ["The green path passes a pond.", "The blue path has a sign pointing north."],
+      "Use the green path."),
     investigate("Where is the captain's key?",
       ["The captain keeps the key in her left boot.", "Her left boot is under the bed."],
       ["Her right boot is near the door.", "Her hat is on the table."],
       "The key is under the bed.",
       ["The key is near the door.", "The key is on the table."]),
-    investigate("Who found the gold coin?",
-      ["The gold coin was in the sand.", "Only Rabbit looked in the sand."],
-      ["Fox looked in the boat.", "Bear looked behind the rocks."],
-      "Rabbit found it.",
-      ["Fox found it.", "Bear found it."]),
+    ruleOut("One of the three animals handed the gold coin to Bibi. Who was it?",
+      [["The finder arrived after Fox, so Fox was already at camp.", "Fox handed it to Bibi."],
+       ["Bear was still out sailing when the finder handed in the coin.", "Bear handed it to Bibi."]],
+      ["Rabbit packed a sandwich that morning.", "Fox had a map with a gold star on it."],
+      "Rabbit handed it to Bibi."),
   ],
   125: [
-    investigate("Which wheel needs new air?",
-      ["The wheel with a hole needs new air.", "The front wheel has a small hole."],
-      ["The back wheel is dirty.", "The extra wheel is blue."],
-      "The front wheel needs new air.",
-      ["The back wheel needs new air.", "The extra wheel needs new air."]),
+    ruleOut("Three wheels were filled and left untouched for a week. One lost air. Which one?",
+      [["The front wheel kept the same air pressure all week.", "The front wheel has the leak."],
+       ["The spare wheel also kept the same air pressure all week.", "The spare wheel has the leak."]],
+      ["The spare wheel has a blue rim.", "The rear wheel has a shiny rim."],
+      "The rear wheel has the leak."),
     investigate("Which box has the long bolt?",
       ["The long bolt is in the heaviest box.", "The green box is heavier than all the others."],
       ["The red box is on the table.", "The white box is open."],
       "It is in the green box.",
       ["It is in the red box.", "It is in the white box."]),
-    investigate("Why did the lamp stop?",
-      ["The lamp stops when its battery is empty.", "Fox used the battery all night."],
-      ["The lamp is on the table.", "The window is open."],
-      "The battery is empty.",
-      ["The table is broken.", "The window is too small."]),
+    ruleOut("One thing stopped the lamp working: its battery, bulb, or switch. Which one?",
+      [["Fox tests the original bulb in a working lamp. It lights up.", "The bulb has failed."],
+       ["Fox tests the original switch in a working lamp. It turns the light on and off.", "The switch has failed."]],
+      ["The battery and bulb were bought on the same day.", "The switch and bulb are both marked with a blue dot."],
+      "The battery cannot power the lamp."),
   ],
   126: [
-    investigate("Which key opens the garden gate?",
-      ["The gate opens with the smallest key.", "The gold key is smaller than all the others."],
-      ["The green key is new.", "The black key is heavy."],
-      "Use the gold key.",
-      ["Use the green key.", "Use the black key."]),
+    ruleOut("The garden gate needs a brass key with three teeth. Which key fits?",
+      [["Keys A and C are brass. Key B is steel.", "Use key B."],
+       ["Keys A and B have three teeth. Key C has two.", "Use key C."]],
+      ["Key C is tied to a ribbon.", "Key A and key B are the same length."],
+      "Use key A."),
     investigate("Who wore the crown at the party?",
       ["Only the winner of the dance wore the crown.", "Bibi won the dance."],
       ["Fox played the drum.", "Rabbit made the cake."],

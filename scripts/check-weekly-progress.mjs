@@ -4,7 +4,7 @@ import { createServer } from "vite";
 const vite = await createServer({ configFile: false, server: { middlewareMode: true, hmr: false, watch: null },
   optimizeDeps: { noDiscovery: true, include: [] }, appType: "custom" });
 try {
-  const { copyCurrentWeek, recordMiss, recordTopic, resetWeek, weeklyReport, weekKey } =
+  const { copyCurrentWeek, recordMiss, recordTopic, recordWeeklyCorrection, resetWeek, weeklyReport, weekKey } =
     await vite.ssrLoadModule("/src/lib/weeklyReport.ts");
   const saved = new Map();
   Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
@@ -14,7 +14,7 @@ try {
   } });
   const topic = { id: "Pola", en: "Patterns", zh: "規律" };
   const texts = { id: "Angka berikutnya?", en: "Which number comes next?", zh: "下一個數字是什麼？" };
-  const question = id => ({ id, topik: topic,
+  const question = id => ({ id, kelas: 2, topik: topic,
     teks: Object.fromEntries(Object.entries(texts).map(([language, pertanyaan]) => [language, { pertanyaan }])) });
   const a = question("K2-001"), b = question("K2-002"), c = question("K2-003");
   const read = (learner, pending = [], language = "en", now) =>
@@ -42,7 +42,9 @@ try {
     const text = read("child", [], language).summary;
     assert(text.split("\n").some(line => line.includes(attempts) && line.endsWith(" · 3")));
     assert(text.includes(corrections + " · 2"));
+    assert(text.includes(topic[language]));
   }
+  assert(read("child").summary.includes("Grade 2 · Patterns — 3 practised, 2 corrected"));
   assert.deepEqual(counts(read("sibling")), [0, 0, [], false, false]);
   const nextMonday = new Date();
   nextMonday.setDate(nextMonday.getDate() + (8 - (nextMonday.getDay() || 7)));
@@ -57,6 +59,13 @@ try {
   assert(read("old").summary.includes("Some earlier answers this week"));
   saved.set(weekKey("old-empty"), JSON.stringify({ monday, topics: {}, misses: {} }));
   assert.deepEqual(counts(read("old-empty")), [0, 0, [], false, true]);
+  recordMiss("lesson", b, false);
+  recordWeeklyCorrection("lesson", b.id); // Remediation can use a variant; retain the original skill.
+  recordWeeklyCorrection("lesson", b.id);
+  assert.deepEqual(counts(read("lesson")), [1, 1, [], true, false]);
+  assert(read("lesson").summary.includes("Grade 2 · Patterns — 1 practised, 1 corrected"));
+  recordWeeklyCorrection("resumed-old-lesson", c.id, c);
+  assert(read("resumed-old-lesson").summary.includes("Grade 2 · Patterns — 1 practised, 1 corrected"));
 
   // A trial with only correct answers transfers, overlapping IDs remain distinct.
   recordMiss("guest", a, true);

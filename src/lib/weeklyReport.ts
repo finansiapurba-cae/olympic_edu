@@ -11,6 +11,9 @@ type Week = {
   // Every key is a distinct question answered this week. True if it was
   // answered correctly after a mistake at least once during this week.
   answers: Record<string, boolean>;
+  // Store a translated skill label once even if many questions cover it.
+  skillByQuestion?: Record<string, string>;
+  skillLabels?: Record<string, Teks3>;
   partial?: boolean;
 };
 const session = new Map<string, Week>();
@@ -63,16 +66,46 @@ export function copyCurrentWeek(source: string, destination: string) {
   save(destination, {
     monday: account.monday, topics: { ...trial.topics, ...account.topics }, misses: { ...trial.misses, ...account.misses },
     answers, partial: trial.partial || account.partial,
+    skillByQuestion: { ...trial.skillByQuestion, ...account.skillByQuestion },
+    skillLabels: { ...trial.skillLabels, ...account.skillLabels },
   });
+}
+
+function rememberSkill(week: Week, question: Soal) {
+  const key = JSON.stringify([question.kelas, question.mapel ?? "mtk", question.topik.id]);
+  if (week.skillByQuestion?.[question.id] === key && week.skillLabels?.[key]) return false;
+  (week.skillByQuestion ??= {})[question.id] = key;
+  (week.skillLabels ??= {})[key] = {
+    id: `Kelas ${question.kelas} · ${question.topik.id}`,
+    en: `Grade ${question.kelas} · ${question.topik.en}`,
+    zh: `${question.kelas} 年級 · ${question.topik.zh}`,
+  };
+  return true;
+}
+
+function markCorrect(week: Week, id: string, previouslyMissed: boolean) {
+  const corrected = previouslyMissed || id in week.misses || !!week.answers[id];
+  if (!(id in week.misses) && week.answers[id] === corrected) return false;
+  week.answers[id] = corrected;
+  delete week.misses[id];
+  return true;
+}
+
+/** A successful in-lesson retry may use a variant of the original question. */
+export function recordWeeklyCorrection(learner: string, originalId: string, originalQuestion?: Soal) {
+  const week = weekFor(learner, new Date());
+  const addedSkill = originalQuestion?.id === originalId && rememberSkill(week, originalQuestion);
+  if (markCorrect(week, originalId, true) || addedSkill) save(learner, week);
 }
 
 export function recordMiss(learner: string, question: Soal, right: boolean, previouslyMissed = false) {
   const week = weekFor(learner, new Date());
-  const corrected = !!week.answers[question.id] || (right && (previouslyMissed || question.id in week.misses));
-  if (right && !(question.id in week.misses) && week.answers[question.id] === corrected) return;
-  week.answers[question.id] = corrected;
-  if (right) delete week.misses[question.id];
+  const addedSkill = rememberSkill(week, question);
+  if (right) {
+    if (!markCorrect(week, question.id, previouslyMissed) && !addedSkill) return;
+  }
   else {
+    week.answers[question.id] ??= false;
     const excerpt = (lang: Bahasa) => {
       const text = question.teks[lang].pertanyaan.replace(/\$/g, "").replace(/\\times/g, "×")
         .replace(/\\div/g, "÷").replace(/\s+/g, " ").trim();
@@ -106,12 +139,26 @@ export function weeklyReport(learner: string, progress: Progres, language: Bahas
   const answers = Object.values(week.answers);
   const corrected = answers.filter(Boolean).length;
   const hasActivity = !!(answers.length || topics.length);
+  const perSkill = new Map<string, { name: string; practised: number; corrected: number }>();
+  for (const [id, wasCorrected] of Object.entries(week.answers)) {
+    const key = week.skillByQuestion?.[id];
+    const name = key && week.skillLabels?.[key]?.[language];
+    if (!key || !name) continue;
+    const skill = perSkill.get(key) ?? { name, practised: 0, corrected: 0 };
+    skill.practised++;
+    if (wasCorrected) skill.corrected++;
+    perSkill.set(key, skill);
+  }
+  const skills = [...perSkill.values()].sort((a, b) => b.corrected - a.corrected || b.practised - a.practised);
+  const skillLines = skills.slice(0, 3).map(({ name, practised: p, corrected: c }) =>
+    name + " — " + tr(`${p} dikerjakan, ${c} diperbaiki`, `${p} practised, ${c} corrected`, `作答 ${p} 題，訂正 ${c} 題`));
   const excerpt = (items: string[]) => items.length ? " · " + items.slice(0, 3).join(", ") + (items.length > 3 ? "…" : "") : "";
   const summary = [
     tr("Laporan mingguan Olympic Edu", "Olympic Edu weekly report", "Olympic Edu 本週學習報告"),
     week.monday + " – " + tanggalLokal(now),
     tr("Soal yang dikerjakan (tiap soal dihitung sekali)", "Questions practised (each counted once)", "作答題數（每題只計一次）") + " · " + answers.length,
     tr("Soal yang dijawab benar setelah pernah salah", "Questions answered correctly after a mistake", "曾答錯、本週答對的題數") + " · " + corrected,
+    ...skillLines,
     tr("Topik baru selesai", "Newly completed topics", "新完成的主題") + " · " + topics.length + excerpt(topics.map(t => t[language])),
     tr("Soal minggu ini yang masih perlu dilatih", "This week’s questions still to practise", "本週仍需練習的題目") + " · " + missed.length +
       excerpt(missed.map(([id, question]) => question[language] + " (" + id + ")")),

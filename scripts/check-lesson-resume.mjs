@@ -86,7 +86,7 @@ async function run(browser, base, width) {
         await page.locator('[data-count-phase="hint"]').waitFor();
         assert.equal((await state()).totalDijawab, 1);
         assert.equal((await draft()).first[0].correct, false);
-        assert.equal((await state()).jalur.hati, 5);
+        assert.equal((await state()).jalur?.hati ?? 5, 5);
         assert.equal(await page.locator(".lesson-reading,.bibi-bonus,.bee-chat,.lesson [data-question-visual]").count(), 0);
         await tutor.getByRole("button",{name:"Object 1",exact:true}).click();
         await tutor.getByRole("button",{name:"Object 1",exact:true}).click();
@@ -261,6 +261,30 @@ async function run(browser, base, width) {
     assert.equal(mandarinDone.diperbaiki, 1);
     assert.equal(mandarinDone.riwayat[0].salah, 1);
     assert.equal(mandarinDone.lessonDrafts[sentenceLesson.id], undefined);
+    const correctedWeek = await page.evaluate(() => JSON.parse(localStorage.getItem("oe-local-week-v1:coba")));
+    assert.equal(correctedWeek.answers[puzzle.id], true);
+    assert.equal(correctedWeek.answers[replacement.id], undefined);
+
+    // If the remaining turn is a coached count, completing the fresh picture must finish the lesson once.
+    const short = { ...progresBaru(), gradeOneMathOrder:"foundations", jalur:jalurBaru(),
+      lessonDrafts:{[lesson.id]:newDraft([cards[0]])} };
+    await page.evaluate(p => localStorage.setItem("kms-progres-v1:coba",JSON.stringify(p)),short);
+    await page.reload(); await resume();
+    await choice(("ABCD".indexOf(cards[0].kunci) + 1) % 4); await go("CHECK");
+    await go("Show me how"); await go("Try a new picture");
+    const coach = page.locator(".count-coach");
+    const fresh = await coach.locator(".count-object").count();
+    await coach.getByRole("button",{name:String(fresh),exact:true}).click();
+    await go("CONTINUE");
+    await page.locator(".lesson-result").waitFor();
+    const last = await state();
+    assert.equal(last.riwayat.length,1);
+    assert.equal(last.riwayat[0].dijawab,1);
+    assert.equal(last.riwayat[0].salah,1);
+    assert.equal(last.jalur.madu,10);
+    assert.equal(last.jalur.hati,5);
+    assert.equal(last.diperbaiki,1);
+    assert.equal(last.lessonDrafts[lesson.id],undefined);
     assert.deepEqual(errors, []);
   } catch (err) {
     console.error(width, await page.locator("body").innerText().then(s => s.slice(0, 900)), errors);

@@ -27,7 +27,7 @@ import { punyaVideo } from "../data/video";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import { catatMisi } from "../lib/misi";
-import { recordTopic } from "../lib/weeklyReport";
+import { recordTopic, recordWeeklyCorrection } from "../lib/weeklyReport";
 import { BATAS_SALAH_UJIAN, MADU, bentukSoal, catatHari, catatTampil, hariTampil, jalurDari, jawabanAngka, kurangiHati, selesaikanSimpul, tambahHati, tebakanBibi, ubahJalur } from "../lib/jalur";
 import { akurasi, catatJawaban, simpanSesi } from "../lib/progres";
 import { checkTurn, clearDraft, draftQuestion, heartKey, newDraft, retryVariant, saveDraft, tileOrder } from "../lib/lessonDraft";
@@ -194,6 +194,7 @@ export default function Pelajaran({
     // Hanya percobaan pertama setiap soal yang dicatat di statistik dan dashboard guru.
     const pertama = !asal;
     if (pertama) onJawab?.(soal, tercatat, ok);
+    else if (ok) recordWeeklyCorrection(learner, asal);
     ubah((p) => {
       let n = pertama ? catatJawaban(p, soal, ok, "ulang", "") : p;
       if (asal && ok && n.salahIds.includes(asal)) {
@@ -204,20 +205,20 @@ export default function Pelajaran({
       return weeklyReview ? n : saveDraft(n, draftKey, next);
     });
   }, [soal, asal, siap, benar, tercatat, diperiksa, akhir, idx, sesi.cadangan, progres, onJawab, ubah, pakaiHati, retryMisses, sesi.jenis,
-    t.pljPujian.length, current, j.hati, junior, salahUjian, draftKey, weeklyReview, coaching, angka, ketikan, pilihan, bahasa]);
+    t.pljPujian.length, current, j.hati, junior, salahUjian, draftKey, weeklyReview, coaching, angka, ketikan, pilihan, bahasa, learner]);
 
   const akhiri = useCallback(
-    (jenis: Akhir["jenis"]) => {
+    (jenis: Akhir["jenis"], resultDraft: LessonDraft) => {
       if (sudahAkhir.current) return;
       sudahAkhir.current = true;
       const detik = Math.round(elapsed() / 1000);
-      const sempurna = salahPertama.length === 0;
+      const dijawab = resultDraft.first.length;
+      const salah = resultDraft.first.filter(a => !a.correct).length;
+      const sempurna = salah === 0;
       let madu = 0;
       if (jenis === "selesai" && sesi.simpulId) {
         madu = sesi.ulang ? MADU.ulangi : (sesi.jenis === "ujian" ? MADU.ujian : MADU.pelajaran) + (sempurna ? MADU.sempurna : 0);
       }
-      const dijawab = dicoba.length;
-      const salah = salahPertama.length;
       const r = {
         id: `${Date.now()}`,
         tanggal: new Date().toISOString(),
@@ -244,12 +245,12 @@ export default function Pelajaran({
       }
       setAkhir({ jenis, madu, detik });
     },
-    [salahPertama.length, sesi, dicoba.length, ubah, progres.nama, bahasa, learner, draftKey, weeklyReview],
+    [sesi, ubah, progres.nama, bahasa, learner, draftKey, weeklyReview],
   );
 
   const lanjut = useCallback(() => {
     if (!checked || akhir) return;
-    if (checked.finish) return akhiri(checked.finish.result);
+    if (checked.finish) return akhiri(checked.finish.result, checked);
     setCurrent(checked);
     setChecked(null);
     setBukaPembahasan(false);
@@ -262,14 +263,16 @@ export default function Pelajaran({
     ubah(p => saveDraft(p, draftKey, next));
   }
   function finishCoaching() {
-    if (coaching?.phase !== "solved") return;
+    if (coaching?.phase !== "solved" || !coachedQuestion) return;
     const next = finishCountCoach(current, elapsed());
+    // The fresh picture proves the skill. Keep the teacher record at its original first attempt.
+    recordWeeklyCorrection(learner, coaching.id);
     ubah(p => {
       const corrected = p.salahIds.includes(coaching.id)
         ? {...p, salahIds: p.salahIds.filter(id => id !== coaching.id), diperbaiki: p.diperbaiki + 1} : p;
       return saveDraft(corrected, draftKey, next);
     });
-    if (next.finish) akhiri(next.finish.result);
+    if (next.finish) akhiri(next.finish.result, next);
     else setCurrent(next);
     window.scrollTo({top: 0});
   }
