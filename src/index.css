@@ -179,6 +179,11 @@ body {
   .language-picker button { min-height: 40px; min-width: 40px; padding-inline: 6px }
   .lesson, .lesson-result { min-height: calc(100dvh - 58px - env(safe-area-inset-top, 0px)) }
 }
+@media (max-width: 1060px) {
+  body:has(iframe#nl-badge-frame:not([hidden])) { --lesson-badge-clearance: 88px }
+  .lesson { padding-bottom: var(--lesson-badge-clearance, 0px) }
+  .lesson > .sticky { bottom: var(--lesson-badge-clearance, 0px) }
+}
 @media (max-width: 354px) {
   .welcome-header .oe-logo, .mobile-heading .oe-logo { font-size: 16px }
   .language-picker svg { width: 16px; margin-inline: 3px }
