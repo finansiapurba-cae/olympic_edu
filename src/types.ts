@@ -135,8 +135,16 @@ export interface CatatanGame {
 
 export type LessonPick = string | boolean | number[]; // choice, typed number, yes/no or sentence tile indices
 
+export interface CountCoachState {
+  id: string;
+  phase: "hint" | "model" | "fresh" | "solved";
+  marks: number[];
+  guess?: number;
+}
+
 /** A map lesson resumes from bank IDs. Never copy the question text into account saves. */
 export interface LessonDraft {
+  countCoach?: CountCoachState;
   /** Mandarin replacements by original ID. The score and progress still belong to the original. */
   alternates?: Record<string, string[]>;
   tileSeed?: number;
@@ -151,6 +159,9 @@ export interface LessonDraft {
   elapsedMs: number;
   updatedAt: number;
 }
+
+export type SentenceOutcome = "independent" | "assisted" | "transferred";
+export interface SentenceSession { plays: number; finishedAt: number; last: SentenceOutcome[] }
 
 export interface Progres {
   lessonDrafts?: Record<string, LessonDraft>;
@@ -172,6 +183,8 @@ export interface Progres {
   /** Rumah Bibi: madu yang sudah dipakai, hiasan milik murid, dan letaknya (persen) */
   rumah?: { dipakai: number; punya: string[]; taruh: Record<string, [number, number]>; malam?: boolean; /** kendaraan yang dipakai di Bibi Terbang */ naik?: string };
   mandarin?: Record<string, number>;
+  /** Latest result from each Grade 4 sentence workshop. */
+  mandarinSentenceSessions?: Record<string, SentenceSession>;
   englishMedia?: Record<string, number>;
   versi: 1;
   nama: string;

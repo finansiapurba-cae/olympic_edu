@@ -1,0 +1,29 @@
+name: Check Olympic Edu family learning
+on:
+  push:
+    branches: [codex/jan-family-learning-qa, codex/jan-family-learning-live]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund && npm run build
+      - name: Install browser test driver
+        run: npm install --prefix "$RUNNER_TEMP/olympic-qa" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Exercise learning flows
+        run: |
+          export PLAYWRIGHT_PATH="$RUNNER_TEMP/olympic-qa/node_modules/playwright-core"
+          export CHROME_PATH="$(command -v google-chrome)"
+          node scripts/check-weekly-progress.mjs
+          node scripts/check-free-lesson.mjs
+          node scripts/check-counting-recovery.mjs
+          node scripts/check-lesson-resume.mjs

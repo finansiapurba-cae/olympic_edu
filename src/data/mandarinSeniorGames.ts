@@ -41,6 +41,45 @@ export const mandarinSentences: Record<number, TileRound[]> = {
   ],
 };
 
+// Each pair replaces one lexical tile while preserving the original construction,
+// classifier and any accepted alternative order. Chinese prompts paraphrase the goal.
+type WordChange = [word:string, id:string, en:string, goal:string];
+type TransferPair = [slot:number, first:WordChange, second:WordChange];
+const changes: Record<number, TransferPair[]> = {
+  7: [
+    [2, ["星星|xīng xīng","Ini sebuah bintang.","This is a star.","介紹眼前那顆在夜空發光的東西。"],["蘋果|píng guǒ","Ini sebuah apel.","This is an apple.","介紹眼前那顆蘋果。"]],
+    [0, ["綠豆|lǜ dòu","Kacang hijau mulai bertunas.","The mung beans have started to sprout.","告訴朋友，綠豆剛冒出嫩芽。"],["馬鈴薯|mǎ líng shǔ","Kentang mulai bertunas.","The potatoes have started to sprout.","說說馬鈴薯剛冒芽的變化。"]],
+    [1, ["夏天|xià tiān","Pohon ini berbunga pada musim panas.","This tree blooms in summer.","說說這棵樹在夏季會有什麼變化。"],["冬天|dōng tiān","Pohon ini berbunga pada musim dingin.","This tree blooms in winter.","說說這棵樹在冬季會有什麼變化。"]],
+  ],
+  6: [
+    [3, ["晚上|wǎn shàng","Aku suka malam yang tenang.","I like quiet evenings.","說說你喜愛什麼樣的夜晚。"],["教室|jiào shì","Aku suka ruang kelas yang tenang.","I like quiet classrooms.","說說你喜愛什麼樣的教室。"]],
+    [3, ["中午|zhōng wǔ","Sekarang sudah tengah hari.","It is already noon.","告訴朋友，時間已經到了正午。"],["半夜|bàn yè","Sekarang sudah tengah malam.","It is already midnight.","告訴朋友，現在已是午夜。"]],
+    [3, ["畫畫|huà huà","Aku menggambar pada malam hari.","I draw in the evening.","說說你在夜間畫圖的習慣。"],["散步|sàn bù","Aku berjalan-jalan pada malam hari.","I go for walks in the evening.","說說你在夜間出去走走的習慣。"]],
+  ],
+  9: [
+    [3, ["小橋|xiǎo qiáo","Di kejauhan ada sebuah jembatan kecil.","There is a small bridge in the distance.","介紹遠方那座小橋。"],["高塔|gāo tǎ","Di kejauhan ada sebuah menara tinggi.","There is a tall tower in the distance.","介紹遠方那座高塔。"]],
+    [3, ["小屋|xiǎo wū","Kami berjalan menuju pondok biru.","We walk towards the blue cottage.","說說你們正往哪間藍色的小屋走。"],["大門|dà mén","Kami berjalan menuju gerbang biru.","We walk towards the blue gate.","說說你們正往哪扇藍色的大門走。"]],
+    [3, ["森林|sēn lín","Sungai ini mengalir melewati hutan.","This river flows through the forest.","說說這條河水經過的那片樹林。"],["城市|chéng shì","Sungai ini mengalir melewati kota.","This river flows through the city.","說說這條河流穿過哪座城市。"]],
+  ],
+  13: [
+    [0, ["蝴蝶|hú dié","Kupu-kupu terbang masuk ke bunga kuning.","A butterfly flies into a yellow flower.","說說蝴蝶飛進哪種顏色的花。"],["小蟲|xiǎo chóng","Serangga kecil terbang masuk ke bunga kuning.","A little insect flies into a yellow flower.","說說小蟲飛進哪種顏色的花。"]],
+    [3, ["松鼠|sōng shǔ","Aku melihat seekor tupai.","I see a squirrel.","告訴朋友你見到了一隻松鼠。"],["青蛙|qīng wā","Aku melihat seekor katak.","I see a frog.","告訴朋友你見到了一隻青蛙。"]],
+    [1, ["螞蟻|mǎ yǐ","Semut kecil itu merayap naik ke daun.","The little ant climbs onto a leaf.","說說小螞蟻爬到哪裡。"],["蜘蛛|zhī zhū","Laba-laba kecil itu merayap naik ke daun.","The little spider climbs onto a leaf.","說說小蜘蛛爬到哪裡。"]],
+  ],
+  17: [
+    [3, ["麵條|miàn tiáo","Ada mi di mangkukku.","There are noodles in my bowl.","說說你的碗裡裝了哪種麵食。"],["蔬菜|shū cài","Ada sayur di mangkukku.","There are vegetables in my bowl.","說說你的碗裡裝了哪些菜。"]],
+    [2, ["叉子|chā zi","Aku makan mi dengan garpu.","I eat noodles with a fork.","說說你用叉子吃的是哪種食物。"],["湯匙|tāng chí","Aku makan mi dengan sendok.","I eat noodles with a spoon.","說說你用湯匙吃的是哪種食物。"]],
+    [2, ["爸爸|bà ba","Dia suka pangsit yang dibuat ayahnya.","She likes the dumplings her dad makes.","說說她喜歡吃哪位家人包的餃子。"],["奶奶|nǎi nai","Dia suka pangsit yang dibuat neneknya.","She likes the dumplings her grandma makes.","說說她喜歡吃哪位長輩包的餃子。"]],
+  ],
+};
+export function transferSentence(mission: number, round: number, plays: number): {data:TileRound; goal:string} {
+  const original = mandarinSentences[mission][round];
+  const [slot, first, second] = changes[mission][round];
+  const [word, id, en, goal] = plays % 2 === 0 ? first : second;
+  const tiles = original.tiles.map((tile,i)=>i===slot ? spoken(word) : tile);
+  return {data:{tiles,meaning:[id,en,tiles.map(tile=>tile.text).join("")+"。"],alternate:original.alternate},goal};
+}
+
 export interface ConversationRound { situation: Triple; partner: MeaningLine; reply: MeaningLine; response: MeaningLine }
 function chat(situation: Triple, partner: MeaningLine, reply: MeaningLine, response: MeaningLine): ConversationRound {
   return { situation, partner, reply, response };

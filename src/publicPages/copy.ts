@@ -12,6 +12,7 @@ const id = {
   intro: "Anak kelas 1–6 SD bisa mengikuti peta pelajaran, mencoba soal, dan menumbuhkan kebun sambil belajar.",
   gradeLabel: "Kelas anak", grade: (k: number) => `Kelas ${k}`,
   trial: "Coba gratis tanpa akun", login: "Masuk", plans: "Paket dan harga",
+  freeToday: "Gratis hari ini", firstTopic: "Topik pertama", startLesson: "Mulai pelajaran ini", trialAccountHelp: "Anak bisa belajar di sini tanpa akun. Jika sudah mendapat nama pengguna dari admin, pilih Masuk.",
   offer: "Di setiap kelas, anak bisa mencoba topik pertama tiap mata pelajaran, level pertama setiap permainan bahasa Inggris, dan permainan Mandarin pertama. Uji coba juga mencakup satu cerita Inggris, tiga cerita Mandarin, dan tes mini TOCFL, TOEFL, serta IELTS.",
   subjects: "Apa yang dipelajari?",
   courses: [
@@ -56,6 +57,7 @@ const en: typeof id = {
   intro: "Children in grades 1–6 can follow a lesson map, try questions and grow a garden as they learn.",
   gradeLabel: "Child’s grade", grade: k => `Grade ${k}`,
   trial: "Try free without an account", login: "Sign in", plans: "Packages and prices",
+  freeToday: "Free today", firstTopic: "First topic", startLesson: "Start this lesson", trialAccountHelp: "Your child can learn here without an account. If the admin has already given you a username, choose Sign in.",
   offer: "In every grade, children can try the first topic in each subject along with level 1 of every English game and the first Mandarin game. The free trial also includes one English story, three Mandarin stories and mini TOCFL, TOEFL and IELTS tests.",
   subjects: "What will my child learn?",
   courses: [
@@ -100,6 +102,7 @@ const zh: typeof id = {
   intro: "國小一至六年級的孩子可以沿著學習地圖練習、解題，讓自己的花園慢慢長大。",
   gradeLabel: "孩子的年級", grade: k => `${k} 年級`,
   trial: "免帳號免費體驗", login: "登入", plans: "訂閱方案與費用",
+  freeToday: "今天免費學", firstTopic: "第一個主題", startLesson: "開始這堂課", trialAccountHelp: "孩子可以免帳號開始學習。如果管理員已提供使用者名稱，請選擇登入。",
   offer: "各年級都能免費體驗每科的第一個主題，所有英語遊戲的第 1 關和第一個華語遊戲。也能閱讀一篇英文故事、三篇中文故事，並試做 TOCFL、TOEFL 和 IELTS 迷你測驗。",
   subjects: "孩子可以學什麼？",
   courses: [

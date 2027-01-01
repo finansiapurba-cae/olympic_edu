@@ -58,7 +58,7 @@ async function run(browser, base, width) {
     else if (type === "tebak") await choice((tebakanBibi(q) === q.kunci) === correct ? 0 : 1);
     else await choice(("ABCD".indexOf(q.kunci) + Number(!correct)) % 4);
     await go("CHECK");
-    await button("CONTINUE").waitFor();
+    if (correct) await button("CONTINUE").waitFor();
   };
   try {
     await page.goto(new URL("/en/", base).href);
@@ -81,7 +81,36 @@ async function run(browser, base, width) {
     await page.locator(".bibi-close").click();
     for (let i = 0; i < 4; i++) {
       await answer(i, i !== 0);
-      if (i === 0) await page.getByText("5 + 3 = 8", {exact:true}).waitFor();
+      if (i === 0) {
+        const tutor = page.locator(".count-coach");
+        await page.locator('[data-count-phase="hint"]').waitFor();
+        assert.equal((await state()).totalDijawab, 1);
+        assert.equal((await draft()).first[0].correct, false);
+        assert.equal((await state()).jalur.hati, 5);
+        assert.equal(await page.locator(".lesson-reading,.bibi-bonus,.bee-chat,.lesson [data-question-visual]").count(), 0);
+        await tutor.getByRole("button",{name:"Object 1",exact:true}).click();
+        await tutor.getByRole("button",{name:"Object 1",exact:true}).click();
+        assert.deepEqual((await draft()).countCoach.marks,[0]);
+        await page.reload(); await resume();
+        assert.equal(await tutor.getByRole("button",{name:"Object 1",exact:true}).getAttribute("aria-pressed"), "true");
+        if (width < 640) {
+          await go("Show me how");
+          assert.equal(await tutor.locator(".count-object b").count(), 8);
+          await go("Try a new picture");
+        } else await tutor.getByRole("button", {name:"8",exact:true}).click();
+        await page.locator('[data-count-phase="fresh"]').waitFor();
+        const n=await tutor.locator(".count-object").count();
+        assert.notEqual(n,8);
+        assert.equal(await tutor.locator(".count-object b").count(),0);
+        const other=tutor.locator(".count-options button").filter({hasNotText:new RegExp("^"+n+"$")}).first();
+        await other.click();
+        assert.equal((await draft()).countCoach.phase,"fresh");
+        await tutor.getByRole("button",{name:String(n), exact:true}).click();
+        await page.reload(); await resume();
+        await page.locator('[data-count-phase="solved"]').waitFor();
+        assert.equal((await state()).totalDijawab,1);
+        assert.equal((await state()).totalBenar,0);
+      }
       if (i === 2) {
         const bonus = page.locator(".bibi-bonus");
         await bonus.locator(".bibi-pick").first().click();
@@ -101,7 +130,7 @@ async function run(browser, base, width) {
     await page.getByText("Finished sessions only").waitFor();
     assert.equal((await state()).totalBenar, 3);
     const firstFour = await draft();
-    assert.deepEqual(firstFour.pending, [...cards.slice(4), cards[0]].map(q => q.id));
+    assert.deepEqual(firstFour.pending, cards.slice(4).map(q => q.id));
     await go("Learn");
     await page.locator(".continue-lesson").filter({ hasText: "Question 5" }).waitFor();
     await resume();
@@ -150,12 +179,8 @@ async function run(browser, base, width) {
     assert.equal(await page.locator(".lesson h1").innerText(), question);
     for (let i = 4; i < cards.length; i++) {
       await answer(i);
-      await go("CONTINUE");
+      if (i !== cards.length - 1) await go("CONTINUE");
     }
-    await page.reload();
-    await resume();
-    await page.locator(".lesson").getByText(/TRY AGAIN/).waitFor();
-    await answer(cards.length);
     await page.reload();
     await resume();
     await go("CONTINUE");

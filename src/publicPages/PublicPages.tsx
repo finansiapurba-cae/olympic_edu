@@ -6,7 +6,7 @@ import Logo from "../components/Logo";
 import { adminChat, business, siteOrigin } from "../config/business";
 import { htmlLang, parentCopy, publicPaths } from "./copy";
 
-import { trialGrades, trialSubjects, type TrialSamples, type TrialSubject } from "./trial";
+import { trialGrades, trialQuery, trialSubjects, type TrialSamples, type TrialSubject } from "./trial";
 import { TrialPreview, trialLabels } from "./TrialPreview";
 
 declare const __OLYMPIC_TRIAL_SAMPLES__: TrialSamples;
@@ -77,6 +77,8 @@ export function Landing({ language, grade: controlledGrade, onGrade, onLanguage,
   const chooseGrade = onGrade ?? setLocalGrade;
   const labels = trialLabels[language];
   const names = { mtk: c.courses[0][0], eng: c.courses[1][0], zh: c.courses[2][0], bio: labels.science };
+  const hasPackages = business.packages.length > 0;
+  const chat = adminChat(c.accountMessage(grade));
   const sample = (previews ?? __OLYMPIC_TRIAL_SAMPLES__)[grade][subject];
   return <div className="parent-page">
     <div className="parent-sky">
@@ -111,21 +113,30 @@ export function Landing({ language, grade: controlledGrade, onGrade, onLanguage,
             <a className="parent-login" href="#login" onClick={e => activate(e, onLogin)}>{c.login}</a>
             {install}
           </div>
-          <a className="parent-jump" href="#packages">{c.plans}</a>
+          {hasPackages && <a className="parent-jump" href="#packages">{c.plans}</a>}
         </div>
         <div className="parent-bee" aria-hidden="true" />
       </section>
     </div>
     <main className="parent-body">
       <noscript><p className="parent-card">{c.noScript}</p></noscript>
-      <div className="parent-pair">
+      <div className="parent-pair" id={hasPackages ? undefined : "packages"}>
         <TrialPreview key={sample.id + language} sample={sample} grade={grade} language={language} subjectLabel={names[subject]}/>
-        <section className="parent-card" id="packages">
-          <h2>{c.plans}</h2>
-          <PackagePrices language={language} />
-          <AdminLink language={language} message={c.subscribeMessage(grade)} />
+        <section className="parent-card free-lesson" id="free-today" aria-labelledby="free-today-heading">
+          <h2 id="free-today-heading">{c.freeToday}</h2>
+          <p>{c.grade(grade)} · {names[subject]}</p>
+          <p><strong>{c.firstTopic}</strong> · {sample.topic[language]}</p>
+          <a className="parent-contact" href={publicPaths[language] + trialQuery(grade, subject)}
+            onClick={event => activate(event, onTrial && (() => onTrial(grade, subject)))}>
+            <Ikon nama="roket" />{c.startLesson}
+          </a>
         </section>
       </div>
+      {(hasPackages || chat) && <section className="parent-card" id={hasPackages ? "packages" : "contact"}>
+        <h2>{hasPackages ? c.plans : c.contact}</h2>
+        {hasPackages && <PackagePrices language={language} />}
+        {chat && <AdminLink language={language} message={c.subscribeMessage(grade)} />}
+      </section>}
       <section aria-labelledby="parent-subjects">
         <h2 id="parent-subjects">{c.subjects}</h2>
         <div className="parent-courses">
@@ -135,7 +146,7 @@ export function Landing({ language, grade: controlledGrade, onGrade, onLanguage,
       <section className="parent-card parent-faq">
         <h2>{c.faq}</h2>
         {c.questions.map(([question, answer], i) => <details key={question}>
-          <summary>{question}</summary><p>{i === 0 && <>{c.offer} </>}{i === 1 && !adminChat(c.accountMessage(grade)) ? c.accountHint + " " + c.noContact : answer}</p>
+          <summary>{question}</summary><p>{i === 0 && <>{c.offer} </>}{i === 1 && !chat ? c.trialAccountHelp : answer}</p>
         </details>)}
       </section>
       <section className="parent-about"><h2>{c.operator}</h2><p>{business.operator[language] || c.operatorInfo(business.maintainer)}</p></section>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import type { SentenceOutcome } from "../types";
 import type { Adventure } from "../data/adventures";
-import { mandarinCases, mandarinChats, mandarinSentences, type CaseRound, type ConversationRound, type MeaningLine, type TileRound } from "../data/mandarinSeniorGames";
+import { mandarinCases, mandarinChats, mandarinSentences, transferSentence, type CaseRound, type ConversationRound, type MeaningLine, type TileRound } from "../data/mandarinSeniorGames";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import { acak } from "../lib/util";
@@ -26,12 +27,12 @@ function shuffle<T>(items: T[]) {
   return mixed;
 }
 
-function Voice({ text }: { text: string }) {
+function Voice({ text, onListen }: { text: string; onListen?: () => void }) {
   const { t } = useBahasa();
   const tr = useWords();
   const [failed, setFailed] = useState(false);
   return <div className="ms-voice">
-    <button type="button" disabled={!bisa} onClick={() => {setFailed(false); ucapkan(text, false, true, () => setFailed(true));}}>
+    <button type="button" disabled={!bisa} onClick={() => {onListen?.(); setFailed(false); ucapkan(text, false, true, () => setFailed(true));}}>
       <SpeakerIcon /> {tr("Dengarkan", "Listen", "聽一聽")}
     </button>
     {(!bisa || failed) && <small role="status">{t.tanpaSuara}</small>}
@@ -54,13 +55,15 @@ function LineMeaning({ line, all }: { line: MeaningLine; all: boolean }) {
   </details>;
 }
 
-function TileDesk({ data, zhGoal, readings, solved, success }: {
-  data: TileRound; zhGoal: string; readings: boolean; solved: boolean; success: () => void;
+function TileDesk({ data, zhGoal, readings, solved, success, independent = false }: {
+  data: TileRound; zhGoal: string; readings: boolean; solved: boolean; success: (assisted:boolean) => void; independent?: boolean;
 }) {
   const tr = useWords();
   const [tiles] = useState(() => shuffle(data.tiles));
   const [sentence, setSentence] = useState<number[]>([]);
   const [hint, setHint] = useState(false);
+  const [assisted, setAssisted] = useState(false);
+  const [orderHint,setOrderHint] = useState(false);
   const orders = [data.tiles.map((_, i) => i), ...(data.alternate ? [data.alternate] : [])];
   const prefix = (order: number[]) => {
     const mistake = sentence.findIndex((tile, i) => tile !== order[i]);
@@ -69,13 +72,17 @@ function TileDesk({ data, zhGoal, readings, solved, success }: {
   const best = orders.reduce((a, b) => prefix(a) >= prefix(b) ? a : b);
   const keep = prefix(best);
   function check() {
-    if (keep === data.tiles.length) return success();
-    setSentence(best.slice(0, keep)); setHint(true);
+    if (keep === data.tiles.length) return success(assisted);
+    if (!independent) {
+      setAssisted(true);
+      setSentence(best.slice(0, keep));
+    }
+    setHint(true);
   }
   return <div className="ms-task">
     <p>{tr("Susun kepingan Mandarin untuk menyampaikan pesan ini.", "Arrange the Mandarin tiles to express this message.", "排列詞塊，說出這個意思。")}</p>
     <h3>{tr(data.meaning[0], data.meaning[1], zhGoal)}</h3>
-    <Voice text={data.meaning[2]} />
+    {!independent && <Voice text={data.meaning[2]} onListen={()=>setAssisted(true)}/>}
     <div className="ms-line" role="group" aria-label={tr("Kalimatmu", "Your sentence", "你的句子")}>
       {sentence.map(i => <button key={i} type="button" disabled={solved} data-zh={data.tiles[i].text}
         onClick={() => setSentence(sentence.filter(n => n !== i))}><Pinyin {...data.tiles[i]} show={readings} /></button>)}
@@ -91,11 +98,15 @@ function TileDesk({ data, zhGoal, readings, solved, success }: {
       </div>
       <div className="ms-actions">
         <button type="button" className="ms-check" disabled={sentence.length !== tiles.length} onClick={check}>{tr("Periksa kalimat", "Check sentence", "檢查句子")}</button>
-        {sentence.length < tiles.length && <button type="button" onClick={() => {setSentence(best.slice(0, keep + 1)); setHint(true);}}>
+        {!independent && !orderHint && sentence.length < tiles.length && <button type="button" onClick={()=>{setOrderHint(true);setAssisted(true);}}>
+          {tr("Petunjuk urutan", "Word-order hint", "詞序提示")}</button>}
+        {!independent && orderHint && sentence.length < tiles.length && <button type="button" onClick={() => {setSentence(best.slice(0, keep + 1)); setHint(true);}}>
           {tr("Bantu satu keping", "Place one tile", "幫我放一塊")}
         </button>}
       </div>
-      {hint && <p role="status" className="ms-tip">{tr("Bagian awal yang benar tetap di tempat. Dengarkan urutannya lalu lanjutkan.", "The correct beginning stays in place. Listen to the order and keep building.", "正確的開頭會保留。聽聽詞序，再接下去。")}</p>}
+      {orderHint && !hint && <p role="status" className="ms-tip">{tr("Cari siapa, apa, waktu, atau tempat yang dibicarakan dahulu. Lalu tentukan apa yang ingin dikatakan tentangnya.", "Start with who, what, when, or where the message is about. Then decide what to say about it.", "先找出這句話談的是誰、什麼、什麼時間或地點，再想接著要說什麼。")}</p>}
+      {hint && independent && <p role="status" className="ms-tip">{tr("Belum cocok. Ketuk kata yang ingin kamu ubah, lalu coba lagi.", "Try another order. Tap the words you want to move, then check again.", "再想想詞序。點選要移動的詞塊，再檢查一次。")}</p>}
+      {hint && !independent && <p role="status" className="ms-tip">{tr("Bagian awal yang benar tetap di tempat. Dengarkan urutannya lalu lanjutkan.", "The correct beginning stays in place. Listen to the order and keep building.", "正確的開頭會保留。聽聽詞序，再接下去。")}</p>}
     </>}
   </div>;
 }
@@ -164,15 +175,23 @@ function Detective({ cases, index, words, readings, meaning, solved, success }: 
   </div>;
 }
 
-type Props = { grade: 4 | 5 | 6; mission: Adventure; readings: boolean; onComplete: () => void };
+type Props = { grade: 4 | 5 | 6; mission: Adventure; readings: boolean; plays?:number; onComplete: (outcomes?: SentenceOutcome[]) => void };
 export default function MandarinSeniorGame(props: Props) {
   return <MandarinMission key={props.grade + "-" + props.mission.id} {...props} />;
 }
-function MandarinMission({ grade, mission, readings, onComplete }: Props) {
+function MandarinMission({ grade, mission, readings, plays=0, onComplete }: Props) {
   const tr = useWords();
   const [index, setIndex] = useState(0);
   const [solved, setSolved] = useState(false);
   const [meaning, setMeaning] = useState(false);
+  const [outcomes,setOutcomes] = useState<SentenceOutcome[]>([]);
+  const [followUp,setFollowUp] = useState(false);
+  const current = outcomes[index];
+  const followHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(()=>{if(followUp) followHeading.current?.focus({preventScroll:true});},[followUp]);
+  function record(outcome:SentenceOutcome) {
+    setOutcomes(prev=>[...prev.slice(0,index),outcome]);
+  }
   const reported = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const forward = useRef<HTMLButtonElement>(null);
@@ -182,12 +201,13 @@ function MandarinMission({ grade, mission, readings, onComplete }: Props) {
     if (!solved) return;
     window.speechSynthesis?.cancel();
     if (index === 2) {
-      if (!reported.current) { reported.current = true; onComplete(); }
+      if (!reported.current) { reported.current = true; onComplete(grade === 4 ? outcomes : undefined); }
       return;
     }
-    setIndex(index + 1); setSolved(false);
+    setIndex(index + 1); setSolved(false); setFollowUp(false);
     requestAnimationFrame(() => heading.current?.focus({preventScroll: true}));
   }
+  const similar = followUp ? transferSentence(mission.id,index,plays) : undefined;
   const title = grade === 4 ? tr("Bengkel kalimat", "Sentence workshop", "拼句工坊")
     : grade === 5 ? tr("Panggung percakapan", "Conversation stage", "對話劇場")
     : tr("Detektif petunjuk", "Clue detective", "線索偵探");
@@ -200,12 +220,22 @@ function MandarinMission({ grade, mission, readings, onComplete }: Props) {
       {meaning ? tr("Sembunyikan arti", "Hide meanings", "隱藏英文意思") : tr("Tampilkan arti", "Show meanings", "顯示英文意思")}
     </button>}
     <div key={index}>
-      {grade === 4 && <TileDesk data={mandarinSentences[mission.id][index]} zhGoal={zhTileGoals[mission.id][index]}
-        readings={readings} solved={solved} success={success}/>}
+      {grade === 4 && !followUp && <TileDesk data={mandarinSentences[mission.id][index]} zhGoal={zhTileGoals[mission.id][index]}
+        readings={readings} solved={solved} success={assisted=>{record(assisted ? "assisted" : "independent");success();}}/>}
+      {similar && <section className="ms-transfer">
+        <h3 tabIndex={-1} ref={followHeading}>{tr("Coba sendiri dengan kalimat baru", "Try a new sentence on your own", "自己試試新句子")}</h3>
+        <TileDesk key={"new"+index} data={similar.data} zhGoal={similar.goal} readings={readings}
+          independent solved={current==="transferred"} success={()=>{record("transferred");requestAnimationFrame(()=>forward.current?.focus({preventScroll:true}));}}/>
+      </section>}
       {grade === 5 && <Conversation rounds={mandarinChats[mission.id]} index={index} readings={readings} meaning={meaning} solved={solved} success={success}/>}
       {grade === 6 && <Detective cases={mandarinCases[mission.id]} index={index} words={mission.words} readings={readings} meaning={meaning} solved={solved} success={success}/>}
     </div>
-    {solved && <div className="ms-success"><p role="status"><Ikon nama="centang" /> <Pinyin text={mission.words[index]} show={readings}/> · {tr("selesai", "complete", "完成")}</p>
+    {solved && <div className="ms-success">
+      {grade===4 && <p role="status">{current==="transferred" ? tr("Kalimat baru berhasil kamu susun sendiri.", "You built the new sentence on your own.", "你自己拼好了新句子。")
+        : current==="assisted" ? tr("Kalimat awal selesai dengan bantuan.", "You finished the first sentence with help.", "你用提示完成了第一句。")
+        : tr("Kalimat ini berhasil kamu susun sendiri.", "You built this sentence on your own.", "你自己拼好了這句話。")}</p>}
+      {grade===4 && current==="assisted" && !followUp && <button className="ms-transfer-start" type="button" onClick={()=>{ window.speechSynthesis?.cancel();setFollowUp(true); }}>
+        {tr("Coba kalimat baru sendiri", "Try a new sentence on my own", "自己挑戰新句子")}</button>}<p role="status"><Ikon nama="centang" /> <Pinyin text={mission.words[index]} show={readings}/> · {tr("selesai", "complete", "完成")}</p>
       <button type="button" className="ms-next" onClick={next} ref={forward}>{index === 2 ? tr("Selesaikan misi", "Finish mission", "完成任務") : tr("Lanjut", "Next round", "下一回合")} <Ikon nama="maju" /></button>
     </div>}
   </section>;

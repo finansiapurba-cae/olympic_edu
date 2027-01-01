@@ -61,6 +61,9 @@
 .parent-courses article:nth-child(3) svg { background: #ffeddf; color: #9a4616 }
 .parent-courses article:nth-child(4) svg { background: #dff5e6; color: #237044 }
 .parent-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
+.free-lesson { align-self: start; background: #f0fbf5; border-color: #bcdfcd }
+.free-lesson .parent-contact { margin-top: 16px }
+.free-lesson .parent-contact svg { width: 20px; height: 20px }
 .parent-sample { background: #fff9e5; border-color: #ecdca4 }
 .parent-sample .sample-level { font-weight: 800; color: #775616; font-size: 14px }
 .parent-sample .sample-question { font-size: 18px; font-weight: 750; margin: 9px 0 }

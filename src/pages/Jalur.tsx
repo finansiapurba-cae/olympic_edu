@@ -372,9 +372,15 @@ export default function Jalur({
       {mode === "games" && (units || !pathError ? <RuangMain>
         {mapel === "eng" && <EnglishGames key={"english-games-" + kelas} trial={!!batasUnit} onSubscribe={onLangganan} />}
         {mapel === "zh" && <MandarinGames key={"mandarin-games-" + kelas} grade={kelas} completed={progres.mandarin ?? {}} trial={!!batasUnit}
-          onSubscribe={onLangganan} onComplete={id => ubah(p => ({
-            ...p, mandarin: { ...p.mandarin, [id]: 1 }, activities:(p.activities??0)+1,
-          }))} />}
+          sentenceSessions={progres.mandarinSentenceSessions}
+          onSubscribe={onLangganan} onComplete={(id, outcomes) => {
+            const finishedAt = Date.now();
+            ubah(p => ({
+              ...p, mandarin:{...p.mandarin,[id]:1}, activities:(p.activities??0)+1,
+              ...(outcomes && {mandarinSentenceSessions:{...p.mandarinSentenceSessions,
+                [id]:{plays:(p.mandarinSentenceSessions?.[id]?.plays??0)+1,finishedAt,last:outcomes}}}),
+            }));
+          }} />}
       </RuangMain> : <LoadPanel error={pathError} retry={retryPath} />)}
       {((mapel === "eng" && mode === "stories") ||
         (mapel === "zh" && (mode === "stories" || mode === "tocfl"))) && (

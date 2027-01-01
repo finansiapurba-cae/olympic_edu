@@ -5,6 +5,7 @@ export const trialSubjects = ["mtk", "eng", "zh", "bio"] as const;
 export type TrialSubject = typeof trialSubjects[number];
 export type TrialSamples = Record<Kelas, Record<TrialSubject, {
   id: string;
+  topic: Record<Bahasa, string>;
   answer: Huruf;
   text: Record<Bahasa, TeksSoal>;
   picture?: string;

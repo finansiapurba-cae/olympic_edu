@@ -38,7 +38,7 @@ export async function buildTrialSamples(): Promise<TrialSamples> {
         bar.sembunyi ? "□".repeat(bar.b) : "■".repeat(bar.a) + "□".repeat(bar.b - bar.a)).join("  =  ");
       if (visual?.j === "balok") picture = "📦  " + [visual.p, visual.l, visual.t].join(" × ") + " " + visual.satuan;
       if (visual?.j === "lingkaran") picture = "⌀ " + visual.d + " " + visual.satuan;
-      row[subject] = {id, answer: question.kunci, text: question.teks, picture};
+      row[subject] = {id, topic: question.topik, answer: question.kunci, text: question.teks, picture};
     }
     table[grade] = row;
   }

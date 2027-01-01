@@ -3,7 +3,7 @@ import { mandarinAdventures, type Adventure } from "../data/adventures";
 import type { Triple } from "../data/stories";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
-import type { Kelas } from "../types";
+import type { Kelas, SentenceOutcome, SentenceSession } from "../types";
 import Cartoon from "./Cartoon";
 import { Pinyin, PinyinSwitch } from "./Pinyin";
 import { useReadingPreference } from "./ReadingPreference";
@@ -38,9 +38,10 @@ interface Props {
   completed: Record<string, number>;
   trial: boolean;
   onSubscribe?: () => void;
-  onComplete: (id: string) => void;
+  sentenceSessions?: Record<string, SentenceSession>;
+  onComplete: (id: string, outcomes?: SentenceOutcome[]) => void;
 }
-export default function MandarinGames({grade, completed, trial, onSubscribe, onComplete}: Props) {
+export default function MandarinGames({grade, completed, sentenceSessions, trial, onSubscribe, onComplete}: Props) {
   const { bahasa } = useBahasa();
   const tr = translate(bahasa);
   const games = missionIds[grade].map(id => byId.get(id)!);
@@ -63,9 +64,10 @@ export default function MandarinGames({grade, completed, trial, onSubscribe, onC
     setActive(null);
     setWon(false);
   }
-  function finish() {
+  const session = active ? sentenceSessions?.["game"+active.id] : undefined;
+  function finish(outcomes?:SentenceOutcome[]) {
     if (active && !won) {
-      onComplete("game" + active.id);
+      onComplete("game" + active.id, outcomes);
       setWon(true);
     }
   }
@@ -82,16 +84,19 @@ export default function MandarinGames({grade, completed, trial, onSubscribe, onC
       <div className="eg-win-art" aria-hidden="true"><Picture mission={active} won/></div>
       <div className="eg-win-copy">
         <h3>{tr(...active.ending)}</h3>
-        <ul>{active.words.map((word,i) => <li key={word}><b><Pinyin text={word} show={readings}/></b><span>{tr(...active.meanings[i])}</span></li>)}</ul>
+        <ul>{active.words.map((word,i) => <li key={word}><b><Pinyin text={word} show={readings}/></b><span>{tr(...active.meanings[i])}</span>
+          {session?.last[i] && <small>{session.last[i]==="independent" ? tr("Disusun sendiri","Built independently","獨立完成") :
+            session.last[i]==="transferred" ? tr("Kalimat baru disusun sendiri","New sentence built independently","獨立完成新句子") : tr("Disusun dengan bantuan","Built with help","在提示下完成")}</small>}</li>)}</ul>
         <button type="button" className="eg-replay mg-replay" onClick={() => setWon(false)}>↻ {tr("Main lagi", "Play again", "再玩一次")}</button>
       </div>
     </div> : grade === 1 || grade === 2 || grade === 3
       ? <MandarinJuniorGame grade={grade} mission={active} readings={readings} onComplete={finish}/>
-      : <MandarinSeniorGame grade={grade} mission={active} readings={readings} onComplete={finish}/> :
+      : <MandarinSeniorGame grade={grade} mission={active} plays={session?.plays} readings={readings} onComplete={finish}/> :
       <><p className="eg-guide">{tr(...descriptions[grade])}</p><div className="eg-grid">
         {games.map((m,index) => {
           const locked = trial && index > 0;
           const played = !!completed["game" + m.id];
+          const latest = sentenceSessions?.["game"+m.id]?.last;
           const watched = !!completed["video" + m.id];
           return <button type="button" key={m.id} id={cardId(m.id)} className={"eg-card mg-card " + (index ? "eg-small" : "eg-feature")}
             onClick={() => locked ? onSubscribe?.() : setActive(m)}>
@@ -99,6 +104,7 @@ export default function MandarinGames({grade, completed, trial, onSubscribe, onC
             <span className="eg-card-copy"><strong className="eg-card-title">{tr(...m.title)}</strong>
               <span className="eg-words mg-vocab">{m.words.map((word,i) => <span key={word}>{i > 0 && " · "}<Pinyin text={word} show={readings}/></span>)}</span>
               {(played || watched) && <span className="eg-history">{played ? "✓ " + tr("Selesai", "Completed", "已完成") : tr("Pernah ditonton", "Watched before", "以前看過")}</span>}
+              {latest && <small>{tr("Pola diselesaikan sendiri pada sesi terakhir","Patterns solved independently last time","上次獨立完成的句型")} · {latest.filter(outcome=>outcome!=="assisted").length}/{latest.length}</small>}
               <span className={"eg-play" + (locked ? " eg-locked" : "")}><span aria-hidden="true">{locked ? "🔒" : "▶"}</span>
                 {locked ? tr("Berlangganan", "Subscribe", "訂閱") : played ? tr("Main lagi", "Play again", "再玩一次") : tr("Main", "Play", "開始玩")}
               </span>
