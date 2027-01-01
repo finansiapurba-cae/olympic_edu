@@ -628,7 +628,7 @@ function LayarAkhir({
   const judul = sesi.jenis === "review" ? tr("Latihan minggu ini selesai", "Weekly practice complete", "已完成本週複習") :
     akhir.jenis === "hatiHabis" ? t.hatiHabis : akhir.jenis === "gagal" ? t.pljUjianGagal : sesi.jenis === "ujian" ? t.pljUjianLulus : sesi.jenis === "hati" ? t.hatiSelesai : t.pljSelesai;
   return (
-    <div className="lesson-result flex min-h-screen flex-col items-center px-5 text-center" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 48px)", paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 24px)" }}>
+    <div className="lesson-result flex min-h-screen flex-col items-center px-5 text-center" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 48px)", paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 24px + var(--lesson-badge-clearance, 0px))" }}>
       <div className="w-full max-w-md flex-1">
         <Lebah ukuran={150} className="mx-auto melayang" />
         <h1 className={`mt-3 text-[28px] font-extrabold ${gagal ? "text-[#BE123C]" : "text-[#B7791F]"}`}>{judul}</h1>
