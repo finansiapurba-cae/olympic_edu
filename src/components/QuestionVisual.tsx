@@ -5,6 +5,7 @@ import { isSains } from "../lib/mapel";
 import { contextPictures, scienceScenes, vocabScenes } from "../data/pictureClues";
 import type { Soal, SpesVisual } from "../types";
 import Circuit, { circuitModel } from "./Circuit";
+import TimoFigure from "./TimoFigure";
 import MathSupport from "./MathSupport";
 import Visualisasi from "./Visualisasi";
 import { Picture, Pictograms, symbol } from "./Picture";
@@ -204,6 +205,7 @@ function MandarinAid({soal:q,revealed}:Props) {
 function concept(q:Soal) { return (Number(q.id.match(/\d+$/)![0])-1)%5; }
 function Aid({soal:q,revealed,lookup}:Props) {
   const {bahasa}=useBahasa();
+  if (q.paket?.startsWith("timo-")) return <TimoFigure q={q} revealed={revealed}/>;
   const visual=q.teks[bahasa].visual??q.visual??(q.mapel==="eng"?q.teks.en.visual:undefined);
   if(visual && !(q.mapel==="eng"&&visual.j==="gambar")) return <Visualisasi spes={visual} tampil={revealed} lookup={lookup}/>;
   if(q.mapel==="eng") return <EnglishVisual q={q} visual={visual} revealed={revealed}/>;

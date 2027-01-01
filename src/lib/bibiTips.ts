@@ -166,6 +166,7 @@ function topicOrDiagram(q: Soal, lang: Bahasa) {
 export function problemTip(q: Soal, lang: Bahasa) {
   if (isSains(q.mapel)) return scienceIdeas[q.topik.en][lang];
   const tr = translate(lang);
+  if (q.teks[lang].petunjuk) return q.teks[lang].petunjuk;
   const clue = q.paket && packageClues[q.id];
   if (clue) return tr(...clue);
   const prompt = q.teks.en.pertanyaan;

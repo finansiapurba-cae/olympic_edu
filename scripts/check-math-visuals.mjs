@@ -10,10 +10,10 @@ const vite=await createServer({
 });
 try {
   const load = path => vite.ssrLoadModule("/src/"+path);
-  const {muatSoal} = await load("data/bank/index.ts");
+  const {muatSoal,muatSemuaPaket} = await load("data/bank/index.ts");
   const bank=[];
   for(let grade=1;grade<=6;grade++) bank.push(...await muatSoal(grade));
-  const packets=JSON.parse(readFileSync("src/data/bank/paket.json")).flatMap(p=>p.soal);
+  const packets=(await muatSemuaPaket()).flatMap(p=>p.soal);
   const all=bank.concat(packets);
   const {default:Visual}=await load("components/QuestionVisual.tsx");
   const sprite=readFileSync("src/scene-art.svg","utf8");

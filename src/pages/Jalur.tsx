@@ -111,6 +111,7 @@ export default function Jalur({
   }, [progres.gradeOneMathOrder, ubah]);
   const returnToSets = practiceStart && (settings.fromSets || !!settings.paket);
   const [linkToSets] = useState(() => !startPickedLesson && new URLSearchParams(window.location.search).get("section") === "sets");
+  const [linkedPack] = useState(() => linkToSets ? new URLSearchParams(window.location.search).get("pack") : null);
   const [kelas, setKelas] = useState<Kelas>(() => {
     const requested = linkToSets ? new URLSearchParams(window.location.search).get("grade") : null;
     return KELAS.find(k => String(k) === requested) ?? j.kelas ?? kelasAwal;
@@ -120,7 +121,7 @@ export default function Jalur({
     const url = new URL(window.location.href);
     const grade = KELAS.find(k => String(k) === url.searchParams.get("grade"));
     if (grade) ubah(p => ubahJalur(p, current => ({...current, kelas:grade})));
-    for (const key of ["section", "start", "grade"]) url.searchParams.delete(key);
+    for (const key of ["section", "start", "grade", "pack"]) url.searchParams.delete(key);
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
   }, [linkToSets, ubah]);
   const [mapel, setMapel] = useState<Mapel>(practiceStart || linkToSets ? "mtk" : j.mapel ?? "mtk");
@@ -359,7 +360,8 @@ export default function Jalur({
         </div>
       )}
       {mapel==="mtk" && mode==="sets" &&
-        <MathPractice kelas={kelas} onGrade={gantiKelas} sets trial={!!batasUnit} progres={progres} awal={settings}
+        <MathPractice kelas={kelas} onGrade={gantiKelas} sets trial={!!batasUnit} progres={progres}
+          awal={linkedPack ? { ...settings, kelas, paket:linkedPack } : settings}
           onMulai={batasUnit ? ()=>onLangganan?.() : onPractice} onMasukan={onFeedback} />}
       {mapel === "zh" && (
         <div className="chinese-tools">

@@ -11,6 +11,35 @@ try {
   const { coachTip } = await load("lib/bibiCoach");
   const base = { kelas: 1, tingkat: "campuran", durasiMenit: 20, mode: "paket", roundSize: 5 };
   const source = await muatSemuaPaket();
+  const { papers } = await load("data/bank/timo");
+  const expectedPages = [[10,8,7],[0,9,10,4,7],[0,8,8,4,5]];
+  const { default: Credit } = await server.ssrLoadModule("/src/components/TimoSource.tsx");
+  const { PenyediaBahasa } = await server.ssrLoadModule("/src/i18n.tsx");
+  const { createElement: h } = await import("react");
+  const { renderToStaticMarkup: render } = await import("react-dom/server");
+  for (const [index,paper] of papers.entries()) {
+    const questions = source.find(p=>p.id===paper.id).soal;
+    assert.equal(questions.length, paper.total);
+    for (const [i,q] of questions.entries()) {
+      const number=i+1;
+      assert.equal(q.id,paper.id+"-"+String(number).padStart(2,"0"));
+      assert.equal(q.kelas,paper.kelas[0]);
+      const pages=expectedPages[index];
+      const first=pages.findIndex((_,n)=>pages.slice(0,n+1).reduce((a,b)=>a+b)>=number)+1;
+      const expected=index===1&&[19,23].includes(number)?first+"–"+(first+1):String(first);
+      for (const [lang,pathname] of [["id","/"],["en","/en/"],["zh","/zh-hant/"]]) {
+        globalThis.window={location:{pathname}};
+        const credit=render(h(PenyediaBahasa,null,h(Credit,{pack:q.paket,question:q.id})));
+        assert(credit.includes('data-page="'+expected+'"') && credit.includes('data-number="'+number+'"') && credit.includes(paper.judul[lang]),q.id+lang);
+        const text=q.teks[lang];
+        assert.equal(new Set(Object.values(text.pilihan)).size,4);
+        assert(text.pertanyaan && text.pilihan[q.kunci] && text.pembahasan.length>=2);
+        assert(text.petunjuk && coachTip(q,lang)===text.petunjuk);
+      }
+    }
+  }
+  delete globalThis.window;
+  console.log("PASS 80 TIMO questions with source, page, original number, choices, coaching and explanations in three languages.");
   const all = new Set();
   const totals = [];
   for (let kelas=1;kelas<=6;kelas++) {

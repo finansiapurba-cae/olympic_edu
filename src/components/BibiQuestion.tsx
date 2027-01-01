@@ -1,3 +1,4 @@
+import TimoSource from "./TimoSource";
 import { useEffect, useState } from "react";
 import { answerSound } from "./AnswerSound";
 import { useBahasa } from "../i18n";
@@ -72,6 +73,7 @@ export default function BibiQuestion({ q, choose, pinyin, pick, lookup = true, p
   }, [chinese, q, text]);
   return (
     <div className="bee-question">
+      <TimoSource pack={q.paket} question={q.id} />
       <div className="bee-prompt">
         {q.mapel === "eng" && lookup ? <EnglishPrompt question={q} checked={!!pick} /> :
           q.pola === "gambar" ? instruction :

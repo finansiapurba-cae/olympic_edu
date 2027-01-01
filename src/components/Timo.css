@@ -1,0 +1,63 @@
+.timo-source {
+  display:flex;
+  align-items:flex-start;
+  gap:7px;
+  margin:14px 0 7px;
+  padding:8px 11px;
+  color:#345882;
+  background:#eef6ff;
+  border-left:3px solid #4294ce;
+  border-radius:4px 11px 11px 4px;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.45;
+  font-style:normal;
+  text-align:left;
+  overflow-wrap:anywhere;
+}
+.timo-source svg { margin-top:1px }
+.set-warmup:has(.timo-source) .set-warmup-strip { flex-wrap:wrap }
+.timo-source strong { color:#193f73; font-weight:900 }
+.timo-source + .question-heading { margin-top:0 }
+.set-warmup .timo-source { margin:0 0 10px; font-size:12.5px; background:white }
+.timo-figure {
+  margin:16px 0;
+  padding:12px;
+  border:1px solid #c8e2f8;
+  border-radius:18px;
+  background:linear-gradient(170deg,#fff 10%,#f0f8ff 95%);
+  color:#1d4373;
+  text-align:center;
+  font-weight:800;
+  font-size:14px;
+  line-height:1.4;
+}
+.timo-figure figcaption { margin-top:5px; font-size:13px; color:#385875; overflow-wrap:anywhere }
+.timo-sheet { display:block; margin:0 auto; cursor:crosshair; touch-action:manipulation; padding:0; border:0 }
+.timo-sheet svg { display:block; width:100%; height:auto; overflow:visible }
+.timo-tools, .timo-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:7px }
+.timo-tools { margin-top:6px }
+.timo-row { margin:2px auto 10px }
+.timo-row button, .timo-tools button {
+  background:white;
+  min-height:40px;
+  min-width:40px;
+  color:#194d94;
+  font-weight:900;
+  padding:5px 9px;
+  border:1.5px solid #bdd9f1;
+  box-shadow:0 2px #cadeef;
+  border-radius:10px;
+  font-size:18px;
+}
+.timo-tools button { font-size:14px }
+.timo-tools button:disabled { opacity:.58 }
+.timo-row button[data-gap=true] { background:#f7efff; border:1.5px dashed #a578cd; color:#693096 }
+.timo-row button[aria-pressed=true] { background:#ffe4ac; border-color:#ac6415; color:#773e07; box-shadow:inset 0 -3px #e5b24f }
+.timo-table { margin:0 auto; border-collapse:collapse; font-size:20px }
+.timo-table td { border:2px solid #7eaacd; padding:4px 18px; text-align:center }
+.timo-table td:last-child { background:#def1ff }
+.timo-table tr:nth-child(3) td:last-child { background:#ffebb6 }
+.timo-column { font-size:25px; font-family:ui-monospace,monospace; letter-spacing:7px; width:max-content; margin:auto; text-align:right }
+.timo-column b { margin-right:10px }
+.timo-column div:last-child { border-top:2px solid #365d8d }

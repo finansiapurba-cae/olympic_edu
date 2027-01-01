@@ -1,3 +1,4 @@
+import TimoSource from "./TimoSource";
 import { useCallback, useMemo, useState } from "react";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
@@ -43,6 +44,7 @@ export default function WeeklyReportDialog({ learner, progress, onPractise, onCl
       <h3 className="text-sm font-bold text-blue-800">{focusLabel}</h3>
       <p className="mt-1 font-extrabold text-tinta">{skill}</p>
       <p className="mt-3 text-xs font-bold text-redup">{exampleLabel}</p>
+      <TimoSource pack={example.paket} question={example.id} />
       <p className="mb-4 whitespace-pre-line text-sm text-tinta"><MathText text={example.teks[bahasa].pertanyaan} /></p>
       <button data-dialog-focus className="share-action primary-share" type="button" onClick={start}>
         {tr(`Latih ${questions.length} soal ini`, `Practise ${questions.length === 1 ? "this question" : "these " + questions.length + " questions"}`, `練習這 ${questions.length} 題`)}

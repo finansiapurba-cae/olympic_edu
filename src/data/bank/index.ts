@@ -1,4 +1,5 @@
 import type { Kelas, Mapel, MetaBank, Paket, Soal, Tingkat } from "../../types";
+import { papers } from "./timo";
 import metaJson from "./meta.json";
 import { englishTrails } from "./englishTrails";
 import { mathTrails } from "./mathTrails";
@@ -6,6 +7,8 @@ import { AWALAN, isSains } from "../../lib/mapel";
 import moreCounts from "./more.json";
 
 export const meta = structuredClone(metaJson) as MetaBank;
+const international = meta.paket.findIndex(p => p.kategori === "internasional");
+meta.paket.splice(international < 0 ? meta.paket.length : international, 0, ...papers);
 const extra=new Map<string,Soal[]>();
 for(const grade of [1,2,3,4,5,6] as const) {
   for(const subject of ["mtk","eng"] as const) {
@@ -92,7 +95,14 @@ export const KATEGORI_OSN = "OSN/KSN";
 let paketCache: Paket[] | null = null;
 /** Paket soal olimpiade (soal kiriman pemilik website), dimuat saat dibutuhkan. */
 export async function muatSemuaPaket(): Promise<Paket[]> {
-  if (!paketCache) paketCache = (await import("./paket.json")).default as unknown as Paket[];
+  if (!paketCache) {
+    const [original, timo] = await Promise.all([import("./paket.json"), import("./timo.json")]);
+    const items = timo.default as unknown as Record<string, Soal[]>;
+    paketCache = [
+      ...original.default as unknown as Paket[],
+      ...papers.map(p => ({ ...p, soal: items[p.id] })),
+    ];
+  }
   return paketCache;
 }
 

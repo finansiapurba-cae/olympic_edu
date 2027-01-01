@@ -1,3 +1,4 @@
+import TimoSource from "../components/TimoSource";
 import { answerSound } from "../components/AnswerSound";
 import { SoundButton } from "../components/SoundPanel";
 import { Pinyin, PinyinSwitch, readingAllowed } from "../components/Pinyin";
@@ -389,6 +390,7 @@ export default function Pelajaran({
           setCurrent(draft);
           ubah(p => saveDraft(p, draftKey, draft));
         }} />}
+        <TimoSource pack={soal.paket} question={soal.id} />
         <div className="question-heading">
         <h1 className="whitespace-pre-line text-[21px] font-extrabold leading-snug text-tinta sm:text-2xl">
           {soal.mapel === "eng" && (sesi.jenis !== "ujian" || diperiksa) ? (

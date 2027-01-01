@@ -15,6 +15,7 @@ export interface TeksSoal {
   pertanyaan: string;
   pilihan: Record<Huruf, string>;
   pembahasan: string[];
+  petunjuk?: string;
   /** gambar bantu khusus bahasa ini (bila labelnya berbeda) */
   visual?: SpesVisual;
 }

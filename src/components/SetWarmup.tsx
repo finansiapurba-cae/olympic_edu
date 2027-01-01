@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import type { Kelas } from "../types";
+import TimoSource from "./TimoSource";
 import "./SetWarmup.css";
 
 type Tile = number | string;
@@ -12,6 +13,35 @@ function puzzle(id: string, grade: Kelas, turn: number, tr: ReturnType<typeof tr
   const n = turn % 5;
   const missing = tr("Angka berapa yang hilang?", "Which number is missing?", "缺少哪個數字？");
   switch (id) {
+    case "timo-2018-p1": {
+      const step = n + 2;
+      return {
+        prompt: tr("Lengkapi pola bilangan ini.", "What comes next in this pattern?", "找出規律，下一個數是多少？"),
+        row: [2, 2+step, 2+2*step, "?"], answer: 2+3*step, others: [1+3*step, 3+3*step],
+        hint: tr("Berapa lompatan dari angka pertama ke angka kedua?", "How big is the first jump?", "第一次跳了幾格？"),
+        why: `${2+2*step} + ${step} = ${2+3*step}`,
+      };
+    }
+    case "timo-final-2020-21-p1": {
+      const total = 8 + 2*n, behind = 3 + n;
+      return {
+        prompt: tr(`Ada ${total} anak berbaris. ${behind} anak di belakang Mia. Berapa anak di depan Mia?`,
+          `${total} children line up. ${behind} are behind Mia. How many are in front of her?`,
+          `有 ${total} 個小朋友排隊，Mia 後面有 ${behind} 人，她前面有幾人？`),
+        row: ["?", "+", 1, "+", behind, "=", total], answer: total-behind-1, others: [total-behind, total-behind+1],
+        hint: tr("Jangan lupa, Mia ikut berbaris.", "Remember that Mia is in the line too.", "別忘了 Mia 也在隊伍中。"),
+        why: `${total} − ${behind} − 1 = ${total-behind-1}`,
+      };
+    }
+    case "timo-heat-2021-22-g2": {
+      const a = 3+n;
+      return {
+        prompt: tr("Berapa hasil perkalian kedua?", "Find the second product.", "第二組的乘積是多少？"),
+        row: [a+" × 2", "→", a*2, "·", (a+1)+" × 3", "→", "?"], answer: (a+1)*3, others: [a+4, (a+1)*2],
+        hint: tr("Jumlahkan angka sebelum tanda kali sebanyak tiga kali.", "Add the number before × three times.", "把乘號前的數連加三次。"),
+        why: `${a} × 2 = ${2*a}, ${a+1} × 3 = ${3*(a+1)}`,
+      };
+    }
     case "osd-2025-1": {
       if (grade === 4) {
         const a = 9+n, result = a*3-4;
@@ -230,6 +260,7 @@ function WarmupRound({ id, grade }: { id: string; grade: Kelas }) {
   };
   return (
     <div className="set-warmup">
+      <TimoSource pack={id}/>
       <p>{q.prompt}</p>
       <div className="set-warmup-strip">
         {q.row.map((tile,i) => typeof tile === "number" || names[tile] || tile === "?"

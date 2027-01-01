@@ -5,10 +5,17 @@ import { createRequire } from "node:module";
 import { createServer, preview } from "vite";
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH || "playwright-core");
-const packs = JSON.parse(readFileSync(new URL("../src/data/bank/paket.json", import.meta.url), "utf8"));
+const timo = JSON.parse(readFileSync(new URL("../src/data/bank/timo.json", import.meta.url), "utf8"));
+const packs = [
+  ...JSON.parse(readFileSync(new URL("../src/data/bank/paket.json", import.meta.url), "utf8")),
+  ...Object.entries(timo).map(([id,soal])=>({id,soal,kategori:"internasional"})),
+];
 const grades = [1, 2, 3, 4, 5, 6];
 const categories = ["indonesia", "internasional", "standar"];
 const answers = {
+  "timo-2018-p1": { 1: "8" },
+  "timo-final-2020-21-p1": { 1: "4" },
+  "timo-heat-2021-22-g2": { 2: "12" },
   "osn-latihan-1": { 1: "★", 2: "17", 3: "16" },
   "intl-latihan-1": { 1: "4", 2: "10", 3: "2" },
   "standar-1": { 1: "6", 2: "7", 3: "20" },
@@ -177,9 +184,20 @@ async function checkPage(browser, base, [route, leave, back, tab, subscribe, gra
     await goto("section=sets&grade=5");
     await sets.locator(".set-warmup").waitFor();
     await checkCards(5, "indonesia");
+    for (const [pack, items] of Object.entries(timo)) {
+      const grade = items[0].kelas;
+      await goto("section=sets&grade="+grade+"&pack="+pack);
+      const warm = sets.locator(".ps-active .set-warmup");
+      await warm.waitFor();
+      await checkCards(grade, "internasional");
+      assert.equal(await warm.locator("cite + p").count(),1);
+      assert.equal(await warm.locator("cite").getAttribute("data-source"),pack);
+      assert.match(await warm.locator("cite").innerText(),/TIMO/);
+      await fits(pack+" direct link");
+    }
     assert.deepEqual(errors, []);
     console.log("PASS", label, groups.flat().length, "grade-specific warm-ups,", total,
-      "set questions, six grades, OSN and bank totals, topics, locks, sources and both direct links");
+      "set questions, six grades, OSN and bank totals, topics, locks, sources and TIMO links with citations");
   } finally {
     await page.close();
   }

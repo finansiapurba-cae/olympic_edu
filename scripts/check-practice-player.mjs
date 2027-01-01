@@ -175,6 +175,33 @@ try {
   await button("Finish").click();
   await button("Back to math practice").click();
   assert((await loc(".ps-topics [aria-pressed=true]").innerText()).startsWith(selected));
+  const timo = createRequire(import.meta.url)("../src/data/bank/timo.json");
+  for (const [id,items] of Object.entries(timo)) {
+    await changeGrade(items[0].kelas);
+    await loc('.ps-categories [data-category="internasional"]').click();
+    await meter(id,0,items.length);
+    await loc(".ps-detail .ps-all").click();
+    await question(items[0].id);
+    const source = loc("cite.timo-source:has(+ .question-heading)");
+    assert.equal(await source.getAttribute("data-source"),id);
+    assert.equal(await source.getAttribute("data-number"),"1");
+    assert.match(await source.innerText(),/Adapted from TIMO/);
+    const tile=loc(".timo-row button").first();
+    await tile.click();
+    assert.equal(await tile.getAttribute("aria-pressed"),"true");
+    await answer((correctChoice(items[0])+1)%4);
+    await question(items[1].id);
+    assert.equal(await source.getAttribute("data-number"),"2");
+    await button("Finish").click();
+    await button("Back to math practice").click();
+    await meter(id,1,items.length);
+    await loc(".ps-detail .ps-retry").click();
+    await question(items[0].id);
+    assert.equal(await source.getAttribute("data-number"),"1");
+    await answer(correctChoice(items[0]));
+    await button("Back to math practice").click();
+  }
+  console.log("PASS all TIMO packs, sources directly above prompts, interactive cards and retries.");
   assert.deepEqual(errors,[]);
   console.log("PASS Bibi, scratchpad, typing, scoring, grade-specific packs, quick round, isolated reviews, resume, skipped question and OSN topic.");
 } finally {

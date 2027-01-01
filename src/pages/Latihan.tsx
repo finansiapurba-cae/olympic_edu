@@ -10,6 +10,7 @@ import ChoiceAudio from "../components/ChoiceAudio";
 import QuestionReader, { useReadAloud } from "../components/QuestionReader";
 import { sebutPilihan } from "../components/Suara";
 import Tombol from "../components/Tombol";
+import TimoSource from "../components/TimoSource";
 import QuestionVisual from "../components/QuestionVisual";
 import Ikon from "../components/Ikon";
 import PemutarVideo from "../components/PemutarVideo";
@@ -301,7 +302,8 @@ export default function Latihan({
   const nomorPaket = mode === "paket" ? pool.findIndex((s) => s.id === soal.id) + 1 : 0;
 
   // Jawaban pendek (angka, pecahan) muat dua kolom di HP; kalimat panjang satu kolom.
-  const pendek = HURUF.every((h) => teks.pilihan[h].replace(/\$[^$]*\$/g, "xxxxx").length <= 14);
+  const timo = soal.paket?.startsWith("timo-");
+  const pendek = HURUF.every((h) => teks.pilihan[h].replace(/\$[^$]*\$/g, "xxxxx").length <= (timo ? 3 : 14));
 
   return (
     <BingkaiSoal refKartu={kartuRef}>
@@ -312,9 +314,9 @@ export default function Latihan({
           </button>
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-semibold text-redup">
-              {label} · {labelMode}
+              {timo ? "TIMO" : label + " · " + labelMode}
             </p>
-            <p className="truncate text-base font-extrabold text-tinta">{nomorPaket ? t.nomorSoal(nomorPaket, pool.length) : `${t.soal} ${sesi.dijawab + (diperiksa ? 0 : 1)}`}</p>
+            <p className="truncate text-base font-extrabold text-tinta">{timo ? (nomorPaket || idx+1) + "/" + pool.length : nomorPaket ? t.nomorSoal(nomorPaket, pool.length) : `${t.soal} ${sesi.dijawab + (diperiksa ? 0 : 1)}`}</p>
           </div>
           <SoundButton />
           <span
@@ -351,6 +353,7 @@ export default function Latihan({
         </span>
       </div>
 
+      <TimoSource pack={soal.paket} question={soal.id} />
       <div className="question-heading">
       <h1 className="text-xl font-extrabold leading-snug tracking-[-0.01em] text-tinta sm:text-2xl">
         <MathText text={teks.pertanyaan} />

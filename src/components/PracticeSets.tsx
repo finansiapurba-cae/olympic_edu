@@ -69,7 +69,9 @@ export function PracticeSets({ kelas, trial, progres, awal, onMulai, available }
     if (p) setChoice({ grade:kelas, category:next, id:p.id });
   };
   const done = packs.filter(p => count(p) === p.total).length;
-  const intro = category === "indonesia" && kelas <= 3
+  const intro = category === "internasional" && packs.some(p => p.id.startsWith("timo-"))
+    ? tr("Coba soal TIMO dan latihan internasional lainnya.", "Try TIMO and other international practice sets.", "來挑戰 TIMO 和其他國際奧數練習。")
+    : category === "indonesia" && kelas <= 3
     ? tr("Latihan penalaran bergaya OSN/KSN.", "OSN/KSN-style reasoning practice.", "OSN／KSN 風格的推理練習。")
     : t.kategoriPaket[category][1];
   const id = useId();
