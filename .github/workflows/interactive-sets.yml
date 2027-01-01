@@ -1,0 +1,34 @@
+name: Check Olympic Edu interactive practice
+on:
+  push:
+    branches: [codex/interactive-sets-qa-jan01, codex/interactive-sets-live-jan01]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund && npm run build
+      - name: Match the published Netlify release
+        run: |
+          for attempt in {1..16}; do
+            if npm run verify:production; then exit 0; fi
+            sleep 10
+          done
+          exit 1
+      - name: Install browser test driver
+        run: npm install --prefix "$RUNNER_TEMP/olympic-qa" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Exercise learning flows
+        run: |
+          export PLAYWRIGHT_PATH="$RUNNER_TEMP/olympic-qa/node_modules/playwright-core"
+          export CHROME_PATH="$(command -v google-chrome)"
+          export BASE_URL=https://olympic-edu.netlify.app
+          node scripts/check-practice-sets.mjs
