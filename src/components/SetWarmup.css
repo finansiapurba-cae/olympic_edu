@@ -1,0 +1,68 @@
+.set-warmup {
+  color: #213e69;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.set-warmup-strip, .set-warmup-choices {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 12px auto;
+  gap: 4px;
+  max-width: 330px;
+}
+.set-warmup-strip {
+  font-size: clamp(15px, 4vw, 19px);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.set-warmup-strip > [data-tile] {
+  flex: 0 1 46px;
+  border-radius: 12px;
+  line-height: 40px;
+  background: #e2efff;
+  color: #214c91;
+  min-width: max-content;
+}
+.set-warmup-strip > [data-tile="★"] { color: #ac5106; background: #ffefbd }
+.set-warmup-strip > [data-tile="▲"] { color: #147465; background: #d6f5e9 }
+.set-warmup-strip > [data-tile="?"] {
+  color: #8241aa;
+  background: #f4eaff;
+  outline: 2px dashed #aa77c7;
+  outline-offset: -2px;
+}
+.set-warmup-choices { gap: 8px }
+.set-warmup button {
+  border-radius: 14px;
+  min-height: 45px;
+  font-weight: 900;
+  padding: 6px 12px;
+}
+.set-warmup-choices button {
+  flex: 1;
+  color: #174ba2;
+  background: white;
+  border: 2px solid #bed5f3;
+  box-shadow: 0 3px #bed5f3;
+  font-size: 18px;
+}
+.set-warmup-choices button:enabled:hover { border-color: #5289d8 }
+.set-warmup-choices button[aria-pressed=true] {
+  color: #88360d;
+  background: #ffedd5;
+  border-color: #e6a76d;
+  box-shadow: none;
+  transform: translateY(2px);
+}
+.set-warmup [role=status] { color: #8d450e; font-size: 14px; margin-top: 14px }
+.set-warmup [role=status]:empty { margin: 0 }
+.set-warmup [role=status]:not(:last-child) { color: #146151 }
+.set-warmup-choices button[aria-pressed=true]:disabled, .set-warmup-next {
+  background: #117561;
+  color: white;
+  border-color: #117561;
+}
+.set-warmup-next { margin-top: 8px }

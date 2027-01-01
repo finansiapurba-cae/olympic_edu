@@ -1,0 +1,97 @@
+.practice-tools {
+  min-width: 0;
+  max-width: 100%;
+  color: #234574;
+  font-size: 14px;
+  font-weight: 800;
+}
+.practice-tools:has(.practice-tools-toggle[aria-expanded=true]) {
+  flex-basis: 100%;
+  grid-column: 1 / -1;
+  width: 100%;
+}
+.practice-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 14px;
+  min-height: 44px;
+  padding: 6px 10px;
+}
+.practice-tools-toggle {
+  border: 1px solid #bcd7fa;
+  box-shadow: 0 2px #d4e7ff;
+  color: #194eaa;
+  background: #f0f7ff;
+}
+.practice-tools-toggle[aria-expanded=true],
+.practice-tools button:enabled:hover { background-color: #dceeff }
+.practice-tools :is(button, textarea):focus-visible { outline: 3px solid #215cc3; outline-offset: 2px }
+.practice-tools-panel {
+  margin-top: 10px;
+  padding: 8px 12px 12px;
+  background-color: #f0f7ff;
+  border: 1px solid #c4ddfc;
+  border-radius: 18px;
+}
+.practice-tools-bar, .practice-tools-pens, .practice-tools-actions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.practice-tools-bar { justify-content: space-between; margin-bottom: 8px }
+.practice-tools-pens button { padding: 5px; width: 44px; border-radius: 50% }
+.practice-tools-pens span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: white;
+}
+.practice-tools-pens [aria-pressed=true] span {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px #6184af;
+}
+.practice-tools-actions button { background: white; border: 1px solid #c4ddfc; padding-inline: 8px }
+.practice-tools-actions button:disabled { cursor: default; color: #697c94; background: #edf3fa }
+.practice-tools-paper {
+  position: relative;
+  background: radial-gradient(circle, #cadff2 1.1px, transparent 1.3px) 0 0 / 20px 20px, white;
+  border: 1px solid #b0cff1;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.practice-tools-board {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.practice-tools-paper span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #537191;
+  pointer-events: none;
+  user-select: none;
+}
+.practice-tools-notes {
+  display: block;
+  width: 100%;
+  margin: 8px 0 6px;
+  border-radius: 12px;
+  border: 1px solid #b0cff1;
+  padding: 7px 10px;
+  resize: vertical;
+  font-size: 16px;
+  font-weight: 650;
+}
+.practice-tools-notes::placeholder { color: #587394 }
+.practice-tools-panel p { font-weight: 700; font-size: 13px; line-height: 1.4 }

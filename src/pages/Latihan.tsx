@@ -14,9 +14,16 @@ import QuestionVisual from "../components/QuestionVisual";
 import Ikon from "../components/Ikon";
 import PemutarVideo from "../components/PemutarVideo";
 import { punyaVideo } from "../data/video";
-import { KATEGORI_OSN, meta, muatPaket, muatSoal } from "../data/bank";
+import { meta } from "../data/bank";
+import { translate } from "../lib/bibi";
+import { coachSteps } from "../lib/bibiCoach";
+import { jawabanAngka } from "../lib/jalur";
+import { practicePool, practiceQueue, recordPractice } from "../lib/practiceRound";
+import Bibi from "../components/Bibi";
+import { BibiBonus } from "../components/BibiCoach";
+import PracticeTools from "../components/PracticeTools";
 import { useBahasa, type Kamus } from "../i18n";
-import { POIN, akurasi, catatJawaban, catatLewati, kunciKelompok, mulaiPutaranBaru, salahUntukKelas, simpanSesi } from "../lib/progres";
+import { POIN, akurasi, catatLewati, kunciKelompok, salahUntukKelas, simpanSesi } from "../lib/progres";
 import { acak, formatWaktu, pecahDurasi } from "../lib/util";
 import { kirimHasil } from "../lib/kirimHasil";
 import type { Huruf, PengaturanSesi, Progres, Soal } from "../types";
@@ -52,13 +59,17 @@ export default function Latihan({
   /** membuka jendela masukan untuk melaporkan soal ini (hanya bila murid masuk dengan akun) */
   onLaporkan?: (soalId: string) => void;
   /** dipanggil setiap jawaban diperiksa, untuk catatan dashboard guru */
-  onJawab?: (soal: Soal, pilihan: Huruf, benar: boolean) => void;
+  onJawab?: (soal: Soal, pilihan: string, benar: boolean) => void;
 }) {
   const { t, bahasa } = useBahasa();
-  const { kelas, tingkat, mode, durasiMenit } = pengaturan;
+  const { kelas, tingkat, mode, durasiMenit, focus, paket, roundSize } = pengaturan;
+  const tr = translate(bahasa);
+  const guided = !!paket || !!focus;
+  const [typed, setTyped] = useState<string | null>(null);
+  const [marks, setMarks] = useState<boolean[]>([]);
   const reading = useReadAloud(kelas);
   const kelompok = kunciKelompok(pengaturan);
-  const paketMeta = mode === "paket" ? meta.paket.find((p) => p.id === pengaturan.paket) : undefined;
+  const paketMeta = meta.paket.find((p) => p.id === paket);
   const [pool, setPool] = useState<Soal[] | null>(null);
   const [antrean, setAntrean] = useState<Soal[]>([]);
   const [idx, setIdx] = useState(0);
@@ -74,33 +85,20 @@ export default function Latihan({
   const progresAwal = useRef(progres);
   const kartuRef = useRef<HTMLDivElement>(null);
 
-  // Muat soal dan susun antrean. Latihan biasa diacak dan melewati soal yang sudah dikerjakan pada putaran ini;
-  // paket olimpiade dikerjakan berurutan mulai dari soal yang belum dikerjakan.
-  const loadQuestions = useCallback(async () => {
-    if (mode === "paket") return (await muatPaket(pengaturan.paket ?? ""))?.soal ?? [];
-    const bank = await muatSoal(kelas);
-    if (mode === "ulang") {
-      const ids = new Set(salahUntukKelas(progresAwal.current, kelas));
-      return bank.filter(s => ids.has(s.id));
-    }
-    if (mode === "osn") return bank.filter(s => s.kategori === KATEGORI_OSN);
-    return tingkat === "campuran" ? bank : bank.filter(s => s.tingkat === tingkat);
-  }, [mode, kelas, tingkat, pengaturan.paket]);
+  const loadQuestions = useCallback(() => practicePool(pengaturan, progresAwal.current), [pengaturan]);
   const { value: questions, error: loadError, retry: retryQuestions } = useResource(loadQuestions);
   useEffect(() => {
     if (!questions) return;
     setPool(questions);
-    if (mode === "ulang") return setAntrean(acak(questions));
-    const sudah = new Set(progresAwal.current.sudahDikerjakan[kelompok] ?? []);
-    let sisa = questions.filter(s => !sudah.has(s.id));
-    if (!sisa.length) {
-      ubah(q => mulaiPutaranBaru(q, kelompok, false));
-      sisa = questions;
-    }
-    setAntrean(mode === "paket" ? sisa : acak(sisa));
-  }, [questions, kelompok, mode, ubah]);
+    setAntrean(practiceQueue(questions, pengaturan, progresAwal.current));
+  }, [questions, pengaturan]);
 
   const soal: Soal | undefined = antrean[idx];
+  const numeric = guided && soal && (["id","en","zh"] as const).every(b => jawabanAngka(soal,b))
+    ? jawabanAngka(soal, bahasa) : null;
+  const byNumber = numeric && typed !== null;
+  const ready = byNumber ? typed !== "" : !!pilihan;
+  const benar = !!soal && ready && (byNumber ? Number(typed) === Number(numeric.angka) : pilihan === soal.kunci);
   const berjalan = !!pool && !!soal && !selesai && !ringkasan;
   const batasDetik = mode === "simulasi" ? durasiMenit * 60 : null;
 
@@ -147,14 +145,14 @@ export default function Latihan({
   // Satu soal hanya boleh diperiksa sekali, walau Enter ditekan dua kali sebelum layar sempat diperbarui.
   const terakhirDiperiksa = useRef<string | null>(null);
   const periksa = useCallback(() => {
-    if (!soal || !pilihan || diperiksa || !pool) return;
+    if (!soal || !ready || diperiksa || !pool) return;
     const giliran = `${idx}:${soal.id}`;
     if (terakhirDiperiksa.current === giliran) return;
     terakhirDiperiksa.current = giliran;
-    const benar = pilihan === soal.kunci;
     answerSound(benar);
     setDiperiksa(true);
-    onJawab?.(soal, pilihan, benar);
+    if (roundSize) setMarks(m => [...m, benar]);
+    onJawab?.(soal, benar ? soal.kunci : typed ?? pilihan!, benar);
     setSesi((s) => ({
       ...s,
       dijawab: s.dijawab + 1,
@@ -163,17 +161,13 @@ export default function Latihan({
       skor: s.skor + (benar ? POIN[soal.tingkat] : 0),
     }));
     const ukuran = pool.length;
-    ubah((p) => {
-      let n = catatJawaban(p, soal, benar, mode, kelompok);
-      if (mode !== "ulang" && (n.sudahDikerjakan[kelompok]?.length ?? 0) >= ukuran) n = mulaiPutaranBaru(n, kelompok, true);
-      return n;
-    });
-    if (mode !== "ulang" && mode !== "paket") {
+    ubah(p => recordPractice(p, pengaturan, pool, soal, benar));
+    if (mode !== "ulang" && !guided) {
       const sudah = new Set(progres.sudahDikerjakan[kelompok] ?? []);
       sudah.add(soal.id);
       if (sudah.size >= ukuran) setPesan(t.tuntas(ukuran));
     }
-  }, [soal, pilihan, diperiksa, pool, ubah, mode, kelompok, progres.sudahDikerjakan, t, onJawab, idx]);
+  }, [soal, pilihan, typed, ready, benar, diperiksa, pool, ubah, pengaturan, guided, mode, kelompok, progres.sudahDikerjakan, t, onJawab, idx, roundSize]);
 
   const lanjut = useCallback(
     (tanpaRingkasan = false) => {
@@ -183,11 +177,12 @@ export default function Latihan({
         return;
       }
       setPilihan(null);
+      setTyped(null);
       setDiperiksa(false);
       setPesan(null);
       if (idx + 1 < antrean.length) {
         setIdx(idx + 1);
-      } else if (mode === "ulang" || mode === "paket") {
+      } else if (mode === "ulang" || guided) {
         akhiri("habis");
         return;
       } else {
@@ -202,15 +197,15 @@ export default function Latihan({
       }
       kartuRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     },
-    [pool, diperiksa, sesi.dijawab, idx, antrean.length, mode, akhiri, progres.sudahDikerjakan, kelompok, soal],
+    [pool, diperiksa, sesi.dijawab, idx, antrean.length, mode, guided, akhiri, progres.sudahDikerjakan, kelompok, soal],
   );
 
   const lewati = useCallback(() => {
-    if (!soal || diperiksa) return;
+    if (!soal || diperiksa || antrean.length - idx <= 1) return;
     setSesi((s) => ({ ...s, dilewati: s.dilewati + 1 }));
     ubah(catatLewati);
     setPilihan(null);
-    if (antrean.length - idx <= 1) return; // hanya tersisa soal ini
+    setTyped(null);
     setAntrean((a) => [...a.slice(0, idx), ...a.slice(idx + 1), a[idx]]);
   }, [soal, diperiksa, ubah, antrean.length, idx]);
 
@@ -224,10 +219,10 @@ export default function Latihan({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
-      if (e.repeat || ["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName) || ringkasan || selesai || !soal) return;
+      if (e.repeat || video || el.closest("dialog, [role=dialog], .question-reader, .bibi-extra") || ["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName) || ringkasan || selesai || !soal) return;
       const k = e.key.toUpperCase();
       const i = HURUF.indexOf(k as Huruf) >= 0 ? HURUF.indexOf(k as Huruf) : ["1", "2", "3", "4"].indexOf(k);
-      if (i >= 0 && !diperiksa) pilih(HURUF[i]);
+      if (i >= 0 && !diperiksa && !byNumber) pilih(HURUF[i]);
       else if (e.key === "Enter" && el.tagName !== "BUTTON") {
         if (diperiksa) lanjut();
         else periksa();
@@ -235,15 +230,20 @@ export default function Latihan({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [ringkasan, selesai, soal, diperiksa, lanjut, periksa, pilih]);
+  }, [ringkasan, selesai, soal, diperiksa, lanjut, periksa, pilih, byNumber, video]);
 
   const kemajuan = useMemo(() => {
     if (!pool) return { nilai: 0, maks: 0 };
     if (mode === "ulang") return { nilai: Math.min(sesi.dijawab, pool.length), maks: pool.length };
-    return { nilai: progres.sudahDikerjakan[kelompok]?.length ?? 0, maks: pool.length };
+    const n = progres.sudahDikerjakan[kelompok]?.length ?? 0;
+    return { nilai: !sesi.dijawab && n >= pool.length ? 0 : n, maks: pool.length };
   }, [pool, mode, sesi.dijawab, progres.sudahDikerjakan, kelompok]);
 
-  const salahKelas = salahUntukKelas(progres, kelas).length;
+  const wrong = useMemo(() => {
+    if (!guided) return salahUntukKelas(progres, kelas).length;
+    const missed = new Set(progres.salahIds);
+    return pool?.filter(q => missed.has(q.id)).length ?? 0;
+  }, [guided, kelas, pool, progres]);
   const label = paketMeta ? paketMeta.judul[bahasa] : t.kelasN(kelas);
   const labelMode = mode === "latihan" || mode === "simulasi" ? t.tingkat[tingkat] : t.modeNama[mode];
 
@@ -264,7 +264,12 @@ export default function Latihan({
 
   if (selesai) {
     const a = akurasi(sesi.benar, sesi.dijawab);
-    const judul = selesai.alasan === "waktu" ? t.waktuHabis : selesai.alasan === "habis" ? (mode === "paket" ? t.paketSelesai : t.semuaDiulang) : t.latihanSelesai;
+    const complete = kemajuan.nilai === pool.length;
+    const judul = selesai.alasan === "waktu" ? t.waktuHabis : selesai.alasan === "manual" ? t.latihanSelesai
+      : mode === "ulang" ? t.semuaDiulang : paket && complete ? t.paketSelesai
+      : tr("Ronde selesai!", "Round complete!", "挑戰完成！");
+    const again = guided && !complete && mode !== "ulang"
+      ? tr("Lanjutkan", "Continue", "繼續") : t.latihanLagi;
     return (
       <Bingkai>
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-utama">
@@ -274,10 +279,10 @@ export default function Latihan({
         <p className="mt-2 text-redup">{sesi.dijawab === 0 ? t.belumMenjawab : a >= 80 ? t.pujianTinggi(progres.nama) : a >= 50 ? t.pujianSedang : t.pujianRendah}</p>
         <RingkasanAngka sesi={sesi} detik={detik} t={t} />
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
-          <Tombol onClick={onUlang}>{t.latihanLagi}</Tombol>
-          <Tombol varian="kedua" disabled={!salahKelas || mode === "paket"} onClick={() => onPengaturan({ ...pengaturan, mode: "ulang", paket: undefined })}>
-            {salahKelas && mode !== "paket" ? t.ulangiSalahN(salahKelas) : t.ulangiSalah}
-          </Tombol>
+          <Tombol onClick={onUlang}>{again}</Tombol>
+          {!!wrong && <Tombol className="ps-review" varian="kedua" onClick={() => onPengaturan({ ...pengaturan, mode: "ulang", roundSize: undefined })}>
+            {t.ulangiSalahN(wrong)}
+          </Tombol>}
           <Tombol varian="kedua" onClick={keStatistik}>
             {t.lihatStatistik}
           </Tombol>
@@ -291,7 +296,6 @@ export default function Latihan({
 
   if (!soal) return null;
   const teks = soal.teks[bahasa];
-  const benar = pilihan === soal.kunci;
   const sisaWaktu = batasDetik !== null ? batasDetik - detik : null;
   const nomorPaket = mode === "paket" ? pool.findIndex((s) => s.id === soal.id) + 1 : 0;
 
@@ -326,6 +330,11 @@ export default function Latihan({
           </Tombol>
         </div>
         <div className="mt-3">
+          {roundSize && <div className="mb-2">
+            <span className="text-sm font-bold">{tr("Ronde cepat", "Quick round", "快速挑戰")} · {idx+1}/{antrean.length}</span>
+            <div className="ps-progress" aria-hidden="true">{antrean.map((q,i) => <span key={q.id}
+              data-state={i < marks.length ? marks[i] ? "correct" : "missed" : i === idx ? "current" : "next"}/>)}</div>
+          </div>}
           <BarKemajuan nilai={kemajuan.nilai} maks={kemajuan.maks} label={mode === "ulang" ? t.kemajuanUlang : t.kemajuanPutaran} />
         </div>
       </div>
@@ -345,9 +354,18 @@ export default function Latihan({
       <h1 className="text-xl font-extrabold leading-snug tracking-[-0.01em] text-tinta sm:text-2xl">
         <MathText text={teks.pertanyaan} />
       </h1>
-      <QuestionReader key={idx} question={soal} {...reading} active={!diperiksa && !ringkasan && !video} />
+      <QuestionReader key={soal.id} question={soal} {...reading} active={!diperiksa && !ringkasan && !video} />
       </div>
-      <QuestionVisual soal={soal} revealed={diperiksa} />
+      <QuestionVisual key={soal.id} soal={soal} revealed={diperiksa} />
+      {guided && <div className="ps-controls">
+        <Bibi key={"help-" + soal.id} pool={antrean} lesson={{question:soal, checked:diperiksa,
+          completed:antrean.slice(0, idx).map(q => q.id)}} />
+        <PracticeTools key={soal.id} />
+        {numeric && !diperiksa && <button type="button" className="min-h-11 rounded-xl bg-white px-3 text-sm font-extrabold text-blue-800 ring-1 ring-blue-200"
+          onClick={() => { setPilihan(null); setTyped(byNumber ? null : ""); }}>
+          {byNumber ? tr("Lihat pilihan", "Show choices", "顯示選項") : tr("Ketik jawaban", "Type answer", "輸入答案")}
+        </button>}
+      </div>}
 
       {diperiksa && (
         <div className={`mt-5 flex items-center gap-3 rounded-2xl p-3.5 ${benar ? "bg-benar-muda" : "bg-salah-muda"}`} aria-live="polite">
@@ -376,7 +394,14 @@ export default function Latihan({
           </span>
         </button>
       )}
-      <div className={`mt-5 grid gap-2.5 ${pendek ? "grid-cols-2" : "sm:grid-cols-2"}`} role="radiogroup" aria-label={t.pilihanJawaban}>
+      {byNumber ? <label className="mt-5 block rounded-2xl bg-blue-50 p-4 font-bold text-blue-950">
+        {tr("Tulis jawabanmu", "Type your answer", "寫下你的答案")}
+        <input autoFocus inputMode="numeric" autoComplete="off" disabled={diperiksa} maxLength={6}
+          className="mx-3 w-32 rounded-xl border-2 border-blue-300 p-2 text-lg" value={typed}
+          onChange={e => setTyped(e.target.value.replace(/[^0-9]/g, ""))}
+          onKeyDown={e => { if (e.key === "Enter" && !e.repeat && !e.nativeEvent.isComposing) periksa(); }} />
+        {numeric.satuan}
+      </label> : <div className={`mt-5 grid gap-2.5 ${pendek ? "grid-cols-2" : "sm:grid-cols-2"}`} role="radiogroup" aria-label={t.pilihanJawaban}>
         {HURUF.map((h) => {
           const dipilih = pilihan === h;
           const kunci = soal.kunci === h;
@@ -411,20 +436,20 @@ export default function Latihan({
             </ChoiceAudio>
           );
         })}
-      </div>
+      </div>}
 
       {video && <PemutarVideo soalId={video} onTutup={() => setVideo(null)} />}
 
       {diperiksa && (
         <div className="mt-5 rounded-2xl bg-white p-4 ring-1 ring-garis sm:p-5">
-          {!benar && (
+          {(!benar || byNumber) && (
             <p className="mb-3 text-tinta">
               {t.jawabanBenar} <strong>{soal.kunci}.</strong> <MathText text={teks.pilihan[soal.kunci]} className="font-semibold" />
             </p>
           )}
           <h2 className="text-xs font-extrabold uppercase tracking-[0.08em] text-redup">{t.pembahasan}</h2>
           <ol className="mt-3 grid gap-2.5">
-            {teks.pembahasan.map((l, i) => (
+            {(guided ? coachSteps(soal, bahasa) : teks.pembahasan).map((l, i) => (
               <li key={i} className="flex gap-3 leading-relaxed text-tinta">
                 <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#EFF6FF] text-xs font-extrabold text-utama">{i + 1}</span>
                 <MathText text={l} className="min-w-0" />
@@ -440,13 +465,14 @@ export default function Latihan({
         </div>
       )}
 
+      {guided && diperiksa && <BibiBonus key={soal.id} q={soal} past={antrean.slice(0,idx)} />}
       <div className="sticky bottom-0 z-20 -mx-4 mt-6 flex items-center gap-2.5 border-t border-garis bg-white px-4 pt-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0" style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 12px + var(--menu-badge-clearance, 0px))" }}>
         {!diperiksa ? (
           <>
-            <Tombol key="lewati" varian="kedua" onClick={lewati} className="h-14 rounded-2xl px-5">
+            <Tombol key="lewati" varian="kedua" disabled={antrean.length - idx <= 1} onClick={lewati} className="h-14 rounded-2xl px-5">
               {t.lewati}
             </Tombol>
-            <Tombol key="periksa" onClick={periksa} disabled={!pilihan} className="h-14 flex-1 rounded-2xl text-base font-extrabold sm:ml-auto sm:max-w-[240px]">
+            <Tombol key="periksa" onClick={periksa} disabled={!ready} className="h-14 flex-1 rounded-2xl text-base font-extrabold sm:ml-auto sm:max-w-[240px]">
               {t.periksa}
             </Tombol>
           </>
@@ -464,7 +490,7 @@ export default function Latihan({
           </>
         )}
       </div>
-      <p className="mt-4 hidden text-center text-xs text-redup sm:block">{t.tips}</p>
+      {!byNumber && <p className="mt-4 hidden text-center text-xs text-redup sm:block">{t.tips}</p>}
 
       {ringkasan && (
         <Dialog

@@ -1,32 +1,21 @@
 import { useState } from "react";
-import Lipat from "../components/Lipat";
+import { PracticeSets, PracticeExplorer } from "../components/PracticeSets";
 import Tombol from "../components/Tombol";
 import BarKemajuan from "../components/BarKemajuan";
-import Ikon, { type NamaIkon } from "../components/Ikon";
-import { meta, KATEGORI_OSN } from "../data/bank";
+import Ikon from "../components/Ikon";
+import { meta } from "../data/bank";
 import { useBahasa } from "../i18n";
 import { kunciKelompok, salahUntukKelas } from "../lib/progres";
-import type { KategoriPaket, Kelas, PengaturanSesi, PilihanTingkat, Progres } from "../types";
+import type { Kelas, PengaturanSesi, PilihanTingkat, Progres } from "../types";
 
-const KATEGORI: KategoriPaket[] = ["indonesia", "internasional", "standar"];
-const IKON_KATEGORI: Record<KategoriPaket, NamaIkon> = { indonesia: "piala", internasional: "bola", standar: "buku" };
-// Warna petak kategori, sama dengan desain aplikasi: madu, biru langit, hijau.
-const WARNA_KATEGORI: Record<KategoriPaket, [string, string]> = {
-  indonesia: ["bg-[#FFF4D6] text-[#92400E]", "ring-[#F2B53A]"],
-  internasional: ["bg-[#E0F2FE] text-[#0369A1]", "ring-[#0EA5E9]"],
-  standar: ["bg-[#DCFCE7] text-[#15803D]", "ring-[#22C55E]"],
-};
-
-const KELAS: Kelas[] = [1, 2, 3, 4, 5, 6];
 const TINGKAT: PilihanTingkat[] = ["mudah", "sedang", "sulit", "campuran"];
 const DURASI = [10, 15, 20, 30, 45, 60];
-const TOTAL_BANK = KELAS.reduce((s, k) => s + meta.kelas[k].total, 0);
 const TOTAL_PAKET = meta.paket.reduce((s, p) => s + p.total, 0);
 
 
-export default function MathPractice({ kelas, sets, trial, progres, awal, onMulai, onMasukan }: { kelas:Kelas; sets:boolean; trial:boolean; progres: Progres; awal: PengaturanSesi; onMulai: (s: PengaturanSesi) => void; onMasukan?: () => void }) {
-  const { t, bahasa, locale } = useBahasa();
-  const [kategori, setKategori] = useState<KategoriPaket>(meta.paket.find(p=>p.id===awal.paket)?.kategori ?? "indonesia");
+export default function MathPractice({ kelas, sets, trial, progres, awal, onMulai, onMasukan, onGrade }: { kelas:Kelas; onGrade: (grade:Kelas) => void; sets:boolean; trial:boolean; progres: Progres; awal: PengaturanSesi; onMulai: (s: PengaturanSesi) => void; onMasukan?: () => void }) {
+  const { t } = useBahasa();
+  const picker = { kelas, trial, progres, awal, onMulai, sets, onGrade };
   const [tingkat, setTingkat] = useState<PilihanTingkat>(awal.tingkat);
   const [pakaiTimer, setPakaiTimer] = useState(awal.mode === "simulasi");
   const [durasi, setDurasi] = useState(awal.durasiMenit);
@@ -37,19 +26,7 @@ export default function MathPractice({ kelas, sets, trial, progres, awal, onMula
   const mode = pakaiTimer ? "simulasi" : "latihan";
   const sudah = progres.sudahDikerjakan[kunciKelompok({ kelas, tingkat, mode })]?.length ?? 0;
   const salah = salahUntukKelas(progres, kelas).length;
-  const osn = m.kategori[KATEGORI_OSN] ?? 0;
-  const sudahOsn = progres.sudahDikerjakan[kunciKelompok({ kelas, tingkat, mode: "osn" })]?.length ?? 0;
-
-  const mulai = (md: PengaturanSesi["mode"], paket?: string) => onMulai({ kelas, tingkat, mode: md, durasiMenit: durasi, paket });
-
-  // Paket yang sedang dikerjakan (sudah mulai, belum selesai), yang terakhir dibuka lebih dulu.
-  const terakhir = progres.riwayat.find((r) => r.mode === "paket")?.paket;
-  const belumSelesai = meta.paket.filter((p) => {
-    const n = progres.sudahDikerjakan[`paket-${p.id}`]?.length ?? 0;
-    return n > 0 && n < p.total;
-  });
-  const lanjutan = belumSelesai.find((p) => p.id === terakhir) ?? belumSelesai[0];
-  const nLanjutan = lanjutan ? progres.sudahDikerjakan[`paket-${lanjutan.id}`]?.length ?? 0 : 0;
+  const mulai = (md: PengaturanSesi["mode"]) => onMulai({ kelas, tingkat, mode: md, durasiMenit: durasi });
 
   return (
     <div className="mx-auto max-w-3xl pb-8">
@@ -62,25 +39,6 @@ export default function MathPractice({ kelas, sets, trial, progres, awal, onMula
           <Ikon nama="pesan" className="h-5 w-5" />
         </button>}
       </div>
-        {sets && lanjutan && (
-          <section className="mb-5 grid gap-3 rounded-3xl bg-white p-5 shadow-kartu sm:mt-0">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-[#B7791F]">{t.lanjutkanLabel}</p>
-                <p className="mt-0.5 text-lg font-extrabold text-tinta">{lanjutan.judul[bahasa]}</p>
-              </div>
-              <span className="shrink-0 text-sm font-bold tabular-nums text-redup">
-                {nLanjutan}/{lanjutan.total}
-              </span>
-            </div>
-            <div className="h-2.5 overflow-hidden rounded-full bg-[#E2E8F0]">
-              <div className="h-full rounded-full bg-[#F2B53A]" style={{ width: `${(nLanjutan / lanjutan.total) * 100}%` }} />
-            </div>
-            <Tombol onClick={() => mulai("paket", lanjutan.id)} className="w-full">
-              {t.lanjutKeSoal(nLanjutan + 1)}
-            </Tombol>
-          </section>
-        )}
         {!sets && <section id="pilih-latihan" className="rounded-3xl bg-white p-5 shadow-kartu sm:p-8">
           <h2 className="text-2xl font-extrabold text-tinta">{t.latihanAcak}</h2>
           <div className="mt-3 grid gap-6">
@@ -166,111 +124,8 @@ export default function MathPractice({ kelas, sets, trial, progres, awal, onMula
           </div>
         </section>}
 
-        {sets && meta.paket.length > 0 && (
-          <section id="paket-olimpiade" className="scroll-mt-4 rounded-3xl border-2 border-[#38BDF8]/30 bg-white p-4 shadow-kartu sm:p-8">
-            <div className="flex items-start gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#1E40AF] to-[#38BDF8] text-xl font-extrabold text-white" aria-hidden="true">
-                ⬢
-              </span>
-              <div>
-                <h2 className="text-xl font-extrabold text-tinta">{t.paketJudul}</h2>
-                <p className="mt-1 text-sm text-redup">{t.paketIsi}</p>
-              </div>
-            </div>
-            <div className="mt-5 grid grid-cols-3 gap-2" role="tablist" aria-label={t.paketJudul}>
-              {KATEGORI.map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  role="tab"
-                  aria-selected={kategori === k}
-                  onClick={() => setKategori(k)}
-                  className={`flex min-w-0 flex-col items-start gap-2 rounded-2xl px-2 py-3 text-left text-xs [overflow-wrap:anywhere] font-extrabold leading-tight transition sm:flex-row sm:items-center sm:text-sm ${WARNA_KATEGORI[k][0]} ${kategori === k ? `ring-2 ${WARNA_KATEGORI[k][1]}` : "opacity-80 hover:opacity-100"}`}
-                >
-                  <Ikon nama={IKON_KATEGORI[k]} className="h-6 w-6 shrink-0" />
-                  {t.kategoriPaket[k][0]}
-                </button>
-              ))}
-            </div>
-            <p className="mt-3 text-sm text-redup">{t.kategoriPaket[kategori][1]}</p>
-            <ul className="mt-3 grid gap-3">
-              {meta.paket.filter((p) => p.kategori === kategori).map((p) => {
-                const n = progres.sudahDikerjakan[`paket-${p.id}`]?.length ?? 0;
-                return (
-                  <li key={p.id} className="flex flex-wrap items-center gap-4 rounded-2xl bg-gradient-to-br from-[#EFF6FF] via-white to-[#E0F2FE] p-4 ring-1 ring-[#38BDF8]/20">
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-bold text-tinta">{p.judul[bahasa]}</h3>
-                      <p className="text-sm text-redup">
-                        {p.deskripsi[bahasa]} · {t.nSoal(p.total)} · {t.paketKelas(p.kelas)}
-                      </p>
-                      <div className="mt-2 h-2 overflow-hidden rounded-full bg-white">
-                        <div className="h-full rounded-full bg-gradient-to-r from-[#1E40AF] to-[#38BDF8]" style={{ width: `${Math.round((n / p.total) * 100)}%` }} />
-                      </div>
-                      <p className="mt-1 text-xs tabular-nums text-redup">{t.paketSudah(n, p.total)}</p>
-                    </div>
-                    <Tombol onClick={() => mulai("paket", p.id)} className="w-full sm:w-auto">
-                      {t.paketMulai}
-                    </Tombol>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
-
-        <div className="mt-6 grid gap-3">
-          <Lipat judul={t.osnJudul} keterangan={t.osnKet(osn, kelas)}>
-            <p>{t.osnIsi}</p>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {m.topik.map((x) => (
-                <li key={x.nama.id} className="rounded-full bg-halaman px-3 py-1 text-xs font-medium text-redup">
-                  {x.nama[bahasa]}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <Tombol onClick={() => mulai("osn")} disabled={!osn}>
-                {t.osnMulai(kelas)}
-              </Tombol>
-              <span className="text-sm text-redup">{t.osnSudah(sudahOsn, osn)}</span>
-            </div>
-          </Lipat>
-
-          <Lipat judul={t.cakupanJudul} keterangan={t.cakupanKet(TOTAL_BANK)}>
-            <div className="-mx-4 overflow-x-auto px-4">
-              <table className="w-full min-w-[480px] text-left text-sm tabular-nums">
-                <thead className="text-xs uppercase tracking-wide text-redup">
-                  <tr>
-                    {[t.kolom.kelas, t.kolom.total, t.kolom.mudah, t.kolom.sedang, t.kolom.sulit, t.kolom.osn].map((h) => (
-                      <th key={h} className="py-2 pr-3 font-semibold">
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {KELAS.map((k) => {
-                    const x = meta.kelas[k];
-                    return (
-                      <tr key={k} className="border-t border-garis">
-                        <td className="py-2 pr-3 font-semibold">{t.kelasN(k)}</td>
-                        <td className="py-2 pr-3">{x.total}</td>
-                        <td className="py-2 pr-3">{x.tingkat.mudah ?? 0}</td>
-                        <td className="py-2 pr-3">{x.tingkat.sedang ?? 0}</td>
-                        <td className="py-2 pr-3">{x.tingkat.sulit ?? 0}</td>
-                        <td className="py-2">{x.kategori[KATEGORI_OSN] ?? 0}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-            <h3 className="mt-5 font-semibold">{t.topikKelas(kelas)}</h3>
-            <p className="mt-1 text-redup">{m.topik.map((x) => `${x.nama[bahasa]} (${x.jumlah})`).join(" · ")}</p>
-            <h3 className="mt-5 font-semibold">{t.tentangSumber}</h3>
-            <p className="mt-1 text-redup">{t.sumberIsi(new Date(meta.dibuat).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }))}</p>
-          </Lipat>
-        </div>
+      {sets && <PracticeSets {...picker} />}
+      <PracticeExplorer {...picker} />
     </div>
   );
 }

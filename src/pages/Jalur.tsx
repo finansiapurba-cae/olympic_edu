@@ -110,8 +110,16 @@ export default function Jalur({
     if (!progres.gradeOneMathOrder) ubah(p => ({ ...p, gradeOneMathOrder: gradeOneMathOrder(p) }));
   }, [progres.gradeOneMathOrder, ubah]);
   const [kelas, setKelas] = useState<Kelas>(j.kelas ?? kelasAwal);
-  const [mapel, setMapel] = useState<Mapel>(practiceStart ? "mtk" : j.mapel ?? "mtk");
-  const [mode, setMode] = useState<ModeMandarin | "map" | "sets" | "games">(practiceStart && settings.mode==="paket" ? "sets" : "map");
+  const returnToSets = practiceStart && (settings.fromSets || !!settings.paket);
+  const [linkToSets] = useState(() => !startPickedLesson && new URLSearchParams(window.location.search).get("section") === "sets");
+  useEffect(() => {
+    if (!linkToSets) return;
+    const url = new URL(window.location.href);
+    for (const key of ["section", "start"]) url.searchParams.delete(key);
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }, [linkToSets]);
+  const [mapel, setMapel] = useState<Mapel>(practiceStart || linkToSets ? "mtk" : j.mapel ?? "mtk");
+  const [mode, setMode] = useState<ModeMandarin | "map" | "sets" | "games">(returnToSets || linkToSets ? "sets" : "map");
   const [sainsKini, setSainsKini] = useState<Sains>(isSains(j.mapel) ? j.mapel : "bio");
   const loadUnits = useCallback(async () => {
     const bank = await muatSoal(kelas, mapel);
@@ -128,7 +136,7 @@ export default function Jalur({
 
   // Kembali dari latihan campuran: buka lagi bagian itu di bawah peta.
   const campuran = useRef<HTMLElement>(null);
-  const keCampuran = useRef(practiceStart && settings.mode !== "paket");
+  const keCampuran = useRef(practiceStart && !returnToSets);
   useEffect(() => {
     if (!units || !keCampuran.current) return;
     keCampuran.current = false;
@@ -346,7 +354,7 @@ export default function Jalur({
         </div>
       )}
       {mapel==="mtk" && mode==="sets" &&
-        <MathPractice kelas={kelas} sets trial={!!batasUnit} progres={progres} awal={settings}
+        <MathPractice kelas={kelas} onGrade={gantiKelas} sets trial={!!batasUnit} progres={progres} awal={settings}
           onMulai={batasUnit ? ()=>onLangganan?.() : onPractice} onMasukan={onFeedback} />}
       {mapel === "zh" && (
         <div className="chinese-tools">
@@ -429,9 +437,9 @@ export default function Jalur({
           )}
           {mapel === "mtk" && (
             <section ref={campuran} className="mt-5 scroll-mt-3">
-              <Lipat awal={practiceStart && settings.mode !== "paket"} judul={tr("Latihan campuran", "Mixed practice", "綜合練習")}
+              <Lipat awal={practiceStart && !returnToSets} judul={tr("Latihan campuran", "Mixed practice", "綜合練習")}
                 keterangan={tr("Soal acak dari semua topik, simulasi waktu, dan ulangi yang salah.", "Random questions from every topic, timed runs and retries.", "所有主題的隨機題、計時挑戰，以及重做錯題。")}>
-                <MathPractice kelas={kelas} sets={false} trial={!!batasUnit} progres={progres} awal={settings}
+                <MathPractice kelas={kelas} onGrade={gantiKelas} sets={false} trial={!!batasUnit} progres={progres} awal={settings}
                   onMulai={batasUnit ? () => onLangganan?.() : onPractice} onMasukan={onFeedback} />
               </Lipat>
             </section>

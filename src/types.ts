@@ -97,6 +97,11 @@ export interface PengaturanSesi {
   mode: ModeSesi;
   durasiMenit: number;
   paket?: string;
+  /** Optional filters shared by the practice picker, session and mistake review. */
+  focus?: "osn" | "bank";
+  topic?: string;
+  roundSize?: number;
+  fromSets?: boolean;
 }
 
 export interface RiwayatSesi {

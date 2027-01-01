@@ -448,7 +448,7 @@ function Aplikasi({
           pengaturan={pengaturan}
           progres={progres}
           ubah={ubah}
-          onUlang={() => mulai(pengaturan.mode === "ulang" ? { ...pengaturan, mode: "latihan" } : pengaturan)}
+          onUlang={() => mulai(pengaturan.mode === "ulang" ? { ...pengaturan, mode: pengaturan.paket ? "paket" : pengaturan.focus === "osn" ? "osn" : "latihan" } : pengaturan)}
           onPengaturan={mulai}
           keBeranda={() => pindah("belajar",true)}
           keStatistik={() => pindah("statistik")}

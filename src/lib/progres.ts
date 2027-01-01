@@ -77,9 +77,10 @@ export function simpanProgres(p: Progres, akun?: string, sync?: SyncMarker) {
 }
 
 /** Kunci kelompok soal untuk mencatat putaran: soal tidak diulang sebelum kelompok ini habis. */
-export function kunciKelompok(s: Pick<PengaturanSesi, "kelas" | "tingkat" | "mode" | "paket">) {
-  if (s.mode === "paket") return `paket-${s.paket}`;
-  return s.mode === "osn" ? `${s.kelas}-osn` : `${s.kelas}-${s.tingkat}`;
+export function kunciKelompok(s: Pick<PengaturanSesi, "kelas" | "tingkat" | "mode" | "paket" | "topic" | "focus">) {
+  if (s.paket) return "paket-" + s.paket;
+  const group = s.kelas + "-" + (s.mode === "osn" || s.focus === "osn" ? "osn" : s.tingkat);
+  return s.topic ? group + ":" + s.topic : group;
 }
 
 /** Migrate the previous week once, before the first new attempt overwrites a garden.
