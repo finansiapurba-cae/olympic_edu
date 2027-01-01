@@ -1,5 +1,6 @@
 import type { Kelas, LessonDraft, LessonPick, Mapel, Progres, Soal } from "../types";
 import { soalPengganti } from "./jalur";
+import { countPicture } from "./countingCoach";
 
 export const heartKey = (grade: Kelas, subject: Mapel) => `hearts-${grade}-${subject}`;
 
@@ -23,6 +24,18 @@ export function restoreDraft(draft: LessonDraft | undefined, pool: Soal[]) {
     || draft.first.some(a => !a || !ids.has(a.id) || typeof a.correct !== "boolean")
     || (draft.finish ? !ids.has(draft.finish.id) || !["selesai", "gagal", "hatiHabis"].includes(draft.finish.result)
       : !draft.pending.length)) return;
+  // If an older or edited bank no longer has this picture, retain the ordinary queued retry.
+  const coach = draft.countCoach;
+  if (coach) {
+    const q = available.get(coach.id);
+    const picture = q && countPicture(q);
+    if (!picture || !draft.pending.includes(coach.id) || !draft.first.some(a => a.id === coach.id && !a.correct)
+      || !["hint", "model", "fresh", "solved"].includes(coach.phase) || !Array.isArray(coach.marks)
+      || coach.marks.some(i => !Number.isInteger(i) || i < 0 || i >= picture.count)
+      || new Set(coach.marks).size !== coach.marks.length) {
+      draft = { ...draft, countCoach: undefined };
+    }
+  }
   return { draft, soal: draft.ids.map(id => available.get(id)!) };
 }
 

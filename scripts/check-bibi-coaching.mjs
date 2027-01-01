@@ -11,8 +11,29 @@ try {
   const { muatSoal } = await vite.ssrLoadModule("/src/data/bank/index.ts");
   const { susunJalur, semuaSoal, pilihSoal, SOAL_MANDARIN } = await vite.ssrLoadModule("/src/lib/jalur.ts");
   const { checkTurn, newDraft, restoreDraft, draftQuestion, retryVariant, tileOrder, shuffleTiles } = await vite.ssrLoadModule("/src/lib/lessonDraft.ts");
+  const { beginCountCoach, countPicture, finishCountCoach, freshPicture } = await vite.ssrLoadModule("/src/lib/countingCoach.ts");
   const [first] = susunJalur(1, await muatSoal(1));
   const counting = first.simpul[0].soal;
+  for (const q of counting.slice(0, 4)) {
+    const original = countPicture(q);
+    assert.ok(original);
+    const fresh = freshPicture(q, original);
+    assert.notEqual(fresh.count, original.count);
+    assert.notEqual(fresh.icon, original.icon);
+    assert.equal(new Set(fresh.options).size, 4);
+    assert(fresh.options.includes(fresh.count));
+    const miss = checkTurn(newDraft([q]), "A", false, true, undefined, 15);
+    const hint = beginCountCoach(miss, q, original.count + 1);
+    assert.deepEqual(restoreDraft(JSON.parse(JSON.stringify(hint)), [q]).draft, JSON.parse(JSON.stringify(hint)));
+    assert.equal(finishCountCoach(hint, 30), hint);
+    const invalidMarks = {...hint, countCoach: {...hint.countCoach, marks:[original.count]}};
+    assert.equal(restoreDraft(invalidMarks, [q]).draft.countCoach, undefined);
+    const result = finishCountCoach({...hint, countCoach:{...hint.countCoach,phase:"solved"}}, 40);
+    assert.deepEqual(result.first, miss.first);
+    assert.deepEqual(result.pending, []);
+    assert.equal(result.finish.result, "selesai");
+  }
+  assert.equal(countPicture(counting[4]),undefined);
   assert.equal(coachTip(counting[0], "en"), "Touch each flower once. Have you checked the second row?");
   assert.doesNotMatch(example(counting[0], counting, "en"), /balloon|🎈|\b9\b/);
   assert.match(coachTip(counting[4], "en"), /79.*left/);

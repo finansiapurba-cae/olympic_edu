@@ -3,7 +3,7 @@ import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import { useResource } from "../lib/loading";
 import { weeklyFocus } from "../lib/weeklyPractice";
-import { weeklyRetryIds, weeklySummary } from "../lib/weeklyReport";
+import { weeklyReport, weeklyRetryIds } from "../lib/weeklyReport";
 import type { Progres, Soal } from "../types";
 import Dialog from "./Dialog";
 import MathText from "./MathText";
@@ -18,11 +18,12 @@ export default function WeeklyReportDialog({ learner, progress, onPractise, onCl
   const { bahasa, t } = useBahasa();
   const tr = translate(bahasa);
   const [revision, refresh] = useState(0);
-  const ids = useMemo(() => weeklyRetryIds(learner, progress), [learner, progress, revision]);
+  const { ids, summary, hasActivity, partial } = useMemo(
+    () => weeklyReport(learner, progress, bahasa), [learner, progress, bahasa, revision],
+  );
   const load = useCallback(() => weeklyFocus(ids), [ids]);
   const { value: questions, error, retry } = useResource(load);
   const example = questions?.[0];
-  const summary = weeklySummary(learner, progress, bahasa);
   const focusLabel = tr("Fokus latihan", "Skill to practise", "建議練習的技能");
   const exampleLabel = tr("Contoh soal", "Example question", "例題");
   const skill = example && [t.kelasN(example.kelas), t.mapelTab[example.mapel ?? "mtk"], example.topik[bahasa]].join(" · ");
@@ -47,9 +48,12 @@ export default function WeeklyReportDialog({ learner, progress, onPractise, onCl
         {tr(`Latih ${questions.length} soal ini`, `Practise ${questions.length === 1 ? "this question" : "these " + questions.length + " questions"}`, `練習這 ${questions.length} 題`)}
       </button>
     </section>}
-    {!ids.length ? <p className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm">
-      {tr("Belum ada soal minggu ini yang perlu diulang di perangkat ini.", "There are no questions from this week to retry on this device.", "這部裝置上目前沒有本週需要重練的題目。")}
-    </p> : !example && <div className="mb-4 text-sm" role="status">
+    {!ids.length ? <div className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm">
+      {hasActivity && !partial && <p className="font-bold">{tr("Latihan ulang minggu ini sudah tuntas.", "All caught up for this week.", "本週需要複習的題目都完成了。")}</p>}
+      <p>{hasActivity || partial
+        ? tr("Belum ada soal minggu ini yang perlu diulang di perangkat ini.", "There are no questions from this week to retry on this device.", "這部裝置上目前沒有本週需要重練的題目。")
+        : tr("Belum ada jawaban yang tercatat di perangkat ini minggu ini. Jawab satu soal untuk memulai laporanmu.", "No answers recorded on this device this week yet. Answer a question to start your report.", "這部裝置本週尚未記錄作答。回答一道題目，就能開始累積本週的學習記錄。")}</p>
+    </div> : !example && <div className="mb-4 text-sm" role="status">
       {error ? <><p>{tr("Soal latihan belum dapat dimuat.", "The practice questions could not be loaded.", "目前無法載入練習題目。")}</p>
         <button type="button" className="share-action" onClick={retry}>{tr("Coba lagi", "Try again", "再試一次")}</button></>
         : questions ? tr("Soal yang tercatat sudah tidak tersedia untuk diulang.", "These recorded questions are no longer available to practise.", "這些已記錄的題目已無法重練。")

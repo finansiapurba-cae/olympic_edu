@@ -52,6 +52,7 @@ async function runViewport(browser, base, width, account) {
     if (!localStorage.getItem(key)) {
       localStorage.setItem(key, JSON.stringify({
         versi: 1, skor: 13, englishMedia: { video101: 1, stories0: 1 }, mandarin: { video0: 1 },
+        ...(account && {permainan:{"english:125-1":{main:1,bintang:3,terbaik:3}}}),
       }));
       if (account) localStorage.setItem("kms-sesi", JSON.stringify({
         id: "fixture-account", username: "fixture", nama: "Fixture", kelas: 1,
@@ -125,11 +126,7 @@ async function runViewport(browser, base, width, account) {
   }
 
   try {
-    await page.goto(new URL("en/", base).href);
-    if (!account) {
-      await page.locator(".parent-grade select").selectOption("1");
-      await tap(".parent-actions .trial");
-    }
+    await page.goto(new URL(account ? "en/" : "en/?start=trial", base).href);
     await settled();
     await english();
     await games();
@@ -153,6 +150,23 @@ async function runViewport(browser, base, width, account) {
           await tap(".english-dialog .bibi-close");
         }
       }
+      await activate(game(125)); await activate(page.locator(".eg-level button").nth(1));
+      for(const [a,b,result] of [
+        ["The front wheel kept the same air pressure all week.","The spare wheel also kept the same air pressure all week.","The rear wheel has the leak."],
+        ["The long bolt is in the heaviest box.","The green box is heavier than all the others.","It is in the green box."],
+        ["Fox tests the original bulb in a working lamp. It lights up.","Fox tests the original switch in a working lamp. It turns the light on and off.","The battery cannot power the lamp."],
+      ]){
+        await choose(".senior-notes",a); await choose(".senior-notes",b);
+        await tap(".senior-actions .senior-primary");
+        if(result==="The battery cannot power the lamp."){
+          await choose(".senior-conclusions","The switch has failed.");
+          await visible(page.locator(".senior-hint[role=status]").getByText(b,{exact:true}));
+          assert.equal(await page.locator(".senior-success").count(),0);
+        }
+        await choose(".senior-conclusions",result); await tap(".senior-success button");
+      }
+      await visible(page.getByRole("heading",{name:"Level 2 complete!"}));
+      await tap(".english-dialog .bibi-close");
       assert.ok(routes.has("/rest/v1/progres"), "Signed-in session did not load account progress");
       await mandarin();
       return;
@@ -195,6 +209,8 @@ async function runViewport(browser, base, width, account) {
     assert.equal(saved.englishMedia.video101, 1);
     assert.equal(saved.englishMedia.stories0, 1);
     assert.equal(saved.mandarin.video0, 1);
+    assert.deepEqual(saved.mandarinSentenceSessions.game7.last,["transferred","assisted","independent"]);
+    assert.equal(saved.mandarinSentenceSessions.game7.plays,1,"Playing only part of a replay does not count as a completion");
     for (const id of firstGames) assert.equal(saved.englishMedia["game" + id], 1);
     for (const id of firstMandarinGames) {
       assert.equal(saved.mandarin["game" + id], 1);

@@ -7,6 +7,8 @@ import WordSentence, { WordHint } from "../components/WordSentence";
 import EnglishPrompt, { EnglishAnswer } from "../components/EnglishPrompt";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Bibi from "../components/Bibi";
+import CountingCoach from "../components/CountingCoach";
+import { beginCountCoach, countPicture, finishCountCoach } from "../lib/countingCoach";
 import { BibiHint, NumberBridge, BibiBonus } from "../components/BibiCoach";
 import { coachSteps } from "../lib/bibiCoach";
 import Bunga from "../components/Bunga";
@@ -25,14 +27,14 @@ import { punyaVideo } from "../data/video";
 import { useBahasa } from "../i18n";
 import { translate } from "../lib/bibi";
 import { catatMisi } from "../lib/misi";
-import { recordTopic } from "../lib/weeklyReport";
+import { recordTopic, recordWeeklyCorrection } from "../lib/weeklyReport";
 import { BATAS_SALAH_UJIAN, MADU, bentukSoal, catatHari, catatTampil, hariTampil, jalurDari, jawabanAngka, kurangiHati, selesaikanSimpul, tambahHati, tebakanBibi, ubahJalur } from "../lib/jalur";
 import { akurasi, catatJawaban, simpanSesi } from "../lib/progres";
 import { checkTurn, clearDraft, draftQuestion, heartKey, newDraft, retryVariant, saveDraft, tileOrder } from "../lib/lessonDraft";
 import { kirimHasil } from "../lib/kirimHasil";
 import { formatWaktu } from "../lib/util";
 import { TombolTebal, type SesiJalur } from "./Jalur";
-import type { Huruf, LessonDraft, LessonPick, Progres, Soal } from "../types";
+import type { CountCoachState, Huruf, LessonDraft, LessonPick, Progres, Soal } from "../types";
 
 const HURUF: Huruf[] = ["A", "B", "C", "D"];
 
@@ -135,7 +137,10 @@ export default function Pelajaran({
   const retryMisses = sesi.jenis === "pelajaran" || (junior && sesi.jenis === "ujian");
   const originalId = current.finish?.id ?? current.pending[0];
   const asal = current.first.some(a => a.id === originalId) ? originalId : undefined;
-  const soal = draftQuestion(current, sesi.soal, sesi.cadangan);
+  const coaching = sesi.jenis === "pelajaran" && sesi.kelas === 1 ? current.countCoach : undefined;
+  const coachedQuestion = coaching && sesi.soal.find(q => q.id === coaching.id);
+  const originalPicture = coachedQuestion && countPicture(coachedQuestion);
+  const soal = coachedQuestion ?? draftQuestion(current, sesi.soal, sesi.cadangan);
   const choose = useCallback((pick: LessonPick) => {
     if (checked) return;
     const draft = { ...current, pick, elapsedMs: elapsed(), updatedAt: Date.now() };
@@ -166,7 +171,7 @@ export default function Pelajaran({
   }, [chinese, soal]);
 
   const periksa = useCallback(() => {
-    if (!soal || !siap || current.pick === undefined || diperiksa || akhir) return;
+    if (!soal || !siap || current.pick === undefined || diperiksa || akhir || coaching) return;
     const giliran = `${idx}:${soal.id}`;
     if (terakhirDiperiksa.current === giliran) return;
     terakhirDiperiksa.current = giliran;
@@ -176,13 +181,20 @@ export default function Pelajaran({
       : !ok && !junior && sesi.jenis === "ujian" && salahUjian + 1 >= BATAS_SALAH_UJIAN ? "gagal" : undefined;
     const replacement = !ok && !stop && retryMisses && soal.kata && sesi.cadangan
       ? retryVariant(soal, current, sesi.cadangan, progres, bisaDengarMandarin()) : undefined;
-    const next = checkTurn(current, current.pick, ok, retryMisses, stop, elapsed(), replacement);
-    setChecked(next);
-    setBukaPembahasan(!ok && sesi.jenis !== "ujian");
+    let next = checkTurn(current, current.pick, ok, retryMisses, stop, elapsed(), replacement);
+    if (!ok && !asal && sesi.jenis === "pelajaran" && countPicture(soal)) {
+      const guess = angka ? Number(ketikan) : pilihan ? Number(soal.teks[bahasa].pilihan[pilihan as Huruf]) : undefined;
+      next = beginCountCoach(next, soal, guess);
+      setCurrent(next);
+    } else {
+      setChecked(next);
+      setBukaPembahasan(!ok && sesi.jenis !== "ujian");
+    }
     setPujian(Math.floor(Math.random() * t.pljPujian.length));
     // Hanya percobaan pertama setiap soal yang dicatat di statistik dan dashboard guru.
     const pertama = !asal;
     if (pertama) onJawab?.(soal, tercatat, ok);
+    else if (ok && asal) recordWeeklyCorrection(learner, asal, soal.id === asal ? soal : sesi.soal.find(q => q.id === asal));
     ubah((p) => {
       let n = pertama ? catatJawaban(p, soal, ok, "ulang", "") : p;
       if (asal && ok && n.salahIds.includes(asal)) {
@@ -193,20 +205,20 @@ export default function Pelajaran({
       return weeklyReview ? n : saveDraft(n, draftKey, next);
     });
   }, [soal, asal, siap, benar, tercatat, diperiksa, akhir, idx, sesi.cadangan, progres, onJawab, ubah, pakaiHati, retryMisses, sesi.jenis,
-    t.pljPujian.length, current, j.hati, junior, salahUjian, draftKey, weeklyReview]);
+    t.pljPujian.length, current, j.hati, junior, salahUjian, draftKey, weeklyReview, coaching, angka, ketikan, pilihan, bahasa, learner, sesi.soal]);
 
   const akhiri = useCallback(
-    (jenis: Akhir["jenis"]) => {
+    (jenis: Akhir["jenis"], resultDraft: LessonDraft) => {
       if (sudahAkhir.current) return;
       sudahAkhir.current = true;
       const detik = Math.round(elapsed() / 1000);
-      const sempurna = salahPertama.length === 0;
+      const dijawab = resultDraft.first.length;
+      const salah = resultDraft.first.filter(a => !a.correct).length;
+      const sempurna = salah === 0;
       let madu = 0;
       if (jenis === "selesai" && sesi.simpulId) {
         madu = sesi.ulang ? MADU.ulangi : (sesi.jenis === "ujian" ? MADU.ujian : MADU.pelajaran) + (sempurna ? MADU.sempurna : 0);
       }
-      const dijawab = dicoba.length;
-      const salah = salahPertama.length;
       const r = {
         id: `${Date.now()}`,
         tanggal: new Date().toISOString(),
@@ -233,23 +245,46 @@ export default function Pelajaran({
       }
       setAkhir({ jenis, madu, detik });
     },
-    [salahPertama.length, sesi, dicoba.length, ubah, progres.nama, bahasa, learner, draftKey, weeklyReview],
+    [sesi, ubah, progres.nama, bahasa, learner, draftKey, weeklyReview],
   );
 
   const lanjut = useCallback(() => {
     if (!checked || akhir) return;
-    if (checked.finish) return akhiri(checked.finish.result);
+    if (checked.finish) return akhiri(checked.finish.result, checked);
     setCurrent(checked);
     setChecked(null);
     setBukaPembahasan(false);
     window.scrollTo({ top: 0 });
   }, [checked, akhir, akhiri]);
 
+  function saveCoaching(countCoach: CountCoachState) {
+    const next = { ...current, countCoach, elapsedMs: elapsed(), updatedAt: Date.now() };
+    const corrected = countCoach.phase === "solved" && coaching?.phase === "fresh" && coachedQuestion;
+    // Record the skill as soon as the child solves it, even if they leave from the success screen.
+    if (corrected) recordWeeklyCorrection(learner, countCoach.id, corrected);
+    setCurrent(next);
+    ubah(p => {
+      const n = corrected && p.salahIds.includes(countCoach.id)
+        ? {...p, salahIds: p.salahIds.filter(id => id !== countCoach.id), diperbaiki: p.diperbaiki + 1} : p;
+      return saveDraft(n, draftKey, next);
+    });
+  }
+  function finishCoaching() {
+    if (coaching?.phase !== "solved" || !coachedQuestion) return;
+    const next = finishCountCoach(current, elapsed());
+    if (next.finish) akhiri(next.finish.result, next);
+    else {
+      ubah(p => saveDraft(p, draftKey, next));
+      setCurrent(next);
+    }
+    window.scrollTo({top: 0});
+  }
+
   useEffect(() => { if (soal) catatTampil(soal); }, [soal]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.repeat || akhir || !soal || video || confirmExit || (e.target as HTMLElement).closest("[role=dialog],.question-reader,.bibi-extra")) return;
+      if (e.repeat || akhir || !soal || video || confirmExit || coaching || (e.target as HTMLElement).closest("[role=dialog],.question-reader,.bibi-extra")) return;
       const k = e.key.toUpperCase();
       const i = HURUF.indexOf(k as Huruf) >= 0 ? HURUF.indexOf(k as Huruf) : ["1", "2", "3", "4"].indexOf(k);
       if (i >= 0 && !diperiksa && (bentuk === "pilih" || bentuk === "tebak")) {
@@ -263,7 +298,7 @@ export default function Pelajaran({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [akhir, soal, video, confirmExit, diperiksa, bentuk, lanjut, periksa, pilih, choose]);
+  }, [akhir, soal, video, confirmExit, diperiksa, bentuk, lanjut, periksa, pilih, choose, coaching]);
 
   if (akhir)
     return (
@@ -338,6 +373,8 @@ export default function Pelajaran({
         ))}
       </div>
 
+      {coaching && originalPicture ? <CountingCoach q={soal} original={originalPicture}
+        state={coaching} change={saveCoaching} finish={finishCoaching}/> : <>
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-6 pt-3">
         <p className={`flex items-center gap-2 text-[13px] font-extrabold tracking-[0.04em] ${ulangan ? "text-[#EA580C]" : "text-[#7C3AED]"}`}>
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
@@ -546,6 +583,7 @@ export default function Pelajaran({
         </div>
       </div>
 
+      </>}
       {video && <PemutarVideo soalId={video} onTutup={() => setVideo(null)} />}
       {confirmExit && <Dialog judul={tr("Kembali ke peta?", "Back to the map?", "要返回地圖嗎？")} onTutup={stay}>
         <p>{tr("Pilih Lanjutkan di peta untuk meneruskan pelajaran. Soal yang perlu diulang juga akan menunggu.", "Choose Continue on the map to pick up where you left off. Your questions to retry will be waiting too.", "在地圖點選「繼續學習」就能接著做，答錯的題目也會保留讓你再試一次。")}</p>

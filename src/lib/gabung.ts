@@ -116,6 +116,8 @@ export function gabungProgres(lokal: Progres, akun: Progres): Progres {
     filmsWatched: gabungCatatan(akun.filmsWatched, lokal.filmsWatched, pertama),
     discoveries: gabungCatatan(akun.discoveries, lokal.discoveries, pertama),
     mandarin: gabungCatatan(akun.mandarin, lokal.mandarin, terbesar),
+    mandarinSentenceSessions: gabungCatatan(akun.mandarinSentenceSessions, lokal.mandarinSentenceSessions,
+      (x,y)=>x.finishedAt >= y.finishedAt ? x : y),
     englishMedia: gabungCatatan(akun.englishMedia, lokal.englishMedia, terbesar),
     review: gabungCatatan(akun.review, lokal.review, (x, y) => (y.day > x.day ? y : x)),
     daily: gabungCatatan(akun.daily, lokal.daily, (x, y) => (y.day > x.day || (y.day === x.day && y.picks.length > x.picks.length) ? y : x)),

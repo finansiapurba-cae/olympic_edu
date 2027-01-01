@@ -362,7 +362,7 @@ function Aplikasi({
   const compactHeader = !!sesi || !!coba || sedangLatihan;
   // Setiap jawaban murid yang masuk dengan akun dicatat untuk dashboard guru.
   const recordAnswer = (mode: string) => (soal: Soal, pilihan: string, benar: boolean) => {
-    recordMiss(learner, soal, benar);
+    recordMiss(learner, soal, benar, progres.salahIds.includes(soal.id));
     if (sesi) kirimJawaban(sesi, {
       soal_id: soal.id,
       soal_kelas: soal.kelas,
