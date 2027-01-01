@@ -17,7 +17,7 @@ export default function MenuBawah({ aktif, guru, coba, onPilih }: { aktif: Tujua
     <nav
       aria-label="Menu"
       className="fixed inset-x-0 bottom-0 z-30 grid border-t border-garis bg-white/95 px-2 pt-1.5 backdrop-blur sm:hidden"
-      style={{ gridTemplateColumns: `repeat(${isi.length}, minmax(0, 1fr))`, paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 10px)" }}
+      style={{ gridTemplateColumns: `repeat(${isi.length}, minmax(0, 1fr))`, paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 10px + var(--menu-badge-clearance, 0px))" }}
     >
       {isi.map(([id, ikon, label]) => {
         const nyala = aktif === id;

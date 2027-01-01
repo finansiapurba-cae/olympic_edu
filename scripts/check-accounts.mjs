@@ -140,26 +140,24 @@ try {
   assert.equal((await get(q, progress("learner"))).englishMedia.game101, 1);
   second.offline = false;
   await reconnect(q);
-  await q.getByText("Two different saves").waitFor();
-  assert.equal(db.get("learner").data.jalur.kelas, 2);
-  assert(!db.get("learner").data.englishMedia.game101);
-  assert(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await click(q, "Use this device’s save");
-  await ready(q);
   await synced(q, "learner");
+  assert.equal(await q.getByText("Two different saves").count(), 0);
   assert.equal(db.get("learner").data.englishMedia.game101, 1);
   assert.equal(db.get("learner").data.totalDijawab, afterGame);
   assert.equal(db.get("learner").data.permainan["english:101-1"].main, 1);
-  assert.equal((await get(q, other("learner"))).progress.jalur.kelas, 2);
-  // A stale online writer cannot silently replace the game either.
+  // The other device also joins. It keeps its own grade and receives the game.
   await grade(p, 3);
-  await reconnect(p);
-  await p.getByText("Two different saves").waitFor();
-  await click(p, "Use account save");
-  await ready(p);
-  assert.equal((await get(p, other("learner"))).progress.jalur.kelas, 3);
-  assert.equal((await get(p, progress("learner"))).englishMedia.game101, 1);
-  console.log("Passed offline play, reload, reconnect, two-device conflict, both recovery choices and stale write protection.");
+  await synced(p, "learner");
+  assert.equal(await p.getByText("Two different saves").count(), 0);
+  for (const save of [await get(p, progress("learner")), db.get("learner").data]) {
+    assert.equal(save.jalur.kelas, 3);
+    assert.equal(save.englishMedia.game101, 1);
+    assert.equal(save.totalDijawab, afterGame);
+  }
+  const settled = writes.length;
+  await synced(p, "learner");
+  assert.equal(writes.length, settled, "A joined save is sent once");
+  console.log("Passed offline play, reload, reconnect and joining two devices without a choice.");
 
   a.lost = true;
   await grade(p, 4);
@@ -247,12 +245,27 @@ try {
   await synced(d, "first");
   await grade(e, 6);
   await reconnect(e);
-  await e.getByText("Two different saves").waitFor();
-  assert.equal(db.get("first").data.jalur.kelas, 3);
-  await click(e, "Use account save");
-  await ready(e);
-  assert.equal((await get(e, other("first"))).progress.jalur.kelas, 6);
-  console.log("Passed simultaneous first saves and conflict during account reset.");
+  await synced(e, "first");
+  assert.equal(await e.getByText("Two different saves").count(), 0);
+  assert.equal(db.get("first").data.jalur.kelas, 6);
+
+  // Another device's lesson arrives while a question is open. The question and its chosen answer stay.
+  const mid = (await device(360)).page;
+  await login(mid, "first");
+  await ready(mid);
+  await mid.locator(".continue-lesson").click();
+  await mid.locator(".lesson [role=radio]").first().click();
+  const open = await mid.locator(".lesson [data-question-visual]").first().getAttribute("data-question-visual");
+  const row = db.get("first");
+  db.set("first", { ...row, diperbarui: new Date(Date.parse(row.diperbarui) + 5000).toISOString(),
+    data: { ...row.data, englishMedia: { ...row.data.englishMedia, game102: 1 } } });
+  await synced(mid, "first");
+  assert.equal(await mid.locator(".lesson [data-question-visual]").first().getAttribute("data-question-visual"), open);
+  assert.equal(await mid.locator('.lesson [role=radio][aria-checked="true"]').count(), 1);
+  assert.equal((await get(mid, progress("first"))).englishMedia.game102, 1);
+  assert.equal(db.get("first").data.englishMedia.game102, 1);
+  assert.equal(Object.keys(db.get("first").data.lessonDrafts).length > 0, true);
+  console.log("Passed simultaneous first saves, a reset against newer work, and joining during a lesson.");
   // Open the signed-in form without ever sending a report.
   await d.locator(".continue-lesson").click();
   const report = d.getByRole("button", {name:/^Report question/});

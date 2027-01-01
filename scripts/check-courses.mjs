@@ -1063,6 +1063,22 @@ try {
     assert.equal(gabungProgres(wrote, account).jalur.madu, account.jalur.madu + 10, "Honey for writing is kept");
     const stale = gabungProgres(shared, account);
     assert.deepEqual([stale.totalDijawab, stale.jalur.madu, stale.riwayat.length], [30, 30, 3]);
+    // Unfinished lessons, daily counts and the choice after a reset.
+    const draft = (updatedAt) => ({ ids: ["K1-001"], pending: ["K1-001"], first: [], turn: 0, streak: 0, elapsedMs: 0, updatedAt });
+    const phone = { ...device, lessonDrafts: { "K1-d-p1": draft(5), "K1-a-p2": draft(9), "K1-e-p1": draft(1) }, practiceDays: { "2026-12-03": 4, "2026-12-04": 10 } };
+    const tablet = { ...account, lessonDrafts: { "K1-d-p1": draft(7) }, practiceDays: { "2026-12-02": 10, "2026-12-03": 10 } };
+    const halves = gabungProgres(phone, tablet);
+    assert.deepEqual(Object.keys(halves.lessonDrafts).sort(), ["K1-d-p1", "K1-e-p1"], "A lesson finished elsewhere is not reopened");
+    assert.equal(halves.lessonDrafts["K1-d-p1"].updatedAt, 7);
+    assert.deepEqual(halves.practiceDays, { "2026-12-02": 10, "2026-12-03": 10, "2026-12-04": 10 });
+    assert.deepEqual(gabungProgres(halves, tablet), halves);
+    const { chooseSave } = await vite.ssrLoadModule("/src/lib/accountProgress.ts");
+    const saved = (progres, revision) => ({ progres, revision });
+    const local = (progress) => ({ progress, sync: { base: "r1", dirty: true } });
+    const auto = chooseSave(local(device), saved(account, "r2"), "A");
+    assert(!auto.conflict && auto.sync.dirty && auto.sync.base === "r2" && auto.progress.totalDijawab === 40);
+    assert(chooseSave(local(device), saved({ ...progresBaru("A"), replacedAt: 5 }, "r2"), "A").conflict, "A reset is never undone without asking");
+    assert(chooseSave(local({ ...progresBaru("A"), replacedAt: 5 }), saved(account, "r2"), "A").conflict);
     const { siteOrigin } = await vite.ssrLoadModule("/src/config/business.ts");
     assert(!/codex|claude|preview/.test(siteOrigin), "Shared links must open the live site, not a preview");
     console.log("Checked progress merging between two devices and the public address.");

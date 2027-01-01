@@ -1,5 +1,6 @@
 import type { Progres } from "../types";
 import type { RemoteSave } from "./akun";
+import { gabungProgres } from "./gabung";
 import { gradeOneMathOrder } from "./jalur";
 import { kunciUntuk, progresBaru, type LocalSave } from "./progres";
 import { practiceKeys, resetPractice } from "./practice";
@@ -39,8 +40,12 @@ export function chooseSave(local: LocalSave, remote: RemoteSave, name: string): 
   if (local.sync?.base === base || (local.sync?.base === undefined && !remote.progres)) {
     return { progress, sync: { base, dirty: true } };
   }
-  // Never break ties by score, device clock or number of questions.
-  return { progress, sync: local.sync, conflict: remote };
+  // A reset or a restored backup is a decision. Joining would quietly undo it, so the learner chooses.
+  const replaced = (progress.replacedAt ?? 0) !== (cloud.replacedAt ?? 0);
+  if (replaced || (local.sync?.base && !hasLearning(cloud))) return { progress, sync: local.sync, conflict: remote };
+  // Lessons from both devices count. Neither save replaces the other.
+  const joined = accountProgress(gabungProgres(progress, cloud), name);
+  return { progress: joined, sync: { base, dirty: canonical(joined) !== canonical(cloud) } };
 }
 
 // A conflict during a reset must never overwrite the pre-reset backup and local exams.

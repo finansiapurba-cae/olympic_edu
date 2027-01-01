@@ -164,6 +164,8 @@ export type SentenceOutcome = "independent" | "assisted" | "transferred";
 export interface SentenceSession { plays: number; finishedAt: number; last: SentenceOutcome[] }
 
 export interface Progres {
+  /** When the learner last reset or restored this progress. Saves from before and after are never joined. */
+  replacedAt?: number;
   lessonDrafts?: Record<string, LessonDraft>;
   practiceDays?: Record<string, number>;
   gradeOneMathOrder?: "original" | "foundations";
