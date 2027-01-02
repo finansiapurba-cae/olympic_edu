@@ -15,7 +15,7 @@ export default async (req) => {
       const s = soalUntuk(hari);
       return new Response(`Tanggal ${hari} · soal ${s.id}\n\n--- POST SOAL ---\n${teksSoal(s)}\n\n--- BALASAN JAWABAN (besoknya) ---\n${teksJawaban(s)}`, { headers: { "content-type": "text/plain; charset=utf-8" } });
     }
-    const bot = buatBot({ store: getStore("threads-bot") });
+    const bot = buatBot({ store: getStore({ name: "threads-bot", consistency: "strong" }) });
     const hasil = aksi === "status" ? await bot.status() : aksi === "kuota" ? await bot.kuota() : aksi === "harian" ? await bot.harian() : aksi === "balas" ? await bot.balas() : { galat: "aksi tidak dikenal" };
     if (hasil && hasil.token) hasil.token = "(tersimpan)";
     return Response.json(hasil);

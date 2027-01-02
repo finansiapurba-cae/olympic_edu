@@ -14,7 +14,9 @@ export function buatThreads(ambilToken, { fetchFn = fetch, tunggu = (ms) => new 
     saya: () => panggil("/v1.0/me", { fields: "id,username" }),
     /** Membuat lalu menerbitkan post teks. replyTo = id post/balasan yang dibalas. Mengembalikan id post baru. */
     async posting(userId, teks, replyTo) {
-      const wadah = await panggil(`/v1.0/${userId}/threads`, { media_type: "TEXT", text: teks, reply_to_id: replyTo }, "POST");
+      const wadah = await panggil(`/v1.0/${userId}/threads`, { media_type: "TEXT", text: teks, reply_to_id: replyTo }, "POST").catch((e) => {
+        throw Object.assign(e, { tahap: "wadah" }); // Belum ada yang terbit.
+      });
       for (let coba = 0; ; coba++) {
         try {
           const hasil = await panggil(`/v1.0/${userId}/threads_publish`, { creation_id: wadah.id }, "POST");

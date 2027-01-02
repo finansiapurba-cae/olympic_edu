@@ -1,7 +1,7 @@
 // Bot Threads Olympic Edu: "Soal Hari Ini" setiap pagi, jawaban keesokan harinya, dan balasan otomatis untuk komentar.
 import { polos, angkaDari } from "./teks.mjs";
 import { soalUntuk, pilihanPolos } from "./soal.mjs";
-import { buatThreads } from "./threads.mjs";
+import { buatKoneksi } from "./koneksi.mjs";
 
 const SITUS = "olympic-edu.pucciedu21.workers.dev";
 const BATAS = 500; // panjang maksimum satu post Threads
@@ -65,34 +65,23 @@ export function teksBalasan(post, s, nama, huruf) {
 }
 
 const KUNCI = "status";
-const STATUS_AWAL = { posts: [], terakhirHarian: null, token: null, tokenDiperbarui: null, userId: null, username: null };
+const STATUS_AWAL = { posts: [], terakhirHarian: null, userId: null, username: null };
 
 /** deps: store (Netlify Blobs), env, fetchFn, sekarang () => Date. */
 export function buatBot({ store, env = process.env, fetchFn = fetch, sekarang = () => new Date(), tunggu }) {
+  const koneksi = buatKoneksi({ store, env, fetchFn, sekarang, tunggu });
   let status = null;
+  let api = null;
   const muat = async () => (status ??= { ...STATUS_AWAL, ...((await store.get(KUNCI, { type: "json" })) ?? {}) });
   const simpan = () => store.setJSON(KUNCI, status);
-  const api = buatThreads(async () => (await muat()).token ?? env.THREADS_ACCESS_TOKEN, { fetchFn, tunggu });
 
   async function siapkan() {
     await muat();
-    if (!status.token && !env.THREADS_ACCESS_TOKEN) throw new Error("THREADS_ACCESS_TOKEN belum diisi di Netlify");
-    if (!status.userId) {
-      const saya = await api.saya();
-      Object.assign(status, { userId: saya.id, username: saya.username });
-      await simpan();
-    }
-    // Perpanjang token sekitar sebulan sekali (token berlaku 60 hari).
-    const umur = status.tokenDiperbarui ? sekarang() - new Date(status.tokenDiperbarui) : Infinity;
-    if (umur > 25 * 86_400_000) {
-      try {
-        const baru = await api.perpanjangToken();
-        Object.assign(status, { token: baru.access_token, tokenDiperbarui: sekarang().toISOString() });
-        await simpan();
-      } catch (e) {
-        console.warn("Token belum bisa diperpanjang:", e.message);
-      }
-    }
+    const akun = await koneksi.siapkan();
+    api = akun.api;
+    // Post soal dari akun sebelumnya tidak bisa dibalas oleh akun yang baru.
+    if (status.userId && status.userId !== akun.userId) Object.assign(status, { posts: [], terakhirHarian: null });
+    Object.assign(status, { userId: akun.userId, username: akun.username });
   }
 
   return {
