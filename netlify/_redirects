@@ -1,0 +1,5 @@
+# Only the published site on Netlify uses this file (see netlify.toml). Videos and sounds use the
+# most data, which costs credits there and is free on Cloudflare.
+/video/*   https://olympic-edu.pucciedu21.workers.dev/video/:splat   302!
+/theory/*  https://olympic-edu.pucciedu21.workers.dev/theory/:splat  302!
+/sounds/*  https://olympic-edu.pucciedu21.workers.dev/sounds/:splat  302!

@@ -1,3 +1,4 @@
+import { mediaCors } from "./mediaFile";
 import recorded from "../data/mandarinAudio.json";
 import type { Bahasa } from "../types";
 import { followVolume, mixer, onVolume, voiceGain, volumeLocked } from "./volume";
@@ -67,7 +68,9 @@ export function playRecording(text: string, slow: boolean, failed: () => void, e
   // An audio element keeps the pitch when it slows down. The mixer cannot, but it can
   // follow the volume on iPhones and play after a delay, so it handles normal speed.
   const element = () => {
-    const el = new Audio(address(id));
+    const el = new Audio();
+    el.crossOrigin = mediaCors() ?? null;
+    el.src = address(id);
     el.playbackRate = slow ? .7 : 1;
     const unfollow = followVolume(el);
     release = () => { el.onended = el.onerror = null; el.pause(); unfollow(); };

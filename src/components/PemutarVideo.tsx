@@ -3,6 +3,7 @@ import { translate } from "../lib/bibi";
 import { useBahasa } from "../i18n";
 import { alamatVideo, sampulVideo, videoTegak } from "../data/video";
 import { mediaRef } from "../lib/volume";
+import { mediaCors } from "../lib/mediaFile";
 import Ikon from "./Ikon";
 
 /** Video pembahasan layar penuh (mendatar, atau tegak untuk video lama). */
@@ -41,6 +42,7 @@ export default function PemutarVideo({ soalId, onTutup }: { soalId: string; onTu
       </div> : <video
         key={bahasa + attempt}
         ref={mediaRef}
+        crossOrigin={mediaCors()}
         src={alamatVideo(soalId, bahasa)}
         poster={sampulVideo(soalId, bahasa)}
         controls
