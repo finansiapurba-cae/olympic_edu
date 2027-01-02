@@ -19,7 +19,7 @@ export function panjangThreads(teks) {
 
 export function buatJadwal({ store, koneksi, sekarang = () => new Date(), idBaru = () => crypto.randomUUID() }) {
   const baca = async () => {
-    const isi = await store.getWithMetadata(KUNCI, { type: "json" });
+    const isi = await store.getWithMetadata(KUNCI);
     return { daftar: isi?.data.daftar ?? [], etag: isi?.etag };
   };
 

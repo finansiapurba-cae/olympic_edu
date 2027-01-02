@@ -1,23 +1,25 @@
 // Memeriksa jadwal dan sambungan Threads dengan penyimpanan dan Threads API tiruan (tidak memposting apa pun).
 import assert from "node:assert/strict";
-import { buatBot } from "../netlify/lib/bot.mjs";
-import { buatJadwal, panjangThreads } from "../netlify/lib/jadwal.mjs";
-import { buatKoneksi } from "../netlify/lib/koneksi.mjs";
-import { tangani } from "../netlify/functions/threads-jadwal.mjs";
+import { buatBot } from "../worker/threads/bot.mjs";
+import { berkala } from "../worker/threads/berkala.mjs";
+import { buatJadwal, panjangThreads } from "../worker/threads/jadwal.mjs";
+import { buatKoneksi } from "../worker/threads/koneksi.mjs";
+import { buatPenyimpanan } from "../worker/threads/penyimpanan.mjs";
+import { tangani, uji } from "../worker/threads/api.mjs";
 
 function lingkungan({ env = {} } = {}) {
   const isi = new Map();
-  let versi = 0;
-  const l = { kini: new Date("2027-01-10T00:00:00Z"), terbit: [], panggilan: [], gagal: null, isi };
-  l.store = {
-    get: async (k) => (isi.has(k) ? JSON.parse(isi.get(k).v) : null),
-    getWithMetadata: async (k) => (isi.has(k) ? { data: JSON.parse(isi.get(k).v), etag: isi.get(k).etag } : null),
-    setJSON: async (k, v, s = {}) => {
-      if ((s.onlyIfNew && isi.has(k)) || (s.onlyIfMatch && isi.get(k)?.etag !== s.onlyIfMatch)) return { modified: false };
-      isi.set(k, { v: JSON.stringify(v), etag: `"${++versi}"` });
-      return { modified: true };
+  const l = { kini: new Date("2027-01-10T00:00:00Z"), terbit: [], panggilan: [], gagal: null };
+  // Tiruan ThreadsStore di worker/index.js.
+  l.store = buatPenyimpanan({
+    baca: async (k) => isi.get(k),
+    tulis: async (k, teks, versi) => {
+      const kini = isi.get(k)?.versi ?? 0;
+      if (versi !== undefined && versi !== kini) return false;
+      isi.set(k, { teks, versi: kini + 1 });
+      return true;
     },
-  };
+  });
   l.fetchFn = async (url, { method }) => {
     const q = url.searchParams;
     const jalur = url.pathname;
@@ -27,6 +29,7 @@ function lingkungan({ env = {} } = {}) {
     if (l.gagal && jalur.endsWith(l.gagal)) return Response.json({ error: { message: "Gangguan" } }, { status: 500 });
     if (jalur === "/v1.0/me") return Response.json({ id: "7", username: "olympicedu" });
     if (jalur === "/refresh_access_token") return Response.json({ access_token: "token-baru" });
+    if (jalur.endsWith("/replies")) return Response.json({ data: [] });
     if (jalur.endsWith("/threads_publish")) return l.terbit.push(q.get("creation_id")), Response.json({ id: `m${l.terbit.length}` });
     if (jalur.endsWith("/threads") && method === "POST") return Response.json({ id: q.get("text") });
     throw new Error("Panggilan tak terduga: " + jalur);
@@ -119,12 +122,30 @@ assert.equal(panjangThreads("👨‍👩‍👧‍👦"), 25);
   assert.equal((await l.jadwal.daftar())[0].status, "gagal");
   assert.equal(l.terbit.length, 0);
 }
-{ // Token Netlify tetap dipakai, diperpanjang, dan berhenti dipakai setelah diputus.
-  const l = lingkungan({ env: { THREADS_ACCESS_TOKEN: "netlify" } });
-  assert.equal((await l.koneksi.siapkan()).username, "olympicedu");
+{ // Token diperpanjang setelah 25 hari, dan berhenti dipakai setelah diputus.
+  const l = lingkungan();
+  await l.koneksi.sambungkan("t");
+  await l.koneksi.siapkan();
+  assert.equal((await l.koneksi.muat()).token, "t");
+  l.maju(26 * 24 * 60);
+  await l.koneksi.siapkan();
   assert.equal((await l.koneksi.muat()).token, "token-baru");
   await l.koneksi.putuskan();
   assert.equal(await l.koneksi.muat(), null);
+}
+{ // Tiap 15 menit: soal harian hanya pukul 07.00 WIB dan hanya bila bot aktif; post terjadwal selalu terbit.
+  const l = lingkungan();
+  const jalan = (THREADS_AKTIF) => berkala({ ...l.deps, env: { THREADS_AKTIF }, jadwalJalan: l.kini });
+  assert.equal((await jalan("ya")).akun, "belum disambungkan");
+  await l.koneksi.sambungkan("t");
+  await l.jadwal.tambah({ teks: "a", waktu: l.kini.toISOString() });
+  await jalan("tidak");
+  assert.deepEqual(l.terbit, ["a"]);
+  assert.ok((await jalan("ya")).harian.mediaId);
+  assert.equal(l.terbit.length, 2);
+  l.maju(15);
+  assert.deepEqual((await jalan("ya")).balas, { dibalas: 0 });
+  assert.equal(l.terbit.length, 2);
 }
 { // Bot harian tetap berjalan dengan sambungan yang sama.
   const l = lingkungan();
@@ -146,5 +167,13 @@ assert.equal(panjangThreads("👨‍👩‍👧‍👦"), 25);
   assert.equal((await (await kirim({ aksi: "tambah", teks: "a", waktu: nanti })).json()).daftar.length, 1);
   assert.equal((await tangani(new Request("https://x/"), { ...l.deps, env: {} })).status, 200);
   assert.equal((await tangani(new Request("https://x/", { method: "POST" }), { ...l.deps, env: {} })).status, 503);
+}
+{ // Halaman uji.
+  const l = lingkungan();
+  const buka = (q) => uji(new Request("https://x/threads-uji?" + q), { ...l.deps, env: { THREADS_BOT_KEY: "k" } });
+  assert.equal((await buka("kunci=x")).status, 401);
+  assert.match(await (await buka("kunci=k&tanggal=2027-01-10")).text(), /Soal Hari Ini/);
+  assert.equal((await buka("kunci=k&aksi=status")).status, 200);
+  assert.equal((await uji(new Request("https://x/threads-uji?kunci="), { ...l.deps, env: {} })).status, 401);
 }
 console.log("Threads: jadwal, sambungan, dan halaman pemilik sesuai.");

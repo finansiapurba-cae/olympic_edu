@@ -29,6 +29,10 @@ await Promise.all([...files].map(async file=>{
   const [local,live]=await Promise.all([readFile(root+file),published(file)]);
   assert(local.equals(live),"Content mismatch at "+file);
 }));
+// The owner's Threads page comes from the Worker, and its actions stay behind a password.
+assert.match((await published("/threads-jadwal")).toString("utf8"),/<title>Threads schedule/,"The Threads schedule page is missing");
+const locked=await fetch(new URL("/threads-jadwal",origin),{method:"POST",body:"{}",signal:AbortSignal.timeout(45000)});
+assert([401,503].includes(locked.status),"The Threads schedule answers without a password");
 // Safari on iPhone and iPad plays a video or sound only when the site answers Range requests.
 for(const file of ["/video/osn-latihan-1-01-id.mp4","/sounds/correct.mp3"]){
   const local=await readFile(root+file);

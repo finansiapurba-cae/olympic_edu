@@ -1,15 +1,24 @@
 // Cloudflare Workers: website statis dari folder dist (dibuat oleh `npm run build`).
 // Video dan suara lewat worker/media.js, karena iPhone dan iPad butuh permintaan "Range".
+// Bot dan jadwal Threads: lihat worker/threads/PANDUAN.md.
 {
   "name": "olympic-edu",
   "compatibility_date": "2026-10-01",
-  "main": "./worker/media.js",
+  "main": "./worker/index.js",
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/video/*.mp4", "/theory/*.mp4", "/sounds/*.mp3"]
+    "run_worker_first": ["/video/*.mp4", "/theory/*.mp4", "/sounds/*.mp3", "/threads-jadwal", "/threads-uji"]
   },
-  // Wajib ada untuk build cabang selain main (`npx wrangler preview`); boleh kosong.
-  "previews": {}
+  // Tiap 15 menit: post Threads terjadwal, soal harian (00.00 UTC = 07.00 WIB) dan balasan.
+  "triggers": { "crons": ["*/15 * * * *"] },
+  // Variabel yang diisi di dashboard Cloudflare (THREADS_AKTIF) tidak dihapus saat publish.
+  "keep_vars": true,
+  "durable_objects": { "bindings": [{ "name": "THREADS", "class_name": "ThreadsStore" }] },
+  "migrations": [{ "tag": "threads-v1", "new_sqlite_classes": ["ThreadsStore"] }],
+  // Wajib ada untuk build cabang selain main (`npx wrangler preview`). Setiap cabang mendapat ingatan bot sendiri yang kosong.
+  "previews": {
+    "durable_objects": { "bindings": [{ "name": "THREADS", "class_name": "ThreadsStore" }] }
+  }
 }

@@ -1,7 +1,7 @@
 // Klien kecil untuk Threads API (Meta), versi v1.0.
 const DASAR = "https://graph.threads.net";
 
-export function buatThreads(ambilToken, { fetchFn = fetch, tunggu = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+export function buatThreads(ambilToken, { fetchFn = (...a) => fetch(...a), tunggu = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   async function panggil(path, params = {}, method = "GET") {
     const url = new URL(DASAR + path);
     for (const [k, v] of Object.entries({ ...params, access_token: await ambilToken() })) if (v !== undefined && v !== null) url.searchParams.set(k, String(v));

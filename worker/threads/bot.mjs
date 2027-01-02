@@ -67,12 +67,12 @@ export function teksBalasan(post, s, nama, huruf) {
 const KUNCI = "status";
 const STATUS_AWAL = { posts: [], terakhirHarian: null, userId: null, username: null };
 
-/** deps: store (Netlify Blobs), env, fetchFn, sekarang () => Date. */
-export function buatBot({ store, env = process.env, fetchFn = fetch, sekarang = () => new Date(), tunggu }) {
-  const koneksi = buatKoneksi({ store, env, fetchFn, sekarang, tunggu });
+/** deps: store (penyimpanan.mjs), fetchFn, sekarang () => Date. */
+export function buatBot({ store, fetchFn, sekarang = () => new Date(), tunggu }) {
+  const koneksi = buatKoneksi({ store, fetchFn, sekarang, tunggu });
   let status = null;
   let api = null;
-  const muat = async () => (status ??= { ...STATUS_AWAL, ...((await store.get(KUNCI, { type: "json" })) ?? {}) });
+  const muat = async () => (status ??= { ...STATUS_AWAL, ...((await store.get(KUNCI)) ?? {}) });
   const simpan = () => store.setJSON(KUNCI, status);
 
   async function siapkan() {

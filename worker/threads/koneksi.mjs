@@ -4,16 +4,13 @@ import { buatThreads } from "./threads.mjs";
 
 const KUNCI = "koneksi";
 
-export function buatKoneksi({ store, env = process.env, fetchFn = fetch, sekarang = () => new Date(), tunggu }) {
-  const baca = () => store.getWithMetadata(KUNCI, { type: "json" });
+export function buatKoneksi({ store, fetchFn, sekarang = () => new Date(), tunggu }) {
+  const baca = () => store.getWithMetadata(KUNCI);
 
-  /** Sambungan yang dipakai sekarang, atau null. Tanpa sambungan dari halaman jadwal, dipakai token lama atau token Netlify. */
+  /** Sambungan yang dipakai sekarang, atau null. */
   async function muat() {
     const isi = await baca();
-    if (isi) return isi.data.token ? { ...isi.data, etag: isi.etag } : null;
-    const lama = (await store.get("status", { type: "json" })) ?? {};
-    const token = lama.token ?? env.THREADS_ACCESS_TOKEN;
-    return token ? { token, tokenDiperbarui: lama.tokenDiperbarui ?? null, userId: lama.userId ?? null, username: lama.username ?? null } : null;
+    return isi?.data.token ? { ...isi.data, etag: isi.etag } : null;
   }
 
   const apiUntuk = (token) => buatThreads(async () => token, { fetchFn, tunggu });
@@ -29,7 +26,6 @@ export function buatKoneksi({ store, env = process.env, fetchFn = fetch, sekaran
       return saya.username;
     },
 
-    /** Menyimpan tanda "putus", supaya token lama di Netlify juga tidak dipakai lagi. */
     putuskan: () => simpan({ token: null }),
 
     /** Sambungan siap pakai { api, userId, username }; token (berlaku 60 hari) diperpanjang kira-kira tiap 25 hari. */
@@ -37,24 +33,17 @@ export function buatKoneksi({ store, env = process.env, fetchFn = fetch, sekaran
       const k = await muat();
       if (!k) throw new Error("Akun Threads belum disambungkan");
       const { etag, ...data } = k;
-      let berubah = false;
-      if (!data.userId) {
-        const saya = await apiUntuk(data.token).saya();
-        Object.assign(data, { userId: saya.id, username: saya.username });
-        berubah = true;
-      }
-      const umur = data.tokenDiperbarui ? sekarang() - new Date(data.tokenDiperbarui) : Infinity;
+      const umur = sekarang() - new Date(data.tokenDiperbarui);
       if (umur > 25 * 86_400_000) {
         try {
           const baru = await apiUntuk(data.token).perpanjangToken();
           Object.assign(data, { token: baru.access_token, tokenDiperbarui: sekarang().toISOString() });
-          berubah = true;
+          // Bersyarat: bila pemilik baru saja menyambungkan atau memutuskan akun, pilihannya yang berlaku.
+          await simpan(data, { onlyIfMatch: etag });
         } catch (e) {
           console.warn("Token belum bisa diperpanjang:", e.message);
         }
       }
-      // Bersyarat: bila pemilik baru saja menyambungkan atau memutuskan akun, pilihannya yang berlaku.
-      if (berubah) await simpan(data, etag ? { onlyIfMatch: etag } : { onlyIfNew: true });
       return { api: apiUntuk(data.token), userId: data.userId, username: data.username };
     },
   };

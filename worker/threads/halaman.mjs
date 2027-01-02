@@ -36,7 +36,7 @@ export const HALAMAN = `<!doctype html>
   <form id="masuk"><section>
     <label for="kunci">Password</label>
     <input id="kunci" type="password" autocomplete="current-password" required>
-    <p class="redup">This is THREADS_BOT_KEY from the Netlify settings.</p>
+    <p class="redup">This is THREADS_BOT_KEY from the Cloudflare settings.</p>
     <div class="baris"><button class="utama">Open</button></div>
   </section></form>
 
@@ -105,7 +105,7 @@ const el = (tag, teks, kelas) => { const e = document.createElement(tag); e.text
 
 function tampil(d) {
   $("masuk").hidden = true; $("isi").hidden = false;
-  $("akun").textContent = d.tersambung ? (d.akun ? "Connected as @" + d.akun + "." : "Connected with the token saved in Netlify.") : "Not connected. Scheduled posts wait until you connect, for up to a day after their time.";
+  $("akun").textContent = d.tersambung ? "Connected as @" + d.akun + "." : "Not connected. Scheduled posts wait until you connect, for up to a day after their time.";
   $("sambung").hidden = d.tersambung; $("putus").hidden = !d.tersambung;
   $("otomatis").textContent = "Daily question and automatic replies: " + (d.otomatis ? "on." : "off. Your scheduled posts still go out.");
   const nanti = d.daftar.filter((p) => p.status !== "terbit").sort((a, b) => a.waktu.localeCompare(b.waktu));

@@ -1,15 +1,19 @@
 // Halaman pemilik untuk menyambungkan akun Threads dan menjadwalkan post: /threads-jadwal
 // GET menampilkan halaman; POST (dengan THREADS_BOT_KEY) menjalankan satu aksi.
-import { createHash, timingSafeEqual } from "node:crypto";
-import { getStore } from "@netlify/blobs";
-import { buatJadwal, SalahIsi } from "../lib/jadwal.mjs";
-import { buatKoneksi } from "../lib/koneksi.mjs";
-import { HALAMAN } from "../lib/halaman-jadwal.mjs";
+import { buatBot, tanggalWIB, teksSoal, teksJawaban } from "./bot.mjs";
+import { HALAMAN } from "./halaman.mjs";
+import { buatJadwal, SalahIsi } from "./jadwal.mjs";
+import { buatKoneksi } from "./koneksi.mjs";
+import { soalUntuk } from "./soal.mjs";
 
-const sidik = (s) => createHash("sha256").update(s).digest();
+/** Membandingkan kata sandi lewat sidik SHA-256, supaya lamanya tidak membocorkan isinya. */
+async function sama(a, b) {
+  const [x, y] = await Promise.all([a, b].map(async (s) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))));
+  return x.reduce((beda, n, i) => beda | (n ^ y[i]), 0) === 0;
+}
 const json = (isi, status = 200) => Response.json(isi, { status, headers: { "cache-control": "no-store" } });
 
-export async function tangani(req, { store, env = process.env, ...lain }) {
+export async function tangani(req, { store, env, ...lain }) {
   if (req.method === "GET") {
     return new Response(HALAMAN, {
       headers: {
@@ -22,12 +26,12 @@ export async function tangani(req, { store, env = process.env, ...lain }) {
     });
   }
   if (req.method !== "POST") return json({ galat: "Method not allowed." }, 405);
-  if (!env.THREADS_BOT_KEY) return json({ galat: "THREADS_BOT_KEY is not set in Netlify yet." }, 503);
+  if (!env.THREADS_BOT_KEY) return json({ galat: "THREADS_BOT_KEY is not set in Cloudflare yet." }, 503);
   // Halaman mengirim kunci dengan encodeURIComponent, karena header hanya menerima ASCII.
   const kunci = (req.headers.get("authorization") ?? "").replace(/^Bearer /, "");
-  if (!timingSafeEqual(sidik(kunci), sidik(encodeURIComponent(env.THREADS_BOT_KEY.trim())))) return json({ galat: "Wrong password." }, 401);
+  if (!(await sama(kunci, encodeURIComponent(env.THREADS_BOT_KEY.trim())))) return json({ galat: "Wrong password." }, 401);
 
-  const koneksi = buatKoneksi({ store, env, ...lain });
+  const koneksi = buatKoneksi({ store, ...lain });
   const jadwal = buatJadwal({ store, koneksi, ...lain });
   try {
     const isi = await req.json().catch(() => null);
@@ -52,6 +56,24 @@ export async function tangani(req, { store, env = process.env, ...lain }) {
   }
 }
 
-export default (req) => tangani(req, { store: getStore({ name: "threads-bot", consistency: "strong" }) });
-
-export const config = { path: "/threads-jadwal" };
+/**
+ * Halaman uji untuk pemilik: /threads-uji?kunci=...&aksi=contoh|status|kuota|harian|balas
+ * "contoh" hanya menampilkan teks (tidak memposting); "harian" dan "balas" menjalankan bot sekarang juga.
+ */
+export async function uji(req, { store, env, ...lain }) {
+  const url = new URL(req.url);
+  if (!env.THREADS_BOT_KEY || !(await sama(url.searchParams.get("kunci") ?? "", env.THREADS_BOT_KEY.trim()))) return json({ galat: "Tidak diizinkan." }, 401);
+  const aksi = url.searchParams.get("aksi") ?? "contoh";
+  try {
+    if (aksi === "contoh") {
+      const hari = url.searchParams.get("tanggal") ?? tanggalWIB();
+      const s = soalUntuk(hari);
+      return new Response(`Tanggal ${hari} · soal ${s.id}\n\n--- POST SOAL ---\n${teksSoal(s)}\n\n--- BALASAN JAWABAN (besoknya) ---\n${teksJawaban(s)}`, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+    }
+    const bot = buatBot({ store, ...lain });
+    if (!["status", "kuota", "harian", "balas"].includes(aksi)) return json({ galat: "aksi tidak dikenal" }, 400);
+    return json(await bot[aksi](aksi === "balas" ? { maks: 8 } : undefined));
+  } catch (e) {
+    return json({ galat: e.message }, 500);
+  }
+}
