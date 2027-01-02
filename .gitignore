@@ -8,3 +8,4 @@ tsconfig.tsbuildinfo
 
 # Local picture sprite built when Vite loads
 /src/scene-art.svg
+__pycache__/
