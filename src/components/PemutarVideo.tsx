@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { translate } from "../lib/bibi";
 import { useBahasa } from "../i18n";
-import { alamatVideo, sampulVideo } from "../data/video";
+import { alamatVideo, sampulVideo, videoTegak } from "../data/video";
 import { mediaRef } from "../lib/volume";
 import Ikon from "./Ikon";
 
-/** Video pembahasan layar penuh (tegak, seperti video HP). */
+/** Video pembahasan layar penuh (mendatar, atau tegak untuk video lama). */
 export default function PemutarVideo({ soalId, onTutup }: { soalId: string; onTutup: () => void }) {
   const { t, bahasa } = useBahasa();
   const tr = translate(bahasa);
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
+  const tall = videoTegak(soalId);
   const timer = useRef<number>();
   const stopWaiting = () => window.clearTimeout(timer.current);
   const waitForVideo = () => {
@@ -41,7 +42,7 @@ export default function PemutarVideo({ soalId, onTutup }: { soalId: string; onTu
         key={bahasa + attempt}
         ref={mediaRef}
         src={alamatVideo(soalId, bahasa)}
-        poster={sampulVideo(soalId)}
+        poster={sampulVideo(soalId, bahasa)}
         controls
         autoPlay
         playsInline
@@ -51,10 +52,11 @@ export default function PemutarVideo({ soalId, onTutup }: { soalId: string; onTu
         onCanPlay={stopWaiting}
         onPause={stopWaiting}
         onError={()=>{stopWaiting(); setFailed(true);}}
-        className="max-h-[88vh] w-auto max-w-full rounded-3xl bg-black shadow-2xl"
-        style={{ aspectRatio: "9 / 16" }}
+        className={`max-w-full bg-black shadow-2xl ${tall ? "max-h-[88vh] w-auto rounded-3xl" : "max-h-[80vh] w-[min(100%,1100px,142vh)] rounded-2xl"}`}
+        style={{ aspectRatio: tall ? "9 / 16" : "16 / 9" }}
       />}
       <p className="mt-3 text-sm font-semibold text-white/70">{t.videoJudul}</p>
+      {!tall && <p className="mt-1 text-center text-sm text-white/70 sm:hidden">{tr("Putar HP-mu supaya gambarnya lebih besar.", "Turn your phone sideways for a bigger picture.", "把手機轉成橫向，畫面會更大。")}</p>}
     </div>
   );
 }

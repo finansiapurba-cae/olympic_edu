@@ -211,6 +211,14 @@ The app loads the selected video from [public/theory](public/theory) when a chil
 
 Run `npm test` after rendering. It checks the file for each topic, all six chapters in every interface language, picture cues and the three possible answers.
 
+### Make question set videos
+
+After answering, a question with its own video shows a **Watch the explanation video** button. Files are `public/video/<question id>-<id|en|zh>.mp4` with a `.jpg` cover, and [video.ts](src/data/video.ts) lists the questions that have one. Bibi reads the question, counts down, then explains each step with the question's own picture.
+
+- `python scripts/question-films/record.py osn-latihan-1 voices --model <Supertonic 3> --ears <faster-whisper>` records Indonesian and English, listens to each take and keeps the clearest. Wording for the ear goes in `spoken.json`. The Chinese lines, in `spoken-zh.json`, were made with [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (Apache-2.0).
+- `npx vite`, then `python scripts/question-films/make.py osn-latihan-1-01 voices films --music <wav> --url http://localhost:5173/scripts/question-films/index.html --langs id` makes one film. `--langs id,en` makes one with both languages, for YouTube.
+- `sh scripts/question-films/web.sh films/*.mp4` shrinks them into `public/video`. Chinese text needs Noto Sans CJK installed.
+
 ### Traditional Chinese
 
 Edit [kosakata.ts](src/data/bank/kosakata.ts). Each grade contains topic names in Indonesian, English, and Traditional Chinese, followed by five words per topic. Each word has Traditional Chinese characters, pinyin, two meanings, and a sentence with one full-width blank.
