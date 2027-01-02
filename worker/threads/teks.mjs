@@ -6,9 +6,12 @@ export function polos(s) {
     .trim();
 }
 
+/** Pembilang atau penyebut yang berisi hitungan diberi kurung: (10 × 5)/(20 × 5). */
+const kurung = (x) => (/.[-+/:]|\\(times|div)/.test(x.trim()) ? `(${x.trim()})` : x);
+
 function rumus(r) {
   let x = r;
-  for (let i = 0; i < 3; i++) x = x.replace(/(\d+)\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "$1 $2/$3").replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "$1/$2");
+  for (let i = 0; i < 3; i++) x = x.replace(/(\d+)\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, n, a, b) => `${n} ${kurung(a)}/${kurung(b)}`).replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a, b) => `${kurung(a)}/${kurung(b)}`);
   return x
     .replace(/\\times/g, "×")
     .replace(/\\div/g, "÷")

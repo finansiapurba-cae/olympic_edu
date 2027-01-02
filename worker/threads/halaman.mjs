@@ -67,6 +67,12 @@ export const HALAMAN = `<!doctype html>
       </form>
     </section>
 
+    <section id="kalender">
+      <h2>Content calendar</h2>
+      <p id="isiKalender"></p>
+      <div class="baris"><button type="button" id="muatKalender"></button></div>
+    </section>
+
     <section><h2>Scheduled</h2><ul id="menunggu"></ul></section>
     <section><h2>Published</h2><ul id="terbit"></ul></section>
   </div>
@@ -108,6 +114,12 @@ function tampil(d) {
   $("akun").textContent = d.tersambung ? "Connected as @" + d.akun + "." : "Not connected. Scheduled posts wait until you connect, for up to a day after their time.";
   $("sambung").hidden = d.tersambung; $("putus").hidden = !d.tersambung;
   $("otomatis").textContent = "Daily question and automatic replies: " + (d.otomatis ? "on." : "off. Your scheduled posts still go out.");
+  const k = d.kalender, banyak = k.banyak + (k.banyak === 1 ? " post" : " posts");
+  $("kalender").hidden = !k.banyak;
+  if (k.banyak) {
+    $("isiKalender").textContent = banyak + " not in your schedule yet, from " + tanggal(k.dari) + " to " + tanggal(k.sampai) + ". You can edit or delete each one after loading.";
+    $("muatKalender").textContent = "Load " + banyak;
+  }
   const nanti = d.daftar.filter((p) => p.status !== "terbit").sort((a, b) => a.waktu.localeCompare(b.waktu));
   const sudah = d.daftar.filter((p) => p.status === "terbit").sort((a, b) => b.terbit.localeCompare(a.terbit));
   $("menunggu").replaceChildren(...(nanti.length ? nanti.map(barisPost) : [el("li", "Nothing scheduled yet.", "redup")]));
@@ -156,6 +168,7 @@ $("tulis").onsubmit = async (e) => {
   const data = { id: diedit, teks: $("teks").value, waktu: new Date($("waktu").value).toISOString() };
   if (await jalankan(diedit ? "edit" : "tambah", data, diedit ? "Saved." : "Scheduled.")) selesaiEdit();
 };
+$("muatKalender").onclick = () => { if (confirm("Add these posts to the schedule? Each one is published at its time once an account is connected.")) jalankan("muatKalender", {}, "The calendar is in your schedule."); };
 $("batal").onclick = selesaiEdit; $("teks").oninput = hitung;
 $("zona").textContent = "Your time zone: " + Intl.DateTimeFormat().resolvedOptions().timeZone + ". Posts go out every 15 minutes, so a post can appear up to 15 minutes later.";
 hitung(); waktuAwal();

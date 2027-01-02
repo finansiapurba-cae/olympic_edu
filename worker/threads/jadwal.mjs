@@ -17,6 +17,9 @@ export function panjangThreads(teks) {
   return n;
 }
 
+/** Post kalender yang waktunya belum lewat dan belum pernah masuk ke daftar. */
+export const belumDimuat = (kalender, daftar, kini) => kalender.filter((k) => new Date(k.waktu) > kini && !daftar.some((p) => p.id === k.id));
+
 export function buatJadwal({ store, koneksi, sekarang = () => new Date(), idBaru = () => crypto.randomUUID() }) {
   const baca = async () => {
     const isi = await store.getWithMetadata(KUNCI);
@@ -65,6 +68,15 @@ export function buatJadwal({ store, koneksi, sekarang = () => new Date(), idBaru
         return post;
       });
     },
+
+    /** Memasukkan post kalender yang belum lewat dan belum ada di jadwal. Mengembalikan banyaknya. */
+    muatKalender: (kalender) =>
+      ubah((daftar) => {
+        const baru = belumDimuat(kalender, daftar, sekarang());
+        if (daftar.filter((p) => p.status !== "terbit").length + baru.length > MAKS_MENUNGGU) throw new SalahIsi(`The schedule is full (${MAKS_MENUNGGU} posts).`);
+        daftar.push(...baru.map(({ id, ...isi }) => ({ id, ...periksa(isi), status: "menunggu", coba: 0 })));
+        return baru.length;
+      }),
 
     async edit(id, isian) {
       const isi = periksa(isian);

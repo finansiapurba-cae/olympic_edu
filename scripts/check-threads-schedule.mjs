@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import { buatBot } from "../worker/threads/bot.mjs";
 import { berkala } from "../worker/threads/berkala.mjs";
 import { buatJadwal, panjangThreads } from "../worker/threads/jadwal.mjs";
+import { KALENDER } from "../worker/threads/kalender.mjs";
 import { buatKoneksi } from "../worker/threads/koneksi.mjs";
 import { buatPenyimpanan } from "../worker/threads/penyimpanan.mjs";
+import { polos } from "../worker/threads/teks.mjs";
 import { tangani, uji } from "../worker/threads/api.mjs";
 
 function lingkungan({ env = {} } = {}) {
@@ -167,6 +169,26 @@ assert.equal(panjangThreads("👨‍👩‍👧‍👦"), 25);
   assert.equal((await (await kirim({ aksi: "tambah", teks: "a", waktu: nanti })).json()).daftar.length, 1);
   assert.equal((await tangani(new Request("https://x/"), { ...l.deps, env: {} })).status, 200);
   assert.equal((await tangani(new Request("https://x/", { method: "POST" }), { ...l.deps, env: {} })).status, 503);
+}
+{ // Kalender: tiap post muat di Threads, pukul 19.00 WIB, dan hanya dimuat sekali serta bila belum lewat.
+  assert.equal(new Set(KALENDER.map((k) => k.id)).size, 28);
+  for (const k of KALENDER) assert.ok(panjangThreads(k.teks) <= 500 && new Date(k.waktu).toISOString() === k.waktu, k.id);
+  const l = lingkungan();
+  assert.equal(await l.jadwal.muatKalender(KALENDER), 28);
+  assert.equal(await l.jadwal.muatKalender(KALENDER), 0);
+  await l.jadwal.hapus("kalender-2027-01-12");
+  await l.koneksi.sambungkan("t");
+  l.kini = new Date("2027-01-11T12:00:00Z");
+  await l.jadwal.terbitkan();
+  assert.deepEqual(l.terbit, [KALENDER[0].teks]);
+  assert.equal(await l.jadwal.muatKalender(KALENDER), 1);
+  const telat = lingkungan();
+  telat.kini = new Date("2027-02-06T13:00:00Z");
+  assert.equal(await telat.jadwal.muatKalender(KALENDER), 1);
+}
+{ // Pecahan berisi hitungan tetap benar sebagai teks biasa.
+  assert.equal(polos("$\\frac{10 \\times 5}{20 \\times 5} = \\frac{50}{100}$"), "(10 × 5)/(20 × 5) = 50/100");
+  assert.equal(polos("$2\\frac{1}{3}$ dan $\\frac{-1}{2}$"), "2 1/3 dan -1/2");
 }
 { // Halaman uji.
   const l = lingkungan();

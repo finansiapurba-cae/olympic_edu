@@ -4,6 +4,9 @@ What it does (runs on Cloudflare, free, every 15 minutes):
 - **Your own posts**: write and schedule them at https://olympic-edu.pucciedu21.workers.dev/threads-jadwal. A post can
   appear up to 15 minutes after its time. Text only, up to 500 characters. They are published whenever an account is
   connected, even when `THREADS_AKTIF` is not `ya`.
+- **Content calendar**: the button **Load … posts** on that page adds the evening posts (19.00 WIB) from `kalender.mjs` to the
+  schedule. It skips dates that have passed and posts already loaded, so pressing it again is safe. A calendar post that
+  you delete can be loaded again.
 - **07.00 WIB every day** (only when `THREADS_AKTIF` is `ya`): replies to yesterday's question post with the answer and
   explanation, then posts today's "Soal Hari Ini".
 - **The rest of the day** (only when `THREADS_AKTIF` is `ya`): reads comments on the last two question posts and replies

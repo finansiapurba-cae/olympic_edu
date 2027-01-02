@@ -2,7 +2,8 @@
 // GET menampilkan halaman; POST (dengan THREADS_BOT_KEY) menjalankan satu aksi.
 import { buatBot, tanggalWIB, teksSoal, teksJawaban } from "./bot.mjs";
 import { HALAMAN } from "./halaman.mjs";
-import { buatJadwal, SalahIsi } from "./jadwal.mjs";
+import { belumDimuat, buatJadwal, SalahIsi } from "./jadwal.mjs";
+import { KALENDER } from "./kalender.mjs";
 import { buatKoneksi } from "./koneksi.mjs";
 import { soalUntuk } from "./soal.mjs";
 
@@ -43,12 +44,15 @@ export async function tangani(req, { store, env, ...lain }) {
       });
     } else if (isi?.aksi === "putuskan") await koneksi.putuskan();
     else if (isi?.aksi === "tambah") await jadwal.tambah(isi);
+    else if (isi?.aksi === "muatKalender") await jadwal.muatKalender(KALENDER);
     else if (isi?.aksi === "edit") await jadwal.edit(isi.id, isi);
     else if (isi?.aksi === "hapus") await jadwal.hapus(isi.id);
     else if (isi?.aksi !== "muat") throw new SalahIsi("Unknown action.");
     // Token sengaja tidak pernah dikirim ke halaman.
     const akun = await koneksi.muat();
-    return json({ tersambung: !!akun, akun: akun?.username ?? null, otomatis: env.THREADS_AKTIF === "ya", daftar: await jadwal.daftar() });
+    const daftar = await jadwal.daftar();
+    const kalender = belumDimuat(KALENDER, daftar, lain.sekarang?.() ?? new Date());
+    return json({ tersambung: !!akun, akun: akun?.username ?? null, otomatis: env.THREADS_AKTIF === "ya", kalender: { banyak: kalender.length, dari: kalender[0]?.waktu, sampai: kalender.at(-1)?.waktu }, daftar });
   } catch (e) {
     if (e instanceof SalahIsi) return json({ galat: e.message }, 400);
     console.error("threads-jadwal gagal:", e.message);
