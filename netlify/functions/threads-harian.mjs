@@ -5,7 +5,7 @@ import { buatBot } from "../lib/bot.mjs";
 export default async () => {
   if (process.env.THREADS_AKTIF !== "ya") return new Response("Bot Threads mati (THREADS_AKTIF belum 'ya').");
   try {
-    const hasil = await buatBot({ store: getStore("threads-bot") }).harian();
+    const hasil = await buatBot({ store: getStore({ name: "threads-bot", consistency: "strong" }) }).harian();
     console.log("threads-harian", JSON.stringify(hasil));
     return Response.json(hasil);
   } catch (e) {

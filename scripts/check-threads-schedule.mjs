@@ -1,0 +1,150 @@
+// Memeriksa jadwal dan sambungan Threads dengan penyimpanan dan Threads API tiruan (tidak memposting apa pun).
+import assert from "node:assert/strict";
+import { buatBot } from "../netlify/lib/bot.mjs";
+import { buatJadwal, panjangThreads } from "../netlify/lib/jadwal.mjs";
+import { buatKoneksi } from "../netlify/lib/koneksi.mjs";
+import { tangani } from "../netlify/functions/threads-jadwal.mjs";
+
+function lingkungan({ env = {} } = {}) {
+  const isi = new Map();
+  let versi = 0;
+  const l = { kini: new Date("2027-01-10T00:00:00Z"), terbit: [], panggilan: [], gagal: null, isi };
+  l.store = {
+    get: async (k) => (isi.has(k) ? JSON.parse(isi.get(k).v) : null),
+    getWithMetadata: async (k) => (isi.has(k) ? { data: JSON.parse(isi.get(k).v), etag: isi.get(k).etag } : null),
+    setJSON: async (k, v, s = {}) => {
+      if ((s.onlyIfNew && isi.has(k)) || (s.onlyIfMatch && isi.get(k)?.etag !== s.onlyIfMatch)) return { modified: false };
+      isi.set(k, { v: JSON.stringify(v), etag: `"${++versi}"` });
+      return { modified: true };
+    },
+  };
+  l.fetchFn = async (url, { method }) => {
+    const q = url.searchParams;
+    const jalur = url.pathname;
+    l.panggilan.push(jalur);
+    await new Promise((r) => setTimeout(r, 1));
+    if (q.get("access_token") === "salah") return Response.json({ error: { message: "Invalid token" } }, { status: 400 });
+    if (l.gagal && jalur.endsWith(l.gagal)) return Response.json({ error: { message: "Gangguan" } }, { status: 500 });
+    if (jalur === "/v1.0/me") return Response.json({ id: "7", username: "olympicedu" });
+    if (jalur === "/refresh_access_token") return Response.json({ access_token: "token-baru" });
+    if (jalur.endsWith("/threads_publish")) return l.terbit.push(q.get("creation_id")), Response.json({ id: `m${l.terbit.length}` });
+    if (jalur.endsWith("/threads") && method === "POST") return Response.json({ id: q.get("text") });
+    throw new Error("Panggilan tak terduga: " + jalur);
+  };
+  const deps = { store: l.store, env, fetchFn: l.fetchFn, sekarang: () => l.kini, tunggu: async () => {} };
+  l.deps = deps;
+  l.koneksi = buatKoneksi(deps);
+  l.jadwal = buatJadwal({ ...deps, koneksi: l.koneksi });
+  l.maju = (menit) => (l.kini = new Date(+l.kini + menit * 60_000));
+  return l;
+}
+const nanti = "2027-01-10T01:00:00Z";
+
+// Panjang: emoji dihitung per byte, huruf lain satu.
+assert.equal(panjangThreads("halo é"), 6);
+assert.equal(panjangThreads("😀"), 4);
+assert.equal(panjangThreads("👨‍👩‍👧‍👦"), 25);
+
+{ // Terbit tepat sekali, tidak sebelum waktunya, juga saat dua proses berjalan bersamaan.
+  const l = lingkungan();
+  await l.koneksi.sambungkan("t");
+  await l.jadwal.tambah({ teks: " Halo ", waktu: nanti });
+  await l.jadwal.terbitkan();
+  assert.equal(l.terbit.length, 0);
+  l.maju(60);
+  await Promise.all([l.jadwal.terbitkan(), l.jadwal.terbitkan()]);
+  await l.jadwal.terbitkan();
+  assert.deepEqual(l.terbit, ["Halo"]);
+  const [p] = await l.jadwal.daftar();
+  assert.equal(p.status, "terbit");
+  await assert.rejects(l.jadwal.edit(p.id, { teks: "x", waktu: "2027-01-11T00:00:00Z" }), /already been published/);
+}
+{ // Penambahan bersamaan tidak saling menimpa.
+  const l = lingkungan();
+  await Promise.all(["a", "b", "c"].map((teks) => l.jadwal.tambah({ teks, waktu: nanti })));
+  assert.equal((await l.jadwal.daftar()).length, 3);
+}
+{ // Isian yang salah ditolak.
+  const l = lingkungan();
+  await assert.rejects(l.jadwal.tambah({ teks: "  ", waktu: nanti }), /Write something/);
+  await assert.rejects(l.jadwal.tambah({ teks: "😀".repeat(126), waktu: nanti }), /504 characters/);
+  await assert.rejects(l.jadwal.tambah({ teks: "a", waktu: "2027-01-09T00:00:00Z" }), /already passed/);
+  await assert.rejects(l.jadwal.tambah({ teks: "a", waktu: "besok" }), /Choose a date/);
+}
+{ // Gangguan sebelum terbit dicoba lagi; setelah tiga kali menjadi gagal dan bisa dijadwalkan ulang.
+  const l = lingkungan();
+  await l.koneksi.sambungkan("t");
+  const { id } = await l.jadwal.tambah({ teks: "a", waktu: nanti });
+  l.maju(60);
+  l.gagal = "/threads";
+  await l.jadwal.terbitkan();
+  assert.equal((await l.jadwal.daftar())[0].status, "menunggu");
+  await l.jadwal.terbitkan();
+  await l.jadwal.terbitkan();
+  assert.equal((await l.jadwal.daftar())[0].status, "gagal");
+  l.gagal = null;
+  await l.jadwal.edit(id, { teks: "a", waktu: l.kini.toISOString() });
+  await l.jadwal.terbitkan();
+  assert.deepEqual(l.terbit, ["a"]);
+}
+{ // Gangguan saat terbit tidak diulang sendiri, karena post mungkin sudah tampil.
+  const l = lingkungan();
+  await l.koneksi.sambungkan("t");
+  await l.jadwal.tambah({ teks: "a", waktu: nanti });
+  l.maju(60);
+  l.gagal = "/threads_publish";
+  await l.jadwal.terbitkan();
+  const [p] = await l.jadwal.daftar();
+  assert.equal(p.status, "gagal");
+  assert.match(p.galat, /Check Threads/);
+}
+{ // Terputus di tengah pengiriman: tidak dikirim ulang.
+  const l = lingkungan();
+  await l.koneksi.sambungkan("t");
+  await l.store.setJSON("jadwal", { daftar: [{ id: "x", teks: "a", waktu: nanti, status: "mengirim", mulaiKirim: nanti, coba: 1 }] });
+  l.maju(75);
+  await l.jadwal.terbitkan();
+  assert.equal((await l.jadwal.daftar())[0].status, "gagal");
+  assert.equal(l.terbit.length, 0);
+}
+{ // Tanpa akun post menunggu; lewat sehari tidak diterbitkan.
+  const l = lingkungan();
+  await l.jadwal.tambah({ teks: "a", waktu: nanti });
+  l.maju(60);
+  await l.jadwal.terbitkan();
+  assert.equal((await l.jadwal.daftar())[0].status, "menunggu");
+  l.maju(25 * 60);
+  await l.koneksi.sambungkan("t");
+  await l.jadwal.terbitkan();
+  assert.equal((await l.jadwal.daftar())[0].status, "gagal");
+  assert.equal(l.terbit.length, 0);
+}
+{ // Token Netlify tetap dipakai, diperpanjang, dan berhenti dipakai setelah diputus.
+  const l = lingkungan({ env: { THREADS_ACCESS_TOKEN: "netlify" } });
+  assert.equal((await l.koneksi.siapkan()).username, "olympicedu");
+  assert.equal((await l.koneksi.muat()).token, "token-baru");
+  await l.koneksi.putuskan();
+  assert.equal(await l.koneksi.muat(), null);
+}
+{ // Bot harian tetap berjalan dengan sambungan yang sama.
+  const l = lingkungan();
+  await l.koneksi.sambungkan("t");
+  assert.ok((await buatBot(l.deps).harian()).mediaId);
+  assert.ok((await buatBot(l.deps).harian()).lewati);
+  assert.equal(l.terbit.length, 1);
+}
+{ // Halaman dan kata sandi.
+  const env = { THREADS_BOT_KEY: "rahasia é" };
+  const l = lingkungan({ env });
+  const kirim = (isi, kunci = env.THREADS_BOT_KEY) =>
+    tangani(new Request("https://x/threads-jadwal", { method: "POST", headers: { authorization: `Bearer ${encodeURIComponent(kunci)}` }, body: JSON.stringify(isi) }), l.deps);
+  assert.equal((await kirim({ aksi: "muat" }, "lain")).status, 401);
+  assert.equal((await kirim({ aksi: "sambungkan", token: "salah" })).status, 400);
+  const res = await (await kirim({ aksi: "sambungkan", token: "token-rahasia" })).text();
+  assert.match(res, /olympicedu/);
+  assert.doesNotMatch(res, /token-rahasia/);
+  assert.equal((await (await kirim({ aksi: "tambah", teks: "a", waktu: nanti })).json()).daftar.length, 1);
+  assert.equal((await tangani(new Request("https://x/"), { ...l.deps, env: {} })).status, 200);
+  assert.equal((await tangani(new Request("https://x/", { method: "POST" }), { ...l.deps, env: {} })).status, 503);
+}
+console.log("Threads: jadwal, sambungan, dan halaman pemilik sesuai.");
