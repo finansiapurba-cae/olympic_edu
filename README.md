@@ -2,7 +2,7 @@
 
 Olympic Edu is a learning app for grades 1–6. Students choose **Math**, **English**, **Traditional Chinese**, or **Science** (Biology, Chemistry and Physics), follow a map of short lessons, and grow a flower for each topic they complete. The interface is available in Indonesian, English, and Traditional Chinese.
 
-[Open Olympic Edu](https://olympic-edu.netlify.app/) · [Run locally](#run-locally) · [Add learning content](#add-learning-content)
+[Open Olympic Edu](https://olympic-edu.pucciedu21.workers.dev/) · [Run locally](#run-locally) · [Add learning content](#add-learning-content)
 
 | Math meadow | English skyline | Traditional Chinese garden |
 | --- | --- | --- |
@@ -165,12 +165,12 @@ Run `npm run dev` and open the URL printed by Vite, usually [localhost:5173](htt
 | `npm test` | Checks course IDs, answer choices, lesson order, tests, and progress across grades |
 | `npm run build` | Type-checks the app and builds the static site in `dist/` |
 | `npm run test:reliability` | After building, checks isolated account sync, question reports, lesson recovery, speaking, sound checks, story quizzes, English translations during Race Bibi and Grade 1 games. Set `PLAYWRIGHT_PATH` to an external playwright-core installation and `CHROME_PATH` to Chromium |
-| `npm run verify:production` | Checks the six public pages on olympic-edu.netlify.app and compares their entry scripts and styles with the tested build |
+| `npm run verify:production` | Checks the six public pages on olympic-edu.pucciedu21.workers.dev, compares their entry scripts and styles with the tested build, and checks that videos and sounds can play on iPhone and iPad |
 | `npm run preview` | Serves the latest production build locally |
 | `npm run build:single` | Bundles app code and course data into `dist-single/index.html`. Keep the `theory/`, `video/` and `sounds/` folders beside it for media playback |
 | `npm run gen` | Regenerates and validates the math, question set, and English JSON files |
 
-Publish improvements from `main` to [Olympic Edu](https://olympic-edu.netlify.app/). Netlify uses `npm run build` and publishes `dist/`. After deployment run `npm run verify:production` and try the changed activity on the public site. Set environment variables before building. Use only a browser-safe publishable key for `VITE_SUPABASE_KEY`.
+Publish improvements from `main` to [Olympic Edu](https://olympic-edu.pucciedu21.workers.dev/). Cloudflare Workers uses `npm run build` and publishes `dist/`, with [a small script](worker/media.js) that lets iPhone and iPad play the videos and sounds. The earlier address, olympic-edu.netlify.app, publishes the same branch while the free Netlify credits last and also runs the Threads bot. After deployment run `npm run verify:production` and try the changed activity on the public site. Set environment variables before building. Use only a browser-safe publishable key for `VITE_SUPABASE_KEY`.
 
 Use **Readings** on flashcards, stories, games, lessons and practice tests to show Pinyin or Zhuyin. Each syllable sits above its own character, even when a line wraps on a phone. On pronunciation questions and in scored races, answer readings become available after you submit an answer. The build uses authored vocabulary readings and an offline table generated with OpenCC and pinyin-pro. Review generated story readings in context, especially when a character has several pronunciations. The table only stores pronunciation. The app displays Traditional Chinese throughout.
 
@@ -269,7 +269,7 @@ Edit [the business configuration](src/config/business.ts) and rebuild to update 
 
 The normal build publishes Indonesian at `/`, English at `/en/`, and Traditional Chinese at `/zh-hant/`. Each has an HTML privacy page under `privacy/`. The same configuration supplies the canonical and social links, `sitemap.xml`, `robots.txt`, and achievement-card address.
 
-When a custom domain is ready, attach it to the Netlify project, set `customDomain` to its HTTPS origin, rebuild, and deploy. Keep the current origin available for returning families. Browser storage belongs to each origin, so guest progress saved on the Workers address remains accessible there. Signed-in learners can retrieve their synchronized progress on the new domain.
+When a custom domain is ready, attach it to the Cloudflare Worker, set `customDomain` to its HTTPS origin, rebuild, and deploy. Keep the current origin available for returning families. Browser storage belongs to each origin, so guest progress saved on the Workers address remains accessible there. Signed-in learners can retrieve their synchronized progress on the new domain.
 
 ## Contributors
 

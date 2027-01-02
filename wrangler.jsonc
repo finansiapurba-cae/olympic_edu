@@ -1,10 +1,14 @@
 // Cloudflare Workers: website statis dari folder dist (dibuat oleh `npm run build`).
+// Video dan suara lewat worker/media.js, karena iPhone dan iPad butuh permintaan "Range".
 {
   "name": "olympic-edu",
   "compatibility_date": "2026-10-01",
+  "main": "./worker/media.js",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/video/*.mp4", "/theory/*.mp4", "/sounds/*.mp3"]
   },
   // Wajib ada untuk build cabang selain main (`npx wrangler preview`); boleh kosong.
   "previews": {}
