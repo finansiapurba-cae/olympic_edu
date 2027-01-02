@@ -1,0 +1,3 @@
+# The earlier address, olympic-edu.netlify.app, shows the video covers from here.
+/video/*
+  Access-Control-Allow-Origin: *

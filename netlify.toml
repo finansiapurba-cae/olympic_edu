@@ -1,6 +1,13 @@
 [build]
   command = "npm run build"
   publish = "dist"
+  # Each publish on Netlify uses 15 of the 300 free credits a month, so a change on main is published
+  # here only when the message of its last commit contains [netlify]. Exit code 0 means "don't build".
+  # Previews of pull requests are free and always build.
+  ignore = "test \"$BRANCH\" = main && ! git log -1 --format=%B | grep -qF '[netlify]'"
+
+[context.production]
+  command = "npm run build && cp netlify/_redirects dist/_redirects"
 
 [build.environment]
   NODE_VERSION = "20"

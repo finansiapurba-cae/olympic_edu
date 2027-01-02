@@ -26,6 +26,10 @@ export default {
     if (!file.ok) return file;
     const headers = new Headers(file.headers);
     headers.set("Accept-Ranges", "bytes");
+    // The earlier address, olympic-edu.netlify.app, plays its videos and sounds from here.
+    headers.set("Access-Control-Allow-Origin", "*");
+    // A replay within a day comes from the device and doesn't count toward the free daily requests.
+    headers.set("Cache-Control", "public, max-age=86400");
     const range = request.headers.get("Range");
     const version = request.headers.get("If-Range");
     if (request.method !== "GET" || !range || (version && version !== headers.get("ETag"))) {

@@ -4,4 +4,6 @@ The production site for Olympic Edu is https://olympic-edu.pucciedu21.workers.de
 
 Start with the latest production code, preserve changes by other contributors and test before publishing. Verify the published version on Cloudflare with `npm run verify:production` from the tested build and try the changed activity there. If the site still serves an older version, say so explicitly.
 
-https://olympic-edu.netlify.app/ was the production site until 2 January 2027. It still publishes `main` whenever the free Netlify credits allow, so older links keep working, but it can show an older version. The Threads bot in `netlify/` runs only there.
+https://olympic-edu.netlify.app/ was the production site until 2 January 2027. It stays online for older links and for practice saved there without an account, and the Threads bot in `netlify/` runs only there.
+
+Keep the hosting free. Every publish on Netlify uses 15 of the 300 free credits a month, and without credits the site and the bot can be paused. A change on `main` is therefore published on Netlify only when the message of its last commit contains `[netlify]`. Use that only for a change to the bot, or when the owner asks to update the earlier address. Cloudflare publishes every change on `main`. Its free plan allows 20,000 files, 25 MiB for one file, 100,000 video and sound requests a day and 3,000 build minutes a month.
